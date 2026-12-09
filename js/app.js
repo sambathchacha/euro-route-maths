@@ -773,11 +773,12 @@
       h('h3', { text: 'Suivi' }),
       h('p', { class: 'mentor-info', text: `Ville : ${CITIES[S.cityIndex].name} · Étoiles : ${S.stars} · Voyages finis : ${S.tours}` }),
       table,
-      h('button', { type: 'button', class: 'danger-btn', text: 'Effacer toute la progression', onclick: () => {
-        if (window.confirm('Effacer étoiles, badges et véhicules ?')) {
-          const muted = Sound.isMuted();
-          S = defaults(); save(); Sound.setMuted(muted); updateStars(); closeMentor(); renderHome();
-        }
+      h('button', { type: 'button', class: 'danger-btn', text: 'Effacer toute la progression', onclick: (e) => {
+        // Confirmation en deux clics (window.confirm est bloqué dans certains cadres).
+        const btn = e.currentTarget;
+        if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Sûr ? Cliquer encore pour tout effacer'; return; }
+        const muted = Sound.isMuted();
+        S = defaults(); save(); Sound.setMuted(muted); updateStars(); closeMentor(); renderHome();
       } }));
   }
   function setNotion(key) {
