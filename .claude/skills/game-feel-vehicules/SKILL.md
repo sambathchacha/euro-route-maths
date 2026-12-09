@@ -1,0 +1,101 @@
+---
+name: game-feel-vehicules
+description: Direction artistique routière européenne (signalisation authentique) et sons générés en Web Audio pour Euro-Route Maths. À lire avant de toucher aux visuels, panneaux, véhicules ou sons.
+---
+
+# Game feel véhicules & routes
+
+## 1. Signalétique européenne authentique (CSS/SVG, aucune image externe)
+
+- **Panneau d'autoroute (direction)** : fond **bleu** `#0055a4`, bord blanc, texte blanc en police sans-serif grasse. Cartouche numéro d'autoroute nationale (ex. `A1`) sur fond **rouge** `#d0021b` texte blanc ; cartouche itinéraire européen (ex. `E15`) fond **vert** `#00843d` texte blanc. Classe CSS : `.sign-highway`, `.shield-a`, `.shield-e`.
+- **Limitation de vitesse** : disque **blanc** cerclé de **rouge** épais (`border: 0.35em solid #d0021b`), chiffres noirs. Classe : `.sign-speed`.
+- **Borne kilométrique** : petite borne blanche au sommet rouge (style français), texte noir « km ». Classe : `.km-marker`.
+- **Péage** : panneau bleu avec pictogramme € blanc.
+- Marquages au sol : bandes blanches discontinues entre voies, bande d'arrêt d'urgence continue.
+- Les véhicules sont dessinés en SVG inline (pas de dépendance réseau), vue de dessus pour la route, vue de profil pour le garage.
+
+## 2. Sons : API Web Audio uniquement (`js/soundEngine.js`)
+
+Aucun fichier audio. Tous les sons sont synthétisés :
+
+| Méthode | Son | Recette |
+|---|---|---|
+| `engine()` | Moteur qui démarre | oscillateur `sawtooth` 60→140 Hz + filtre passe-bas, 0,6 s |
+| `horn()` | Klaxon | deux `square` 400 Hz + 500 Hz, 0,3 s |
+| `success()` | Validation | arpège `triangle` do-mi-sol (523/659/784 Hz) |
+| `toll()` | Péage / pièce | `sine` 1200 Hz très court ×2 (« ding-ding ») |
+| `soft()` | Erreur douce | `sine` 300→250 Hz, volume bas (jamais agressif) |
+| `badge()` | Badge débloqué | arpège montant 4 notes |
+| `drive()` | La voiture avance sur la carte | `sawtooth` 70→180 Hz filtré + `triangle`, 0,55 s |
+| `pick()` | Ville choisie sur la carte | deux `triangle` 660 Hz puis 880 Hz (« bip-bip ») |
+
+Règles :
+- `AudioContext` créé **paresseusement** au premier geste utilisateur (politique autoplay).
+- Volume maître ≤ 0,25 ; enveloppes avec attaque/relâche pour éviter les clics.
+- **Bouton Muet** toujours visible dans la barre du haut (🔊/🔇), état sauvegardé dans `localStorage`.
+- Le son d'erreur reste doux : jamais de buzzer.
+
+## 3. Carte interactive de l'Europe (`js/europeData.js` + `mapSVG()` dans `js/app.js`)
+
+- Réseau = **graphe** : `CITIES` (coordonnées `x`, `y` en % de la carte) et `ROUTES` (liaisons réelles : `roads` nationaux en cartouche rouge, `euro` en cartouche vert, `km`).
+- Fond épuré : mer `#d6ebf7`, terre `#f3f0e4`, aucune frontière ni relief. Toutes les autoroutes en gris discret.
+- Au choix de destination, **seules** les autoroutes partant de la ville actuelle s'illuminent (orange `#f4a261` + liseré blanc) avec leur cartouche rouge ; les autres villes sont estompées.
+- Ville visitée : point bleu + **coche verte** `#2a9d8f`. La voiture est garée sur la ville actuelle.
+- Pendant un trajet : la partie parcourue devient bleue `#0055a4`, la voiture suit la courbe, orientée dans le sens de la route, d'un tiers par bonne réponse (jamais en arrière).
+- Chaque ville cliquable est aussi focalisable au clavier (`tabindex`, Entrée/Espace) ; les destinations existent aussi en gros panneaux bleus sous la carte (tactile).
+
+## 4. Animations
+
+- Durée ≤ 800 ms, easing `ease-out`.
+- Changement de voie : `transform: translateX` 250 ms.
+- Respecter `prefers-reduced-motion: reduce` (animations quasi nulles).
+
+## 4. Garage, monnaie et carte (v3)
+- Chaque véhicule affiche sa **marque** sous l'icône (voir §7 pour la liste à 16 véhicules) ; changement instantané avec `Sound.engine()`, partout (carte, route, mini-carte).
+- Pièces 1 € / 2 € : rondes et métalliques. Billets 5 € (gris-vert, pont) et 10 € (rouge corail, arche, un peu plus grand) : rectangulaires, bande argentée, valeur dans les coins. Glissement vers la caisse ≤ 520 ms.
+- Carte : aucune étiquette ni cartouche ne doit chevaucher une ville, une coche ou la voiture (`layoutMap`). Seule exception aux animations courtes : la **pulsation lumineuse** en boucle des villes atteignables (désactivée en prefers-reduced-motion).
+
+## 5. Grand réseau européen (v4 : 26 villes)
+- `CITIES` : **ajouter seulement à la fin**, ne jamais réordonner (l'ordre sert au code de sauvegarde ; les 12 premières = anciens codes à 6 caractères). Au-delà de 26 villes, il faudra un nouveau format de code.
+- Chaque ville a **au plus 4 autoroutes** ; le graphe reste connexe (une ville en bout de ligne, comme Lisbonne, Copenhague, Naples ou Athènes, se quitte toujours par la même autoroute).
+- Anti-distraction : cartouches rouges et halos **uniquement** sur les routes de la ville actuelle ; les autres villes ont un nom plus petit, qui disparaît plutôt que de chevaucher.
+- Sur petit écran (≤ 700 px), la carte de choix se cadre sur la ville actuelle et ses voisines.
+- Eurotunnel : `tunnel: 'Eurotunnel'` sur la route, affiché dans le panneau bleu. Royaume-Uni : limitation en **mph**.
+
+## 6. Pays et frontières (v5)
+- `BORDERS` (europeData.js) : chaque frontière terrestre est un segment **partagé** par les deux voisins ; `COUNTRY_PARTS` assemble chaque pays (préfixe `-` = segment à l'envers), puis tout est découpé par le contour des terres (`clipPath`). Îles = polygones de `LAND`.
+- Fonds très doux (sable `#f4efe1`, beige `#ebe3cd`, vert-gris `#e2e8dc`, beige rosé `#efe5dc`), jamais la même teinte pour deux voisins ; frontières `#94a3b8`, 1,5 px (`vector-effect: non-scaling-stroke`).
+- Toute nouvelle ville doit tomber dans son vrai pays (test point-dans-polygone).
+- Passage de frontière : à la **dernière étape** d'un trajet entre deux pays, panneau bleu (cercle de 12 étoiles UE, ou drapeau pour la Suisse et le Royaume-Uni) avec le nom local et le nom français.
+
+## 7. Carte à 37 villes, garage à 16 véhicules (v6)
+- 37 villes (ajout Oslo, Stockholm, Dublin, Édimbourg, Porto, Séville, Nice, Palerme, Zagreb, Belgrade, Bucarest), **2 à 4 routes par ville**, aucun cul-de-sac. Une liaison maritime ou un pont se déclare sur la route (`ferry:` / `bridge:`) : trait **pointillé** sur la carte et ligne ⛴️ / 🌉 dans le panneau bleu.
+- Projection avec **loupe** douce centrée sur l'Europe centrale (`toPct`), pour écarter les villes proches sans déformer les côtes.
+- **Plus aucun cartouche rouge sur les lignes de la carte** : les numéros d'autoroute vivent uniquement dans les panneaux bleus.
+- Ville de départ du trajet : **anneau bleu fixe** `#0055a4` (pas d'animation) ; seules les villes voisines atteignables ont le **halo jaune pulsant**.
+- Garage : grille **4 × 4**, 16 véhicules, chacun avec son SVG (vue de dessus + vue de profil) et sa marque. FlixBus : vert `#73d700`, orange `#ff6900`. `VEHICLES` : **ajouter seulement à la fin** (l'index sert au code).
+- Son au choix / au déblocage (`Sound.vehicle(v)` selon `v.sound`) : `siren` = sirène douce (police, ambulance), `deep` = klaxon grave (poids lourds, 4x4, tracteur, utilitaires), `electric` = montée électrique futuriste (Porsche), sinon `engine`.
+- Code de sauvegarde v3 : **12 caractères** (37 villes + étoiles + véhicule + somme de contrôle) ; les codes à 6 et 9 caractères restent acceptés. Un véhicule verrouillé par les nouveaux seuils revient à la citadine.
+- Barre du haut : jamais coupée à droite (texte secondaire masqué progressivement ≤ 860 / 560 / 380 px).
+
+## 8. Trois cartes, Mode Histoire et Mode Libre (v7)
+- `ERM.Data.MAPS = { alsace, france, europe }`. Chaque carte fournit `cities`, `routes`, `land`, `decor`, `ratio`, `travel` (`local` ou `road`) et `badge` (`city` ou `country`). `useMap(id)` dans `app.js` rebranche les variables de carte actives.
+- **Alsace** : projection « fisheye » logarithmique centrée sur la cathédrale (r → ln(1 + r/1,2)), pour lisser le centre de Strasbourg et Colmar (~65 km) sur un même écran. Les polygones de décor (Rhin, Ill, Vosges, Allemagne) sont prolongés très loin pour que les bords courbés restent hors champ. Les panneaux sont **blancs à texte vert** (`localSign`), les distances sont en mètres sous 5 km, et les chemins portent un nom réel (Route des Vins, Véloroute du Rhin EV15…).
+- **France** : projection équirectangulaire, 14 villes, autoroutes réelles (A1, A4, A6, A7, A8, A9, A10, A11, A20, A71…). La France est dessinée par-dessus des voisins gris.
+- **Montures** (`ERM.Data.MOUNTS`) : Piéton (sons `steps`) et Vélo (son `bell`), avec un dessin SVG vu de dessus et de profil. Le garage reste verrouillé tant que la Citadine n'est pas débloquée (35 ★ en Histoire).
+- **Nouveaux sons** : `bell`, `steps`, `pedal`, `fanfare` (nouveau chapitre), `stamp` (passeport), `go(kind)` et `move(kind)` selon la monture.
+- **Code de sauvegarde v4 (6 caractères)** : étoiles (0–1023), véhicule et position Histoire sur la carte du chapitre, avec checksum et brouillage affine mod 2^30. Les cases visitées n'y sont pas, faute de place. Les codes 9 et 12 caractères (v2, v3) mènent au Mode Libre Europe. Un ancien code v1 (6 caractères) à une faute près d'un code v4 affiche un avertissement avant chargement.
+
+## 9. Luxembourg et France à 27 villes (v8)
+- **Europe : 38 villes.** Luxembourg (`LU`, drapeau rouge-blanc-bleu clair, 130 km/h, membre de l'UE) est relié à Bruxelles (A4/A6, E411/E25), Strasbourg (A31/A4, E25) et Francfort (A1/A64, E44). L'ancienne liaison directe Bruxelles–Strasbourg passe désormais par Luxembourg, comme la vraie E411/E25.
+- **France : 27 villes + Luxembourg**, ville voisine au nord de Metz. Une ville hors de France garde son `code` de pays, ce qui affiche le panneau de frontière à la dernière étape. Le réseau suit les vraies autoroutes : A4 Paris–Reims–Metz–Strasbourg, A31 Luxembourg–Metz–Nancy–Dijon, A36 Strasbourg–Besançon–Dijon, A13 Paris–Rouen–Caen, A84 Caen–Rennes, N12 Rennes–Brest, A10 Paris–Orléans–Tours–Bordeaux, A63 Bordeaux–Biarritz, A9 Montpellier–Perpignan, A43/A48 Lyon–Grenoble, A41 Grenoble–Annecy.
+- **Au plus 4 routes par ville**, sauf les grands carrefours **Lyon** (France) et **Francfort** (Europe), qui en ont 5. Seul le Luxembourg est en bout de ligne sur la carte de France.
+- **Loupe de Lorraine** (`frLoupe`) : loupe ronde douce (force 1, rayon 0,75°) centrée sur Metz, pour écarter Luxembourg, Metz et Nancy. Les contours de la carte de France sont densifiés (`densify(…, 4)`) avant la projection, pour que les frontières se courbent en douceur.
+- **Code v4** : 37 places de position par carte. Une ville ajoutée au-delà (Luxembourg, 38ᵉ d'Europe) est enregistrée sous sa première voisine (Bruxelles). Les compteurs « Villes explorées » et les cartes de l'accueil se calculent à partir des données.
+
+## 10. Carte postale souvenir et album (v9)
+- **Données** (`CULTURE` dans `europeData.js`, une entrée par identifiant de lieu, partagée entre France et Europe) : `monument`, `funFact` (une phrase vraie, ≤ 16 mots), `wikiTitle` (titre exact de la page Wikipédia française de la ville), `art` (dessin). Une espace insécable est ajoutée automatiquement avant « ! ? : ».
+- **Dessins** (`PC_ART` dans `app.js`, viewBox 300 × 200, ciel + soleil communs) : 8 monuments célèbres (`strasbourg`, `eiffel`, `colosseum`, `bigben`, `sagrada`, `atomium`, `brandenburg`, `elephant`) et 19 dessins génériques (`castle`, `mountain`, `port`, `oldtown`, `church`, `bridge`, `tower`, `park`, `forest`, `station`, `palace`, `beach`, `lake`, `jet`, `volcano`, `clock`, `quai`, `temple`, `rocket`). Formes plates, contour brun ou gris foncé de 2 px, pas de dégradé ni d'identifiant SVG (plusieurs cartes peuvent coexister).
+- **Photo Wikipédia** : seule exception à la règle « aucune image externe ». Le dessin s'affiche toujours d'abord, et la photo (`thumbnail.source` de `/api/rest_v1/page/summary/`) le recouvre en fondu seulement si elle arrive, avec le crédit « Photo : Wikipédia ». La photo n'est jamais demandée hors ligne, ni dans un cadre (la page publiée sur claude.ai interdit le réseau). Une demande à la fois ; au premier échec réseau, plus aucune demande jusqu'au prochain chargement de la page. Les adresses trouvées sont gardées dans `localStorage` (`euroRouteMaths.photos`, hors sauvegarde de partie).
+- **Timbre** : le badge (drapeau en Europe, pictogramme en France et en Alsace) devient le timbre de la carte postale.
+- **Album** : sur la carte de choix, une ville déjà explorée qui n'est pas une destination (y compris la ville où l'on est) rouvre sa carte postale au clic ou avec Entrée. Le bouton « 📮 Mes cartes postales (N) » ouvre aussi l'album. On navigue avec ◀ ▶ (ou les flèches du clavier) et on ferme avec Échap. La voiture sur la carte laisse passer les clics (`pointer-events: none`).

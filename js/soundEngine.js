@@ -1,0 +1,166 @@
+/* Euro-Route Maths — sons synthétisés avec l'API Web Audio (aucun fichier audio).
+ * Voir .claude/skills/game-feel-vehicules §2. */
+(function () {
+  'use strict';
+  const ERM = (window.ERM = window.ERM || {});
+  const KEY = 'euroRouteMaths.muted';
+
+  let ctx = null;
+  let master = null;
+  let muted = false;
+  try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* stockage indisponible */ }
+
+  /* Création paresseuse : uniquement après un geste de l'utilisateur (politique autoplay). */
+  function ensure() {
+    if (muted) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.22;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  /* Une note avec enveloppe attaque/relâche (évite les clics). */
+  function tone({ type = 'sine', freq = 440, to = null, start = 0, dur = 0.2, vol = 0.6, filter = null }) {
+    const c = ensure();
+    if (!c) return;
+    const t0 = c.currentTime + start;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (to) osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    let node = osc;
+    if (filter) {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = filter;
+      osc.connect(f);
+      node = f;
+    }
+    node.connect(g);
+    g.connect(master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  }
+
+  const Sound = {
+    engine() {
+      tone({ type: 'sawtooth', freq: 55, to: 140, dur: 0.7, vol: 0.5, filter: 700 });
+      tone({ type: 'sawtooth', freq: 58, to: 150, dur: 0.7, vol: 0.3, filter: 500 });
+    },
+    horn() {
+      tone({ type: 'square', freq: 400, dur: 0.32, vol: 0.25, filter: 2000 });
+      tone({ type: 'square', freq: 500, dur: 0.32, vol: 0.25, filter: 2000 });
+    },
+    success() {
+      [523, 659, 784].forEach((f, i) => tone({ type: 'triangle', freq: f, start: i * 0.09, dur: 0.22, vol: 0.5 }));
+    },
+    toll() {
+      tone({ type: 'sine', freq: 1200, dur: 0.12, vol: 0.4 });
+      tone({ type: 'sine', freq: 1500, start: 0.1, dur: 0.16, vol: 0.35 });
+    },
+    /* La voiture avance d'un tiers du trajet sur la carte : court « vroum » montant. */
+    drive() {
+      tone({ type: 'sawtooth', freq: 70, to: 180, dur: 0.55, vol: 0.35, filter: 600 });
+      tone({ type: 'triangle', freq: 140, to: 260, dur: 0.5, vol: 0.15 });
+    },
+    /* Choix d'une ville sur la carte : « bip-bip » clair. */
+    pick() {
+      tone({ type: 'triangle', freq: 660, dur: 0.1, vol: 0.35 });
+      tone({ type: 'triangle', freq: 880, start: 0.09, dur: 0.14, vol: 0.35 });
+    },
+    coin() {
+      tone({ type: 'sine', freq: 1800, dur: 0.08, vol: 0.3 });
+    },
+    soft() {
+      tone({ type: 'sine', freq: 300, to: 250, dur: 0.3, vol: 0.25 });
+    },
+    badge() {
+      [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', freq: f, start: i * 0.12, dur: 0.3, vol: 0.5 }));
+    },
+    /* Sirène douce (ambulance, police) : deux notes qui alternent, volume bas, sans stridence. */
+    siren() {
+      for (let i = 0; i < 4; i++) tone({ type: 'triangle', freq: i % 2 ? 587 : 784, start: i * 0.22, dur: 0.24, vol: 0.28 });
+    },
+    /* Klaxon grave (poids lourds, 4x4, tracteur…) : deux notes basses filtrées. */
+    deepHorn() {
+      tone({ type: 'sawtooth', freq: 147, dur: 0.55, vol: 0.32, filter: 900 });
+      tone({ type: 'sawtooth', freq: 185, dur: 0.55, vol: 0.26, filter: 900 });
+    },
+    /* Son électrique futuriste (Porsche) : montée douce et scintillement aigu, sans bruit de moteur. */
+    electric() {
+      tone({ type: 'sine', freq: 220, to: 1320, dur: 0.7, vol: 0.32 });
+      tone({ type: 'triangle', freq: 440, to: 2640, start: 0.05, dur: 0.6, vol: 0.12 });
+      tone({ type: 'sine', freq: 1760, start: 0.55, dur: 0.2, vol: 0.12 });
+    },
+    /* Sonnette de vélo « dring-dring » : deux coups métalliques (partiels inharmoniques, décroissance rapide). */
+    bell() {
+      [0, 0.2].forEach((t) => {
+        tone({ type: 'sine', freq: 2093, start: t, dur: 0.35, vol: 0.3 });
+        tone({ type: 'sine', freq: 2637, start: t, dur: 0.28, vol: 0.18 });
+        tone({ type: 'triangle', freq: 4186, start: t, dur: 0.12, vol: 0.06 });
+      });
+    },
+    /* Petits pas feutrés (piéton). */
+    steps() {
+      [0, 0.18, 0.36].forEach((t, i) => tone({ type: 'sine', freq: i % 2 ? 150 : 130, to: 70, start: t, dur: 0.12, vol: 0.4 }));
+    },
+    /* Roue libre du vélo : léger cliquetis montant. */
+    pedal() {
+      for (let i = 0; i < 6; i++) tone({ type: 'triangle', freq: 900 + i * 60, start: i * 0.06, dur: 0.04, vol: 0.08 });
+    },
+    /* Fanfare de nouveau chapitre (courte, joyeuse, sans stridence). */
+    fanfare() {
+      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone({ type: 'triangle', freq: f, start: i * 0.11, dur: i === 5 ? 0.45 : 0.18, vol: 0.45 }));
+      tone({ type: 'sine', freq: 262, start: 0.55, dur: 0.5, vol: 0.25 });
+    },
+    /* Coup de tampon sur le passeport : choc sourd. */
+    stamp() {
+      tone({ type: 'sine', freq: 160, to: 55, dur: 0.18, vol: 0.6 });
+      tone({ type: 'triangle', freq: 320, to: 120, dur: 0.08, vol: 0.2 });
+    },
+    /* Départ d'un trajet selon la façon de voyager. */
+    go(kind) {
+      if (kind === 'walk') Sound.steps();
+      else if (kind === 'bike') Sound.bell();
+      else Sound.engine();
+    },
+    /* Le voyageur avance d'un tiers du trajet. */
+    move(kind) {
+      if (kind === 'walk') Sound.steps();
+      else if (kind === 'bike') Sound.pedal();
+      else Sound.drive();
+    },
+    /* Bruitage d'un véhicule choisi ou débloqué (v.sound : 'siren', 'deep', 'electric', 'bell', 'steps', sinon moteur). */
+    vehicle(v) {
+      const kind = v && v.sound;
+      if (kind === 'siren') Sound.siren();
+      else if (kind === 'deep') Sound.deepHorn();
+      else if (kind === 'electric') Sound.electric();
+      else if (kind === 'bell') Sound.bell();
+      else if (kind === 'steps') Sound.steps();
+      else Sound.engine();
+    },
+    click() {
+      tone({ type: 'sine', freq: 660, dur: 0.06, vol: 0.2 });
+    },
+    isMuted: () => muted,
+    setMuted(v) {
+      muted = !!v;
+      try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) { /* ignoré */ }
+      if (master) master.gain.value = muted ? 0 : 0.22;
+    },
+    toggle() { Sound.setMuted(!muted); return muted; }
+  };
+
+  ERM.Sound = Sound;
+})();

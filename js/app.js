@@ -1,0 +1,2338 @@
+/* Euro-Route Maths — application principale.
+ * Règles : .claude/skills/pedagogie-ce1-tdah (3 questions par étape, pas de chrono,
+ * erreur = aide sans pénalité) et .claude/skills/game-feel-vehicules (signalétique, sons). */
+(function () {
+  'use strict';
+  const { MAPS, MOUNTS, BORDER_NAMES, EU, VEHICLES, FLAGS, SPEED } = ERM.Data;
+  const MathGen = ERM.Math;
+  const Sound = ERM.Sound;
+
+  const QUESTIONS_PER_LEG = 3;
+  const STARS_PER_CITY = 2;
+  const STORE_KEY = 'euroRouteMaths.v1';
+
+  /* ================= Mode Histoire : chapitres =================
+   * Les étoiles ne se dépensent jamais : chaque chapitre s'ouvre quand le total d'étoiles atteint son seuil.
+   * Chapitres 1 et 2 sur la carte de l'Alsace (le 1 limité aux quartiers de Strasbourg), 3 = France, 4 = Europe. */
+  const CHAPTERS = [null,
+    { n: 1, map: 'alsace', mount: 'walk', zone: 'sxb', start: 'sxb-centre', icon: '🚶', title: 'À pied dans Strasbourg', unlock: 0 },
+    { n: 2, map: 'alsace', mount: 'bike', start: 'sxb-centre', icon: '🚲', title: 'À vélo en Alsace', unlock: 15, reward: 'le Vélo' },
+    { n: 3, map: 'france', mount: 'car', start: 'strasbourg', icon: '🚗', title: 'En voiture à travers la France', unlock: 35, reward: 'ta première voiture' },
+    { n: 4, map: 'europe', mount: 'car', start: 'strasbourg', icon: '🛂', title: 'L’Europe avec ton passeport', unlock: 70, reward: 'le Passeport européen' }
+  ];
+  const chapterFor = (stars) => (stars >= CHAPTERS[4].unlock ? 4 : stars >= CHAPTERS[3].unlock ? 3 : stars >= CHAPTERS[2].unlock ? 2 : 1);
+  const CAR_UNLOCK = CHAPTERS[3].unlock; // en Mode Histoire, le garage s'ouvre avec la première voiture
+
+  /* ================= État & sauvegarde =================
+   * Une « carte du monde » (position, villes visitées, badges, trajet en cours) par mode et par carte :
+   * S.worlds.story.alsace, S.worlds.free.europe, etc. Le reste (étoiles, véhicules, statistiques) est commun. */
+  const MAP_IDS = ['alsace', 'france', 'europe'];
+  const emptyWorld = () => ({ current: null, visited: [], badges: [], leg: null, allDone: false });
+  const emptyWorlds = () => ({ alsace: emptyWorld(), france: emptyWorld(), europe: emptyWorld() });
+  function defaults() {
+    return {
+      version: 3,
+      mode: 'free',       // 'story' (Mode Histoire) ou 'free' (Mode Libre)
+      freeMap: 'europe',  // carte choisie en Mode Libre
+      storyStarted: false,
+      storyCh: 1,         // chapitre joué en Mode Histoire
+      chapter: 1,         // plus haut chapitre débloqué (et déjà fêté)
+      worlds: { story: emptyWorlds(), free: emptyWorlds() },
+      trips: 0,           // trajets terminés (sert aussi à doser la difficulté)
+      km: 0,
+      stars: 0,
+      vehicle: 'citadine',
+      seenVehicles: ['citadine'],
+      legCount: 0,
+      mentorNotion: null,
+      stats: {}
+    };
+  }
+  /* Convertit les anciennes sauvegardes sans rien perdre :
+   * v1 (parcours linéaire) → v2 (carte d'Europe) → v3 (3 cartes, Mode Histoire / Mode Libre). */
+  function migrate(d) {
+    if (!d.version || d.version === 1) {
+      const OLD = ['paris', 'bruxelles', 'amsterdam', 'berlin', 'prague', 'vienne', 'zurich', 'milan', 'barcelone', 'madrid'];
+      if (typeof d.cityIndex === 'number') {
+        d.current = OLD[Math.max(0, Math.min(OLD.length - 1, d.cityIndex))];
+        d.visited = (d.badges || []).slice();
+        d.trips = d.cityIndex + (d.tours || 0) * (OLD.length - 1);
+      }
+      delete d.cityIndex; delete d.tours;
+      d.leg = null;
+      d.version = 2;
+    }
+    if (d.version === 2) {
+      // L'ancienne partie se trouvait sur la carte d'Europe : elle devient la carte d'Europe du Mode Libre.
+      const w = emptyWorld();
+      ['current', 'visited', 'badges', 'leg', 'allDone'].forEach((k) => { if (d[k] !== undefined) w[k] = d[k]; delete d[k]; });
+      d.worlds = { story: emptyWorlds(), free: Object.assign(emptyWorlds(), { europe: w }) };
+      d.mode = 'free';
+      d.freeMap = 'europe';
+      d.version = 3;
+    }
+    return d;
+  }
+  function cleanWorld(raw, map) {
+    const w = Object.assign(emptyWorld(), raw || {});
+    const ok = (id) => !!map.cityById(id);
+    if (!ok(w.current)) w.current = null;
+    w.visited = (Array.isArray(w.visited) ? w.visited : []).filter(ok);
+    w.badges = (Array.isArray(w.badges) ? w.badges : []).filter(ok);
+    if (w.leg && (!map.routeBetween(w.leg.from, w.leg.to) || w.leg.from !== w.current)) w.leg = null;
+    // Le réseau a pu grandir : « toutes les villes » se mérite à nouveau sur la nouvelle carte.
+    w.allDone = !!w.allDone && w.visited.length === map.cities.length;
+    return w;
+  }
+  function load() {
+    let d = defaults();
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) d = Object.assign(defaults(), migrate(JSON.parse(raw)));
+    } catch (e) { /* stockage indisponible ou corrompu */ }
+    const worlds = d.worlds || {};
+    d.worlds = {};
+    ['story', 'free'].forEach((mode) => {
+      d.worlds[mode] = {};
+      MAP_IDS.forEach((id) => { d.worlds[mode][id] = cleanWorld(worlds[mode] && worlds[mode][id], MAPS[id]); });
+    });
+    if (d.mode !== 'story' && d.mode !== 'free') d.mode = 'free';
+    if (!MAP_IDS.includes(d.freeMap)) d.freeMap = 'europe';
+    d.stars = Math.max(0, Math.floor(Number(d.stars) || 0));
+    d.chapter = Math.max(1, Math.min(chapterFor(d.stars), Math.floor(Number(d.chapter) || 1)));
+    d.storyCh = Math.max(1, Math.min(d.chapter, Math.floor(Number(d.storyCh) || 1)));
+    const veh = VEHICLES.find((v) => v.id === d.vehicle);
+    if (!veh || veh.unlock > d.stars) d.vehicle = 'citadine';
+    // Seuls les véhicules réellement débloqués comptent comme « déjà vus » (les seuils ont changé).
+    d.seenVehicles = (Array.isArray(d.seenVehicles) ? d.seenVehicles : []).filter((id) => VEHICLES.some((v) => v.id === id && v.unlock <= d.stars));
+    if (!d.seenVehicles.includes('citadine')) d.seenVehicles.unshift('citadine');
+    return bindWorld(d);
+  }
+  /* Carte jouée et « monde » actif. S.current, S.visited, S.badges, S.leg et S.allDone sont des raccourcis
+   * (non enregistrés) vers le monde actif : tout le reste du jeu les utilise sans se soucier du mode. */
+  const modeKey = () => (S.mode === 'story' ? 'story' : 'free');
+  const mapId = () => (S.mode === 'story' ? CHAPTERS[S.storyCh].map : S.freeMap);
+  const W = () => S.worlds[modeKey()][mapId()];
+  const WORLD_KEYS = ['current', 'visited', 'badges', 'leg', 'allDone'];
+  function bindWorld(d) {
+    WORLD_KEYS.forEach((k) => {
+      Object.defineProperty(d, k, { configurable: true, enumerable: true, get: () => W()[k], set: (v) => { W()[k] = v; } });
+    });
+    // Enregistrement : seulement les vraies données (les raccourcis sont déjà dans S.worlds).
+    Object.defineProperty(d, 'toJSON', { configurable: true, enumerable: false, value() {
+      const out = {};
+      Object.keys(this).forEach((k) => { if (!WORLD_KEYS.includes(k)) out[k] = this[k]; });
+      return out;
+    } });
+    return d;
+  }
+  let S = load();
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignoré */ }
+  }
+
+  /* ================= Carte active =================
+   * Les fonctions de dessin et de jeu utilisent ces variables, rebranchées à chaque changement de carte. */
+  const VB_H = 1000;
+  let MAP, CITIES, ROUTES, LAND, COUNTRIES, MAP_RATIO, VB_W, cityById, routeBetween;
+  /* Chapitre 1 : seuls les quartiers de Strasbourg sont accessibles à pied. */
+  function allowed(id) {
+    const zone = S.mode === 'story' ? CHAPTERS[S.storyCh].zone : null;
+    if (!zone) return true;
+    const c = cityById(id);
+    return !!c && c.zone === zone;
+  }
+  const neighbors = (id) => MAP.neighbors(id).filter((n) => allowed(n.city.id));
+  function useMap(id) {
+    MAP = MAPS[id];
+    CITIES = MAP.cities; ROUTES = MAP.routes; LAND = MAP.land; COUNTRIES = MAP.countries;
+    MAP_RATIO = MAP.ratio; VB_W = Math.round(VB_H * MAP_RATIO);
+    cityById = MAP.cityById; routeBetween = MAP.routeBetween;
+  }
+  useMap(mapId());
+  /* Façon de voyager : à pied, à vélo ou avec le véhicule du garage. */
+  const mountKind = () => (S.mode === 'story' ? CHAPTERS[S.storyCh].mount : S.freeMap === 'alsace' ? 'bike' : 'car');
+  const MOUNT_TXT = {
+    walk: { here: 'Tu es à', go: '🚶 Continuer à pied !', ok: 'Marcher ✓', icon: '🚶' },
+    bike: { here: 'Ton vélo est à', go: '🚲 Continuer à vélo !', ok: 'Pédaler ✓', icon: '🚲' },
+    car: { here: 'Ta voiture est à', go: '🚗 Continuer la route !', ok: 'Rouler ✓', icon: '🚗' }
+  };
+  /* Distances : en mètres pour les petits trajets à pied, sinon en kilomètres. */
+  const groupThousands = (n) => (n >= 1000 ? Math.floor(n / 1000) + '\u202f' + String(n % 1000).padStart(3, '0') : String(n));
+  const distText = (km) => (km < 5 ? groupThousands(Math.round(km * 1000)) + ' m' : Math.round(km) + ' km');
+
+  /* ================= Utilitaires DOM ================= */
+  const $ = (id) => document.getElementById(id);
+  function h(tag, props, ...children) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'html') el.innerHTML = v;
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else if (k === 'style') el.setAttribute('style', v);
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const c of children.flat()) {
+      if (c == null || c === false) continue;
+      el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    }
+    return el;
+  }
+  const svgEl = (markup) => h('span', { class: 'svg-wrap', html: markup });
+
+  let currentScreen = 'home';
+  function show(name) {
+    document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + name; });
+    currentScreen = name;
+    window.scrollTo(0, 0);
+    renderGoal();
+  }
+
+  function updateStars(bump) {
+    $('star-count').textContent = S.stars;
+    renderGoal();
+    if (bump) {
+      const s = document.querySelector('.stars');
+      s.classList.remove('bump');
+      void s.offsetWidth;
+      s.classList.add('bump');
+    }
+  }
+
+  /* ================= Dessins (SVG inline) ================= */
+  function flagSVG(code) {
+    const f = FLAGS[code];
+    if (f.special === 'swiss') {
+      return '<svg class="flag" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" fill="#da291c"/>' +
+        '<rect x="8" y="4" width="4" height="12" fill="#fff"/><rect x="4" y="8" width="12" height="4" fill="#fff"/></svg>';
+    }
+    const wrap = (inner) => `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${inner}<rect width="30" height="20" fill="none" stroke="#0003"/></svg>`;
+    if (f.special === 'uk') {
+      return wrap('<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/>' +
+        '<path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/>' +
+        '<path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/>');
+    }
+    if (f.special === 'portugal') {
+      return wrap('<rect width="12" height="20" fill="#046a38"/><rect x="12" width="18" height="20" fill="#da291c"/>' +
+        '<circle cx="12" cy="10" r="4.2" fill="#ffe900" stroke="#fff" stroke-width=".6"/><rect x="10.3" y="7.6" width="3.4" height="4.4" rx="1" fill="#da291c" stroke="#fff" stroke-width=".6"/>');
+    }
+    if (f.special === 'nordic') {
+      return wrap(`<rect width="30" height="20" fill="${f.bg}"/><rect x="9" width="4" height="20" fill="${f.cross}"/><rect y="8" width="30" height="4" fill="${f.cross}"/>` +
+        (f.inner ? `<rect x="10" width="2" height="20" fill="${f.inner}"/><rect y="9" width="30" height="2" fill="${f.inner}"/>` : ''));
+    }
+    if (f.special === 'greece') {
+      let g = '';
+      for (let i = 0; i < 9; i++) g += `<rect y="${(20 / 9) * i}" width="30" height="${20 / 9 + 0.05}" fill="${i % 2 ? '#fff' : '#0d5eaf'}"/>`;
+      return wrap(g + '<rect width="11.1" height="11.1" fill="#0d5eaf"/><rect x="4.45" width="2.2" height="11.1" fill="#fff"/><rect y="4.45" width="11.1" height="2.2" fill="#fff"/>');
+    }
+    const n = f.colors.length;
+    let r = '';
+    f.colors.forEach((c, i) => {
+      r += f.dir === 'v'
+        ? `<rect x="${(30 / n) * i}" y="0" width="${30 / n + 0.1}" height="20" fill="${c}"/>`
+        : `<rect x="0" y="${(20 / n) * i}" width="30" height="${20 / n + 0.1}" fill="${c}"/>`;
+    });
+    if (f.triangle) r += `<polygon points="0,0 15,10 0,20" fill="${f.triangle}"/>`;
+    return `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${r}<rect width="30" height="20" fill="none" stroke="#0003"/></svg>`;
+  }
+
+  /* Tracteur vu de dessus : petites roues avant, grosses roues arrière jaunes. */
+  function tractorTop(v, extraClass) {
+    let s = `<svg class="veh-top ${extraClass || ''}" viewBox="0 0 40 90" aria-hidden="true">`;
+    s += '<rect x="6" y="10" width="6" height="14" rx="2" fill="#222"/><rect x="28" y="10" width="6" height="14" rx="2" fill="#222"/>';
+    s += '<rect x="0" y="52" width="10" height="30" rx="3" fill="#222"/><rect x="30" y="52" width="10" height="30" rx="3" fill="#222"/>';
+    s += `<rect x="2" y="62" width="6" height="10" rx="1" fill="${v.accent}"/><rect x="32" y="62" width="6" height="10" rx="1" fill="${v.accent}"/>`;
+    s += `<rect x="13" y="4" width="14" height="38" rx="4" fill="${v.color}" stroke="#222" stroke-width="1.5"/><circle cx="20" cy="14" r="2" fill="#333"/>`;
+    s += `<rect x="10" y="40" width="20" height="34" rx="3" fill="${v.color}" stroke="#222" stroke-width="1.5"/><rect x="13" y="44" width="14" height="18" rx="2" fill="#9ad1f5"/>`;
+    s += `<rect x="12" y="76" width="16" height="6" rx="1" fill="${v.accent}"/>`;
+    return s + '<rect x="15" y="5" width="4" height="2" fill="#fff59d"/><rect x="21" y="5" width="4" height="2" fill="#fff59d"/></svg>';
+  }
+
+  /* Piéton vu de dessus : épaules, sac à dos, tête ; un pied en avant (il marche vers le haut). */
+  function walkerTop(v, extraClass) {
+    let s = `<svg class="veh-top ${extraClass || ''}" viewBox="0 0 40 90" aria-hidden="true">`;
+    s += '<ellipse cx="14" cy="30" rx="4.5" ry="7" fill="#3d405b"/><ellipse cx="26" cy="58" rx="4.5" ry="7" fill="#3d405b"/>';
+    s += `<rect x="11" y="50" width="18" height="15" rx="5" fill="${v.accent}" stroke="#222" stroke-width="1.5"/>`;
+    s += `<ellipse cx="20" cy="45" rx="16" ry="9" fill="${v.color}" stroke="#222" stroke-width="1.5"/>`;
+    s += '<circle cx="20" cy="42" r="8.5" fill="#f1c27d" stroke="#222" stroke-width="1.5"/><path d="M12 42 a8 8 0 0 1 16 0 q-8 4 -16 0z" fill="#6b4226"/>';
+    return s + '</svg>';
+  }
+  /* Vélo vu de dessus : deux roues fines, guidon, cycliste avec casque. */
+  function bikeTop(v, extraClass) {
+    let s = `<svg class="veh-top ${extraClass || ''}" viewBox="0 0 40 90" aria-hidden="true">`;
+    s += '<rect x="17.5" y="4" width="5" height="24" rx="2.5" fill="#222"/><rect x="17.5" y="62" width="5" height="24" rx="2.5" fill="#222"/>';
+    s += `<rect x="18.5" y="22" width="3" height="44" fill="${v.color}"/><rect x="6" y="24" width="28" height="3.5" rx="1.75" fill="#333"/>`;
+    s += `<ellipse cx="20" cy="46" rx="13" ry="8" fill="${v.accent}" stroke="#222" stroke-width="1.5"/>`;
+    s += `<circle cx="20" cy="40" r="7.5" fill="${v.color}" stroke="#222" stroke-width="1.5"/><path d="M14 40 h12" stroke="#fff" stroke-width="2"/>`;
+    return s + '<rect x="18" y="2" width="4" height="3" rx="1" fill="#fff59d"/></svg>';
+  }
+  /* Véhicule vu de dessus (route, parking, carte). L'avant est en haut. viewBox 40 × 90. */
+  const LONG_KINDS = ['fire', 'tow', 'bus', 'coach', 'tanker', 'truck', 'delivery'];
+  function vehicleTop(v, extraClass) {
+    if (v.kind === 'tractor') return tractorTop(v, extraClass);
+    if (v.kind === 'walker') return walkerTop(v, extraClass);
+    if (v.kind === 'bike') return bikeTop(v, extraClass);
+    const long = LONG_KINDS.includes(v.kind);
+    const y0 = long ? 2 : 12, y1 = long ? 88 : 78, mid = (y0 + y1) / 2;
+    const S1 = 'stroke="#222" stroke-width="1.5"';
+    let s = `<svg class="veh-top ${extraClass || ''}" viewBox="0 0 40 90" aria-hidden="true">`;
+    [y0 + 8, y1 - 16].forEach((y) => {
+      s += `<rect x="1" y="${y}" width="5" height="11" rx="2" fill="#222"/><rect x="34" y="${y}" width="5" height="11" rx="2" fill="#222"/>`;
+    });
+    if (long) s += '<rect x="1" y="50" width="5" height="11" rx="2" fill="#222"/><rect x="34" y="50" width="5" height="11" rx="2" fill="#222"/>';
+    const cab = (c) => `<rect x="4" y="2" width="32" height="20" rx="6" fill="${c}" ${S1}/><rect x="8" y="5" width="24" height="7" rx="2" fill="#9ad1f5"/>`;
+    const lights = '<rect x="7" y="3" width="6" height="3" rx="1" fill="#fff59d"/><rect x="27" y="3" width="6" height="3" rx="1" fill="#fff59d"/>';
+    const front = '<rect x="7" y="3" width="6" height="3" rx="1" fill="#fff59d"/><rect x="27" y="3" width="6" height="3" rx="1" fill="#fff59d"/>';
+    switch (v.kind) {
+      case 'coach': // FlixBus : vert vif, bandes orange
+        s += `<rect x="4" y="2" width="32" height="86" rx="7" fill="${v.color}" ${S1}/><rect x="8" y="5" width="24" height="8" rx="2" fill="#9ad1f5"/>`;
+        for (let y = 18; y < 80; y += 10) s += `<rect x="5" y="${y}" width="3" height="7" fill="#9ad1f5"/><rect x="32" y="${y}" width="3" height="7" fill="#9ad1f5"/>`;
+        s += `<rect x="4" y="15" width="32" height="3" fill="${v.accent}"/><rect x="10" y="58" width="20" height="5" rx="1" fill="${v.accent}"/>`;
+        s += `<rect x="14" y="36" width="12" height="9" rx="1" fill="#ffffff66"/><rect x="4" y="83" width="32" height="3" fill="${v.accent}"/>`;
+        return s + front + '</svg>';
+      case 'delivery':
+        s += cab(v.accent) + lights;
+        s += `<rect x="3" y="24" width="34" height="64" rx="3" fill="${v.color}" ${S1}/><rect x="3" y="50" width="34" height="8" fill="${v.accent}"/>`;
+        return s + '</svg>';
+      case 'ambulance':
+        s += `<rect x="4" y="8" width="32" height="76" rx="6" fill="${v.color}" ${S1}/><rect x="8" y="13" width="24" height="9" rx="2" fill="#9ad1f5"/>`;
+        s += `<rect x="4" y="30" width="3" height="50" fill="${v.accent}"/><rect x="33" y="30" width="3" height="50" fill="${v.accent}"/>`;
+        s += '<rect x="9" y="25" width="10" height="4" rx="1" fill="#3a86ff"/><rect x="21" y="25" width="10" height="4" rx="1" fill="#d0021b"/>';
+        s += '<rect x="16.5" y="40" width="7" height="22" fill="#d0021b"/><rect x="9" y="47.5" width="22" height="7" fill="#d0021b"/>';
+        return s + front + '</svg>';
+      case 'cab': // taxi londonien noir
+        s += `<rect x="5" y="10" width="30" height="70" rx="11" fill="${v.color}" ${S1}/><rect x="9" y="20" width="22" height="10" rx="3" fill="#9ad1f5"/>`;
+        s += '<rect x="10" y="66" width="20" height="7" rx="2" fill="#9ad1f5"/><rect x="13" y="38" width="14" height="6" rx="1" fill="#ffd60a"/>';
+        return s + '<rect x="8" y="11" width="6" height="3" rx="1" fill="#fff59d"/><rect x="26" y="11" width="6" height="3" rx="1" fill="#fff59d"/></svg>';
+      case 'camper': // combi Volkswagen deux tons, toit relevable
+        s += `<rect x="4" y="8" width="32" height="76" rx="9" fill="${v.color}" ${S1}/><rect x="8" y="12" width="24" height="9" rx="3" fill="#9ad1f5"/>`;
+        s += `<rect x="7" y="27" width="26" height="48" rx="5" fill="${v.accent}" stroke="#bbb" stroke-width="1"/>`;
+        for (let y = 33; y < 72; y += 8) s += `<line x1="9" y1="${y}" x2="31" y2="${y}" stroke="#ddd" stroke-width="1.2"/>`;
+        return s + front.replace(/y="3"/g, 'y="9"') + '</svg>';
+      case 'offroad': // Land Rover : carré, galerie de toit, roue de secours
+        s += `<rect x="4" y="10" width="32" height="70" rx="4" fill="${v.color}" ${S1}/><rect x="8" y="16" width="24" height="9" rx="1" fill="#9ad1f5"/>`;
+        for (let y = 32; y < 70; y += 7) s += `<line x1="8" y1="${y}" x2="32" y2="${y}" stroke="#222" stroke-width="1.4"/>`;
+        s += '<rect x="7" y="30" width="26" height="42" fill="none" stroke="#222" stroke-width="1.6"/><circle cx="20" cy="82" r="6" fill="#222"/><circle cx="20" cy="82" r="2.5" fill="#888"/>';
+        return s + front.replace(/y="3"/g, 'y="11"') + '</svg>';
+      case 'plow': // Unimog chasse-neige : lame à l'avant
+        s += '<polygon points="0,1 40,1 37,9 3,9" fill="#adb5bd" stroke="#222" stroke-width="1.5"/>';
+        s += '<line x1="6" y1="3" x2="10" y2="8" stroke="#ff6b00" stroke-width="2"/><line x1="18" y1="3" x2="22" y2="8" stroke="#ff6b00" stroke-width="2"/><line x1="30" y1="3" x2="34" y2="8" stroke="#ff6b00" stroke-width="2"/>';
+        s += `<rect x="5" y="11" width="30" height="22" rx="4" fill="${v.color}" ${S1}/><rect x="9" y="14" width="22" height="7" rx="2" fill="#9ad1f5"/><rect x="15" y="25" width="10" height="4" rx="1" fill="#ffb703"/>`;
+        s += `<rect x="5" y="35" width="30" height="42" rx="2" fill="#495057" ${S1}/>`;
+        for (let y = 40; y < 76; y += 7) s += `<line x1="7" y1="${y}" x2="33" y2="${y}" stroke="#6c757d" stroke-width="1.2"/>`;
+        return s + '</svg>';
+      case 'ev': // Porsche électrique : profil fuselé, toit vitré, éclair
+        s += `<rect x="5" y="8" width="30" height="76" rx="14" fill="${v.color}" ${S1}/><rect x="9" y="24" width="22" height="36" rx="9" fill="#1d3557"/>`;
+        s += '<polygon points="22,11 16,19 20,19 17,24 25,15 21,15" fill="#ffd60a"/><rect x="8" y="9" width="24" height="2" rx="1" fill="#e0fbfc"/><rect x="8" y="80" width="24" height="2" rx="1" fill="#ff006e"/>';
+        return s + '</svg>';
+      case 'truck':
+        s += cab(v.color) + lights;
+        s += `<rect x="3" y="24" width="34" height="64" rx="3" fill="#eef1f4" ${S1}/>`;
+        s += `<rect x="3" y="40" width="34" height="6" fill="${v.color}"/><rect x="3" y="70" width="34" height="6" fill="${v.color}"/>`;
+        return s + '</svg>';
+      case 'tanker':
+        s += cab(v.color) + lights;
+        s += `<rect x="5" y="24" width="30" height="64" rx="14" fill="#cfd8dc" ${S1}/>`;
+        for (let y = 34; y < 84; y += 12) s += `<line x1="6" y1="${y}" x2="34" y2="${y}" stroke="#90a4ae" stroke-width="1.5"/>`;
+        s += '<rect x="17" y="26" width="6" height="60" fill="#eceff1"/>';
+        return s + '</svg>';
+      case 'tow':
+        s += cab(v.color) + lights + '<rect x="12" y="14" width="16" height="4" rx="1" fill="#ffb703"/>';
+        s += `<rect x="4" y="24" width="32" height="64" rx="2" fill="#6c757d" ${S1}/>`;
+        s += '<line x1="20" y1="28" x2="20" y2="84" stroke="#ffb703" stroke-width="4"/><circle cx="20" cy="86" r="3" fill="#222"/>';
+        for (let y = 32; y < 84; y += 8) s += `<line x1="6" y1="${y}" x2="34" y2="${y}" stroke="#868e96" stroke-width="1"/>`;
+        return s + '</svg>';
+      default:
+        break;
+    }
+    s += `<rect x="4" y="${y0}" width="32" height="${y1 - y0}" rx="8" fill="${v.color}" ${S1}/>`;
+    s += `<rect x="8" y="${y0 + 9}" width="24" height="10" rx="3" fill="#9ad1f5"/>`;
+    s += `<rect x="9" y="${y1 - 14}" width="22" height="7" rx="2" fill="#9ad1f5"/>`;
+    switch (v.kind) {
+      case 'race':
+        s += `<rect x="15" y="${y0}" width="3" height="${y1 - y0}" fill="#fff"/><rect x="22" y="${y0}" width="3" height="${y1 - y0}" fill="#fff"/>`;
+        s += `<rect x="2" y="${y1 - 4}" width="36" height="5" rx="1" fill="#222"/>`;
+        break;
+      case 'police':
+        s += `<rect x="4" y="${mid + 6}" width="32" height="5" fill="#1d4ed8"/><rect x="4" y="${mid + 11}" width="32" height="2" fill="#d0021b"/>`;
+        s += `<rect x="10" y="${mid - 4}" width="9" height="5" rx="1" fill="#3a86ff"/><rect x="21" y="${mid - 4}" width="9" height="5" rx="1" fill="#3a86ff"/>`;
+        break;
+      case 'fire':
+        s += '<rect x="10" y="22" width="9" height="4" rx="1" fill="#3a86ff"/><rect x="21" y="22" width="9" height="4" rx="1" fill="#3a86ff"/>';
+        s += '<rect x="13" y="30" width="14" height="52" fill="none" stroke="#ddd" stroke-width="1.5"/>';
+        for (let y = 34; y < 82; y += 6) s += `<line x1="13" y1="${y}" x2="27" y2="${y}" stroke="#ddd" stroke-width="1.2"/>`;
+        break;
+      case 'bus':
+        for (let y = 24; y < 78; y += 10) s += `<rect x="5" y="${y}" width="3" height="7" fill="#9ad1f5"/><rect x="32" y="${y}" width="3" height="7" fill="#9ad1f5"/>`;
+        s += '<rect x="14" y="36" width="12" height="8" rx="1" fill="#ffffff55"/><rect x="14" y="58" width="12" height="8" rx="1" fill="#ffffff55"/>';
+        break;
+      default:
+        break;
+    }
+    s += `<rect x="7" y="${y0 + 1}" width="6" height="3" rx="1" fill="#fff59d"/><rect x="27" y="${y0 + 1}" width="6" height="3" rx="1" fill="#fff59d"/>`;
+    return s + '</svg>';
+  }
+
+  /* Véhicule vu de profil (garage, bandeau). L'avant est à droite. viewBox 120 × 56. */
+  function vehicleSide(v) {
+    const wheels = (xs) => xs.map((x) => `<circle cx="${x}" cy="46" r="8" fill="#222"/><circle cx="${x}" cy="46" r="3.5" fill="#ccc"/>`).join('');
+    const c = v.color;
+    const S1 = 'stroke="#222" stroke-width="1.5"';
+    const cabR = (col) => `<path d="M86 42 V16 Q86 10 92 10 H104 Q110 10 113 20 L116 30 V42 Z" fill="${col}" ${S1}/><path d="M96 14 H105 Q108 14 110 22 H96 Z" fill="#9ad1f5"/>`;
+    let body = '';
+    const a = v.accent;
+    switch (v.kind) {
+      case 'walker': // petit randonneur avec sac à dos, en marche vers la droite
+        body = `<rect x="44" y="14" width="13" height="20" rx="4" fill="${a}" stroke="#222" stroke-width="1.5"/>`;
+        body += `<path d="M56 30 L49 52 M60 30 L70 51" stroke="#3d405b" stroke-width="6" stroke-linecap="round"/>`;
+        body += `<path d="M47 53 h7 M69 52 h7" stroke="#222" stroke-width="4" stroke-linecap="round"/>`;
+        body += `<rect x="52" y="12" width="14" height="22" rx="6" fill="${c}" stroke="#222" stroke-width="1.5"/>`;
+        body += `<path d="M64 17 L73 27" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+        body += '<circle cx="60" cy="7" r="6.5" fill="#f1c27d" stroke="#222" stroke-width="1.5"/><path d="M53.5 6 a6.5 6.5 0 0 1 13 0 z" fill="#6b4226"/>';
+        break;
+      case 'bike': { // vélo et cycliste casqué
+        const wheel = (x) => `<circle cx="${x}" cy="40" r="13" fill="none" stroke="#222" stroke-width="3.5"/><circle cx="${x}" cy="40" r="2" fill="#666"/>`;
+        body = wheel(34) + wheel(86);
+        body += `<path d="M34 40 L52 22 L78 22 L86 40 M52 22 L60 40 L78 22 M60 40 L34 40" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/>`;
+        body += '<path d="M78 22 L76 12 h7" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M48 18 h9" stroke="#333" stroke-width="4" stroke-linecap="round"/>';
+        body += `<path d="M54 17 L60 40" stroke="#3d405b" stroke-width="5" stroke-linecap="round"/><path d="M53 18 L64 2 L78 12" fill="none" stroke="${a}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+        body += `<circle cx="68" cy="-1" r="6" fill="#f1c27d" stroke="#222" stroke-width="1.5"/><path d="M61.5 -1 a6.5 6.5 0 0 1 13 0 z" fill="${c}"/>`;
+        body = `<g transform="translate(0 7)">${body}</g>`;
+        break;
+      }
+      case 'coach': // FlixBus
+        body = `<rect x="4" y="6" width="112" height="38" rx="7" fill="${c}" ${S1}/>`;
+        for (let x = 12; x < 96; x += 16) body += `<rect x="${x}" y="11" width="12" height="13" rx="2" fill="#9ad1f5"/>`;
+        body += `<rect x="102" y="10" width="11" height="22" rx="2" fill="#9ad1f5"/><rect x="4" y="29" width="112" height="4" fill="${a}"/><rect x="4" y="40" width="112" height="4" fill="${a}"/>`;
+        body += '<text x="52" y="39" font-size="7.5" font-family="Arial, sans-serif" font-weight="bold" fill="#fff" text-anchor="middle">FlixBus</text>' + wheels([24, 96]);
+        break;
+      case 'ambulance':
+        body = `<path d="M6 44 V12 Q6 8 10 8 H88 Q94 8 98 14 L112 26 Q116 28 116 34 V44 Z" fill="${c}" ${S1}/><path d="M92 13 H96 L108 26 H92 Z" fill="#9ad1f5"/>`;
+        body += `<rect x="6" y="31" width="110" height="5" fill="${a}"/><rect x="40" y="13" width="6" height="16" fill="#d0021b"/><rect x="35" y="18" width="16" height="6" fill="#d0021b"/>`;
+        body += '<rect x="62" y="4" width="8" height="4" rx="1" fill="#3a86ff"/><rect x="71" y="4" width="8" height="4" rx="1" fill="#d0021b"/>' + wheels([26, 94]);
+        break;
+      case 'cab': // taxi londonien
+        body = `<path d="M8 44 V30 Q8 22 18 22 L32 10 Q35 7 42 7 H78 Q86 7 90 14 L96 22 H104 Q112 22 112 32 V44 Z" fill="${c}" ${S1}/>`;
+        body += '<path d="M36 12 H56 V22 H28 Z" fill="#9ad1f5"/><path d="M60 12 H78 Q83 12 86 22 H60 Z" fill="#9ad1f5"/>';
+        body += '<rect x="50" y="1" width="16" height="6" rx="1" fill="#ffd60a" stroke="#222" stroke-width="1"/><text x="58" y="6" font-size="4.5" font-family="Arial" font-weight="bold" text-anchor="middle">TAXI</text>' + wheels([28, 92]);
+        break;
+      case 'camper': // combi Volkswagen
+        body = `<path d="M6 44 V14 Q6 6 14 6 H102 Q110 6 113 16 L116 30 V44 Z" fill="${a}" ${S1}/><path d="M6 27 H116 V44 H6 Z" fill="${c}"/>`;
+        body += `<path d="M98 27 L108 18 L116 27 Z" fill="${c}"/><rect x="20" y="1" width="60" height="5" rx="2" fill="${a}" ${S1}/>`;
+        for (let x = 14; x < 90; x += 18) body += `<rect x="${x}" y="11" width="14" height="12" rx="2" fill="#9ad1f5"/>`;
+        body += '<rect x="100" y="10" width="11" height="12" rx="2" fill="#9ad1f5"/><circle cx="111" cy="33" r="4" fill="#fff" stroke="#222"/>' + `<path d="M6 44 V27 H116 V44 Z" fill="none" ${S1}/>` + wheels([26, 94]);
+        break;
+      case 'offroad': { // Land Rover Defender
+        const big = (xs) => xs.map((x) => `<circle cx="${x}" cy="44" r="10" fill="#222"/><circle cx="${x}" cy="44" r="4" fill="#aaa"/>`).join('');
+        body = `<rect x="12" y="10" width="96" height="30" rx="3" fill="${c}" ${S1}/><rect x="16" y="6" width="86" height="3" fill="#333"/>`;
+        body += '<rect x="24" y="14" width="22" height="12" rx="1" fill="#9ad1f5"/><rect x="50" y="14" width="22" height="12" rx="1" fill="#9ad1f5"/><path d="M80 14 H96 L102 26 H80 Z" fill="#9ad1f5"/>';
+        body += '<circle cx="8" cy="25" r="9" fill="#222"/><circle cx="8" cy="25" r="4" fill="#666"/>' + big([32, 90]);
+        break;
+      }
+      case 'tractor': // John Deere : grosse roue arrière, petite roue avant
+        body = `<rect x="50" y="24" width="60" height="15" rx="4" fill="${c}" ${S1}/><rect x="84" y="6" width="4" height="18" fill="#333"/>`;
+        body += `<rect x="22" y="3" width="34" height="27" rx="3" fill="${c}" ${S1}/><rect x="26" y="7" width="26" height="17" rx="2" fill="#9ad1f5"/>`;
+        body += `<circle cx="32" cy="38" r="17" fill="#222"/><circle cx="32" cy="38" r="8" fill="${a}"/><circle cx="98" cy="45" r="10" fill="#222"/><circle cx="98" cy="45" r="4.5" fill="${a}"/>`;
+        break;
+      case 'delivery': // camion de livraison MAN
+        body = `<rect x="4" y="4" width="80" height="38" rx="3" fill="${c}" ${S1}/><rect x="4" y="27" width="80" height="7" fill="${a}"/>`;
+        body += `<path d="M12 12 h20 M12 18 h30" stroke="${a}" stroke-width="3" stroke-linecap="round"/>` + cabR(a) + wheels([20, 100]);
+        break;
+      case 'plow': { // Unimog chasse-neige
+        const big = (xs) => xs.map((x) => `<circle cx="${x}" cy="44" r="10" fill="#222"/><circle cx="${x}" cy="44" r="4" fill="#ddd"/>`).join('');
+        body = `<rect x="14" y="26" width="72" height="12" fill="#495057" ${S1}/>` + cabR(c).replace(/M86 42/, 'M84 40');
+        body += '<path d="M112 22 L119 16 L119 47 L110 47 Z" fill="#adb5bd" stroke="#222" stroke-width="1.5"/><path d="M114 24 l4 -3 M114 32 l4 -3 M114 40 l4 -3" stroke="#ff6b00" stroke-width="2"/>';
+        body += '<rect x="95" y="5" width="10" height="5" rx="1" fill="#ffb703"/>' + big([36, 94]);
+        break;
+      }
+      case 'ev': // Porsche électrique
+        body = `<path d="M6 40 V33 Q8 27 22 26 L42 16 Q48 13 58 13 H74 Q84 13 94 20 L112 27 Q117 29 117 36 V40 Z" fill="${c}" ${S1}/>`;
+        body += '<path d="M46 18 Q52 16 58 16 H72 Q80 16 88 23 H40 Z" fill="#1d3557"/><polygon points="62,25 57,32 61,32 58,38 67,29 63,29 66,25" fill="#ffd60a"/>';
+        body += '<rect x="104" y="30" width="12" height="2" rx="1" fill="#e0fbfc"/><rect x="6" y="32" width="6" height="2" rx="1" fill="#ff006e"/>' + wheels([28, 94]);
+        break;
+      case 'bus':
+        body = `<rect x="6" y="8" width="108" height="36" rx="6" fill="${c}" ${S1}/>`;
+        for (let x = 14; x < 100; x += 17) body += `<rect x="${x}" y="14" width="13" height="12" rx="2" fill="#9ad1f5"/>`;
+        body += '<rect x="100" y="14" width="10" height="20" rx="2" fill="#9ad1f5"/><rect x="6" y="31" width="108" height="3" fill="#fff"/>' + wheels([26, 94]);
+        break;
+      case 'truck':
+        body = `<rect x="4" y="4" width="80" height="38" rx="3" fill="#eef1f4" ${S1}/><rect x="4" y="30" width="80" height="5" fill="${c}"/>`;
+        body += cabR(c) + wheels([18, 36, 100]);
+        break;
+      case 'tanker':
+        body = `<rect x="4" y="12" width="80" height="28" rx="14" fill="#cfd8dc" ${S1}/>`;
+        for (let x = 20; x < 80; x += 15) body += `<line x1="${x}" y1="13" x2="${x}" y2="39" stroke="#90a4ae" stroke-width="1.5"/>`;
+        body += '<rect x="8" y="18" width="72" height="3" fill="#eceff1"/><rect x="40" y="8" width="10" height="5" fill="#90a4ae"/>';
+        body += cabR(c) + wheels([20, 40, 100]);
+        break;
+      case 'tow':
+        body = `<rect x="6" y="32" width="78" height="8" fill="#6c757d" ${S1}/>`;
+        body += '<line x1="62" y1="32" x2="22" y2="10" stroke="#ffb703" stroke-width="4" stroke-linecap="round"/>';
+        body += '<line x1="22" y1="10" x2="22" y2="24" stroke="#222" stroke-width="1.5"/><path d="M19 24 q3 5 6 0" fill="none" stroke="#222" stroke-width="2"/>';
+        body += cabR(c) + '<rect x="94" y="6" width="12" height="4" rx="1" fill="#ffb703"/>' + wheels([30, 100]);
+        break;
+      case 'fire':
+        body = `<rect x="6" y="14" width="80" height="30" rx="3" fill="${c}" ${S1}/>`;
+        body += cabR(c) + '<rect x="8" y="8" width="76" height="5" fill="#ccc"/>';
+        for (let x = 12; x < 84; x += 8) body += `<line x1="${x}" y1="8" x2="${x}" y2="13" stroke="#888"/>`;
+        body += '<rect x="8" y="30" width="78" height="3" fill="#ffd60a"/><rect x="96" y="6" width="10" height="4" rx="1" fill="#3a86ff"/>' + wheels([24, 98]);
+        break;
+      case 'race':
+        body = `<path d="M6 42 V34 Q8 28 20 28 L40 22 Q48 18 60 18 H70 Q80 18 90 26 L112 32 Q116 34 116 42 Z" fill="${c}" ${S1}/>`;
+        body += '<path d="M46 24 Q52 21 60 21 H68 Q74 21 80 26 Z" fill="#9ad1f5"/><rect x="4" y="22" width="12" height="4" fill="#222"/>';
+        body += '<rect x="6" y="33" width="110" height="3" fill="#ffd60a"/>' + wheels([28, 96]);
+        break;
+      default: {
+        body = `<path d="M8 44 V30 Q10 24 24 24 L38 13 Q42 10 50 10 H74 Q82 10 88 20 L106 25 Q113 27 113 34 V44 Z" fill="${c}" ${S1}/>`;
+        body += '<path d="M42 15 Q45 13 50 13 H60 V23 H32 Z" fill="#9ad1f5"/><path d="M64 13 H74 Q79 13 83 22 H64 Z" fill="#9ad1f5"/>';
+        if (v.kind === 'police') {
+          body += '<rect x="8" y="30" width="105" height="5" fill="#1d4ed8"/><rect x="8" y="35" width="105" height="2" fill="#d0021b"/><rect x="54" y="5" width="14" height="5" rx="1" fill="#3a86ff"/>';
+          body += '<text x="66" y="29" font-size="5.5" font-family="Arial" font-weight="bold" fill="#1d4ed8" text-anchor="middle">POLICE</text>';
+        }
+        body += wheels([28, 92]);
+      }
+    }
+    return `<svg class="veh-side" viewBox="0 0 120 56" aria-hidden="true">${body}</svg>`;
+  }
+
+  function clockSVG(hh, mm, annotated) {
+    let s = '<svg class="clock" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#1d3557" stroke-width="5"/>';
+    for (let i = 1; i <= 12; i++) {
+      const a = (i * Math.PI) / 6;
+      const x = 60 + 44 * Math.sin(a), y = 60 - 44 * Math.cos(a) + 5;
+      const strong = annotated && (i === 12 || i === 6);
+      s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${strong ? 15 : 13}" text-anchor="middle" font-family="Arial" font-weight="bold" fill="${strong ? '#d0021b' : '#1d3557'}">${i}</text>`;
+    }
+    const hourAngle = (((hh % 12) + mm / 60) * Math.PI) / 6;
+    const minAngle = (mm * Math.PI) / 30;
+    const hx = 60 + 26 * Math.sin(hourAngle), hy = 60 - 26 * Math.cos(hourAngle);
+    const mx = 60 + 40 * Math.sin(minAngle), my = 60 - 40 * Math.cos(minAngle);
+    s += `<line x1="60" y1="60" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#1d3557" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<line x1="60" y1="60" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="${annotated ? '#2a9d8f' : '#1d3557'}" stroke-width="4" stroke-linecap="round"/>`;
+    return s + '<circle cx="60" cy="60" r="4" fill="#d0021b"/></svg>';
+  }
+
+  /* Billet stylisé (pas une reproduction) : 5 € gris-vert/bleu pâle avec pont, 10 € rouge-corail avec arche.
+   * Formats réels proportionnels : 120 × 62 mm et 127 × 67 mm. Aucune id SVG (pas de conflit entre copies). */
+  function billSVG(value) {
+    const five = value === 5;
+    const W = five ? 120 : 127, H = five ? 62 : 67;
+    const bg = five ? '#c4d3cf' : '#f0a090', light = five ? '#dbe6e9' : '#f8c3b6', deep = five ? '#7f9fae' : '#c8553f', ink = five ? '#24465a' : '#7a1f14';
+    let s = `<svg class="bill-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+    s += `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="4" fill="${bg}" stroke="${deep}"/>`;
+    s += `<rect x="0.5" y="${H * 0.55}" width="${W - 1}" height="${H * 0.45 - 1}" rx="4" fill="${light}" opacity=".6"/>`;
+    s += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="2" fill="none" stroke="${deep}" stroke-width=".6" opacity=".6"/>`;
+    // Motif : pont à arches (5 €) ou grande arche romane (10 €).
+    if (five) {
+      s += `<rect x="12" y="30" width="54" height="5" fill="${deep}"/>`;
+      for (let i = 0; i < 3; i++) {
+        const x = 14 + i * 17;
+        s += `<path d="M${x} 50 V38 Q${x + 7.5} 31 ${x + 15} 38 V50 Z" fill="${deep}" opacity=".75"/>`;
+        s += `<path d="M${x + 3} 50 V40 Q${x + 7.5} 35 ${x + 12} 40 V50 Z" fill="${light}"/>`;
+      }
+      s += `<line x1="10" y1="51" x2="68" y2="51" stroke="${deep}" stroke-width="1.5"/>`;
+    } else {
+      s += `<path d="M18 56 V30 Q36 10 54 30 V56 Z" fill="${deep}" opacity=".8"/>`;
+      s += `<path d="M24 56 V32 Q36 18 48 32 V56 Z" fill="${light}"/>`;
+      s += `<rect x="15" y="54" width="42" height="4" fill="${deep}"/><rect x="16" y="28" width="4" height="27" fill="${deep}"/><rect x="52" y="28" width="4" height="27" fill="${deep}"/>`;
+    }
+    // Bande argentée (hologramme) avec reflets.
+    const sx = W * 0.62;
+    s += `<rect x="${sx}" y="0.5" width="9" height="${H - 1}" fill="#c9ced4"/>`;
+    s += `<rect x="${sx + 1.5}" y="0.5" width="2" height="${H - 1}" fill="#f4f6f8"/><rect x="${sx + 6}" y="0.5" width="1.5" height="${H - 1}" fill="#9aa1a9"/>`;
+    for (let y = 10; y < H - 6; y += 14) s += `<ellipse cx="${sx + 4.5}" cy="${y}" rx="3" ry="4" fill="#e8f0ff" opacity=".8"/>`;
+    // Cercle de 12 étoiles.
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      s += `<circle cx="${(W * 0.84 + 7 * Math.cos(a)).toFixed(1)}" cy="${(14 + 7 * Math.sin(a)).toFixed(1)}" r="1.1" fill="#ffcc00"/>`;
+    }
+    // Chiffres bien lisibles dans les coins + grand chiffre.
+    s += `<text x="7" y="17" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="${ink}">${value} €</text>`;
+    s += `<text x="${W - 6}" y="${H - 6}" text-anchor="end" font-family="Arial, sans-serif" font-weight="bold" font-size="13" fill="${ink}">${value} €</text>`;
+    s += `<text x="${W * 0.84}" y="${H * 0.68}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="${five ? 26 : 22}" fill="${ink}">${value}</text>`;
+    s += `<text x="${W * 0.4}" y="${H - 5}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="5" letter-spacing="1" fill="${ink}" opacity=".8">EURO</text>`;
+    return s + '</svg>';
+  }
+
+  /* Pièces 1 € / 2 € rondes et métalliques ; billets 5 € / 10 € rectangulaires. */
+  function moneyEl(value, props) {
+    if (value >= 5) {
+      return h('span', Object.assign({ class: `money bill m${value}`, role: 'img', 'aria-label': `Billet de ${value} euros`, html: billSVG(value) }, props || {}));
+    }
+    return h('span', Object.assign({ class: `money coin m${value}`, role: 'img', 'aria-label': `Pièce de ${value} euro${value > 1 ? 's' : ''}` }, props || {}),
+      h('span', { class: 'money-val', text: value + ' €' }));
+  }
+
+  /* Signalétique européenne (skill game-feel-vehicules §1). */
+  function highwaySign(route, dest) {
+    return h('div', { class: 'sign-highway' },
+      h('div', { class: 'shields' },
+        route.roads.map((r) => h('span', { class: 'shield-a', text: r })),
+        route.euro.map((e) => h('span', { class: 'shield-e', text: e }))),
+      h('div', { class: 'sign-dest', text: dest }),
+      route.tunnel ? h('div', { class: 'sign-tunnel', text: '🚆 ' + route.tunnel + ' (tunnel sous la Manche)' }) : null,
+      route.ferry ? h('div', { class: 'sign-tunnel', text: '⛴️ ' + route.ferry }) : null,
+      route.bridge ? h('div', { class: 'sign-tunnel', text: '🌉 ' + route.bridge }) : null,
+      h('div', { class: 'sign-km', text: route.km + ' km' }));
+  }
+  /* Panneau de frontière : bleu, cercle de 12 étoiles de l'Union européenne (pays membres)
+   * ou drapeau du pays (Suisse, Royaume-Uni), nom officiel dans la langue du pays, puis nom en français. */
+  function euStars(size) {
+    let s = `<svg class="eu-stars" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">`;
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6, x = 50 + 38 * Math.sin(a), y = 50 - 38 * Math.cos(a);
+      let d = '';
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 ? 3.4 : 8.5, b = (k * Math.PI) / 5;
+        d += (k ? 'L' : 'M') + (x + r * Math.sin(b)).toFixed(1) + ' ' + (y - r * Math.cos(b)).toFixed(1);
+      }
+      s += `<path d="${d}Z" fill="#ffcc00"/>`;
+    }
+    return s + '</svg>';
+  }
+  function borderSign(city) {
+    const eu = EU.includes(city.code);
+    return h('div', { class: 'sign-border', role: 'img', 'aria-label': `Frontière : bienvenue en ${city.country}` },
+      h('div', { class: 'sign-border-emblem', html: eu ? euStars(64) : flagSVG(city.code) }),
+      h('div', { class: 'sign-border-text' },
+        h('span', { class: 'sign-border-local', text: BORDER_NAMES[city.code] || city.country.toUpperCase() }),
+        h('b', { text: city.country })));
+  }
+  function speedSign(code) {
+    const sp = SPEED[code];
+    return sp.advisory
+      ? h('div', { class: 'sign-advisory', title: 'Vitesse conseillée', text: sp.speed })
+      : sp.unit
+        ? h('div', { class: 'sign-speed mph', title: 'Vitesse maximale (en miles par heure)' }, h('span', { text: sp.speed }), h('small', { text: sp.unit }))
+        : h('div', { class: 'sign-speed', title: 'Vitesse maximale', text: sp.speed });
+  }
+  function kmMarker(km, state, unit) {
+    return h('div', { class: 'km-marker ' + (state || '') }, h('span', { class: 'km-top' }), h('b', { text: km }), h('small', { text: unit || 'km' }));
+  }
+  /* Pictogrammes blancs des panneaux ronds bleus français (chemin piéton, piste cyclable). */
+  const PICTO = {
+    walk: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="21" cy="7" r="3.6" fill="#fff"/><path d="M20 12 L17 23 L22 28 L21 36 M17 23 L13 35 M19 14 L26 20 M19 14 L13 20" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    bike: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="10" cy="26" r="7" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="30" cy="26" r="7" fill="none" stroke="#fff" stroke-width="2.8"/><path d="M10 26 L16 15 H27 L30 26 M16 15 L20 26 L27 15 M14 11 h5 M27 15 L25 9 h4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  /* Panneau rond bleu à la place de la limitation de vitesse quand on marche ou pédale. */
+  function mountSign(code) {
+    const k = mountKind();
+    if (k === 'car') return speedSign(code);
+    return h('div', { class: 'sign-round-blue', role: 'img', title: k === 'walk' ? 'Chemin pour piétons' : 'Piste cyclable', 'aria-label': k === 'walk' ? 'Chemin pour piétons' : 'Piste cyclable', html: PICTO[k] });
+  }
+  /* Jalonnement local (piétons, vélos) : panneau blanc à texte vert, comme les véloroutes françaises. */
+  function localSign(route, dest) {
+    const k = mountKind() === 'walk' ? 'walk' : 'bike';
+    return h('div', { class: 'sign-local' },
+      h('div', { class: 'sign-local-top' }, h('span', { class: 'sign-local-pic', html: PICTO[k] }), h('span', { class: 'sign-path', text: route.path })),
+      h('div', { class: 'sign-dest', text: dest }),
+      h('div', { class: 'sign-km', text: distText(route.km) }));
+  }
+  const destSign = (route, dest) => (MAP.travel === 'local' ? localSign(route, dest) : highwaySign(route, dest));
+  const routeName = (route) => (route.path || route.roads.concat(route.euro).join(' '));
+
+  const garageVehicle = () => VEHICLES.find((v) => v.id === S.vehicle) || VEHICLES[0];
+  const currentVehicle = () => (mountKind() === 'car' ? garageVehicle() : MOUNTS[mountKind()]);
+
+  /* ================= Carte interactive de l'Europe ================= */
+  /* Repère SVG : les % des données sont convertis en unités (largeur = MAP_RATIO × hauteur). */
+  const pt = (c) => ({ x: (c.x * VB_W) / 100, y: (c.y * VB_H) / 100 });
+  const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const f1 = (n) => n.toFixed(1);
+
+  /* Tracé d'une autoroute : courbe quadratique, orientée de la ville `fromId` vers l'autre. */
+  function routeGeom(route, fromId) {
+    const A = pt(cityById(route.a)), B = pt(cityById(route.b));
+    const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy);
+    const c = { x: (A.x + B.x) / 2 - (dy / len) * route.bend * len, y: (A.y + B.y) / 2 + (dx / len) * route.bend * len };
+    return fromId === route.b ? { p0: B, c, p1: A } : { p0: A, c, p1: B };
+  }
+  const qAt = (g, t) => lerp(lerp(g.p0, g.c, t), lerp(g.c, g.p1, t), t);
+  function qAngle(g, t) {
+    const d = { x: 2 * (1 - t) * (g.c.x - g.p0.x) + 2 * t * (g.p1.x - g.c.x), y: 2 * (1 - t) * (g.c.y - g.p0.y) + 2 * t * (g.p1.y - g.c.y) };
+    return (Math.atan2(d.y, d.x) * 180) / Math.PI + 90; // la voiture dessinée regarde vers le haut
+  }
+  const qPath = (g) => `M${f1(g.p0.x)} ${f1(g.p0.y)} Q${f1(g.c.x)} ${f1(g.c.y)} ${f1(g.p1.x)} ${f1(g.p1.y)}`;
+  /* Portion déjà parcourue [0, t] (algorithme de De Casteljau). */
+  function qPart(g, t) {
+    const q0 = lerp(g.p0, g.c, t), r = qAt(g, t);
+    return `M${f1(g.p0.x)} ${f1(g.p0.y)} Q${f1(q0.x)} ${f1(q0.y)} ${f1(r.x)} ${f1(r.y)}`;
+  }
+  function carMarkup(p, angle, w) {
+    const hgt = w * 2.25;
+    const inner = vehicleTop(currentVehicle()).replace('<svg ', `<svg x="${f1(-w / 2)}" y="${f1(-hgt / 2)}" width="${w}" height="${f1(hgt)}" `);
+    return `<g class="map-car" transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(angle)})">${inner}</g>`;
+  }
+
+  /* Zone cliquable d'une ville : la plus grande possible sans empiéter sur la voisine la plus proche. */
+  function hitRadius(c) {
+    const p = pt(c);
+    let d = Infinity;
+    CITIES.forEach((o) => { if (o !== c) { const q = pt(o); d = Math.min(d, Math.hypot(p.x - q.x, p.y - q.y)); } });
+    return Math.max(20, Math.min(46, d / 2));
+  }
+  /* Boîtes [x, y, w, h] approximatives pour éviter les chevauchements sur la carte. */
+  const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  function labelBox(c, side, font, extra) {
+    const p = pt(c);
+    const w = c.name.length * font * 0.6, off = font * 0.8 + extra;
+    // Côtés : left, right, above, below, et en diagonale nw, ne, sw, se (zones denses).
+    const up = side === 'above' || side === 'nw' || side === 'ne', down = side === 'below' || side === 'sw' || side === 'se';
+    const toLeft = side === 'left' || side === 'nw' || side === 'sw', toRight = side === 'right' || side === 'ne' || side === 'se';
+    const diag = (up || down) && (toLeft || toRight);
+    const x = diag ? p.x + (toLeft ? 1 : -1) * font * 0.25 : toLeft ? p.x - off : toRight ? p.x + off : p.x;
+    const y = up ? p.y - off - font * 0.2 : down ? p.y + off + font * 0.75 : p.y + font * 0.33;
+    const anchor = toLeft ? 'end' : toRight ? 'start' : 'middle';
+    const bx = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2;
+    return { x, y, anchor, font, box: [bx - 4, y - font * 0.82, w + 8, font * 1.05] };
+  }
+  function layoutMap(mode, here, near, font, legGeom, t, frame) {
+    const M = 5; // marge intérieure : le rendu du texte déborde un peu de la boîte estimée
+    const outside = (b) => b[0] < frame[0] + M || b[1] < frame[1] + M || b[0] + b[2] > frame[0] + frame[2] - M || b[1] + b[3] > frame[1] + frame[3] - M;
+    const startId = mode !== 'start' ? (S.leg ? S.leg.from : here) : null; // ville entourée de l'anneau bleu
+    const obstacles = CITIES.map((c) => { const p = pt(c), r = c.id === startId ? 28 : 16; return { id: c.id, box: [p.x - r, p.y - r, 2 * r, 2 * r] }; });
+    const carAt = (legGeom && (mode === 'travel' || mode === 'mini')) ? qAt(legGeom, t) : (here && mode !== 'start' ? pt(cityById(here)) : null);
+    const carW = mode === 'mini' ? font * 1.2 : 30;
+    // Sur la route, la voiture est tournée dans le sens du trajet : on réserve un carré autour d'elle.
+    const moving = legGeom && (mode === 'travel' || mode === 'mini');
+    if (carAt) obstacles.push({ id: 'car', box: moving ? [carAt.x - carW * 1.12, carAt.y - carW * 1.12, carW * 2.25, carW * 2.25] : [carAt.x - carW / 2, carAt.y - carW * 1.12, carW, carW * 2.25] });
+    const shown = CITIES.filter((c) => mode !== 'mini' || (S.leg && (c.id === S.leg.from || c.id === S.leg.to)));
+    // Ville actuelle et voisines d'abord : ce sont elles qu'il faut lire en priorité.
+    const prio = (c) => (c.id === here ? 0 : near.some((n) => n.city.id === c.id) ? 1 : 2);
+    shown.sort((a, b) => prio(a) - prio(b));
+    const placed = [], labels = {}, owner = [];
+    // Anti-distraction : en choix de destination ou en trajet, les villes hors jeu ont un nom plus petit,
+    // et il disparaît plutôt que de chevaucher quoi que ce soit.
+    const secondary = (c) => (mode === 'choose' || mode === 'travel') && prio(c) === 2 && !(S.leg && c.id === S.leg.to);
+    shown.forEach((c) => {
+      // Pousser l'étiquette hors de la voiture garée, ou hors du halo jaune d'une destination possible.
+      const extra = c.id === here && mode !== 'start' ? 18 : prio(c) === 1 ? 12 : 0;
+      const cf = secondary(c) ? Math.round(font * 0.78) : font;
+      const sides = [c.label, 'right', 'left', 'above', 'below', 'nw', 'ne', 'sw', 'se'].filter((v, i, a) => a.indexOf(v) === i);
+      // Côtés préférés, puis les mêmes un peu plus éloignés ; sinon le moins encombré.
+      const tries = sides.map((sd) => [sd, extra]).concat(sides.map((sd) => [sd, extra + 16]));
+      let best = null, bestScore = Infinity;
+      for (const [side, ex] of tries) {
+        const L = labelBox(c, side, cf, ex);
+        const score = (outside(L.box) ? 5 : 0) + placed.filter((b) => hit(b, L.box)).length * 3 +
+          obstacles.filter((o) => o.id !== c.id && hit(o.box, L.box)).length;
+        if (score < bestScore) { best = L; bestScore = score; }
+        if (!score) break;
+      }
+      if (bestScore > 0 && secondary(c)) return;
+      labels[c.id] = best;
+      placed.push(best.box);
+      owner.push(c);
+    });
+    // Coches vertes des villes visitées : dans le coin libre le plus proche (en haut à droite si possible).
+    const checks = {};
+    CITIES.forEach((c) => {
+      if (!S.visited.includes(c.id)) return;
+      const p = pt(c), co = c.id === here && mode !== 'start' ? 24 : 13;
+      let best = null, bestScore = Infinity;
+      const spots = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1.35, 0], [-1.35, 0], [0, -1.35], [0, 1.35]];
+      for (const [sx, sy] of spots.concat(spots.map(([x, y]) => [x * 1.6, y * 1.6]))) {
+        const box = [p.x + sx * co - 11, p.y + sy * co - 11, 22, 22];
+        const score = placed.filter((b) => hit(b, box)).length * 3 + obstacles.filter((o) => o.id !== c.id && hit(o.box, box)).length;
+        if (score < bestScore) { best = { x: p.x + sx * co, y: p.y + sy * co, box }; bestScore = score; }
+        if (!score) break;
+      }
+      // Pas de coin libre : on retire plutôt le nom d'une ville hors jeu qui la gêne.
+      if (bestScore > 0) {
+        for (let i = placed.length - 1; i >= 0; i--) {
+          if (hit(placed[i], best.box) && secondary(owner[i])) { delete labels[owner[i].id]; placed.splice(i, 1); owner.splice(i, 1); }
+        }
+      }
+      checks[c.id] = best;
+      obstacles.push({ id: 'check:' + c.id, box: best.box });
+    });
+    return { labels, checks };
+  }
+
+  /* opts.mode : 'start' (choisir le départ), 'choose' (choisir la destination),
+   * 'travel' (trajet en cours), 'mini' (petite carte du trajet pendant les questions). */
+  function mapSVG(opts) {
+    const { mode } = opts;
+    const here = S.current;
+    const near = mode === 'choose' ? neighbors(here) : [];
+    const nearIds = new Set(near.map((n) => n.city.id));
+    const legRoute = S.leg ? routeBetween(S.leg.from, S.leg.to) : null;
+    const legGeom = legRoute ? routeGeom(legRoute, S.leg.from) : null;
+    let vb = `0 0 ${VB_W} ${VB_H}`;
+    let miniFont = 38, miniCar = 46; // tailles adaptées à la zone affichée sur la petite carte
+    let frame = [0, 0, VB_W, VB_H];
+    if (mode === 'mini' && legGeom) {
+      const xs = [legGeom.p0.x, legGeom.p1.x, legGeom.c.x], ys = [legGeom.p0.y, legGeom.p1.y, legGeom.c.y];
+      // Bandeau très large et bas : la petite carte ne doit pas voler la place de la question.
+      const padX = 210, padY = 80, ratio = 3.2;
+      const bw = Math.max(...xs) - Math.min(...xs) + padX * 2, bh = Math.max(...ys) - Math.min(...ys) + padY * 2;
+      const w = Math.max(bw, bh * ratio, 760), hh = w / ratio; // un minimum de largeur : les noms ne recouvrent pas le marcheur
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      vb = `${f1(cx - w / 2)} ${f1(cy - hh / 2)} ${f1(w)} ${f1(hh)}`;
+      frame = [cx - w / 2, cy - hh / 2, w, hh];
+      miniFont = Math.round(Math.max(38, w / 20));
+      miniCar = Math.round(Math.max(46, w / 16));
+    }
+    // Petit écran : la carte de choix se cadre sur la ville actuelle et ses voisines (tout reste lisible).
+    if (mode === 'choose' && near.length && window.matchMedia && window.matchMedia('(max-width: 700px)').matches) {
+      const ps = [pt(cityById(here))].concat(near.map((n) => pt(n.city)));
+      const xs = ps.map((q) => q.x), ys = ps.map((q) => q.y);
+      const padX = 190, padY = 80;
+      let w = Math.max(...xs) - Math.min(...xs) + padX * 2, hh = Math.max(...ys) - Math.min(...ys) + padY * 2;
+      w = Math.min(VB_W, Math.max(w, hh * MAP_RATIO, 560)); hh = w / MAP_RATIO;
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      const x0 = Math.max(0, Math.min(VB_W - w, cx - w / 2)), y0 = Math.max(0, Math.min(VB_H - hh, cy - hh / 2));
+      vb = `${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(hh)}`;
+      frame = [x0, y0, w, hh];
+    }
+    let m = `<svg class="map map-${mode} map-of-${MAP.id}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><title>Carte : ${MAP.name}</title>`;
+    m += `<rect x="-2000" y="-2000" width="${VB_W + 4000}" height="${VB_H + 4000}" fill="#d6ebf7"/>`;
+    // Pays : teintes douces et frontières fines, découpés par le contour des terres ; puis le trait de côte.
+    const pts = (poly) => poly.map((c) => { const q = pt(c); return f1(q.x) + ',' + f1(q.y); }).join(' ');
+    const clipId = 'land-clip-' + mode + '-' + MAP.id;
+    if (MAP.clip) m += `<defs><clipPath id="${clipId}">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</clipPath></defs>`;
+    if (MAP.landFill) m += `<g class="land">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
+    m += `<g class="countries"${MAP.clip ? ` clip-path="url(#${clipId})"` : ''}>`;
+    COUNTRIES.forEach((c) => { m += `<polygon class="country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
+    m += '</g>';
+    // Carte de France : la France, aux côtes détaillées, par-dessus ses voisins grisés.
+    (MAP.overlay || []).forEach((c) => { m += `<polygon class="country main-country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
+    if (MAP.coast) m += `<g class="coast">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
+    // Décor calme (Alsace) : massif des Vosges, Rhin et Ill ; puis les noms des mers, pays et reliefs.
+    const D = MAP.decor || {};
+    (D.hills || []).forEach((hl) => { m += `<polygon class="hills" points="${pts(hl.points)}" fill="${hl.fill}"/>`; });
+    (D.peaks || []).forEach((pk) => { const q = pt(pk); m += `<path class="peak" d="M${f1(q.x - 22)} ${f1(q.y + 14)} L${f1(q.x)} ${f1(q.y - 16)} L${f1(q.x + 22)} ${f1(q.y + 14)} Z"/>`; });
+    (D.rivers || []).forEach((rv) => { m += `<polyline class="river" points="${pts(rv.points)}" fill="none" stroke="#9fcbe8" stroke-width="${rv.width}" stroke-linecap="round" stroke-linejoin="round"/>`; });
+    (D.labels || []).forEach((lb) => { const q = pt(lb); m += `<text class="decor-label" x="${f1(q.x)}" y="${f1(q.y)}" text-anchor="middle">${lb.text}</text>`; });
+    // Les traversées en ferry sont en pointillés (la voiture monte sur un bateau).
+    const dash = (r, w) => (r.ferry ? ` stroke-dasharray="${w * 1.6} ${w * 1.4}"` : '');
+    // Toutes les autoroutes, discrètes.
+    ROUTES.forEach((r) => {
+      if (r === legRoute && (mode === 'travel' || mode === 'mini')) return;
+      if (mode === 'choose' && near.some((n) => n.route === r)) return;
+      // Chemins pas encore accessibles (chapitre 1) : très estompés.
+      const open = allowed(r.a) && allowed(r.b);
+      m += `<path d="${qPath(routeGeom(r, r.a))}" fill="none" stroke="#a7afb8" stroke-width="7" stroke-linecap="round"${dash(r, 7)} opacity="${!open ? 0.22 : mode === 'choose' ? 0.45 : 0.7}"/>`;
+    });
+    // Autoroutes qui partent de la ville actuelle : elles s'illuminent.
+    near.forEach(({ route }) => {
+      const g = routeGeom(route, here);
+      m += `<path d="${qPath(g)}" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>`;
+      m += `<path class="route-lit" d="${qPath(g)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"${dash(route, 14)}/>`;
+    });
+    // Placement sans chevauchement des noms de villes et des coches. Pas de cartouches sur la carte :
+    // les numéros d'autoroute sont sur les grands panneaux bleus sous la carte (anti-distraction).
+    const layout = layoutMap(mode, here, near, mode === 'mini' ? miniFont : 27, legGeom, opts.t || 0, frame);
+    // Trajet en cours : partie parcourue en bleu.
+    if (legGeom && (mode === 'travel' || mode === 'mini')) {
+      m += `<path d="${qPath(legGeom)}" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>`;
+      m += `<path d="${qPath(legGeom)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"${dash(legRoute, 14)}/>`;
+      m += `<path class="route-done" d="${qPart(legGeom, opts.t || 0)}" fill="none" stroke="#0055a4" stroke-width="14" stroke-linecap="round"/>`;
+    }
+    // Villes.
+    CITIES.forEach((c) => {
+      const p = pt(c);
+      const visited = S.visited.includes(c.id);
+      const isHere = c.id === here && mode !== 'start';
+      const onLeg = S.leg && (c.id === S.leg.from || c.id === S.leg.to);
+      const locked = !allowed(c.id);
+      const dim = locked || (mode === 'choose' && !nearIds.has(c.id) && !isHere) || (mode === 'mini' && !onLeg);
+      const selectable = (mode === 'start' && !locked) || (mode === 'choose' && nearIds.has(c.id)) || (mode === 'travel' && S.leg && c.id === S.leg.to);
+      let g = `<g opacity="${locked ? 0.35 : dim ? 0.45 : 1}">`;
+      // Ville de départ : anneau bleu fixe (le halo jaune pulsant est réservé aux voisines accessibles).
+      const isStart = mode !== 'start' && c.id === (S.leg ? S.leg.from : here);
+      if (isStart) g += `<circle class="start-ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="25" fill="none" stroke="#0055a4" stroke-width="6"/>`;
+      g += `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${isHere ? 16 : 11}" fill="${visited ? '#0055a4' : '#fff'}" stroke="#1d3557" stroke-width="4"/>`;
+      if (visited) {
+        const ck = layout.checks[c.id]; // la coche reste visible à côté de la voiture garée
+        g += `<g transform="translate(${f1(ck.x)} ${f1(ck.y)}) scale(.82)"><circle r="13" fill="#2a9d8f" stroke="#fff" stroke-width="3"/><path d="M-6 0 l4 5 l8 -10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }
+      const lab = layout.labels[c.id];
+      if (lab) {
+        g += `<text class="city-label" data-city="${c.id}" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${lab.font}" font-weight="bold" text-anchor="${lab.anchor}" font-family="Trebuchet MS, Arial, sans-serif" fill="#1d3557" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round">${c.name}</text>`;
+      }
+      g += '</g>';
+      if (selectable) {
+        const near1 = near.find((n) => n.city.id === c.id);
+        const aria = mode === 'start' ? `Partir de ${c.name}`
+          : near1 ? `Aller à ${c.name} par ${routeName(near1.route)}, ${distText(near1.route.km)}`
+            : `Continuer vers ${c.name}`;
+        // Pulsation lumineuse sur les destinations possibles (pas sur les 12 villes du choix de départ).
+        const pulse = mode !== 'start';
+        g += `<g class="city-btn${pulse ? ' pulse-city' : ''}" data-city="${c.id}" tabindex="0" role="button" aria-label="${aria}">` +
+          (pulse ? `<circle class="halo" cx="${f1(p.x)}" cy="${f1(p.y)}" r="22" fill="#ffd60a"/>` : '') +
+          `<circle class="ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${pulse ? 23 : 19}" fill="none" stroke="#ffb703" stroke-width="${pulse ? 7 : 5}"/>` +
+          `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(hitRadius(c))}" fill="transparent"/></g>`;
+      }
+      // Ville déjà explorée (hors destinations) : un clic rouvre sa carte postale.
+      else if (mode === 'choose' && visited) {
+        g += `<g class="pc-btn" data-city="${c.id}" tabindex="0" role="button" aria-label="Revoir la carte postale de ${c.name}">` +
+          `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(hitRadius(c))}" fill="transparent"/></g>`;
+      }
+      m += g;
+    });
+    // La voiture : garée en ville, ou sur l'autoroute pendant un trajet.
+    if (legGeom && (mode === 'travel' || mode === 'mini')) {
+      const t = opts.t || 0;
+      m += carMarkup(qAt(legGeom, t), qAngle(legGeom, t), mode === 'mini' ? miniCar : 38);
+    } else if (here && mode !== 'start') {
+      m += carMarkup(pt(cityById(here)), 0, 30);
+    }
+    return m + '</svg>';
+  }
+
+  function bindCityButtons(root, onPick) {
+    root.querySelectorAll('.city-btn').forEach((el) => {
+      el.addEventListener('click', () => onPick(el.dataset.city));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(el.dataset.city); }
+      });
+    });
+  }
+
+  /* Compteur d'exploration de la carte active (au chapitre 1 : les 4 lieux de Strasbourg). */
+  function exploredText() {
+    const pool = CITIES.filter((c) => allowed(c.id));
+    const n = S.visited.filter((id) => pool.some((c) => c.id === id)).length;
+    return MAP.travel === 'local' ? `Lieux explorés : ${n} / ${pool.length}` : `Villes explorées : ${n} / ${pool.length}`;
+  }
+  /* Mode Histoire : la position doit être sur la carte du chapitre, et accessible (chapitre 1 = Strasbourg). */
+  function ensureStoryPosition() {
+    if (S.mode !== 'story') return;
+    if (!S.current || !allowed(S.current)) {
+      S.current = CHAPTERS[S.storyCh].start;
+      S.leg = null;
+    }
+    if (S.leg && (!allowed(S.leg.to) || S.leg.from !== S.current)) S.leg = null;
+    if (!S.visited.includes(S.current)) S.visited.push(S.current);
+    if (!S.badges.includes(S.current)) S.badges.push(S.current);
+  }
+
+  /* Barre d'objectif du Mode Histoire (en haut de l'écran, sur la carte comme pendant les trajets). */
+  function renderGoal() {
+    const bar = $('story-goal');
+    if (S.mode !== 'story' || currentScreen === 'welcome') { bar.hidden = true; return; }
+    bar.hidden = false;
+    bar.innerHTML = '';
+    const ch = CHAPTERS[S.storyCh], next = CHAPTERS[S.storyCh + 1];
+    const chip = h('span', { class: 'goal-chapter', text: `${ch.icon} Chapitre ${ch.n}` });
+    if (next && S.stars < next.unlock) {
+      const pct = Math.round(((S.stars - ch.unlock) / (next.unlock - ch.unlock)) * 100);
+      const label = `Prochain objectif : débloquer ${next.reward} (${S.stars} / ${next.unlock} ⭐)`;
+      bar.append(chip, h('span', { class: 'goal-text', text: label }),
+        h('span', { class: 'goal-track', role: 'progressbar', 'aria-label': label, 'aria-valuemin': ch.unlock, 'aria-valuemax': next.unlock, 'aria-valuenow': S.stars },
+          h('span', { class: 'goal-fill', style: `width:${Math.max(0, Math.min(100, pct))}%` })));
+    } else if (next) {
+      bar.append(chip, h('span', { class: 'goal-text', text: `${next.icon} ${next.reward[0].toUpperCase() + next.reward.slice(1)} : débloqué !` }),
+        h('button', { type: 'button', class: 'goal-next', text: `Chapitre ${next.n} ▶`, onclick: () => { Sound.click(); goToChapter(next.n); } }));
+    } else {
+      bar.append(chip, h('span', { class: 'goal-text', text: `Objectif : explorer l’Europe. ${exploredText()}` }));
+    }
+  }
+
+  function renderMap() {
+    if (S.mode === 'story') ensureStoryPosition();
+    const map = $('map'), panel = $('map-panel'), consigne = $('map-consigne');
+    panel.innerHTML = '';
+    const counter = $('explored');
+    counter.textContent = (MAP.travel === 'local' ? '📍 ' : '🗺️ ') + exploredText();
+    counter.setAttribute('aria-label', exploredText());
+    $('map-title').textContent = S.mode === 'story'
+      ? `${CHAPTERS[S.storyCh].icon} Chapitre ${S.storyCh} : ${CHAPTERS[S.storyCh].title}`
+      : `🗺️ Mode Libre : ${MAP.name}`;
+    const T = MOUNT_TXT[mountKind()];
+    if (!S.current) {
+      consigne.textContent = MAP.travel === 'local' ? 'Choisis ton point de départ !' : 'Choisis ta ville de départ !';
+      map.innerHTML = mapSVG({ mode: 'start' });
+      bindCityButtons(map, pickStart);
+      panel.append(h('p', { class: 'map-tip', text: mountKind() === 'car' ? 'Clique sur une ville pour garer ta voiture.' : 'Clique sur un lieu pour commencer.' }));
+    } else if (S.leg) {
+      const route = routeBetween(S.leg.from, S.leg.to);
+      const dest = cityById(S.leg.to);
+      consigne.textContent = 'Continue ta route vers ' + dest.name + ' !';
+      map.innerHTML = mapSVG({ mode: 'travel', t: S.leg.q / QUESTIONS_PER_LEG });
+      bindCityButtons(map, () => startLeg());
+      panel.append(h('div', { class: 'next-leg' }, destSign(route, dest.name), mountSign(cityById(S.leg.from).code)),
+        h('button', { type: 'button', class: 'big-btn', id: 'btn-continue', text: T.go, onclick: () => startLeg() }));
+    } else {
+      const here = cityById(S.current);
+      consigne.textContent = MAP.travel === 'local' ? 'Choisis ta prochaine étape !' : 'Choisis ta prochaine ville !';
+      map.innerHTML = mapSVG({ mode: 'choose' });
+      bindCityButtons(map, chooseDestination);
+      map.querySelectorAll('.pc-btn').forEach((el) => {
+        el.addEventListener('click', () => openAlbum(el.dataset.city));
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlbum(el.dataset.city); } });
+      });
+      const list = h('div', { class: 'dest-list' });
+      neighbors(S.current).forEach(({ city, route }) => {
+        list.append(h('button', { type: 'button', class: 'dest-btn', 'data-city': city.id, 'aria-label': `Aller à ${city.name}, ${distText(route.km)}, 3 étapes`, onclick: () => chooseDestination(city.id) },
+          destSign(route, city.name),
+          h('span', { class: 'steps', 'aria-hidden': 'true' }, h('span', { class: 'step-dot' }), h('span', { class: 'step-dot' }), h('span', { class: 'step-dot' }), ' 3 étapes')));
+      });
+      panel.append(h('p', { class: 'map-here' }, T.here + ' ', h('b', { text: here.name }), ' ', mountSign(here.code)), list);
+      // Mode Libre : on peut repartir d'ailleurs. Mode Histoire : l'aventure continue depuis l'endroit atteint.
+      const nCards = S.visited.filter((v) => cityById(v)).length;
+      panel.append(h('button', { type: 'button', class: 'album-btn', id: 'btn-album', onclick: () => openAlbum(S.current) },
+        `📮 Mes cartes postales (${nCards})`));
+      if (S.mode === 'free') {
+        panel.append(h('button', { type: 'button', class: 'change-start', text: '📍 Changer de point de départ', onclick: () => { S.current = null; save(); Sound.click(); renderMap(); } }));
+      }
+    }
+    show('home');
+  }
+
+  function pickStart(id) {
+    if (!allowed(id)) return;
+    S.current = id;
+    if (!S.visited.includes(id)) S.visited.push(id);
+    if (!S.badges.includes(id)) S.badges.push(id);
+    save();
+    Sound.pick();
+    renderMap();
+    const first = document.querySelector('.dest-btn');
+    if (first && document.activeElement && document.activeElement.closest && document.activeElement.closest('#map')) first.focus();
+  }
+
+  /* ================= Écran d'accueil : Mode Histoire ou Mode Libre ================= */
+  const MAP_CARDS = {
+    alsace: { icon: '🏰', title: 'Strasbourg & Alsace', sub: 'Rayon de 50 km · 10 étapes · à vélo' },
+    // Les nombres de villes suivent les données : ajouter une ville met la carte à jour toute seule.
+    france: { icon: '🇫🇷', title: 'Carte de France', sub: `${MAPS.france.cities.filter((c) => c.code === 'FR').length} villes + Luxembourg · autoroutes` },
+    europe: { icon: '🇪🇺', title: 'Carte d’Europe', sub: `${MAPS.europe.cities.length} villes · frontières` }
+  };
+  /* Petite carte d'aperçu (contours et routes seulement, sans texte). */
+  function thumbSVG(id) {
+    const M = MAPS[id], W0 = Math.round(VB_H * M.ratio);
+    const P = (c) => f1((c.x * W0) / 100) + ',' + f1((c.y * VB_H) / 100);
+    const poly = (list, cls, fillKey) => list.map((c) => `<polygon class="${cls}" points="${(c.points || c).map(P).join(' ')}"${fillKey && c.fill ? ` fill="${c.fill}"` : ''}/>`).join('');
+    const clip = `thumb-clip-${id}`;
+    let m = `<svg class="map-thumb" viewBox="0 0 ${W0} ${VB_H}" aria-hidden="true"><rect width="${W0}" height="${VB_H}" fill="#d6ebf7"/>`;
+    if (M.clip) m += `<defs><clipPath id="${clip}">${poly(M.land, '')}</clipPath></defs>`;
+    if (M.landFill) m += `<g class="land">${poly(M.land, '')}</g>`;
+    m += `<g${M.clip ? ` clip-path="url(#${clip})"` : ''}>${poly(M.countries, 'country', true)}</g>${poly(M.overlay || [], 'country main-country', true)}`;
+    const D = M.decor || {};
+    (D.hills || []).forEach((hl) => { m += `<polygon points="${hl.points.map(P).join(' ')}" fill="${hl.fill}"/>`; });
+    (D.rivers || []).forEach((rv) => { m += `<polyline points="${rv.points.map(P).join(' ')}" fill="none" stroke="#9fcbe8" stroke-width="${rv.width}"/>`; });
+    M.routes.forEach((r) => { const a = M.cityById(r.a), b = M.cityById(r.b); m += `<line x1="${P(a).split(',')[0]}" y1="${P(a).split(',')[1]}" x2="${P(b).split(',')[0]}" y2="${P(b).split(',')[1]}" stroke="#f4a261" stroke-width="12" stroke-linecap="round"/>`; });
+    M.cities.forEach((c) => { const [x, y] = P(c).split(','); m += `<circle cx="${x}" cy="${y}" r="16" fill="#fff" stroke="#1d3557" stroke-width="6"/>`; });
+    return m + '</svg>';
+  }
+  function renderWelcome() {
+    clearTimeout(pendingAdvance);
+    const box = $('welcome');
+    box.innerHTML = '';
+    const unl = chapterFor(S.stars);
+    const resumeCh = S.storyStarted ? S.storyCh : 1;
+    const ch = CHAPTERS[resumeCh];
+    const storyBtn = h('button', { type: 'button', class: 'story-card', id: 'btn-story', onclick: () => { Sound.pick(); enterStory(); } },
+      h('span', { class: 'story-icon', 'aria-hidden': 'true', text: '🧭' }),
+      h('span', { class: 'story-txt' },
+        h('b', { text: 'Mode Histoire : l’Aventure' }),
+        h('span', { text: `${ch.icon} Chapitre ${ch.n} : ${ch.title}` }),
+        h('span', { class: 'story-go', text: S.storyStarted ? '▶ Reprendre l’aventure' : '▶ Commencer à Strasbourg, à pied' })));
+    const chips = h('div', { class: 'chapter-chips', role: 'group', 'aria-label': 'Chapitres du Mode Histoire' });
+    for (let n = 1; n <= 4; n++) {
+      const c = CHAPTERS[n], open = n <= Math.max(unl, S.chapter);
+      chips.append(h('button', {
+        type: 'button', class: 'chapter-chip' + (open ? '' : ' locked') + (S.storyStarted && n === S.storyCh ? ' current' : ''), 'data-ch': n,
+        'aria-disabled': open ? null : 'true',
+        'aria-label': `Chapitre ${n} : ${c.title}` + (open ? '' : `, bloqué : ${c.unlock} étoiles`),
+        onclick: () => { if (!open) { Sound.soft(); return; } Sound.pick(); enterStory(n); }
+      }, h('span', { 'aria-hidden': 'true', text: open ? c.icon : '🔒' }), ` ${n}`, open ? null : h('small', { text: ` ${c.unlock} ★` })));
+    }
+    const cards = h('div', { class: 'free-cards' }, MAP_IDS.map((id) => h('button', {
+      type: 'button', class: 'free-card', 'data-map': id, 'aria-label': `Mode Libre : ${MAP_CARDS[id].title}. ${MAP_CARDS[id].sub}`,
+      onclick: () => { Sound.pick(); enterFree(id); }
+    }, h('span', { class: 'thumb-wrap', html: thumbSVG(id) }),
+      h('span', { class: 'fc-txt' }, h('b', { text: `${MAP_CARDS[id].icon} ${MAP_CARDS[id].title}` }), h('small', { text: MAP_CARDS[id].sub })))));
+    box.append(
+      h('h1', { class: 'welcome-title', text: 'Comment veux-tu jouer ?' }),
+      h('section', { class: 'welcome-block', 'aria-labelledby': 'btn-story' }, storyBtn, chips),
+      h('section', { class: 'welcome-block' }, h('h2', { class: 'welcome-h2', text: '🗺️ Mode Libre : choisis ta carte' }), cards));
+    show('welcome');
+    renderGoal();
+    refreshTopVehicle();
+    const first = $('btn-story');
+    if (first && (!document.activeElement || document.activeElement === document.body || document.activeElement.id === 'btn-welcome')) first.focus();
+  }
+  function enterStory(ch) {
+    S.mode = 'story';
+    if (!S.storyStarted) {
+      // Première aventure : on part toujours de Strasbourg, à pied. Les chapitres déjà gagnés restent ouverts.
+      S.storyStarted = true;
+      S.storyCh = 1;
+      S.chapter = chapterFor(S.stars);
+    }
+    if (ch) S.storyCh = Math.max(1, Math.min(Math.max(S.chapter, chapterFor(S.stars)), ch));
+    useMap(mapId());
+    ensureStoryPosition();
+    save();
+    refreshTopVehicle();
+    renderMap();
+    renderGoal();
+    // Étoiles gagnées en Mode Libre : le nouveau chapitre est fêté en entrant dans l'aventure.
+    if (chapterFor(S.stars) > S.chapter) openCelebration(chapterFor(S.stars));
+    else focusFirstDest();
+  }
+  function enterFree(id) {
+    S.mode = 'free';
+    S.freeMap = id;
+    useMap(id);
+    save();
+    refreshTopVehicle();
+    renderMap();
+    renderGoal();
+    focusFirstDest();
+  }
+  function focusFirstDest() {
+    const first = document.querySelector('.dest-btn') || document.querySelector('#btn-continue') || document.querySelector('#map .city-btn');
+    if (first) first.focus({ preventScroll: true });
+  }
+  /* Passer à un chapitre débloqué (bouton de la barre d'objectif ou de la fête de déblocage). */
+  function goToChapter(n) {
+    S.storyCh = n;
+    if (n > S.chapter) S.chapter = n;
+    if (CHAPTERS[n].mount === 'car' && garageVehicle().unlock > S.stars) S.vehicle = 'citadine';
+    useMap(mapId());
+    ensureStoryPosition();
+    save();
+    refreshTopVehicle();
+    renderMap();
+    renderGoal();
+    focusFirstDest();
+  }
+
+  function chooseDestination(id) {
+    if (!routeBetween(S.current, id)) return;
+    S.leg = { from: S.current, to: id, game: chooseGame(), q: 0 };
+    save();
+    startLeg();
+  }
+
+  /* ================= Trajet & questions ================= */
+  let cur = null; // question courante
+  let attempts = 0;
+  let locked = false;
+  let revealFn = null; // aide renforcée propre au mini-jeu (2e erreur)
+
+  /* Difficulté : chapitre 1 = niveau facile, chapitre 2 = niveaux 1 et 2, ensuite selon les trajets faits. */
+  function levelIndex() {
+    if (S.mode === 'story' && S.storyCh === 1) return 0;
+    if (S.mode === 'story' && S.storyCh === 2) return Math.min(S.trips, 5);
+    return S.trips;
+  }
+  function chooseGame() {
+    const games = MathGen.gamesFor(S.mentorNotion);
+    const g = games[S.legCount % games.length];
+    S.legCount++;
+    return g;
+  }
+
+  function startLeg() {
+    if (!S.leg) return renderMap();
+    clearTimeout(pendingAdvance);
+    if (S.leg.q >= QUESTIONS_PER_LEG) return arrive();
+    Sound.go(mountKind());
+    show('game');
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    attempts = 0;
+    locked = false;
+    revealFn = null;
+    cur = MathGen.question(S.leg.game, S.mentorNotion, levelIndex(), mountKind());
+    $('feedback').textContent = '';
+    $('feedback').className = 'feedback';
+    $('hint').hidden = true;
+    $('hint').innerHTML = '';
+    renderLegHeader();
+    $('consigne').textContent = cur.consigne;
+    const play = $('play');
+    play.innerHTML = '';
+    play.className = 'play play-' + S.leg.game;
+    ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
+  }
+
+  function renderLegHeader() {
+    const route = routeBetween(S.leg.from, S.leg.to);
+    const box = $('leg-header');
+    box.innerHTML = '';
+    const markers = h('div', { class: 'markers', 'aria-label': `Étape ${S.leg.q + 1} sur ${QUESTIONS_PER_LEG}` });
+    const metres = route.km < 5; // petits trajets à pied : bornes en mètres
+    for (let i = 0; i < QUESTIONS_PER_LEG; i++) {
+      const v = metres ? Math.round((route.km * 1000 * (i + 1)) / QUESTIONS_PER_LEG / 10) * 10 : Math.round((route.km * (i + 1)) / QUESTIONS_PER_LEG);
+      markers.append(kmMarker(metres ? groupThousands(v) : v, i < S.leg.q ? 'done' : i === S.leg.q ? 'current' : '', metres ? 'm' : 'km'));
+    }
+    const mini = h('div', { class: 'leg-map', id: 'leg-map', html: mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG }) });
+    const from = cityById(S.leg.from), to = cityById(S.leg.to);
+    // Dernière étape d'un trajet entre deux pays : panneau de frontière du pays d'arrivée.
+    const crossing = from.code !== to.code && S.leg.q === QUESTIONS_PER_LEG - 1;
+    box.append(...[destSign(route, to.name), crossing ? borderSign(to) : null, mini, markers].filter(Boolean));
+  }
+
+  /* Fait avancer la voiture le long de l'autoroute sur la petite carte (≤ 800 ms, ease-out). */
+  function animateLegCar(fromT, toT) {
+    const svg = document.querySelector('#leg-map svg');
+    if (!svg || !S.leg) return;
+    const g = routeGeom(routeBetween(S.leg.from, S.leg.to), S.leg.from);
+    const car = svg.querySelector('.map-car'), done = svg.querySelector('.route-done');
+    const paint = (t) => {
+      const p = qAt(g, t);
+      car.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(qAngle(g, t))})`);
+      done.setAttribute('d', qPart(g, t));
+    };
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { paint(toT); return; }
+    const dur = 800, t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      paint(fromT + (toT - fromT) * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function stat(notion, ok) {
+    const st = (S.stats[notion] = S.stats[notion] || { ok: 0, ko: 0 });
+    if (ok) st.ok++; else st.ko++;
+  }
+
+  function onCorrect(explain) {
+    if (locked) return;
+    locked = true;
+    Sound.success();
+    S.stars++;
+    stat(cur.notion, true);
+    save();
+    updateStars(true);
+    const fb = $('feedback');
+    fb.className = 'feedback ok';
+    fb.textContent = 'Bravo ! ' + (explain || '');
+    $('hint').hidden = true;
+    // La progression est enregistrée tout de suite : quitter l'écran ne fait jamais reculer la voiture.
+    const fromQ = S.leg.q;
+    S.leg.q++;
+    save();
+    animateLegCar(fromQ / QUESTIONS_PER_LEG, S.leg.q / QUESTIONS_PER_LEG);
+    setTimeout(() => Sound.move(mountKind()), 280);
+    clearTimeout(pendingAdvance);
+    pendingAdvance = setTimeout(advance, 1300);
+  }
+
+  let pendingAdvance = null;
+  function advance() {
+    pendingAdvance = null;
+    if (currentScreen !== 'game' || !S.leg) return; // l'enfant a quitté l'écran : on reprendra plus tard
+    if (S.leg.q >= QUESTIONS_PER_LEG) arrive();
+    else nextQuestion();
+  }
+
+  /* Erreur : aucune étoile perdue, la voiture ne recule pas. Aide visuelle automatique. */
+  function onWrong(msg) {
+    if (locked) return;
+    attempts++;
+    Sound.soft();
+    stat(cur.notion, false);
+    save();
+    const fb = $('feedback');
+    fb.className = 'feedback ko';
+    fb.textContent = msg || 'Presque ! Regarde l’aide.';
+    renderHint(cur.hint, attempts);
+    if (attempts >= 2 && revealFn) revealFn();
+  }
+
+  /* ---------- Mini-jeu 1 : La Route à 3 Voies ---------- */
+  function renderRoute(play) {
+    let lane = 1;
+    const card = h('div', { class: 'question-card' });
+    if (cur.visual && cur.visual.type === 'clock') card.append(svgEl(clockSVG(cur.visual.h, cur.visual.m)));
+    else if (cur.visual && cur.visual.type === 'coins') card.append(h('div', { class: 'money-line' }, cur.visual.items.map((v) => moneyEl(v))));
+    else card.append(h('div', { class: 'prompt', text: cur.prompt }));
+
+    const road = h('div', { class: 'road road-' + mountKind() });
+    const signs = cur.options.map((opt, i) => {
+      const b = h('button', { type: 'button', class: 'lane-sign', 'data-i': i, text: opt, 'aria-label': 'Voie ' + (i + 1) + ' : ' + opt });
+      b.addEventListener('click', () => { if (lane === i) validate(); else move(i); });
+      return b;
+    });
+    const laneEls = signs.map((b, i) => h('div', { class: 'lane', 'data-i': i }, b));
+    laneEls.forEach((l, i) => l.addEventListener('click', (e) => { if (e.target === l) { if (lane === i) validate(); else move(i); } }));
+    const car = h('div', { class: 'player-car', html: vehicleTop(currentVehicle()) });
+    road.append(...laneEls, car);
+
+    function move(i) {
+      if (locked) return;
+      lane = Math.max(0, Math.min(2, i));
+      car.style.left = `calc(${lane * 33.333 + 16.666}% )`;
+      laneEls.forEach((l, j) => l.classList.toggle('selected', j === lane));
+      Sound.click();
+    }
+    function validate() {
+      if (locked) return;
+      const chosen = cur.options[lane];
+      if (chosen === cur.answer) {
+        road.classList.add('moving');
+        car.classList.add('drive');
+        let explain;
+        if (cur.visual && cur.visual.type === 'clock') explain = 'Il est ' + cur.answer + '.';
+        else if (cur.visual && cur.visual.type === 'coins') explain = cur.visual.items.join(' € + ') + ' € = ' + cur.answer;
+        else explain = cur.prompt.replace('?', cur.answer).replace(/\s+/g, ' ');
+        onCorrect(explain);
+      } else {
+        signs[lane].classList.add('tried', 'shake');
+        setTimeout(() => signs[lane] && signs[lane].classList.remove('shake'), 400);
+        onWrong();
+      }
+    }
+    revealFn = () => signs.forEach((b) => b.classList.toggle('pulse', b.textContent === cur.answer));
+
+    const controls = h('div', { class: 'controls' },
+      h('button', { type: 'button', class: 'ctrl', 'aria-label': 'Voie de gauche', onclick: () => move(lane - 1), text: '◀' }),
+      h('button', { type: 'button', class: 'ctrl go', onclick: validate, text: MOUNT_TXT[mountKind()].ok }),
+      h('button', { type: 'button', class: 'ctrl', 'aria-label': 'Voie de droite', onclick: () => move(lane + 1), text: '▶' }));
+    play.append(card, road, controls);
+    move(1);
+    routeKeys = { move: (d) => move(lane + d), validate };
+  }
+  let routeKeys = null;
+
+  /* ---------- Mini-jeu 2 : La Station-Service ---------- */
+  function renderStation(play) {
+    let added = 0;
+    const segs = cur.target / cur.unit;
+    const knownSegs = cur.known / cur.unit;
+    const U = cur.unitLabel || 'L'; // 'L' (réservoir) ou 🥨 (panier de bretzels, à pied et à vélo)
+    const tank = h('div', { class: 'tank' + (cur.basket ? ' basket' : ''), 'aria-label': cur.basket ? `Panier : ${cur.known} bretzels sur ${cur.target}` : `Réservoir : ${cur.known} litres sur ${cur.target}` });
+    const cells = [];
+    for (let i = 0; i < segs; i++) {
+      const c = h('div', { class: 'tank-cell' + (i < knownSegs ? ' full' : '') });
+      cells.push(c);
+      tank.append(c);
+    }
+    tank.append(h('div', { class: 'tank-line' }, h('span', { text: cur.target + ' ' + U })));
+    const level = h('div', { class: 'tank-level', style: `left:${(knownSegs / segs) * 100}%` }, h('span', { text: cur.known + ' ' + U }));
+    tank.append(level);
+
+    const pumpVal = h('b', { text: '0' });
+    const pump = h('div', { class: 'pump' }, h('div', { class: 'pump-head', text: cur.basket ? '🥨' : '⛽' }), h('div', { class: 'pump-screen' }, cur.basket ? 'J’ajoute : ' : 'Pompe : ', pumpVal, ' ' + U));
+    const setAdded = (v) => {
+      added = Math.max(0, Math.min(cur.target, v));
+      pumpVal.textContent = added;
+      Sound.click();
+    };
+    const steps = cur.steps.map((st) => h('button', { type: 'button', class: 'ctrl', onclick: () => !locked && setAdded(added + st), text: `+${st} ${U}` }));
+    const minusStep = cur.target === 100 ? 5 : 1;
+    const minus = h('button', { type: 'button', class: 'ctrl', onclick: () => !locked && setAdded(added - minusStep), text: `−${minusStep} ${U}` });
+    const ok = h('button', { type: 'button', class: 'ctrl go', text: 'Valider ✓', onclick: () => {
+      if (locked) return;
+      if (added === cur.answer) {
+        cells.forEach((c, i) => { if (i >= knownSegs) setTimeout(() => c.classList.add('added'), (i - knownSegs) * 40); });
+        onCorrect(`${cur.known} + ${cur.answer} = ${cur.target}`);
+      } else if (added > cur.answer) onWrong(cur.basket ? 'Trop de bretzels ! Regarde l’aide.' : 'Ça déborde ! Regarde l’aide.');
+      else onWrong('Pas encore plein ! Regarde l’aide.');
+    } });
+    revealFn = () => {
+      let n = 0;
+      cells.forEach((c, i) => { if (i >= knownSegs) { n++; c.classList.add('count'); c.textContent = cur.unit === 1 ? n : n * cur.unit; } });
+    };
+    play.append(h('div', { class: 'station' }, pump, tank), h('div', { class: 'controls' }, minus, ...steps, ok));
+  }
+
+  /* ---------- Mini-jeu 3 : Le Péage Euro ---------- */
+  function renderPeage(play) {
+    const given = [];
+    const barrier = h('div', { class: 'barrier' });
+    // Même mini-jeu de monnaie : péage (voiture), ticket de tram (à pied), boulangerie (à vélo).
+    const shop = cur.shop || 'peage';
+    const booth = h('div', { class: 'toll-booth shop-' + shop },
+      h('div', { class: 'sign-toll' }, h('span', { text: shop === 'tram' ? '🚋 TRAM' : shop === 'boulangerie' ? '🥐 BOULANGERIE' : 'PÉAGE' }), h('span', { class: 'euro', text: '€' })),
+      h('div', { class: 'ticket' }, shop === 'boulangerie' ? 'Goûter : ' : 'Ticket : ', h('b', { text: cur.price + ' €' })),
+      shop === 'boulangerie' ? null : h('div', { class: 'barrier-wrap' }, h('div', { class: 'barrier-post' }), barrier));
+    const tray = h('div', { class: 'tray', 'aria-label': 'La caisse : ta monnaie' });
+    const renderTray = () => {
+      tray.innerHTML = '';
+      if (!given.length) tray.append(h('span', { class: 'tray-empty', text: 'Clique sur les pièces ↓' }));
+      given.forEach((v, i) => tray.append(h('button', {
+        type: 'button', class: 'tray-item', 'aria-label': `Reprendre ${v} euros`,
+        onclick: () => { if (!locked) { given.splice(i, 1); Sound.click(); renderTray(); } }
+      }, moneyEl(v))));
+    };
+    /* Le billet (ou la pièce) glisse du bouton jusqu'à la caisse (FLIP, ≤ 800 ms). */
+    const flyIn = (fromEl) => {
+      const item = tray.lastElementChild;
+      if (!item || !item.animate) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const a = fromEl.getBoundingClientRect(), b = item.getBoundingClientRect();
+      const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
+      item.animate([
+        { transform: `translate(${dx}px, ${dy}px) rotate(-10deg) scale(1.05)` },
+        { transform: `translate(${dx * 0.3}px, ${dy * 0.3 - 18}px) rotate(4deg) scale(1.02)`, offset: 0.6 },
+        { transform: 'none' }
+      ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    };
+    const money = h('div', { class: 'money-row' }, cur.money.map((v) => {
+      const b = h('button', { type: 'button', class: 'money-btn', 'aria-label': 'Donner ' + v + ' euros' }, moneyEl(v));
+      b.addEventListener('click', () => {
+        if (locked || given.length >= 15) return;
+        given.push(v);
+        if (v >= 5) Sound.click(); else Sound.coin();
+        renderTray();
+        flyIn(b);
+      });
+      return b;
+    }));
+    const pay = () => {
+      if (locked) return;
+      const sum = given.reduce((s, v) => s + v, 0);
+      cur.hint.given = sum;
+      if (sum === cur.price) {
+        barrier.classList.add('open');
+        Sound.toll();
+        onCorrect(given.join(' € + ') + ' € = ' + cur.price + ' €');
+      } else if (sum > cur.price) onWrong('Trop d’euros ! Regarde l’aide.');
+      else onWrong('Il manque des euros. Regarde l’aide.');
+    };
+    play.append(booth, tray, money, h('div', { class: 'controls' },
+      h('button', { type: 'button', class: 'ctrl', text: '↺ Vider', onclick: () => { if (!locked) { given.length = 0; renderTray(); } } }),
+      h('button', { type: 'button', class: 'ctrl go', text: 'Payer ✓', onclick: pay })));
+    renderTray();
+  }
+
+  /* ---------- Mini-jeu 4 : Le Parking Géométrique ---------- */
+  function renderParking(play) {
+    const palette = ['#e63946', '#457b9d', '#ffd60a', '#2a9d8f', '#f4a261', '#8d99ae'];
+    if (cur.mode === 'tables') {
+      const lot = h('div', { class: 'lot', style: `grid-template-columns: repeat(${cur.cols}, 1fr)` });
+      for (let r = 0; r < cur.rows; r++) {
+        for (let c = 0; c < cur.cols; c++) {
+          lot.append(h('div', { class: 'spot', html: vehicleTop({ kind: cur.lotKind || 'car', color: palette[(r + c) % palette.length], accent: '#3d405b' }) }));
+        }
+      }
+      const label = h('p', { class: 'lot-label', text: `${cur.rows} rangées de ${cur.cols} ${cur.lotKind === 'bike' ? 'vélos' : 'voitures'}` });
+      const btns = cur.options.map((o) => h('button', { type: 'button', class: 'answer-btn', text: o, onclick: () => {
+        if (locked) return;
+        if (o === cur.answer) { Sound.horn(); onCorrect(`${cur.rows} × ${cur.cols} = ${cur.answer}`); }
+        else { btnTried(o); onWrong(); }
+      } }));
+      const btnTried = (o) => btns.forEach((b) => { if (b.textContent === o) b.classList.add('tried'); });
+      revealFn = () => btns.forEach((b) => b.classList.toggle('pulse', b.textContent === cur.answer));
+      play.append(label, lot, h('div', { class: 'answers' }, btns));
+      return;
+    }
+    // Repérage sur quadrillage
+    const sign = h('div', { class: 'park-target' }, h('span', { class: 'p-sign', text: cur.place === 'chalet' ? '🎄' : cur.place === 'bike' ? '🚲' : 'P' }), h('b', { text: cur.target }),
+      h('span', { class: 'park-car', html: vehicleTop(currentVehicle()) }));
+    const grid = h('div', { class: 'park-grid', style: `grid-template-columns: 2.2em repeat(${cur.cols.length}, 1fr)` });
+    grid.append(h('div', { class: 'gh' }));
+    cur.cols.forEach((c) => grid.append(h('div', { class: 'gh col-h', 'data-col': c, text: c })));
+    const cellBtns = [];
+    for (let r = 1; r <= cur.nRows; r++) {
+      grid.append(h('div', { class: 'gh row-h', 'data-row': r, text: r }));
+      cur.cols.forEach((c, ci) => {
+        const code = c + r;
+        if (cur.taken.includes(code)) {
+          const occupant = cur.place === 'chalet' ? chaletSVG(palette[(r + ci) % palette.length]) : vehicleTop({ kind: cur.place === 'bike' ? 'bike' : 'car', color: palette[(r + ci) % palette.length], accent: '#3d405b' });
+          grid.append(h('div', { class: 'cell taken' + (cur.place === 'chalet' ? ' chalet' : ''), 'data-col': c, 'data-row': r, html: occupant }));
+        } else {
+          const b = h('button', { type: 'button', class: 'cell', 'data-col': c, 'data-row': r, 'aria-label': 'Case ' + code });
+          b.addEventListener('click', () => {
+            if (locked) return;
+            if (code === cur.target) {
+              b.innerHTML = vehicleTop(currentVehicle());
+              b.classList.add('parked');
+              Sound.horn();
+              onCorrect((cur.place === 'chalet' ? 'Bravo, le chalet ' : cur.place === 'bike' ? 'Vélo rangé en ' : 'Bien garé en ') + code + ' !');
+            } else {
+              b.classList.add('tried');
+              onWrong('Ça, c’est ' + code + '. Regarde l’aide.');
+            }
+          });
+          cellBtns.push(b);
+          grid.append(b);
+        }
+      });
+    }
+    revealFn = () => {
+      grid.querySelectorAll(`[data-col="${cur.hint.col}"]`).forEach((e) => e.classList.add('hl'));
+      grid.querySelectorAll(`[data-row="${cur.hint.row}"]`).forEach((e) => e.classList.add('hl'));
+    };
+    play.append(sign, grid);
+  }
+
+  /* Chalet du marché de Noël de Strasbourg (vu de face) pour le quadrillage à pied. */
+  function chaletSVG(color) {
+    return `<svg class="veh-top" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 18 L20 5 L36 18 Z" fill="#8d5524" stroke="#222" stroke-width="1.5"/><path d="M4 18 L20 5 L36 18" fill="none" stroke="#fff" stroke-width="2.5"/>` +
+      `<rect x="7" y="18" width="26" height="18" fill="${color}" stroke="#222" stroke-width="1.5"/><rect x="11" y="22" width="18" height="7" fill="#fff3c4"/><path d="M8 37 h24" stroke="#2a9d8f" stroke-width="3"/></svg>`;
+  }
+
+  /* ================= Aides visuelles ================= */
+  /* Barres de dizaines (10 cubes empilés) et cubes d'unités. `ghost` = cubes en pointillés (ce qui manque). */
+  function tenBar(ghost) {
+    const b = h('span', { class: 'ten' + (ghost ? ' ghost' : '') });
+    for (let i = 0; i < 10; i++) b.append(h('span', { class: 'cube' }));
+    return b;
+  }
+  function blocks(n, opts) {
+    const o = opts || {};
+    const wrap = h('span', { class: 'blocks' });
+    for (let i = 0; i < Math.floor(n / 10); i++) wrap.append(tenBar(o.ghost));
+    const units = h('span', { class: 'units' });
+    for (let i = 0; i < n % 10; i++) units.append(h('span', { class: 'cube' + (o.ghost ? ' ghost' : '') }));
+    if (n % 10) wrap.append(units);
+    return h('span', { class: 'block-num', role: 'img', 'aria-label': `${Math.floor(n / 10)} dizaines et ${n % 10} unités` },
+      wrap, h('small', { text: o.label != null ? o.label : String(n) }));
+  }
+  /* Ce qui manque pour aller de `known` à `target` : d'abord les unités jusqu'à la dizaine, puis les dizaines. */
+  function missingBlocks(known, target) {
+    const wrap = h('span', { class: 'blocks' });
+    const toTen = Math.min(target - known, (10 - (known % 10)) % 10);
+    if (toTen) {
+      const units = h('span', { class: 'units' });
+      for (let i = 0; i < toTen; i++) units.append(h('span', { class: 'cube ghost' }));
+      wrap.append(units);
+    }
+    const rest = target - known - toTen;
+    for (let i = 0; i < Math.floor(rest / 10); i++) wrap.append(tenBar(true));
+    if (rest % 10) {
+      const units = h('span', { class: 'units' });
+      for (let i = 0; i < rest % 10; i++) units.append(h('span', { class: 'cube ghost' }));
+      wrap.append(units);
+    }
+    return h('span', { class: 'block-num', role: 'img', 'aria-label': 'Ce qui manque' }, wrap, h('small', { text: '?' }));
+  }
+  function dots(n, cls) {
+    const w = h('span', { class: 'dots ' + (cls || '') });
+    for (let i = 0; i < n; i++) w.append(h('span', { class: 'dot' }));
+    return w;
+  }
+  /* Groupes de voitures pour les tables (×2 à ×5) : `groups` groupes de `per` voitures. */
+  function carGroups(groups, per) {
+    const colors = ['#e63946', '#2b6cb0', '#2a9d8f', '#f77f00', '#6c757d'];
+    const w = h('div', { class: 'car-groups', role: 'img', 'aria-label': `${groups} groupes de ${per} voitures` });
+    for (let g = 0; g < groups; g++) {
+      const box = h('span', { class: 'car-group' });
+      for (let i = 0; i < per; i++) box.append(svgEl(vehicleTop({ kind: 'car', color: colors[g % colors.length] }, 'mini-car')));
+      w.append(box);
+    }
+    return w;
+  }
+  /* Droite numérique graduée, avec des bonds en arc et des bornes kilométriques aux arrivées. */
+  function numberLine(values, hopList) {
+    const all = values.concat(hopList.flatMap((hp) => [hp.from, hp.to]));
+    let lo = Math.floor(Math.min(...all) / 10) * 10, hi = Math.ceil(Math.max(...all) / 10) * 10;
+    if (hi - lo < 10) hi = lo + 10;
+    const W = 640, X0 = 30, X1 = W - 30, Y = 92;
+    const x = (v) => X0 + ((v - lo) / (hi - lo)) * (X1 - X0);
+    const range = hi - lo;
+    let svg = `<svg class="numline" viewBox="0 0 ${W} 140" role="img" aria-label="Droite numérique de ${lo} à ${hi}">`;
+    svg += `<line x1="${X0 - 12}" y1="${Y}" x2="${X1 + 12}" y2="${Y}" stroke="#4a4e57" stroke-width="6" stroke-linecap="round"/>`;
+    svg += `<line x1="${X0 - 12}" y1="${Y}" x2="${X1 + 12}" y2="${Y}" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 8"/>`;
+    const step = range <= 30 ? 1 : 5;
+    for (let v = lo; v <= hi; v += step) {
+      const big = v % 10 === 0;
+      svg += `<line x1="${x(v).toFixed(1)}" y1="${Y - (big ? 12 : 6)}" x2="${x(v).toFixed(1)}" y2="${Y + (big ? 12 : 6)}" stroke="#1d3557" stroke-width="${big ? 3 : 1.5}"/>`;
+      if (big || range <= 20) svg += `<text x="${x(v).toFixed(1)}" y="${Y + 32}" font-size="${big ? 17 : 13}" text-anchor="middle" font-family="Arial" font-weight="${big ? 'bold' : 'normal'}" fill="#1d3557">${v}</text>`;
+    }
+    hopList.forEach((hp) => {
+      const a = x(hp.from), b = x(hp.to), mid = (a + b) / 2, up = Math.min(58, 18 + Math.abs(b - a) * 0.35);
+      svg += `<path d="M${a.toFixed(1)} ${Y - 8} Q${mid.toFixed(1)} ${(Y - 8 - up * 2).toFixed(1)} ${b.toFixed(1)} ${Y - 8}" fill="none" stroke="#f77f00" stroke-width="3.5" stroke-linecap="round"/>`;
+      svg += `<polygon points="${b.toFixed(1)},${Y - 6} ${(b - 5).toFixed(1)},${Y - 16} ${(b + 5).toFixed(1)},${Y - 16}" fill="#f77f00"/>`;
+      const d = hp.to - hp.from;
+      svg += `<text x="${mid.toFixed(1)}" y="${(Y - 14 - up).toFixed(1)}" font-size="15" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#b35400" paint-order="stroke" stroke="#fffbe6" stroke-width="4">${d > 0 ? '+' : '−'}${Math.abs(d)} km</text>`;
+    });
+    // Bornes kilométriques (blanches au sommet rouge) sur les nombres importants.
+    values.forEach((v) => {
+      const cx = x(v);
+      svg += `<g transform="translate(${(cx - 13).toFixed(1)} ${Y - 30})"><rect width="26" height="22" rx="6" fill="#fff" stroke="#999"/><rect width="26" height="8" rx="4" fill="#d0021b"/><text x="13" y="19" font-size="10" text-anchor="middle" font-family="Arial" font-weight="bold">${v}</text></g>`;
+    });
+    return svgEl(svg + '</svg>');
+  }
+  const line = (t) => h('p', { class: 'hint-text', text: t });
+
+  function renderHint(hint, n) {
+    const box = $('hint');
+    box.innerHTML = '';
+    box.hidden = false;
+    box.append(h('div', { class: 'hint-title', text: '💡 Aide' }));
+    const body = h('div', { class: 'hint-body' });
+    switch (hint.type) {
+      case 'blocks':
+        body.append(h('div', { class: 'row' }, blocks(hint.a), h('b', { class: 'op', text: hint.op === '+' ? '+' : '−' }), blocks(hint.b)));
+        body.append(line(hint.op === '+' ? 'Ajoute les dizaines, puis les unités.' : 'Enlève les dizaines, puis les unités.'));
+        body.append(line('Une barre = 10. Un cube = 1.'));
+        if (n >= 2) body.append(h('div', { class: 'row' }, numberLine([hint.a], hint.hops)), line('Suis les bonds de la voiture !'));
+        break;
+      case 'complement':
+        body.append(h('div', { class: 'row' }, blocks(hint.known), h('b', { class: 'op', text: '+' }), missingBlocks(hint.known, hint.target), h('b', { class: 'op', text: '=' }), h('b', { class: 'big-num', text: hint.target })));
+        body.append(line('Compte les cubes en pointillés.'));
+        if (n >= 2) body.append(h('div', { class: 'row' }, numberLine([hint.known, hint.target], hint.hops)), line('Additionne les bonds.'));
+        break;
+      case 'double':
+        body.append(h('div', { class: 'row' }, dots(hint.n, 'a'), h('b', { class: 'op', text: '+' }), dots(hint.n, 'b')));
+        body.append(line(`Le double de ${hint.n}, c’est ${hint.n} + ${hint.n}.`));
+        break;
+      case 'half':
+        body.append(h('div', { class: 'row' }, dots(hint.result, 'a'), h('b', { class: 'op', text: '|' }), dots(hint.result, 'b')));
+        body.append(line('Partage en deux groupes égaux.'));
+        break;
+      case 'cars':
+        body.append(carGroups(hint.groups, hint.per));
+        body.append(line(`${hint.groups} groupe${hint.groups > 1 ? 's' : ''} de ${hint.per} voiture${hint.per > 1 ? 's' : ''}`), line(Array(hint.groups).fill(hint.per).join(' + ')));
+        break;
+      case 'line': {
+        const same = hint.lv === hint.rv;
+        const lo = Math.min(hint.lv, hint.rv), hi = Math.max(hint.lv, hint.rv);
+        body.append(h('div', { class: 'row' }, numberLine(same ? [hint.lv] : [hint.lv, hint.rv], same ? [] : [{ from: lo, to: hi }])));
+        if (/\+/.test(hint.left)) body.append(line(`${hint.left} = ${hint.lv}`));
+        body.append(line(same ? 'Même borne : c’est =.' : 'Plus à droite = plus grand.'), line('La pointe montre le plus petit.'));
+        break;
+      }
+      case 'clock':
+        body.append(h('div', { class: 'row' }, svgEl(clockSVG(hint.h, hint.m, true))));
+        body.append(line('Petite aiguille : les heures.'), line('Grande sur 12 : heure pile.'), line('Grande sur 6 : et demie.'));
+        break;
+      case 'coins': {
+        let sum = 0;
+        const r = h('div', { class: 'row' });
+        hint.items.forEach((v) => { sum += v; r.append(h('span', { class: 'coin-step' }, moneyEl(v), h('small', { text: '= ' + sum }))); });
+        body.append(r, line('Ajoute pièce après pièce.'));
+        break;
+      }
+      case 'pay':
+        body.append(line(`Ticket : ${hint.price} €. Tu as donné ${hint.given || 0} €.`));
+        if (n >= 2) body.append(h('div', { class: 'row' }, h('span', { class: 'hint-text', text: 'Exemple :' }), hint.example.map((v) => moneyEl(v))));
+        else body.append(line('Commence par le plus gros billet.'));
+        break;
+      case 'grid':
+        body.append(line(`Lettre ${hint.col} = colonne ↓`), line(`Chiffre ${hint.row} = ligne →`));
+        body.append(line('La place est où elles se croisent.'));
+        break;
+      default:
+        break;
+    }
+    box.append(body);
+    // L'aide doit être visible sans avoir à faire défiler (TDAH : un seul endroit où regarder).
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ================= Arrivée & fin ================= */
+  /* En Mode Histoire, le garage n'ouvre qu'avec la première voiture (chapitre 3). */
+  const garageLocked = () => S.mode === 'story' && S.stars < CAR_UNLOCK;
+  function newlyUnlocked() {
+    if (garageLocked()) return [];
+    const fresh = VEHICLES.filter((v) => v.unlock <= S.stars && !S.seenVehicles.includes(v.id));
+    fresh.forEach((v) => S.seenVehicles.push(v.id));
+    return fresh;
+  }
+
+  let arrivalOpen = false;
+  function arrive() {
+    const route = routeBetween(S.leg.from, S.leg.to);
+    const city = cityById(S.leg.to);
+    const firstVisit = !S.visited.includes(city.id);
+    S.current = city.id;
+    S.leg = null;
+    S.trips++;
+    S.km = Math.round((S.km + route.km) * 10) / 10;
+    S.stars += STARS_PER_CITY;
+    if (firstVisit) S.visited.push(city.id);
+    if (!S.badges.includes(city.id)) S.badges.push(city.id);
+    const allNow = !S.allDone && S.visited.length === CITIES.length;
+    if (allNow) S.allDone = true;
+    // Mode Histoire : un nouveau chapitre s'ouvre-t-il avec ces étoiles ?
+    const newCh = S.mode === 'story' && chapterFor(S.stars) > S.chapter ? chapterFor(S.stars) : 0;
+    const fresh = newCh ? [] : newlyUnlocked(); // un nouveau chapitre a sa propre fête (un seul panneau)
+    save();
+    updateStars(true);
+    Sound.badge();
+    // Nouveau véhicule : son bruitage juste après la fanfare du badge.
+    if (fresh.length) setTimeout(() => Sound.vehicle(fresh[fresh.length - 1]), 650);
+    renderMap(); // la carte propose déjà les prochaines destinations, sous le panneau d'arrivée
+    if (newCh) { openCelebration(newCh, city); return; }
+    const box = $('arrival-body');
+    box.innerHTML = '';
+    box.append(...[
+      h('h2', { class: 'arrival-city', id: 'arrival-title', text: `Bienvenue à ${city.name} !` }),
+      // Carte postale souvenir : le badge gagné devient son timbre.
+      postcardEl(city),
+      h('p', { class: 'arrival-badge', text: firstVisit ? `Badge ${MAP.badge === 'city' ? city.name : city.country} gagné !` : 'Te revoilà à ' + city.name + ' !' }),
+      h('p', { class: 'arrival-stars', text: '+' + STARS_PER_CITY + ' ★' }),
+      h('p', { class: 'arrival-count', text: exploredText() }),
+      allNow ? h('p', { class: 'arrival-all', text: MAP.travel === 'local' ? '🏆 Tu as visité tous les lieux !' : '🏆 Tu as visité toutes les villes !' }) : null,
+      fresh.length ? h('div', { class: 'unlock' },
+        h('p', { text: '🎉 Nouveau véhicule au garage !' }),
+        fresh.map((v) => h('div', { class: 'unlock-veh' }, svgEl(vehicleSide(v)), h('b', { text: v.name })))) : null,
+      h('button', { type: 'button', class: 'big-btn', id: 'btn-next-dest', text: MAP.travel === 'local' ? '🗺️ Choisir ma prochaine étape' : '🗺️ Choisir ma prochaine ville', onclick: closeArrival })
+    ].filter(Boolean));
+    $('arrival').hidden = false;
+    arrivalOpen = true;
+    $('btn-next-dest').focus();
+  }
+  /* Badge d'arrivée : drapeau du pays (Europe) ou pictogramme du lieu (Alsace, France). */
+  function badgeArt(city) {
+    return MAP.badge === 'city' && city.icon
+      ? h('div', { class: 'badge-big badge-icon', 'aria-hidden': 'true', text: city.icon })
+      : h('div', { class: 'badge-big', html: flagSVG(city.code) });
+  }
+
+  /* ================= Carte postale souvenir (arrivée et album) =================
+   * Dessin SVG du monument toujours affiché d'abord (hors ligne, page publiée sans accès au réseau) ;
+   * la photo Wikipédia de la ville le recouvre seulement si elle arrive. */
+  const PC_GROUND = (c) => `<rect y="168" width="300" height="32" fill="${c || '#9ccc65'}"/>`;
+  const PC_WATER = (y) => `<rect y="${y}" width="300" height="${200 - y}" fill="#4f9bd9"/><path d="M24 ${y + 16} h30 M124 ${y + 28} h40 M224 ${y + 14} h34" stroke="#cfe8fa" stroke-width="3" stroke-linecap="round"/>`;
+  const pcLoop = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const pcHouse = (x, w, top, col) => `<rect x="${x}" y="${top + 28}" width="${w}" height="${168 - top - 28}" fill="${col}" stroke="#5d4037" stroke-width="2"/>` +
+    `<path d="M${x - 3} ${top + 28} L${x + w / 2} ${top} L${x + w + 3} ${top + 28}Z" fill="#b5523b" stroke="#5d4037" stroke-width="2"/>` +
+    `<path d="M${x} ${top + 58} H${x + w} M${x + w / 2} ${top + 28} V168" stroke="#5d4037" stroke-width="2"/>` +
+    `<rect x="${x + 7}" y="${top + 36}" width="${w / 2 - 13}" height="14" fill="#fffbe6"/><rect x="${x + w / 2 + 6}" y="${top + 36}" width="${w / 2 - 13}" height="14" fill="#fffbe6"/>`;
+  const PC_ART = {
+    strasbourg: () => PC_GROUND('#c8b89a') +
+      '<rect x="108" y="76" width="100" height="94" fill="#d98a78" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<rect x="108" y="48" width="36" height="40" fill="#cf7d6b" stroke="#8c4a3c" stroke-width="2"/><rect x="172" y="58" width="36" height="30" fill="#cf7d6b" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<path d="M110 48 L126 4 L142 48Z" fill="#c26f5e" stroke="#8c4a3c" stroke-width="2"/><path d="M118 40 H134 M121 28 H131 M124 16 H128" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<circle cx="158" cy="106" r="16" fill="#f6d8a8" stroke="#8c4a3c" stroke-width="3"/><path d="M158 90 V122 M142 106 H174" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<path d="M146 170 v-24 a12 12 0 0 1 24 0 v24z" fill="#7a3b30"/><path d="M118 74 v-14 M134 74 v-14 M182 80 v-12 M198 80 v-12" stroke="#8c4a3c" stroke-width="4"/>',
+    eiffel: () => PC_GROUND() +
+      '<path d="M150 10 L156 10 L160 60 L172 112 L196 170 H180 Q168 138 153 138 Q138 138 126 170 H110 L134 112 L146 60 Z" fill="#8d5a3b"/>' +
+      '<rect x="126" y="106" width="54" height="8" rx="2" fill="#6e4329"/><rect x="141" y="56" width="24" height="6" rx="2" fill="#6e4329"/><rect x="152" y="0" width="2" height="12" fill="#6e4329"/>' +
+      '<path d="M141 70 L165 100 M165 70 L141 100 M130 124 L176 160 M176 124 L130 160" stroke="#6e4329" stroke-width="2"/>',
+    colosseum: () => PC_GROUND('#d9c48f') +
+      '<path d="M36 170 V82 Q150 56 264 82 V170 Z" fill="#d8b98a" stroke="#9c7b52" stroke-width="2"/><path d="M216 74 L264 82 V122 Q244 104 232 112 Q226 92 216 74Z" fill="#bfe3f7"/>' +
+      '<path d="M36 114 H264 M36 142 H264" stroke="#b3936a" stroke-width="4"/>' +
+      [92, 120, 148].map((y) => pcLoop(9, (i) => `<path d="M${46 + i * 24} ${y + 20} v-11 a7 7 0 0 1 14 0 v11z" fill="#8a6a45"/>`)).join(''),
+    bigben: () => PC_GROUND() +
+      '<rect x="40" y="122" width="220" height="48" fill="#c9a66b" stroke="#8a6d3b" stroke-width="2"/>' + pcLoop(10, (i) => `<rect x="${48 + i * 21}" y="132" width="9" height="18" fill="#7d6230"/>`) +
+      '<rect x="128" y="40" width="44" height="130" fill="#d4b06a" stroke="#8a6d3b" stroke-width="2"/><rect x="123" y="50" width="54" height="54" fill="#b8913f" stroke="#8a6d3b" stroke-width="2"/>' +
+      '<circle cx="150" cy="77" r="20" fill="#fff8e1" stroke="#5a4520" stroke-width="3"/><path d="M150 77 V63 M150 77 L160 81" stroke="#222" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M125 40 L150 4 L175 40Z" fill="#4a5a3a"/>',
+    sagrada: () => PC_GROUND('#d9c48f') + '<rect x="58" y="118" width="184" height="52" fill="#b98f58" stroke="#8a6a3d" stroke-width="2"/>' +
+      [[66, 26, 62], [98, 28, 36], [132, 32, 14], [168, 28, 36], [200, 26, 62]].map(([x, w, t]) =>
+        `<path d="M${x} 170 V${t + w} Q${x} ${t} ${x + w / 2} ${t - 10} Q${x + w} ${t} ${x + w} ${t + w} V170 Z" fill="#c9a26b" stroke="#8a6a3d" stroke-width="2"/>` +
+        pcLoop(3, (k) => `<circle cx="${x + w / 2}" cy="${t + w + 12 + k * 18}" r="3" fill="#6b4f2e"/>`)).join('') +
+      '<path d="M262 170 V30 H214 M262 30 h20 M232 30 v26" stroke="#f4b400" stroke-width="4" fill="none"/>',
+    atomium: () => {
+      const pts = [[150, 28], [102, 66], [198, 66], [150, 96], [102, 126], [198, 126], [150, 158], [124, 96], [176, 96]];
+      const links = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [0, 3], [3, 6], [1, 4], [2, 5]];
+      return PC_GROUND() + '<path d="M150 158 L126 170 M150 158 L174 170" stroke="#90a4ae" stroke-width="6"/>' +
+        links.map(([a, b]) => `<path d="M${pts[a][0]} ${pts[a][1]} L${pts[b][0]} ${pts[b][1]}" stroke="#90a4ae" stroke-width="7"/>`).join('') +
+        pts.slice(0, 7).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="#cfd8dc" stroke="#78909c" stroke-width="2"/><circle cx="${x - 5}" cy="${y - 5}" r="4" fill="#fff"/>`).join('');
+    },
+    brandenburg: () => PC_GROUND('#cfd8dc') +
+      '<rect x="58" y="70" width="184" height="22" fill="#e0cfa4" stroke="#a8956a" stroke-width="2"/><rect x="108" y="56" width="84" height="16" fill="#d9c592" stroke="#a8956a" stroke-width="2"/>' +
+      pcLoop(6, (i) => `<rect x="${66 + i * 32}" y="92" width="13" height="76" fill="#e8d8b0" stroke="#a8956a" stroke-width="2"/>`) +
+      '<path d="M128 56 l6 -14 h8 l2 -6 h6 l2 6 h8 l6 14z M146 42 v-20 h8 v20" fill="#4c8c6a"/>',
+    elephant: () => PC_GROUND() +
+      '<rect x="98" y="58" width="96" height="10" fill="#8d5a3b"/><path d="M104 58 v-14 M188 58 v-14 M104 46 H188" stroke="#5d4037" stroke-width="3"/>' +
+      '<circle cx="124" cy="48" r="6" fill="#e63946"/><circle cx="148" cy="48" r="6" fill="#0055a4"/><circle cx="170" cy="48" r="6" fill="#f4a261"/>' +
+      '<ellipse cx="148" cy="106" rx="68" ry="40" fill="#8d8d8d"/>' + [96, 124, 166, 192].map((x) => `<rect x="${x}" y="130" width="17" height="40" fill="#757575"/>`).join('') +
+      '<circle cx="214" cy="94" r="28" fill="#9e9e9e"/><ellipse cx="198" cy="96" rx="13" ry="20" fill="#7d7d7d"/><circle cx="224" cy="86" r="3.5" fill="#222"/>' +
+      '<path d="M236 104 q16 32 -2 58" stroke="#9e9e9e" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="120" cy="104" r="9" fill="none" stroke="#5d5d5d" stroke-width="3"/>',
+    castle: () => PC_GROUND() + '<rect x="84" y="92" width="132" height="78" fill="#cdb79e" stroke="#8d7a62" stroke-width="2"/>' +
+      pcLoop(8, (i) => `<rect x="${86 + i * 17}" y="82" width="10" height="11" fill="#cdb79e" stroke="#8d7a62" stroke-width="2"/>`) +
+      '<rect x="58" y="70" width="38" height="100" fill="#bfa78c" stroke="#8d7a62" stroke-width="2"/><rect x="204" y="70" width="38" height="100" fill="#bfa78c" stroke="#8d7a62" stroke-width="2"/>' +
+      '<path d="M54 70 L77 28 L100 70Z M200 70 L223 28 L246 70Z" fill="#3d5a99"/><path d="M77 28 V12 l15 5 -15 5" fill="#e63946" stroke="#555" stroke-width="2"/>' +
+      '<path d="M136 170 v-30 a14 14 0 0 1 28 0 v30z" fill="#6b4f3a"/><rect x="71" y="96" width="12" height="16" fill="#5d4a36"/><rect x="217" y="96" width="12" height="16" fill="#5d4a36"/>',
+    mountain: () => '<path d="M0 170 L80 62 L138 140 L200 40 L300 170Z" fill="#7a8f9e"/><path d="M80 62 L66 82 L80 76 L94 84Z M200 40 L182 66 L200 58 L218 68Z" fill="#fff"/>' + PC_GROUND('#8bc34a') +
+      '<path d="M24 158 L214 50" stroke="#333" stroke-width="2"/>' + [[80, 126], [150, 87]].map(([x, y]) => `<path d="M${x} ${y - 14} v6" stroke="#333" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" fill="#d6f0ff" stroke="#333" stroke-width="2" opacity=".9"/>`).join(''),
+    port: () => PC_WATER(130) + '<rect x="0" y="118" width="96" height="16" fill="#b0a18a"/>' +
+      '<rect x="40" y="62" width="18" height="56" fill="#fff" stroke="#555" stroke-width="2"/><rect x="40" y="74" width="18" height="10" fill="#e63946"/><rect x="40" y="98" width="18" height="10" fill="#e63946"/>' +
+      '<rect x="36" y="52" width="26" height="10" fill="#333"/><path d="M38 52 L49 40 L60 52Z" fill="#e63946"/><circle cx="49" cy="57" r="3" fill="#ffd166"/>' +
+      '<path d="M150 142 h92 l-12 16 h-68z" fill="#e63946"/><rect x="194" y="72" width="3" height="70" fill="#5d4037"/><path d="M197 74 L232 138 H197Z" fill="#fff"/><path d="M194 82 L164 138 H194Z" fill="#f1faee"/>',
+    oldtown: () => PC_GROUND('#c8b89a') + [['#f4a261', 70], ['#e9c46a', 52], ['#a8dadc', 64], ['#e5989b', 46], ['#b8e0a0', 66]].map(([c, t], i) => pcHouse(14 + i * 56, 50, t, c)).join(''),
+    church: () => PC_GROUND() + '<rect x="104" y="100" width="112" height="70" fill="#e8dcc8" stroke="#9e8e72" stroke-width="2"/><path d="M100 100 L160 70 L220 100Z" fill="#8d6e63"/>' +
+      '<rect x="66" y="62" width="42" height="108" fill="#ddd0b8" stroke="#9e8e72" stroke-width="2"/><path d="M62 62 L87 14 L112 62Z" fill="#6d8b74"/><path d="M87 14 V2 M82 7 H92" stroke="#6d5e48" stroke-width="3"/>' +
+      '<circle cx="160" cy="124" r="13" fill="#90caf9" stroke="#9e8e72" stroke-width="3"/><path d="M78 170 v-22 a9 9 0 0 1 18 0 v22z" fill="#6b4f3a"/><rect x="80" y="80" width="14" height="22" rx="7" fill="#6b4f3a"/>',
+    bridge: () => PC_WATER(140) + '<rect x="0" y="118" width="40" height="30" fill="#9ccc65"/><rect x="260" y="118" width="40" height="30" fill="#9ccc65"/>' +
+      // Arche sous le tablier, reliée par des piliers (comme un pont de pierre).
+      '<path d="M40 150 Q150 62 260 150" stroke="#8d6e63" stroke-width="12" fill="none"/>' +
+      pcLoop(11, (i) => { const t = (i + 1) / 12, x = 40 + 220 * t, y = 150 * (1 - t) ** 2 + 124 * t * (1 - t) + 150 * t * t; return `<path d="M${x.toFixed(0)} 104 V${y.toFixed(0)}" stroke="#8d6e63" stroke-width="5"/>`; }) +
+      '<rect x="16" y="94" width="268" height="12" fill="#a1887f" stroke="#6d4c41" stroke-width="2"/>',
+    tower: () => PC_GROUND() + '<rect x="70" y="118" width="160" height="52" fill="#efe3c8" stroke="#b39f78" stroke-width="2"/>' +
+      '<rect x="124" y="42" width="52" height="128" fill="#e6d3b3" stroke="#b39f78" stroke-width="2"/><rect x="117" y="34" width="66" height="14" fill="#d8c19a"/>' +
+      pcLoop(5, (i) => `<rect x="${119 + i * 13}" y="26" width="8" height="9" fill="#d8c19a"/>`) + '<rect x="140" y="10" width="20" height="18" fill="#e6d3b3"/><path d="M136 10 L150 0 L164 10Z" fill="#c9a26b"/>' +
+      '<rect x="143" y="60" width="14" height="24" rx="7" fill="#6b4f3a"/><rect x="143" y="100" width="14" height="24" rx="7" fill="#6b4f3a"/>',
+    park: () => PC_GROUND('#8bc34a') + '<ellipse cx="82" cy="176" rx="62" ry="12" fill="#4f9bd9"/>' +
+      '<rect x="192" y="88" width="16" height="82" fill="#795548"/><circle cx="200" cy="96" r="38" fill="#4caf50"/><circle cx="176" cy="112" r="22" fill="#43a047"/><circle cx="226" cy="110" r="22" fill="#43a047"/>' +
+      '<ellipse cx="200" cy="58" rx="22" ry="7" fill="#8d6e63"/><ellipse cx="198" cy="47" rx="13" ry="7" fill="#fff" stroke="#999"/><path d="M188 47 q10 6 18 2" stroke="#222" stroke-width="4" fill="none"/>' +
+      '<path d="M208 44 q8 -10 6 -20" stroke="#fff" stroke-width="4" fill="none"/><circle cx="214" cy="24" r="5" fill="#fff" stroke="#999"/><path d="M218 23 l12 3 -12 2z" fill="#e63946"/>',
+    forest: () => PC_GROUND('#7cb342') + [[30, 70, '#2e7d32'], [80, 50, '#388e3c'], [130, 66, '#1b5e20'], [180, 44, '#2e7d32'], [230, 60, '#388e3c'], [262, 80, '#1b5e20']].map(([x, t, c]) =>
+      `<rect x="${x + 16}" y="150" width="8" height="20" fill="#6d4c41"/><path d="M${x} 154 L${x + 20} ${t} L${x + 40} 154Z" fill="${c}"/><path d="M${x + 6} 120 L${x + 20} ${t - 14 + 40} L${x + 34} 120Z" fill="${c}" opacity=".85"/>`).join(''),
+    station: () => PC_GROUND('#b0bec5') + '<rect x="56" y="92" width="188" height="78" fill="#e8d6b0" stroke="#a1887f" stroke-width="2"/>' +
+      pcLoop(6, (i) => `<path d="M${70 + i * 30} 150 v-26 a8 8 0 0 1 16 0 v26z" fill="#8d6e63"/>`) +
+      '<path d="M40 170 V118 Q150 36 260 118 V170Z" fill="#a8d8f0" opacity=".55" stroke="#5c7c8a" stroke-width="3"/><path d="M96 170 V84 M150 170 V76 M204 170 V84 M40 140 H260" stroke="#5c7c8a" stroke-width="2" fill="none" opacity=".7"/>' +
+      '<circle cx="150" cy="104" r="11" fill="#fff" stroke="#333" stroke-width="2"/><path d="M150 104 V97 M150 104 h5" stroke="#333" stroke-width="2"/>',
+    palace: () => PC_GROUND() + '<rect x="36" y="100" width="228" height="70" fill="#efe3c8" stroke="#b39f78" stroke-width="2"/><rect x="32" y="94" width="236" height="8" fill="#d7c39a"/>' +
+      pcLoop(10, (i) => (i === 4 || i === 5 ? '' : `<rect x="${46 + i * 22}" y="112" width="10" height="20" fill="#8fb3c9"/>`)) + pcLoop(10, (i) => `<rect x="${46 + i * 22}" y="142" width="10" height="18" fill="#8fb3c9"/>`) +
+      '<rect x="120" y="68" width="60" height="28" fill="#efe3c8" stroke="#b39f78" stroke-width="2"/><path d="M118 70 Q150 18 182 70Z" fill="#7aa6a0" stroke="#5b8580" stroke-width="2"/><rect x="146" y="22" width="8" height="12" fill="#7aa6a0"/>' +
+      '<path d="M138 170 v-24 a12 12 0 0 1 24 0 v24z" fill="#6b4f3a"/>',
+    beach: () => '<rect y="118" width="300" height="52" fill="#4f9bd9"/><path d="M0 166 Q150 140 300 166 V200 H0Z" fill="#f2d49b"/>' +
+      '<path d="M206 142 Q216 92 248 100 Q276 106 270 142Z" fill="#9e8f80"/><path d="M160 130 H214" stroke="#6d6d6d" stroke-width="4"/><rect x="242" y="80" width="6" height="22" fill="#fff"/>' +
+      '<path d="M60 168 V124" stroke="#555" stroke-width="3"/><path d="M32 128 Q60 98 88 128Z" fill="#e63946"/><path d="M98 172 l-4 -18 M98 160 h20 l4 12" stroke="#1e88e5" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    lake: () => '<path d="M0 132 L60 70 L120 132Z M90 132 L172 52 L254 132Z M200 132 L262 82 L300 116 V132Z" fill="#90a4ae"/><path d="M172 52 L158 70 L172 64 L186 72Z" fill="#fff"/>' + PC_WATER(130) +
+      '<ellipse cx="150" cy="158" rx="46" ry="8" fill="#a1887f"/><rect x="124" y="118" width="52" height="40" fill="#e8dcc8" stroke="#8d7a62" stroke-width="2"/><path d="M120 118 L150 98 L180 118Z" fill="#b5523b"/><rect x="142" y="134" width="16" height="24" rx="8" fill="#6b4f3a"/>',
+    jet: () => '<path d="M0 132 L60 70 L120 132Z M90 132 L172 52 L254 132Z M200 132 L262 82 L300 116 V132Z" fill="#90a4ae"/>' + PC_WATER(130) +
+      '<path d="M146 132 C142 90 146 40 150 16 C154 40 158 90 154 132Z" fill="#e3f2fd" stroke="#90caf9" stroke-width="2"/><circle cx="160" cy="26" r="6" fill="#e3f2fd"/><circle cx="142" cy="34" r="5" fill="#e3f2fd"/>' +
+      '<path d="M110 136 H190" stroke="#6d6d6d" stroke-width="5"/>',
+    volcano: () => '<path d="M14 170 L120 62 H180 L286 170Z" fill="#8d6e63"/><path d="M120 62 Q150 76 180 62" fill="#5d4037"/><path d="M112 72 L130 98 L150 78 L170 98 L188 72" fill="none" stroke="#6d4c41" stroke-width="3"/>' + PC_GROUND('#8bc34a'),
+    clock: () => PC_GROUND('#c8b89a') + pcHouse(20, 70, 70, '#f4a261') + pcHouse(210, 70, 76, '#a8dadc') +
+      '<rect x="118" y="44" width="64" height="126" fill="#e6d3b3" stroke="#8d7a62" stroke-width="2"/><path d="M112 44 L150 8 L188 44Z" fill="#8d6e63"/>' +
+      '<circle cx="150" cy="84" r="23" fill="#ffd166" stroke="#5d4037" stroke-width="4"/>' + pcLoop(12, (i) => { const a = i * Math.PI / 6; return `<circle cx="${(150 + 17 * Math.sin(a)).toFixed(1)}" cy="${(84 - 17 * Math.cos(a)).toFixed(1)}" r="1.8" fill="#5d4037"/>`; }) +
+      '<path d="M150 84 V70 M150 84 L160 90" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M136 170 v-30 a14 14 0 0 1 28 0 v30z" fill="#6b4f3a"/>',
+    quai: () => PC_WATER(142) + '<rect y="128" width="300" height="14" fill="#a1887f"/>' +
+      [['#f4a261', 58], ['#e9c46a', 44], ['#a8dadc', 62], ['#e5989b', 40], ['#b8e0a0', 54]].map(([c, t], i) => `<g transform="translate(0 -40)">${pcHouse(12 + i * 56, 50, t, c)}</g>`).join(''),
+    temple: () => '<path d="M0 170 Q150 126 300 170 V200 H0Z" fill="#c5b48f"/>' + PC_GROUND('#c5b48f') +
+      '<rect x="66" y="132" width="168" height="10" fill="#efe6d2" stroke="#b5a787" stroke-width="2"/>' + pcLoop(8, (i) => `<rect x="${74 + i * 20.5}" y="86" width="11" height="46" fill="#f5eedd" stroke="#b5a787" stroke-width="1.5"/>`) +
+      '<rect x="62" y="74" width="176" height="13" fill="#efe6d2" stroke="#b5a787" stroke-width="2"/><path d="M62 74 L150 46 L238 74Z" fill="#e6dcc4" stroke="#b5a787" stroke-width="2"/>',
+    rocket: () => PC_GROUND() + '<rect x="88" y="30" width="14" height="140" fill="#9e9e9e"/>' + pcLoop(6, (i) => `<path d="M88 ${40 + i * 22} L102 ${58 + i * 22} M102 ${40 + i * 22} L88 ${58 + i * 22}" stroke="#757575" stroke-width="2"/>`) +
+      '<path d="M102 70 H135" stroke="#9e9e9e" stroke-width="4"/><rect x="120" y="92" width="14" height="72" rx="5" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><rect x="166" y="92" width="14" height="72" rx="5" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/>' +
+      '<rect x="135" y="42" width="30" height="126" rx="4" fill="#fafafa" stroke="#90a4ae" stroke-width="2"/><path d="M135 44 Q150 2 165 44Z" fill="#e63946"/><rect x="135" y="82" width="30" height="8" fill="#0055a4"/>'
+  };
+  function postcardArt(city) {
+    const draw = PC_ART[city.art] || PC_ART.oldtown;
+    return `<svg class="pc-art" viewBox="0 0 300 200" role="img" aria-label="Dessin : ${city.monument}">` +
+      '<rect width="300" height="200" fill="#bfe3f7"/><circle cx="262" cy="34" r="16" fill="#ffd166"/><path d="M22 42 q12 -14 26 -2 q12 -8 22 4z" fill="#fff" opacity=".9"/>' +
+      draw() + '</svg>';
+  }
+
+  /* Photo de la ville : API publique Wikipédia (résumé de page → miniature).
+   * Jamais dans un cadre (la page publiée sur claude.ai interdit tout accès au réseau) ni hors ligne ;
+   * une adresse trouvée est gardée sur l'appareil, un échec n'est pas retenté pendant la partie. */
+  const PHOTO_KEY = 'euroRouteMaths.photos';
+  const photoCache = (() => { try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) { return {}; } })();
+  const photoMiss = new Set();
+  let photoOffline = false; // Wikipédia injoignable : on n'insiste pas avant le prochain chargement de la page
+  let photoQueue = Promise.resolve(); // une seule demande à la fois
+  function photosAllowed() {
+    try { if (window.self !== window.top) return false; } catch (e) { return false; }
+    return !photoOffline && typeof fetch === 'function' && navigator.onLine !== false;
+  }
+  function photoUrl(title) {
+    if (photoCache[title]) return Promise.resolve(photoCache[title]);
+    const run = () => {
+      if (!title || photoMiss.has(title) || !photosAllowed()) return Promise.resolve(null);
+      if (photoCache[title]) return Promise.resolve(photoCache[title]);
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctl ? setTimeout(() => ctl.abort(), 6000) : 0;
+      return fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), ctl ? { signal: ctl.signal } : undefined)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          const url = j && j.thumbnail && j.thumbnail.source;
+          if (typeof url === 'string' && /^https:\/\/upload\.wikimedia\.org\//.test(url)) {
+            photoCache[title] = url;
+            try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photoCache)); } catch (e) { /* stockage plein : tant pis */ }
+            return url;
+          }
+          photoMiss.add(title);
+          return null;
+        })
+        .catch(() => { photoOffline = true; return null; })
+        .finally(() => clearTimeout(timer));
+    };
+    photoQueue = photoQueue.then(run, run);
+    return photoQueue;
+  }
+  function postcardEl(city) {
+    const pic = h('div', { class: 'pc-picture', html: postcardArt(city) });
+    const stamp = h('div', { class: 'pc-stamp', 'aria-hidden': 'true' }, badgeArt(city));
+    const credit = h('p', { class: 'pc-credit', hidden: true }, 'Photo : ',
+      h('a', { href: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent((city.wikiTitle || '').replace(/ /g, '_')), target: '_blank', rel: 'noopener', text: 'Wikipédia' }));
+    const card = h('figure', { class: 'postcard', 'data-city': city.id }, pic, stamp,
+      h('figcaption', { class: 'pc-text' },
+        h('p', { class: 'pc-monument', text: '📍 ' + (city.monument || city.name) }),
+        h('p', { class: 'pc-fact', text: city.funFact || city.fact || '' }),
+        credit));
+    photoUrl(city.wikiTitle).then((url) => {
+      if (!url || !card.isConnected) return;
+      const img = h('img', { class: 'pc-photo', alt: `Photo de ${city.name}`, referrerpolicy: 'no-referrer', decoding: 'async' });
+      img.addEventListener('load', () => { pic.classList.add('has-photo'); credit.hidden = false; });
+      img.addEventListener('error', () => { img.remove(); delete photoCache[city.wikiTitle]; photoMiss.add(city.wikiTitle); });
+      img.src = url;
+      pic.append(img);
+    });
+    return card;
+  }
+
+  /* Album : revoir les cartes postales des lieux déjà explorés de la carte active (◀ ▶, flèches du clavier). */
+  let albumOpen = false, albumIds = [], albumIdx = 0, albumReturnFocus = null;
+  function openAlbum(id) {
+    albumIds = S.visited.filter((v) => cityById(v));
+    if (!albumIds.length) return;
+    albumIdx = Math.max(0, albumIds.indexOf(id));
+    albumReturnFocus = document.activeElement;
+    albumOpen = true;
+    $('album').hidden = false;
+    Sound.click();
+    renderAlbum();
+    $('album-close').focus();
+  }
+  function renderAlbum() {
+    const city = cityById(albumIds[albumIdx]);
+    const body = $('album-body');
+    body.innerHTML = '';
+    const many = albumIds.length > 1;
+    body.append(
+      h('h2', { id: 'album-title', text: `📮 ${city.name}` }),
+      postcardEl(city),
+      h('div', { class: 'album-nav' },
+        h('button', { type: 'button', class: 'ctrl album-prev', 'aria-label': 'Carte postale précédente', disabled: !many, onclick: () => stepAlbum(-1) }, '◀'),
+        h('span', { class: 'album-pos', text: `${albumIdx + 1} / ${albumIds.length}` }),
+        h('button', { type: 'button', class: 'ctrl album-next', 'aria-label': 'Carte postale suivante', disabled: !many, onclick: () => stepAlbum(1) }, '▶')),
+      h('button', { type: 'button', class: 'link-btn', id: 'album-close', text: 'Fermer', onclick: closeAlbum }));
+  }
+  function stepAlbum(d) {
+    if (albumIds.length < 2) return;
+    albumIdx = (albumIdx + d + albumIds.length) % albumIds.length;
+    Sound.pick();
+    const keep = document.activeElement && document.activeElement.classList.contains('album-prev') ? '.album-prev' : '.album-next';
+    renderAlbum();
+    document.querySelector('#album ' + keep).focus();
+  }
+  function closeAlbum() {
+    if (!albumOpen) return;
+    albumOpen = false;
+    $('album').hidden = true;
+    if (albumReturnFocus && albumReturnFocus.focus && document.contains(albumReturnFocus)) albumReturnFocus.focus();
+  }
+
+  /* Passeport européen stylisé (bordeaux, cercle d'étoiles) avec une vignette autoroutière collée. */
+  function passportSVG() {
+    let s = '<svg class="passport" viewBox="0 0 120 150" aria-hidden="true"><rect x="10" y="6" width="84" height="120" rx="8" fill="#7b1e3a" stroke="#4a1022" stroke-width="2"/>';
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      s += `<circle cx="${(52 + 17 * Math.sin(a)).toFixed(1)}" cy="${(56 - 17 * Math.cos(a)).toFixed(1)}" r="2.4" fill="#ffcc00"/>`;
+    }
+    s += '<text x="52" y="28" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="#ffcc00" text-anchor="middle">UNION EUROPÉENNE</text>';
+    s += '<text x="52" y="98" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#ffcc00" text-anchor="middle">PASSEPORT</text>';
+    s += '<rect x="64" y="100" width="48" height="36" rx="5" fill="#ffd60a" stroke="#222" stroke-width="1.5" transform="rotate(-10 88 118)"/>';
+    s += '<text x="88" y="116" font-family="Arial, sans-serif" font-size="9" font-weight="bold" text-anchor="middle" transform="rotate(-10 88 118)">VIGNETTE</text>';
+    s += '<text x="88" y="128" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#0055a4" text-anchor="middle" transform="rotate(-10 88 118)">EU ★</text>';
+    return s + '</svg>';
+  }
+  /* Fête de déblocage d'un chapitre (vélo, première voiture, passeport) : ≤ 1 s d'animation, un seul bouton. */
+  function openCelebration(n, city) {
+    const c = CHAPTERS[n];
+    S.chapter = Math.max(S.chapter, n);
+    if (n >= 3) newlyUnlocked(); // les véhicules déjà gagnés entrent au garage, sans pop-up de plus
+    save();
+    const art = n === 2 ? svgEl(vehicleSide(MOUNTS.bike)) : n === 3 ? svgEl(vehicleSide(VEHICLES[0])) : svgEl(passportSVG());
+    const text = n === 2 ? 'Tu as débloqué le Vélo ! Toute l’Alsace s’ouvre à toi.'
+      : n === 3 ? 'Ta première voiture : la Citadine Renault ! La carte de France s’ouvre.'
+        : 'Ton Passeport et ta Vignette européenne ! La carte d’Europe s’ouvre.';
+    const go = n === 2 ? '🚲 Partir à vélo en Alsace' : n === 3 ? '🇫🇷 Découvrir la carte de France' : '🇪🇺 Partir à travers l’Europe';
+    const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' });
+    for (let i = 0; i < 14; i++) confetti.append(h('span', { style: `--a:${i * 25.7}deg;--c:${['#ffd60a', '#e63946', '#2a9d8f', '#0055a4'][i % 4]}` }));
+    const box = $('arrival-body');
+    box.innerHTML = '';
+    box.append(...[
+      confetti,
+      city ? h('p', { class: 'arrival-sub', text: `Tu es arrivé à ${city.name} : +${STARS_PER_CITY} ★` }) : null,
+      h('h2', { class: 'arrival-city', id: 'arrival-title', text: `🎉 Chapitre ${n} débloqué !` }),
+      h('div', { class: 'celebrate-art' + (n === 4 ? ' is-passport' : '') }, art),
+      h('p', { class: 'arrival-badge', text: text }),
+      h('p', { class: 'arrival-fact', text: `${c.icon} ${c.title}` }),
+      h('button', { type: 'button', class: 'big-btn', id: 'btn-next-dest', text: go, onclick: () => { closeArrival(); goToChapter(n); } }),
+      h('button', { type: 'button', class: 'link-btn', id: 'btn-stay', text: 'Rester encore ici', onclick: closeArrival })
+    ].filter(Boolean));
+    $('arrival').hidden = false;
+    arrivalOpen = true;
+    box.classList.remove('celebrate');
+    void box.offsetWidth;
+    box.classList.add('celebrate');
+    if (n === 2) Sound.bell(); else if (n === 3) { Sound.fanfare(); setTimeout(() => Sound.engine(), 700); } else { Sound.stamp(); setTimeout(() => Sound.fanfare(), 350); }
+    $('btn-next-dest').focus();
+  }
+  function closeArrival() {
+    if (!arrivalOpen) return;
+    arrivalOpen = false;
+    $('arrival').hidden = true;
+    $('arrival-body').classList.remove('celebrate');
+    Sound.click();
+    const first = document.querySelector('.dest-btn');
+    if (first) first.focus();
+  }
+
+  /* ================= Garage (panneau accessible partout, même en plein trajet) ================= */
+  let garageOpen = false;
+  let garageReturnFocus = null;
+  function openGarage() {
+    newlyUnlocked();
+    save();
+    garageOpen = true;
+    garageReturnFocus = document.activeElement;
+    $('garage').hidden = false;
+    renderGarage();
+    const sel = document.querySelector('.veh-card.selected');
+    if (sel) sel.focus();
+  }
+  function closeGarage() {
+    if (!garageOpen) return;
+    garageOpen = false;
+    $('garage').hidden = true;
+    if (garageReturnFocus && garageReturnFocus.focus && document.contains(garageReturnFocus)) garageReturnFocus.focus();
+  }
+  function renderGarage() {
+    const body = $('garage-body');
+    body.innerHTML = '';
+    const grid = h('div', { class: 'garage-grid' });
+    const lockAll = garageLocked();
+    // Mode Histoire à pied ou à vélo : on le rappelle en haut du garage.
+    const mk = mountKind();
+    if (mk !== 'car') {
+      body.append(h('div', { class: 'garage-mount' }, svgEl(vehicleSide(MOUNTS[mk])),
+        h('p', null, h('b', { text: mk === 'walk' ? '🚶 Tu voyages à pied.' : '🚲 Tu voyages à vélo.' }), ' ',
+          lockAll ? `Ta première voiture arrive à ${CAR_UNLOCK} ★ (encore ${CAR_UNLOCK - S.stars} ★).` : 'Ta voiture t’attend pour la France et l’Europe.')));
+    }
+    VEHICLES.forEach((v) => {
+      const unlocked = S.stars >= v.unlock && !lockAll;
+      const selected = S.vehicle === v.id;
+      const card = h('button', {
+        type: 'button',
+        class: 'veh-card' + (unlocked ? '' : ' locked') + (selected && unlocked ? ' selected' : ''),
+        'data-vehicle': v.id,
+        'aria-disabled': unlocked ? null : 'true',
+        'aria-pressed': unlocked ? String(selected) : null,
+        'aria-label': `${v.name}, ${v.brand}` + (unlocked ? (selected ? ', au volant' : '') : `, bloqué : ${Math.max(v.unlock, lockAll ? CAR_UNLOCK : 0)} étoiles`)
+      }, svgEl(vehicleSide(v)), h('b', { class: 'veh-name', text: v.name }), h('span', { class: 'brand-plate', text: v.brand }),
+        h('small', { class: 'veh-state', text: selected && unlocked ? '✓ Au volant' : unlocked ? 'Choisir' : `🔒 ${Math.max(v.unlock, lockAll ? CAR_UNLOCK : 0)} ★ (encore ${Math.max(v.unlock, lockAll ? CAR_UNLOCK : 0) - S.stars})` }));
+      card.addEventListener('click', () => {
+        if (!unlocked) { Sound.soft(); return; }
+        selectVehicle(v.id);
+      });
+      grid.append(card);
+    });
+    const badges = h('div', { class: 'badge-row' }, CITIES.map((c) => {
+      const got = S.badges.includes(c.id);
+      return h('span', { class: 'badge-sm' + (got ? '' : ' missing'), title: c.name },
+        got ? (MAP.badge === 'city' && c.icon ? h('span', { class: 'badge-emoji', text: c.icon }) : svgEl(flagSVG(c.code))) : h('span', { class: 'flag-missing', text: '?' }),
+        h('small', { text: c.name }));
+    }));
+    body.append(grid, h('h3', { text: `🏅 Mes badges : ${MAP.name}` }), badges);
+  }
+  /* Changement instantané : bruit de démarrage, mise à jour de la carte et de la route, sauvegarde. */
+  function selectVehicle(id) {
+    if (garageLocked()) { Sound.soft(); return; }
+    if (S.vehicle === id) { Sound.horn(); return; }
+    S.vehicle = id;
+    save();
+    Sound.vehicle(VEHICLES.find((v) => v.id === id));
+    refreshVehicleViews();
+    renderGarage();
+    const card = document.querySelector(`.veh-card[data-vehicle="${id}"]`);
+    if (card) card.focus();
+  }
+  function refreshTopVehicle() {
+    const v = currentVehicle();
+    $('gb-car').innerHTML = vehicleSide(v);
+    $('gb-brand').textContent = v.brand;
+    $('btn-garage').setAttribute('aria-label', mountKind() === 'car' ? `Changer de voiture, garage. Au volant : ${v.name} ${v.brand}` : `Garage. Tu voyages : ${v.name}`);
+  }
+  function refreshVehicleViews() {
+    refreshTopVehicle();
+    if (currentScreen === 'home') renderMap();
+    if (currentScreen === 'welcome') return;
+    if (currentScreen === 'game' && S.leg) {
+      const car = document.querySelector('.player-car');
+      if (car) car.innerHTML = vehicleTop(currentVehicle());
+      const mini = $('leg-map');
+      if (mini) mini.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });
+      document.querySelectorAll('.park-car, .cell.parked').forEach((el) => { el.innerHTML = vehicleTop(currentVehicle()); });
+    }
+  }
+
+  /* ================= Code de sauvegarde portable =================
+   * Format actuel (v4), 6 caractères en base 32 (30 bits) : étoiles (≤ 1023, elles donnent le chapitre débloqué
+   * du Mode Histoire), véhicule du garage (16) et position dans l'aventure sur la carte de ce chapitre (≤ 37 lieux),
+   * empaquetés en base mixte, puis une somme de contrôle (1 771 valeurs : une faute de frappe est presque toujours
+   * détectée) et un brassage réversible des bits.
+   * Anciens formats toujours lisibles (CITIES et VEHICLES ne font que s'allonger, jamais réordonnés) :
+   *  - 12 caractères (v3) : 37 villes d'Europe + étoiles + véhicule + contrôle 8 bits ;
+   *  - 9 caractères (v2) : 26 villes + étoiles + véhicule sur 3 bits + contrôle 5 bits ;
+   *  - 6 caractères (v1) : 12 villes + étoiles + véhicule sur 3 bits + contrôle 4 bits (essayé après le v4). */
+  const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // sans 0/O ni 1/I/L ambigus
+  const CODE_MASK = 0x2a5f3c1;
+  const CODE_MASK2 = 0x5a3c96e1b7n; // 40 bits
+  const CODE_MASK3 = 0xb3a5c96e1d27fn; // 52 bits
+  const CODE_CITY_BITS = 37;
+  const V4_POS = 37, V4_VEH = 16, V4_STARS = 1024;
+  const V4_DATA = V4_POS * V4_VEH * V4_STARS; // 606 208 combinaisons
+  const V4_CHK = Math.floor(2 ** 30 / V4_DATA); // 1 771
+  const V4_MOD = 1n << 30n, V4_A = 0x2c9277b5n, V4_B = 0x1f3d5a7n;
+  const V4_AINV = (() => { let x = V4_A; for (let i = 0; i < 6; i++) x = (x * (2n - V4_A * x)) % V4_MOD; return ((x % V4_MOD) + V4_MOD) % V4_MOD; })();
+  function codeChecksum(data) {
+    let c = 7;
+    for (let i = 0; i < 7; i++) c = (c * 5 + ((data >>> (4 * i)) & 15)) & 15;
+    return c;
+  }
+  function codeChecksum2(data) {
+    let c = 11;
+    for (let i = 0n; i < 8n; i++) c = (c * 7 + Number((data >> (5n * i)) & 31n) + 3) % 31;
+    return c;
+  }
+  function codeChecksum3(data) {
+    let c = 91;
+    for (let i = 0n; i < 13n; i++) c = (c * 31 + Number((data >> (4n * i)) & 15n) + 7) % 251;
+    return c;
+  }
+  function codeChecksum4(n) {
+    let x = (n ^ 0x5bd1e995) >>> 0;
+    x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d) >>> 0;
+    x = Math.imul(x ^ (x >>> 12), 0x297a2d39) >>> 0;
+    return ((x ^ (x >>> 15)) >>> 0) % V4_CHK;
+  }
+  const toBase32 = (value, len) => { let out = ''; for (let i = 0; i < len; i++) { out = CODE_ALPHABET[Number(value & 31n)] + out; value >>= 5n; } return out; };
+  /* Position dans l'aventure : sur la carte du plus haut chapitre débloqué (départ du chapitre par défaut). */
+  function storyPosition(stars) {
+    const ch = CHAPTERS[chapterFor(stars)], M = MAPS[ch.map];
+    const w = S.worlds.story[ch.map];
+    let pos = M.cities.findIndex((c) => c.id === w.current);
+    if (pos < 0 || (ch.zone && M.cities[pos].zone !== ch.zone)) pos = M.cities.findIndex((c) => c.id === ch.start);
+    // Le code n'a que 37 places par carte : une ville ajoutée après (Luxembourg, 38ᵉ d'Europe) est notée par sa voisine.
+    if (pos >= V4_POS) {
+      const near = M.neighbors(M.cities[pos].id).map((n) => M.cities.indexOf(n.city)).find((i) => i >= 0 && i < V4_POS);
+      pos = near !== undefined ? near : M.cities.findIndex((c) => c.id === ch.start);
+    }
+    return pos;
+  }
+  function exportCode() {
+    const stars = Math.min(V4_STARS - 1, S.stars);
+    const veh = Math.max(0, VEHICLES.findIndex((v) => v.id === S.vehicle));
+    const n = storyPosition(stars) + V4_POS * (veh + V4_VEH * stars);
+    const value = BigInt(n * V4_CHK + codeChecksum4(n));
+    return toBase32((value * V4_A + V4_B) % V4_MOD, 6);
+  }
+  const formatCode = (code) => code.match(/.{1,3}/g).join('-');
+  function decodeV4(value) {
+    const raw = Number((((value - V4_B) % V4_MOD + V4_MOD) % V4_MOD * V4_AINV) % V4_MOD);
+    const n = Math.floor(raw / V4_CHK);
+    if (n >= V4_DATA || codeChecksum4(n) !== raw % V4_CHK) return null;
+    const pos = n % V4_POS, veh = Math.floor(n / V4_POS) % V4_VEH, stars = Math.floor(n / (V4_POS * V4_VEH));
+    const chapter = chapterFor(stars), ch = CHAPTERS[chapter], M = MAPS[ch.map];
+    const city = M.cities[pos];
+    if (!city || (ch.zone && city.zone !== ch.zone)) return null;
+    const v = VEHICLES[veh];
+    return { format: 'v4', stars, chapter, map: ch.map, city: city.id, cityName: city.name, visited: [], vehicle: v && v.unlock <= stars ? v.id : 'citadine', legacy: false };
+  }
+  function decodeCode(raw) {
+    const txt = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (![6, 9, 12].includes(txt.length)) return null;
+    let value = 0n;
+    for (const ch of txt) {
+      const k = CODE_ALPHABET.indexOf(ch);
+      if (k < 0) return null;
+      value = value * 32n + BigInt(k);
+    }
+    if (txt.length === 6) { const d4 = decodeV4(value); if (d4) return d4; }
+    // Un ancien code v1 n'a qu'un petit contrôle (1 chance sur 16) : s'il est à une faute de frappe d'un code
+    // récent valide, on prévient l'adulte au lieu de le charger sans rien dire.
+    const nearV4 = () => {
+      for (let i = 0; i < 6; i++) {
+        for (const ch of CODE_ALPHABET) {
+          if (ch === txt[i]) continue;
+          let v = 0n;
+          for (const c of txt.slice(0, i) + ch + txt.slice(i + 1)) v = v * 32n + BigInt(CODE_ALPHABET.indexOf(c));
+          if (decodeV4(v)) return true;
+        }
+      }
+      return false;
+    };
+    let visitedBits, stars, vehIdx, nCities;
+    if (txt.length === 6) { // v1 : carte à 12 villes
+      const v = Number(value);
+      const data = ((v >>> 4) ^ CODE_MASK) >>> 0;
+      if (data >>> 26 || codeChecksum(data) !== (v & 15)) return null;
+      visitedBits = BigInt(data & 4095); stars = (data >>> 12) & 2047; vehIdx = (data >>> 23) & 7; nCities = 12;
+      // Vraisemblance : véhicule débloqué avec les seuils de l'époque, au moins 5 étoiles par ville atteinte.
+      let n = 0; for (let i = 0; i < 12; i++) if ((data >>> i) & 1) n++;
+      if ([0, 4, 8, 12, 18, 25, 32, 40][vehIdx] > stars || stars < 5 * (n - 1)) return null;
+    } else if (txt.length === 9) { // v2 : carte à 26 villes
+      const data = (value >> 5n) ^ CODE_MASK2;
+      if (data >> 40n || codeChecksum2(data) !== Number(value & 31n)) return null;
+      visitedBits = data & ((1n << 26n) - 1n); stars = Number((data >> 26n) & 2047n); vehIdx = Number((data >> 37n) & 7n); nCities = 26;
+    } else { // v3
+      const data = (value >> 8n) ^ CODE_MASK3;
+      if (data >> 52n || codeChecksum3(data) !== Number(value & 255n)) return null;
+      visitedBits = data & ((1n << 37n) - 1n); stars = Number((data >> 37n) & 2047n); vehIdx = Number((data >> 48n) & 15n); nCities = CODE_CITY_BITS;
+    }
+    const EU_CITIES = MAPS.europe.cities;
+    const visited = EU_CITIES.slice(0, nCities).filter((c, i) => (visitedBits >> BigInt(i)) & 1n).map((c) => c.id);
+    const veh = VEHICLES[vehIdx];
+    return { format: 'v' + (txt.length / 3 - 1), visited, stars, vehicle: veh && veh.unlock <= stars ? veh.id : 'citadine', legacy: true, doubt: txt.length === 6 && nearV4() };
+  }
+  /* Le code remplace la progression de cet appareil (les statistiques du Mentor et le son sont gardés). */
+  function applyCode(d) {
+    S.stars = d.stars;
+    S.vehicle = d.vehicle;
+    S.seenVehicles = VEHICLES.filter((v) => v.unlock <= d.stars).map((v) => v.id);
+    S.worlds = { story: emptyWorlds(), free: emptyWorlds() };
+    S.chapter = chapterFor(d.stars);
+    if (d.format === 'v4') {
+      S.storyStarted = true;
+      S.storyCh = d.chapter;
+      const w = S.worlds.story[d.map];
+      w.current = d.city; w.visited = [d.city]; w.badges = [d.city];
+      S.mode = 'story';
+    } else {
+      // Anciens codes : la progression était sur la carte d'Europe (Mode Libre).
+      const w = S.worlds.free.europe;
+      w.visited = d.visited.slice(); w.badges = d.visited.slice(); w.allDone = d.visited.length === MAPS.europe.cities.length;
+      S.storyStarted = false; S.storyCh = 1;
+      S.mode = 'free'; S.freeMap = 'europe';
+    }
+    useMap(mapId());
+    save();
+    updateStars(true);
+    refreshTopVehicle();
+  }
+  function saveCodeSection() {
+    const code = exportCode();
+    const shown = formatCode(code);
+    const copyMsg = h('span', { class: 'code-msg', 'aria-live': 'polite' });
+    const input = h('input', { type: 'text', id: 'code-input', maxlength: '16', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code de sauvegarde à importer', placeholder: 'ABC-DEF' });
+    const msg = h('div', { class: 'code-msg', id: 'code-msg', 'aria-live': 'polite' });
+    const check = () => {
+      msg.innerHTML = '';
+      const d = decodeCode(input.value);
+      if (!d) { msg.append(h('p', { class: 'mentor-err', text: 'Code incorrect. Vérifie les 6 caractères.' })); return; }
+      const veh = VEHICLES.find((v) => v.id === d.vehicle);
+      const what = d.format === 'v4'
+        ? `${d.stars} ★, chapitre ${d.chapter} (${CHAPTERS[d.chapter].title}), position : ${d.cityName}, ${veh.name} ${veh.brand}`
+        : `${d.stars} ★, ${d.visited.length} ville(s) d’Europe visitée(s), ${veh.name} ${veh.brand} (ancien code, toujours valable)`;
+      if (d.doubt) msg.append(h('p', { class: 'mentor-err', text: 'Attention : ce code ressemble à un code récent avec une faute de frappe. Vérifie les 6 caractères avant de le charger.' }));
+      msg.append(h('p', { text: `Ce code contient : ${what}. Il remplace la progression de cet appareil.` }),
+        h('button', { type: 'button', class: 'ctrl go', id: 'code-apply', text: d.doubt ? 'Charger quand même cet ancien code' : 'Charger ce code', onclick: () => {
+          applyCode(d); closeMentor(); renderWelcome();
+        } }));
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+    return h('details', { class: 'save-code' },
+      h('summary', { text: 'Exporter / Importer un code de sauvegarde' }),
+      h('p', { class: 'mentor-info', text: 'Transfère étoiles, chapitre et position du Mode Histoire et véhicule vers un autre appareil (6 caractères).' }),
+      h('div', { class: 'code-export' }, h('span', { class: 'code-box', id: 'code-export', text: shown }),
+        h('button', { type: 'button', class: 'link-btn small', text: 'Copier', onclick: () => {
+          try {
+            navigator.clipboard.writeText(code).then(() => { copyMsg.textContent = 'Copié !'; }, () => { copyMsg.textContent = 'Recopie le code à la main.'; });
+          } catch (e) { copyMsg.textContent = 'Recopie le code à la main.'; }
+        } }), copyMsg),
+      h('div', { class: 'gate' }, input, h('button', { type: 'button', class: 'ctrl', id: 'code-check', text: 'Vérifier', onclick: check })),
+      msg);
+  }
+
+  /* ================= Mode Mentor (adulte) ================= */
+  let mentorOpen = false;
+  let mentorUnlocked = false;
+  function openMentor() {
+    mentorOpen = true;
+    $('mentor').hidden = false;
+    renderMentor();
+  }
+  function closeMentor() {
+    mentorOpen = false;
+    $('mentor').hidden = true;
+  }
+  function renderMentor() {
+    const body = $('mentor-body');
+    body.innerHTML = '';
+    if (!mentorUnlocked) {
+      const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
+      const input = h('input', { type: 'number', inputmode: 'numeric', id: 'mentor-gate', 'aria-label': 'Réponse' });
+      const err = h('p', { class: 'mentor-err' });
+      const check = () => {
+        if (Number(input.value) === a * b) { mentorUnlocked = true; renderMentor(); }
+        else { err.textContent = 'Réponse incorrecte.'; input.value = ''; input.focus(); }
+      };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+      body.append(h('p', { text: `Accès réservé à l’adulte : combien font ${a} × ${b} ?` }),
+        h('div', { class: 'gate' }, input, h('button', { type: 'button', class: 'ctrl go', text: 'Entrer', onclick: check })), err);
+      setTimeout(() => input.focus(), 50);
+      return;
+    }
+    const list = h('div', { class: 'notion-list' });
+    const opts = [[null, 'Tout mélanger (recommandé)']].concat(Object.entries(MathGen.NOTIONS));
+    opts.forEach(([key, label]) => {
+      const id = 'notion-' + (key || 'all');
+      const games = MathGen.gamesFor(key).map((g) => ({ route: 'Route', station: 'Station', peage: 'Péage', parking: 'Parking' })[g]).join(', ');
+      const radio = h('input', { type: 'radio', name: 'notion', id, checked: S.mentorNotion === key });
+      radio.addEventListener('change', () => setNotion(key));
+      list.append(h('label', { for: id, class: 'notion-item' }, radio, h('span', { text: label }), h('small', { text: games })));
+    });
+    const rows = Object.entries(MathGen.NOTIONS).map(([k, label]) => {
+      const st = S.stats[k] || { ok: 0, ko: 0 };
+      return h('tr', null, h('td', { text: label }), h('td', { text: st.ok }), h('td', { text: st.ko }));
+    });
+    const table = h('table', { class: 'stats' }, h('thead', null, h('tr', null, h('th', { text: 'Notion' }), h('th', { text: '✓' }), h('th', { text: 'Aides' }))), h('tbody', null, rows));
+    body.append(
+      h('h3', { text: 'Notion à travailler' }), list,
+      h('h3', { text: 'Suivi' }),
+      h('p', { class: 'mentor-info', text: `${S.mode === 'story' ? `Mode Histoire, chapitre ${S.storyCh}` : 'Mode Libre'} · Carte : ${MAP.name} · Lieu : ${S.current ? cityById(S.current).name : '—'} · ${exploredText()} · Trajets : ${S.trips} · ${Math.round(S.km)} km · Étoiles : ${S.stars} · Chapitre débloqué : ${Math.max(S.chapter, chapterFor(S.stars))} / 4` }),
+      table,
+      h('button', { type: 'button', class: 'danger-btn', text: 'Effacer toute la progression', onclick: (e) => {
+        // Confirmation en deux clics (window.confirm est bloqué dans certains cadres).
+        const btn = e.currentTarget;
+        if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Sûr ? Cliquer encore pour tout effacer'; return; }
+        const muted = Sound.isMuted();
+        S = bindWorld(defaults()); useMap(mapId()); save(); Sound.setMuted(muted); updateStars(); refreshTopVehicle(); closeMentor(); renderWelcome();
+      } }),
+      saveCodeSection());
+  }
+  function setNotion(key) {
+    S.mentorNotion = key;
+    // Si l'étape en cours n'est pas compatible, on change de mini-jeu sans perdre la progression.
+    if (S.leg && !MathGen.gamesFor(key).includes(S.leg.game)) {
+      S.leg.game = MathGen.gamesFor(key)[0];
+      if (currentScreen === 'game') nextQuestion();
+    }
+    save();
+  }
+
+  /* ================= Événements globaux ================= */
+  function refreshMute() {
+    const m = Sound.isMuted();
+    $('btn-mute').textContent = m ? '🔇' : '🔊';
+    $('btn-mute').setAttribute('aria-label', m ? 'Remettre le son' : 'Couper le son');
+    $('btn-mute').setAttribute('aria-pressed', String(m));
+  }
+
+  // Le logo ramène à la carte en cours ; le bouton 🏠 ramène à l'écran d'accueil (changer de mode ou de carte).
+  $('btn-home').addEventListener('click', () => { Sound.click(); if (currentScreen === 'welcome') enterStoryOrFree(); else renderMap(); });
+  $('btn-welcome').addEventListener('click', () => { Sound.click(); closeArrival(); renderWelcome(); });
+  function enterStoryOrFree() { if (S.mode === 'story') enterStory(); else enterFree(S.freeMap); }
+  $('btn-garage').addEventListener('click', () => { Sound.click(); openGarage(); });
+  $('garage-close').addEventListener('click', closeGarage);
+  $('garage').addEventListener('click', (e) => { if (e.target.id === 'garage') closeGarage(); });
+  $('btn-mute').addEventListener('click', () => { Sound.toggle(); refreshMute(); Sound.click(); });
+  $('btn-mentor').addEventListener('click', openMentor);
+  $('mentor-close').addEventListener('click', closeMentor);
+  $('mentor').addEventListener('click', (e) => { if (e.target.id === 'mentor') closeMentor(); });
+  $('album').addEventListener('click', (e) => { if (e.target.id === 'album') closeAlbum(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (mentorOpen) { if (e.key === 'Escape') closeMentor(); return; }
+    if (garageOpen) { if (e.key === 'Escape') closeGarage(); return; }
+    if (albumOpen) {
+      if (e.key === 'Escape') closeAlbum();
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stepAlbum(e.key === 'ArrowLeft' ? -1 : 1); }
+      return;
+    }
+    if (arrivalOpen) { if (e.key === 'Escape') closeArrival(); return; }
+    if (currentScreen !== 'game' || !S.leg || S.leg.game !== 'route' || !routeKeys) return;
+    const onButton = e.target && e.target.tagName === 'BUTTON';
+    if (e.key === 'ArrowLeft') { e.preventDefault(); routeKeys.move(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); routeKeys.move(1); }
+    else if (e.key === 'ArrowUp' || ((e.key === 'Enter' || e.key === ' ') && !onButton)) { e.preventDefault(); routeKeys.validate(); }
+  });
+
+  /* Démarrage : toujours sur l'écran d'accueil (Mode Histoire ou Mode Libre). */
+  updateStars();
+  refreshMute();
+  refreshTopVehicle();
+  renderWelcome();
+
+  // Exposé pour les tests automatisés.
+  ERM.App = { state: () => S, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
+})();
