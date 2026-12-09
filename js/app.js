@@ -3,7 +3,7 @@
  * erreur = aide sans pénalité) et .claude/skills/game-feel-vehicules (signalétique, sons). */
 (function () {
   'use strict';
-  const { CITIES, ROUTES, LAND, VEHICLES, FLAGS, SPEED, MAP_RATIO, cityById, neighbors, routeBetween } = ERM.Data;
+  const { CITIES, ROUTES, LAND, COUNTRIES, BORDER_NAMES, EU, VEHICLES, FLAGS, SPEED, MAP_RATIO, cityById, neighbors, routeBetween } = ERM.Data;
   const MathGen = ERM.Math;
   const Sound = ERM.Sound;
 
@@ -337,6 +337,29 @@
       route.tunnel ? h('div', { class: 'sign-tunnel', text: '🚆 ' + route.tunnel + ' (tunnel sous la Manche)' }) : null,
       h('div', { class: 'sign-km', text: route.km + ' km' }));
   }
+  /* Panneau de frontière : bleu, cercle de 12 étoiles de l'Union européenne (pays membres)
+   * ou drapeau du pays (Suisse, Royaume-Uni), nom officiel dans la langue du pays, puis nom en français. */
+  function euStars(size) {
+    let s = `<svg class="eu-stars" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">`;
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6, x = 50 + 38 * Math.sin(a), y = 50 - 38 * Math.cos(a);
+      let d = '';
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 ? 3.4 : 8.5, b = (k * Math.PI) / 5;
+        d += (k ? 'L' : 'M') + (x + r * Math.sin(b)).toFixed(1) + ' ' + (y - r * Math.cos(b)).toFixed(1);
+      }
+      s += `<path d="${d}Z" fill="#ffcc00"/>`;
+    }
+    return s + '</svg>';
+  }
+  function borderSign(city) {
+    const eu = EU.includes(city.code);
+    return h('div', { class: 'sign-border', role: 'img', 'aria-label': `Frontière : bienvenue en ${city.country}` },
+      h('div', { class: 'sign-border-emblem', html: eu ? euStars(64) : flagSVG(city.code) }),
+      h('div', { class: 'sign-border-text' },
+        h('span', { class: 'sign-border-local', text: BORDER_NAMES[city.code] || city.country.toUpperCase() }),
+        h('b', { text: city.country })));
+  }
   function speedSign(code) {
     const sp = SPEED[code];
     return sp.advisory
@@ -522,9 +545,15 @@
     }
     let m = `<svg class="map map-${mode}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><title>Carte de l'Europe</title>`;
     m += `<rect x="-2000" y="-2000" width="${VB_W + 4000}" height="${VB_H + 4000}" fill="#d6ebf7"/>`;
-    LAND.forEach((poly) => {
-      m += `<polygon points="${poly.map((c) => { const q = pt(c); return f1(q.x) + ',' + f1(q.y); }).join(' ')}" fill="#f3f0e4" stroke="#c9c1a3" stroke-width="3" stroke-linejoin="round"/>`;
-    });
+    // Pays : teintes douces et frontières fines, découpés par le contour des terres ; puis le trait de côte.
+    const pts = (poly) => poly.map((c) => { const q = pt(c); return f1(q.x) + ',' + f1(q.y); }).join(' ');
+    const clipId = 'land-clip-' + mode;
+    m += `<defs><clipPath id="${clipId}">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</clipPath></defs>`;
+    m += `<g class="land">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
+    m += `<g class="countries" clip-path="url(#${clipId})">`;
+    COUNTRIES.forEach((c) => { m += `<polygon class="country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
+    m += '</g>';
+    m += `<g class="coast">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
     // Toutes les autoroutes, discrètes.
     ROUTES.forEach((r) => {
       if (r === legRoute && (mode === 'travel' || mode === 'mini')) return;
@@ -705,7 +734,10 @@
       markers.append(kmMarker(km, i < S.leg.q ? 'done' : i === S.leg.q ? 'current' : ''));
     }
     const mini = h('div', { class: 'leg-map', id: 'leg-map', html: mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG }) });
-    box.append(highwaySign(route, cityById(S.leg.to).name), mini, markers);
+    const from = cityById(S.leg.from), to = cityById(S.leg.to);
+    // Dernière étape d'un trajet entre deux pays : panneau de frontière du pays d'arrivée.
+    const crossing = from.code !== to.code && S.leg.q === QUESTIONS_PER_LEG - 1;
+    box.append(highwaySign(route, to.name), crossing ? borderSign(to) : null, mini, markers);
   }
 
   /* Fait avancer la voiture le long de l'autoroute sur la petite carte (≤ 800 ms, ease-out). */

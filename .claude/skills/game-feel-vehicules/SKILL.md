@@ -61,3 +61,9 @@ Règles :
 - Anti-distraction : cartouches rouges et halos **uniquement** sur les routes de la ville actuelle ; les autres villes ont un nom plus petit, qui disparaît plutôt que de chevaucher.
 - Sur petit écran (≤ 700 px), la carte de choix se cadre sur la ville actuelle et ses voisines.
 - Eurotunnel : `tunnel: 'Eurotunnel'` sur la route, affiché dans le panneau bleu. Royaume-Uni : limitation en **mph**.
+
+## 6. Pays et frontières (v5)
+- `BORDERS` (europeData.js) : chaque frontière terrestre est un segment **partagé** par les deux voisins ; `COUNTRY_PARTS` assemble chaque pays (préfixe `-` = segment à l'envers), puis tout est découpé par le contour des terres (`clipPath`). Îles = polygones de `LAND`.
+- Fonds très doux (sable `#f4efe1`, beige `#ebe3cd`, vert-gris `#e2e8dc`, beige rosé `#efe5dc`), jamais la même teinte pour deux voisins ; frontières `#94a3b8`, 1,5 px (`vector-effect: non-scaling-stroke`).
+- Toute nouvelle ville doit tomber dans son vrai pays (test point-dans-polygone).
+- Passage de frontière : à la **dernière étape** d'un trajet entre deux pays, panneau bleu (cercle de 12 étoiles UE, ou drapeau pour la Suisse et le Royaume-Uni) avec le nom local et le nom français.

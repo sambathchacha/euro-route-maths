@@ -87,6 +87,18 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 /* Carte interactive : fond épuré (mer + terre), seules les routes utiles s'illuminent. */
 .map-wrap { background: #d6ebf7; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 8px #0001; max-width: 920px; margin: 0 auto; }
 .map { width: 100%; height: auto; display: block; max-height: 60vh; }
+/* Pays : fonds très doux, frontières fines et nettes (non grossies par le zoom), côte un peu plus marquée. */
+.map .land polygon { fill: #f3f0e4; }
+.map .country { stroke: #94a3b8; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.map .coast polygon { fill: none; stroke: #b8b29a; stroke-width: 1.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* Panneau de frontière (Union européenne : cercle d'étoiles jaunes sur fond bleu). */
+.sign-border { display: inline-flex; align-items: center; gap: 10px; background: #003399; color: #fff; border: 3px solid #fff;
+  outline: 3px solid #003399; border-radius: 8px; padding: 6px 14px 6px 8px; box-shadow: 0 2px 6px #0003; }
+.sign-border-emblem { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
+.sign-border-emblem .flag { width: 54px; height: auto; border-radius: 3px; }
+.sign-border-text { display: flex; flex-direction: column; line-height: 1.15; }
+.sign-border-text b { font-size: 1.2rem; }
+.sign-border-text .sign-border-local { font-size: .7rem; letter-spacing: .5px; opacity: .9; }
 /* Compteur d'exploration : discret, au-dessus de la carte. */
 .explored { text-align: center; margin: 0 0 6px; font-weight: bold; color: #1d3557; font-size: 1.05rem; }
 .sign-tunnel { font-size: .85rem; background: #fff2; border-radius: 6px; padding: 1px 6px; margin-top: 2px; }
