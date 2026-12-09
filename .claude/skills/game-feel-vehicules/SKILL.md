@@ -54,3 +54,10 @@ Règles :
 - Chaque véhicule affiche sa **marque** sous l'icône (Renault, Ferrari, Peugeot, Iveco, Ford, Mercedes-Benz, Volvo, Scania) ; changement instantané avec `Sound.engine()`, partout (carte, route, mini-carte).
 - Pièces 1 € / 2 € : rondes et métalliques. Billets 5 € (gris-vert, pont) et 10 € (rouge corail, arche, un peu plus grand) : rectangulaires, bande argentée, valeur dans les coins. Glissement vers la caisse ≤ 520 ms.
 - Carte : aucune étiquette ni cartouche ne doit chevaucher une ville, une coche ou la voiture (`layoutMap`). Seule exception aux animations courtes : la **pulsation lumineuse** en boucle des villes atteignables (désactivée en prefers-reduced-motion).
+
+## 5. Grand réseau européen (v4 : 26 villes)
+- `CITIES` : **ajouter seulement à la fin**, ne jamais réordonner (l'ordre sert au code de sauvegarde ; les 12 premières = anciens codes à 6 caractères). Au-delà de 26 villes, il faudra un nouveau format de code.
+- Chaque ville a **au plus 4 autoroutes** ; le graphe reste connexe (une ville en bout de ligne, comme Lisbonne, Copenhague, Naples ou Athènes, se quitte toujours par la même autoroute).
+- Anti-distraction : cartouches rouges et halos **uniquement** sur les routes de la ville actuelle ; les autres villes ont un nom plus petit, qui disparaît plutôt que de chevaucher.
+- Sur petit écran (≤ 700 px), la carte de choix se cadre sur la ville actuelle et ses voisines.
+- Eurotunnel : `tunnel: 'Eurotunnel'` sur la route, affiché dans le panneau bleu. Royaume-Uni : limitation en **mph**.

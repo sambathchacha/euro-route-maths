@@ -55,6 +55,8 @@
     d.visited = d.visited.filter(ok);
     d.badges = d.badges.filter(ok);
     if (d.leg && (!routeBetween(d.leg.from, d.leg.to) || d.leg.from !== d.current)) d.leg = null;
+    // Le réseau a grandi : « toutes les villes » se mérite à nouveau sur la nouvelle carte.
+    d.allDone = !!d.allDone && d.visited.length === CITIES.length;
     const veh = VEHICLES.find((v) => v.id === d.vehicle);
     if (!veh || veh.unlock > d.stars) d.vehicle = 'citadine';
     d.seenVehicles = d.seenVehicles.filter((id) => VEHICLES.some((v) => v.id === id));
@@ -112,6 +114,24 @@
     if (f.special === 'swiss') {
       return '<svg class="flag" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" fill="#da291c"/>' +
         '<rect x="8" y="4" width="4" height="12" fill="#fff"/><rect x="4" y="8" width="12" height="4" fill="#fff"/></svg>';
+    }
+    const wrap = (inner) => `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${inner}<rect width="30" height="20" fill="none" stroke="#0003"/></svg>`;
+    if (f.special === 'uk') {
+      return wrap('<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/>' +
+        '<path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.4"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/>' +
+        '<path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="3.4"/>');
+    }
+    if (f.special === 'portugal') {
+      return wrap('<rect width="12" height="20" fill="#046a38"/><rect x="12" width="18" height="20" fill="#da291c"/>' +
+        '<circle cx="12" cy="10" r="4.2" fill="#ffe900" stroke="#fff" stroke-width=".6"/><rect x="10.3" y="7.6" width="3.4" height="4.4" rx="1" fill="#da291c" stroke="#fff" stroke-width=".6"/>');
+    }
+    if (f.special === 'nordic') {
+      return wrap(`<rect width="30" height="20" fill="${f.bg}"/><rect x="9" width="4" height="20" fill="${f.cross}"/><rect y="8" width="30" height="4" fill="${f.cross}"/>`);
+    }
+    if (f.special === 'greece') {
+      let g = '';
+      for (let i = 0; i < 9; i++) g += `<rect y="${(20 / 9) * i}" width="30" height="${20 / 9 + 0.05}" fill="${i % 2 ? '#fff' : '#0d5eaf'}"/>`;
+      return wrap(g + '<rect width="11.1" height="11.1" fill="#0d5eaf"/><rect x="4.45" width="2.2" height="11.1" fill="#fff"/><rect y="4.45" width="11.1" height="2.2" fill="#fff"/>');
     }
     const n = f.colors.length;
     let r = '';
@@ -314,13 +334,16 @@
         route.roads.map((r) => h('span', { class: 'shield-a', text: r })),
         route.euro.map((e) => h('span', { class: 'shield-e', text: e }))),
       h('div', { class: 'sign-dest', text: dest }),
+      route.tunnel ? h('div', { class: 'sign-tunnel', text: '🚆 ' + route.tunnel + ' (tunnel sous la Manche)' }) : null,
       h('div', { class: 'sign-km', text: route.km + ' km' }));
   }
   function speedSign(code) {
     const sp = SPEED[code];
     return sp.advisory
       ? h('div', { class: 'sign-advisory', title: 'Vitesse conseillée', text: sp.speed })
-      : h('div', { class: 'sign-speed', title: 'Vitesse maximale', text: sp.speed });
+      : sp.unit
+        ? h('div', { class: 'sign-speed mph', title: 'Vitesse maximale (en miles par heure)' }, h('span', { text: sp.speed }), h('small', { text: sp.unit }))
+        : h('div', { class: 'sign-speed', title: 'Vitesse maximale', text: sp.speed });
   }
   function kmMarker(km, state) {
     return h('div', { class: 'km-marker ' + (state || '') }, h('span', { class: 'km-top' }), h('b', { text: km }), h('small', { text: 'km' }));
@@ -360,71 +383,105 @@
     return `<g class="map-car" transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(angle)})">${inner}</g>`;
   }
 
+  /* Zone cliquable d'une ville : la plus grande possible sans empiéter sur la voisine la plus proche. */
+  function hitRadius(c) {
+    const p = pt(c);
+    let d = Infinity;
+    CITIES.forEach((o) => { if (o !== c) { const q = pt(o); d = Math.min(d, Math.hypot(p.x - q.x, p.y - q.y)); } });
+    return Math.max(20, Math.min(46, d / 2));
+  }
   /* Boîtes [x, y, w, h] approximatives pour éviter les chevauchements sur la carte. */
   const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
   function labelBox(c, side, font, extra) {
     const p = pt(c);
-    const w = c.name.length * font * 0.6, off = font * 0.95 + extra;
-    const x = side === 'left' ? p.x - off : side === 'right' ? p.x + off : p.x;
-    const y = side === 'above' ? p.y - off - font * 0.2 : side === 'below' ? p.y + off + font * 0.75 : p.y + font * 0.33;
-    const anchor = side === 'left' ? 'end' : side === 'right' ? 'start' : 'middle';
+    const w = c.name.length * font * 0.6, off = font * 0.8 + extra;
+    // Côtés : left, right, above, below, et en diagonale nw, ne, sw, se (zones denses).
+    const up = side === 'above' || side === 'nw' || side === 'ne', down = side === 'below' || side === 'sw' || side === 'se';
+    const toLeft = side === 'left' || side === 'nw' || side === 'sw', toRight = side === 'right' || side === 'ne' || side === 'se';
+    const diag = (up || down) && (toLeft || toRight);
+    const x = diag ? p.x + (toLeft ? 1 : -1) * font * 0.25 : toLeft ? p.x - off : toRight ? p.x + off : p.x;
+    const y = up ? p.y - off - font * 0.2 : down ? p.y + off + font * 0.75 : p.y + font * 0.33;
+    const anchor = toLeft ? 'end' : toRight ? 'start' : 'middle';
     const bx = anchor === 'end' ? x - w : anchor === 'start' ? x : x - w / 2;
     return { x, y, anchor, font, box: [bx - 4, y - font * 0.82, w + 8, font * 1.05] };
   }
   function layoutMap(mode, here, near, font, legGeom, t, frame) {
-    const outside = (b) => b[0] < frame[0] || b[1] < frame[1] || b[0] + b[2] > frame[0] + frame[2] || b[1] + b[3] > frame[1] + frame[3];
-    const obstacles = CITIES.map((c) => { const p = pt(c); return { id: c.id, box: [p.x - 22, p.y - 22, 44, 44] }; });
+    const M = 5; // marge intérieure : le rendu du texte déborde un peu de la boîte estimée
+    const outside = (b) => b[0] < frame[0] + M || b[1] < frame[1] + M || b[0] + b[2] > frame[0] + frame[2] - M || b[1] + b[3] > frame[1] + frame[3] - M;
+    const obstacles = CITIES.map((c) => { const p = pt(c); return { id: c.id, box: [p.x - 16, p.y - 16, 32, 32] }; });
     const carAt = (legGeom && (mode === 'travel' || mode === 'mini')) ? qAt(legGeom, t) : (here && mode !== 'start' ? pt(cityById(here)) : null);
-    // Coches vertes des villes visitées : à ne pas recouvrir non plus.
-    CITIES.forEach((c) => {
-      if (!S.visited.includes(c.id)) return;
-      const p = pt(c), co = c.id === here && mode !== 'start' ? 28 : 17;
-      obstacles.push({ id: 'check:' + c.id, box: [p.x + co - 14, p.y - co - 14, 28, 28] });
-    });
-    const carW = mode === 'mini' ? font * 1.2 : 34;
+    const carW = mode === 'mini' ? font * 1.2 : 30;
     if (carAt) obstacles.push({ id: 'car', box: [carAt.x - carW / 2, carAt.y - carW * 1.12, carW, carW * 2.25] });
     const shown = CITIES.filter((c) => mode !== 'mini' || (S.leg && (c.id === S.leg.from || c.id === S.leg.to)));
     // Ville actuelle et voisines d'abord : ce sont elles qu'il faut lire en priorité.
     const prio = (c) => (c.id === here ? 0 : near.some((n) => n.city.id === c.id) ? 1 : 2);
     shown.sort((a, b) => prio(a) - prio(b));
-    const placed = [], labels = {};
+    const placed = [], labels = {}, owner = [];
+    // Anti-distraction : en choix de destination ou en trajet, les villes hors jeu ont un nom plus petit,
+    // et il disparaît plutôt que de chevaucher quoi que ce soit.
+    const secondary = (c) => (mode === 'choose' || mode === 'travel') && prio(c) === 2 && !(S.leg && c.id === S.leg.to);
     shown.forEach((c) => {
-      const extra = c.id === here && mode !== 'start' ? 22 : 0; // pousser l'étiquette hors de la voiture garée
-      const sides = [c.label, 'right', 'left', 'above', 'below'].filter((v, i, a) => a.indexOf(v) === i);
+      const extra = c.id === here && mode !== 'start' ? 18 : 0; // pousser l'étiquette hors de la voiture garée
+      const cf = secondary(c) ? Math.round(font * 0.78) : font;
+      const sides = [c.label, 'right', 'left', 'above', 'below', 'nw', 'ne', 'sw', 'se'].filter((v, i, a) => a.indexOf(v) === i);
       // Côtés préférés, puis les mêmes un peu plus éloignés ; sinon le moins encombré.
       const tries = sides.map((sd) => [sd, extra]).concat(sides.map((sd) => [sd, extra + 16]));
       let best = null, bestScore = Infinity;
       for (const [side, ex] of tries) {
-        const L = labelBox(c, side, font, ex);
+        const L = labelBox(c, side, cf, ex);
         const score = (outside(L.box) ? 5 : 0) + placed.filter((b) => hit(b, L.box)).length * 3 +
           obstacles.filter((o) => o.id !== c.id && hit(o.box, L.box)).length;
         if (score < bestScore) { best = L; bestScore = score; }
         if (!score) break;
       }
+      if (bestScore > 0 && secondary(c)) return;
       labels[c.id] = best;
       placed.push(best.box);
+      owner.push(c);
+    });
+    // Coches vertes des villes visitées : dans le coin libre le plus proche (en haut à droite si possible).
+    const checks = {};
+    CITIES.forEach((c) => {
+      if (!S.visited.includes(c.id)) return;
+      const p = pt(c), co = c.id === here && mode !== 'start' ? 24 : 13;
+      let best = null, bestScore = Infinity;
+      for (const [sx, sy] of [[1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+        const box = [p.x + sx * co - 11, p.y + sy * co - 11, 22, 22];
+        const score = placed.filter((b) => hit(b, box)).length * 3 + obstacles.filter((o) => o.id !== c.id && hit(o.box, box)).length;
+        if (score < bestScore) { best = { x: p.x + sx * co, y: p.y + sy * co, box }; bestScore = score; }
+        if (!score) break;
+      }
+      // Pas de coin libre : on retire plutôt le nom d'une ville hors jeu qui la gêne.
+      if (bestScore > 0) {
+        for (let i = placed.length - 1; i >= 0; i--) {
+          if (hit(placed[i], best.box) && secondary(owner[i])) { delete labels[owner[i].id]; placed.splice(i, 1); owner.splice(i, 1); }
+        }
+      }
+      checks[c.id] = best;
+      obstacles.push({ id: 'check:' + c.id, box: best.box });
     });
     const shields = [];
     near.forEach(({ route }) => {
       const g = routeGeom(route, here);
       const label = route.roads[0];
-      const w = 22 + label.length * 16, hgt = 38;
-      let pick = null;
-      // Le long de la route d'abord, puis à côté de la route (liaisons courtes comme Strasbourg–Zurich).
+      const w = 18 + label.length * 15, hgt = 34;
+      let pick = null, pickScore = Infinity;
+      // Le long de la route d'abord, puis à côté de la route (liaisons courtes comme Lyon–Genève).
       const cands = [];
-      [0, 34, -34, 56, -56].forEach((off) => [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75].forEach((tt) => cands.push([tt, off])));
+      [0, 30, -30, 50, -50, 72, -72, 95, -95].forEach((off) => [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75, 0.18, 0.82, 0.12, 0.88].forEach((tt) => cands.push([tt, off])));
       for (const [tt, off] of cands) {
         const p0 = qAt(g, tt);
         const dx = g.p1.x - g.p0.x, dy = g.p1.y - g.p0.y, len = Math.hypot(dx, dy) || 1;
         const p = { x: p0.x - (dy / len) * off, y: p0.y + (dx / len) * off };
         const box = [p.x - w / 2, p.y - hgt / 2, w, hgt];
-        const clash = placed.some((b) => hit(b, box)) || obstacles.some((o) => hit(o.box, box)) || shields.some((sh) => hit(sh.box, box));
-        if (!clash) { pick = { box }; break; }
-        if (!pick) pick = { box };
+        const score = (outside(box) ? 5 : 0) + placed.filter((b) => hit(b, box)).length + obstacles.filter((o) => hit(o.box, box)).length +
+          shields.filter((sh) => hit(sh.box, box)).length * 2;
+        if (score < pickScore) { pick = { box }; pickScore = score; }
+        if (!score) break;
       }
       shields.push({ label, x: pick.box[0], y: pick.box[1], w, h: hgt, box: pick.box });
     });
-    return { labels, shields };
+    return { labels, shields, checks };
   }
 
   /* opts.mode : 'start' (choisir le départ), 'choose' (choisir la destination),
@@ -451,6 +508,18 @@
       miniFont = Math.round(Math.max(38, w / 20));
       miniCar = Math.round(Math.max(46, w / 16));
     }
+    // Petit écran : la carte de choix se cadre sur la ville actuelle et ses voisines (tout reste lisible).
+    if (mode === 'choose' && near.length && window.matchMedia && window.matchMedia('(max-width: 700px)').matches) {
+      const ps = [pt(cityById(here))].concat(near.map((n) => pt(n.city)));
+      const xs = ps.map((q) => q.x), ys = ps.map((q) => q.y);
+      const padX = 190, padY = 80;
+      let w = Math.max(...xs) - Math.min(...xs) + padX * 2, hh = Math.max(...ys) - Math.min(...ys) + padY * 2;
+      w = Math.min(VB_W, Math.max(w, hh * MAP_RATIO, 560)); hh = w / MAP_RATIO;
+      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+      const x0 = Math.max(0, Math.min(VB_W - w, cx - w / 2)), y0 = Math.max(0, Math.min(VB_H - hh, cy - hh / 2));
+      vb = `${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(hh)}`;
+      frame = [x0, y0, w, hh];
+    }
     let m = `<svg class="map map-${mode}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><title>Carte de l'Europe</title>`;
     m += `<rect x="-2000" y="-2000" width="${VB_W + 4000}" height="${VB_H + 4000}" fill="#d6ebf7"/>`;
     LAND.forEach((poly) => {
@@ -469,9 +538,9 @@
       m += `<path class="route-lit" d="${qPath(g)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"/>`;
     });
     // Placement sans chevauchement : étiquettes de villes d'abord, puis cartouches d'autoroutes.
-    const layout = layoutMap(mode, here, near, mode === 'mini' ? miniFont : 31, legGeom, opts.t || 0, frame);
+    const layout = layoutMap(mode, here, near, mode === 'mini' ? miniFont : 27, legGeom, opts.t || 0, frame);
     layout.shields.forEach((sh) => {
-      m += `<g transform="translate(${f1(sh.x)} ${f1(sh.y)})"><rect width="${f1(sh.w)}" height="${sh.h}" rx="7" fill="#d0021b" stroke="#fff" stroke-width="4"/><text x="${f1(sh.w / 2)}" y="28" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial, sans-serif">${sh.label}</text></g>`;
+      m += `<g transform="translate(${f1(sh.x)} ${f1(sh.y)})"><rect width="${f1(sh.w)}" height="${sh.h}" rx="7" fill="#d0021b" stroke="#fff" stroke-width="4"/><text x="${f1(sh.w / 2)}" y="25" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial, sans-serif">${sh.label}</text></g>`;
     });
     // Trajet en cours : partie parcourue en bleu.
     if (legGeom && (mode === 'travel' || mode === 'mini')) {
@@ -488,10 +557,10 @@
       const dim = (mode === 'choose' && !nearIds.has(c.id) && !isHere) || (mode === 'mini' && !onLeg);
       const selectable = mode === 'start' || (mode === 'choose' && nearIds.has(c.id)) || (mode === 'travel' && S.leg && c.id === S.leg.to);
       let g = `<g opacity="${dim ? 0.45 : 1}">`;
-      g += `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${isHere ? 20 : 14}" fill="${visited ? '#0055a4' : '#fff'}" stroke="#1d3557" stroke-width="5"/>`;
+      g += `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${isHere ? 16 : 11}" fill="${visited ? '#0055a4' : '#fff'}" stroke="#1d3557" stroke-width="4"/>`;
       if (visited) {
-        const co = isHere ? 28 : 17; // la coche reste visible à côté de la voiture garée
-        g += `<g transform="translate(${f1(p.x + co)} ${f1(p.y - co)})"><circle r="13" fill="#2a9d8f" stroke="#fff" stroke-width="3"/><path d="M-6 0 l4 5 l8 -10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+        const ck = layout.checks[c.id]; // la coche reste visible à côté de la voiture garée
+        g += `<g transform="translate(${f1(ck.x)} ${f1(ck.y)}) scale(.82)"><circle r="13" fill="#2a9d8f" stroke="#fff" stroke-width="3"/><path d="M-6 0 l4 5 l8 -10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
       }
       const lab = layout.labels[c.id];
       if (lab) {
@@ -506,9 +575,9 @@
         // Pulsation lumineuse sur les destinations possibles (pas sur les 12 villes du choix de départ).
         const pulse = mode !== 'start';
         g += `<g class="city-btn${pulse ? ' pulse-city' : ''}" data-city="${c.id}" tabindex="0" role="button" aria-label="${aria}">` +
-          (pulse ? `<circle class="halo" cx="${f1(p.x)}" cy="${f1(p.y)}" r="26" fill="#ffd60a"/>` : '') +
-          `<circle class="ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="28" fill="none" stroke="#ffb703" stroke-width="7"/>` +
-          `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="50" fill="transparent"/></g>`;
+          (pulse ? `<circle class="halo" cx="${f1(p.x)}" cy="${f1(p.y)}" r="22" fill="#ffd60a"/>` : '') +
+          `<circle class="ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${pulse ? 23 : 19}" fill="none" stroke="#ffb703" stroke-width="${pulse ? 7 : 5}"/>` +
+          `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(hitRadius(c))}" fill="transparent"/></g>`;
       }
       m += g;
     });
@@ -517,7 +586,7 @@
       const t = opts.t || 0;
       m += carMarkup(qAt(legGeom, t), qAngle(legGeom, t), mode === 'mini' ? miniCar : 38);
     } else if (here && mode !== 'start') {
-      m += carMarkup(pt(cityById(here)), 0, 34);
+      m += carMarkup(pt(cityById(here)), 0, 30);
     }
     return m + '</svg>';
   }
@@ -531,9 +600,13 @@
     });
   }
 
+  const exploredText = () => `Villes explorées : ${S.visited.filter((id) => cityById(id)).length} / ${CITIES.length}`;
   function renderMap() {
     const map = $('map'), panel = $('map-panel'), consigne = $('map-consigne');
     panel.innerHTML = '';
+    const counter = $('explored');
+    counter.textContent = '🗺️ ' + exploredText();
+    counter.setAttribute('aria-label', exploredText());
     if (!S.current) {
       consigne.textContent = 'Choisis ta ville de départ !';
       map.innerHTML = mapSVG({ mode: 'start' });
@@ -1106,7 +1179,7 @@
       h('p', { class: 'arrival-badge', text: firstVisit ? 'Badge ' + city.country + ' gagné !' : 'Te revoilà à ' + city.name + ' !' }),
       h('p', { class: 'arrival-fact', text: city.fact }),
       h('p', { class: 'arrival-stars', text: '+' + STARS_PER_CITY + ' ★' }),
-      h('p', { class: 'arrival-count', text: `Villes visitées : ${S.visited.length} / ${CITIES.length}` }),
+      h('p', { class: 'arrival-count', text: exploredText() }),
       allNow ? h('p', { class: 'arrival-all', text: '🏆 Tu as visité toutes les villes !' }) : null,
       fresh.length ? h('div', { class: 'unlock' },
         h('p', { text: '🎉 Nouveau véhicule au garage !' }),
@@ -1204,42 +1277,60 @@
     }
   }
 
-  /* ================= Code de sauvegarde portable (6 caractères) =================
-   * Contient : villes visitées (12 bits), étoiles (11 bits, max 2047), véhicule au volant (3 bits)
-   * et une somme de contrôle (4 bits) qui détecte les fautes de frappe. 30 bits = 6 × base 32. */
+  /* ================= Code de sauvegarde portable =================
+   * Format actuel, 9 caractères en base 32 (45 bits) : villes visitées (26 bits, ordre de CITIES),
+   * étoiles (11 bits, max 2047), véhicule au volant (3 bits) et somme de contrôle (5 bits).
+   * Ancien format, 6 caractères (30 bits) : 12 villes + étoiles + véhicule + contrôle sur 4 bits.
+   * Les anciens codes restent lisibles : les 12 premières villes de CITIES n'ont jamais changé d'ordre. */
   const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // sans 0/O ni 1/I/L ambigus
   const CODE_MASK = 0x2a5f3c1;
+  const CODE_CITY_BITS = 26;
+  const CODE_MASK2 = 0x5a3c96e1b7n; // 40 bits
   function codeChecksum(data) {
     let c = 7;
     for (let i = 0; i < 7; i++) c = (c * 5 + ((data >>> (4 * i)) & 15)) & 15;
     return c;
   }
+  function codeChecksum2(data) {
+    let c = 11;
+    for (let i = 0n; i < 8n; i++) c = (c * 7 + Number((data >> (5n * i)) & 31n) + 3) % 31;
+    return c;
+  }
   function exportCode() {
-    let visited = 0;
-    CITIES.forEach((c, i) => { if (S.visited.includes(c.id)) visited |= 1 << i; });
-    const stars = Math.min(2047, S.stars);
-    const veh = Math.max(0, VEHICLES.findIndex((v) => v.id === S.vehicle));
-    const data = (visited | (stars << 12) | (veh << 23)) >>> 0;
-    let value = ((((data ^ CODE_MASK) >>> 0) << 4) | codeChecksum(data)) >>> 0;
+    let visited = 0n;
+    CITIES.slice(0, CODE_CITY_BITS).forEach((c, i) => { if (S.visited.includes(c.id)) visited |= 1n << BigInt(i); });
+    const stars = BigInt(Math.min(2047, S.stars));
+    const veh = BigInt(Math.max(0, VEHICLES.findIndex((v) => v.id === S.vehicle)));
+    const data = visited | (stars << 26n) | (veh << 37n);
+    let value = ((data ^ CODE_MASK2) << 5n) | BigInt(codeChecksum2(data));
     let out = '';
-    for (let i = 0; i < 6; i++) { out = CODE_ALPHABET[value & 31] + out; value >>>= 5; }
+    for (let i = 0; i < 9; i++) { out = CODE_ALPHABET[Number(value & 31n)] + out; value >>= 5n; }
     return out;
   }
+  const formatCode = (code) => code.match(/.{1,3}/g).join('-');
   function decodeCode(raw) {
-    const txt = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
-    if (txt.length !== 6) return null;
-    let value = 0;
+    const txt = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (txt.length !== 6 && txt.length !== 9) return null;
+    let value = 0n;
     for (const ch of txt) {
       const k = CODE_ALPHABET.indexOf(ch);
       if (k < 0) return null;
-      value = value * 32 + k;
+      value = value * 32n + BigInt(k);
     }
-    const data = ((value >>> 4) ^ CODE_MASK) >>> 0;
-    if (data >>> 26 || codeChecksum(data) !== (value & 15)) return null;
-    const visited = CITIES.filter((c, i) => data & (1 << i)).map((c) => c.id);
-    const stars = (data >>> 12) & 2047;
-    const veh = VEHICLES[(data >>> 23) & 7];
-    return { visited, stars, vehicle: veh && veh.unlock <= stars ? veh.id : 'citadine' };
+    let visitedBits, stars, vehIdx, nCities;
+    if (txt.length === 6) { // ancien code (carte à 12 villes)
+      const v = Number(value);
+      const data = ((v >>> 4) ^ CODE_MASK) >>> 0;
+      if (data >>> 26 || codeChecksum(data) !== (v & 15)) return null;
+      visitedBits = BigInt(data & 4095); stars = (data >>> 12) & 2047; vehIdx = (data >>> 23) & 7; nCities = 12;
+    } else {
+      const data = (value >> 5n) ^ CODE_MASK2;
+      if (data >> 40n || codeChecksum2(data) !== Number(value & 31n)) return null;
+      visitedBits = data & ((1n << 26n) - 1n); stars = Number((data >> 26n) & 2047n); vehIdx = Number((data >> 37n) & 7n); nCities = CODE_CITY_BITS;
+    }
+    const visited = CITIES.slice(0, nCities).filter((c, i) => (visitedBits >> BigInt(i)) & 1n).map((c) => c.id);
+    const veh = VEHICLES[vehIdx];
+    return { visited, stars, vehicle: veh && veh.unlock <= stars ? veh.id : 'citadine', legacy: txt.length === 6 };
   }
   function applyCode(d) {
     S.stars = d.stars;
@@ -1256,16 +1347,16 @@
   }
   function saveCodeSection() {
     const code = exportCode();
-    const shown = code.slice(0, 3) + '-' + code.slice(3);
+    const shown = formatCode(code);
     const copyMsg = h('span', { class: 'code-msg', 'aria-live': 'polite' });
-    const input = h('input', { type: 'text', id: 'code-input', maxlength: '7', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code de sauvegarde à importer', placeholder: 'ABC-DEF' });
+    const input = h('input', { type: 'text', id: 'code-input', maxlength: '11', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code de sauvegarde à importer', placeholder: 'ABC-DEF-GHJ' });
     const msg = h('div', { class: 'code-msg', id: 'code-msg', 'aria-live': 'polite' });
     const check = () => {
       msg.innerHTML = '';
       const d = decodeCode(input.value);
-      if (!d) { msg.append(h('p', { class: 'mentor-err', text: 'Code incorrect. Vérifie les 6 caractères.' })); return; }
+      if (!d) { msg.append(h('p', { class: 'mentor-err', text: 'Code incorrect. Vérifie les 9 caractères.' })); return; }
       const veh = VEHICLES.find((v) => v.id === d.vehicle);
-      msg.append(h('p', { text: `Ce code contient : ${d.stars} ★, ${d.visited.length} ville(s) visitée(s), ${veh.name} ${veh.brand}. Il remplace la progression de cet appareil.` }),
+      msg.append(h('p', { text: `Ce code contient : ${d.stars} ★, ${d.visited.length} ville(s) visitée(s), ${veh.name} ${veh.brand}${d.legacy ? ' (ancien code à 6 caractères)' : ''}. Il remplace la progression de cet appareil.` }),
         h('button', { type: 'button', class: 'ctrl go', id: 'code-apply', text: 'Charger ce code', onclick: () => {
           applyCode(d); closeMentor(); renderMap();
         } }));
@@ -1330,7 +1421,7 @@
     body.append(
       h('h3', { text: 'Notion à travailler' }), list,
       h('h3', { text: 'Suivi' }),
-      h('p', { class: 'mentor-info', text: `Ville : ${S.current ? cityById(S.current).name : '—'} · Villes visitées : ${S.visited.length} / ${CITIES.length} · Trajets : ${S.trips} · ${S.km} km · Étoiles : ${S.stars}` }),
+      h('p', { class: 'mentor-info', text: `Ville : ${S.current ? cityById(S.current).name : '—'} · ${exploredText()} · Trajets : ${S.trips} · ${S.km} km · Étoiles : ${S.stars}` }),
       table,
       h('button', { type: 'button', class: 'danger-btn', text: 'Effacer toute la progression', onclick: (e) => {
         // Confirmation en deux clics (window.confirm est bloqué dans certains cadres).
