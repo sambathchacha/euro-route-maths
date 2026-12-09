@@ -45,3 +45,6 @@ Le Mode Mentor (adulte) peut restreindre la génération à une seule de ces cl�
 - [ ] Aucune logique ne décrémente `stars` ni la progression.
 - [ ] Chaque question a une fonction d'aide (`hint`) non vide.
 - [ ] Pas de `setTimeout` qui fait échouer une question.
+
+## Aides visuelles automatiques (v3)
+Après une erreur, sans retirer d'étoile : barres de dizaines + cubes d'unités (addition, soustraction, compléments, avec cubes fantômes pour le manque) ; droite graduée à bonds « +N km » à partir de la 2ᵉ erreur et pour les comparaisons ; groupes de voitures pour les tables ×2 à ×5.

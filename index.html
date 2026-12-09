@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Euro-Route Maths (CE1)</title>
-  <meta name="claude:search" content="Jeu éducatif de mathématiques pour le CE1 : on choisit sa ville de départ puis ses destinations sur une carte interactive des autoroutes européennes. On répond à de petits calculs en changeant de voie, en faisant le plein, en payant le péage ou en se garant sur un quadrillage. Panneaux routiers bleus, garage de véhicules à débloquer, badges drapeaux.">
+  <meta name="claude:search" content="Jeu éducatif de mathématiques pour le CE1 : on choisit sa ville de départ puis ses destinations sur une carte interactive des autoroutes européennes. On répond à de petits calculs en changeant de voie, en faisant le plein, en payant le péage ou en se garant sur un quadrillage. Panneaux routiers bleus, garage de huit véhicules à débloquer, pièces et billets en euros, badges drapeaux.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,7 +14,10 @@
     </button>
     <div class="stars" aria-live="polite"><span aria-hidden="true">★</span> <b id="star-count">0</b></div>
     <div class="top-actions">
-      <button type="button" id="btn-garage" class="top-btn" aria-label="Garage et badges">🚗 <span class="lbl">Garage</span></button>
+      <button type="button" id="btn-garage" class="garage-btn" aria-label="Changer de voiture, garage">
+        <span class="gb-veh"><span class="gb-car" id="gb-car"></span><span class="gb-brand" id="gb-brand"></span></span>
+        <span class="gb-label">🚗 Changer de voiture / Garage</span>
+      </button>
       <button type="button" id="btn-mute" class="top-btn" aria-label="Couper le son">🔊</button>
       <button type="button" id="btn-mentor" class="mentor-btn" aria-label="Mode Mentor (adulte)">⚙ Adulte</button>
     </div>
@@ -37,13 +40,21 @@
       <div class="hint" id="hint" hidden></div>
     </section>
 
-    <!-- Garage -->
-    <section class="screen" id="screen-garage" hidden></section>
   </main>
 
   <!-- Panneau d'arrivée (par-dessus la carte) -->
   <div class="modal" id="arrival" hidden role="dialog" aria-modal="true" aria-labelledby="arrival-title">
     <div class="modal-box arrival-box" id="arrival-body"></div>
+  </div>
+
+  <!-- Garage (accessible depuis la carte comme pendant un trajet) -->
+  <div class="modal" id="garage" hidden role="dialog" aria-modal="true" aria-labelledby="garage-title">
+    <div class="modal-box garage-box">
+      <h2 id="garage-title">🚗 Mon garage</h2>
+      <p class="garage-tip">Clique sur un véhicule débloqué pour le conduire.</p>
+      <div id="garage-body"></div>
+      <button type="button" class="big-btn" id="garage-close">✓ C’est parti !</button>
+    </div>
   </div>
 
   <!-- Mode Mentor (adulte) -->

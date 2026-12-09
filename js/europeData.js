@@ -117,16 +117,17 @@
     return ROUTES.find((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)) || null;
   }
 
-  /* 8 véhicules. unlock = nombre total d'étoiles GAGNÉES (on ne dépense jamais d'étoiles). */
+  /* 8 véhicules. unlock = nombre total d'étoiles GAGNÉES (on ne dépense jamais d'étoiles).
+   * brand = marque affichée sous le véhicule (garage et bandeau du haut). */
   const VEHICLES = [
-    { id: 'citadine', name: 'Citadine', kind: 'car', color: '#e63946', unlock: 0 },
-    { id: 'taxi', name: 'Taxi', kind: 'taxi', color: '#ffd60a', unlock: 4 },
-    { id: 'course', name: 'Voiture de course', kind: 'race', color: '#2a9d8f', unlock: 8 },
-    { id: 'police', name: 'Police', kind: 'police', color: '#1d3557', unlock: 12 },
-    { id: 'pompiers', name: 'Pompiers', kind: 'fire', color: '#d62828', unlock: 18 },
-    { id: 'bus', name: 'Bus', kind: 'bus', color: '#f4a261', unlock: 25 },
-    { id: 'campingcar', name: 'Camping-car', kind: 'camper', color: '#f1faee', unlock: 32 },
-    { id: 'poidslourd', name: 'Poids lourd', kind: 'truck', color: '#457b9d', unlock: 40 }
+    { id: 'citadine', name: 'Citadine', brand: 'Renault', kind: 'car', color: '#f4c20d', unlock: 0 },
+    { id: 'course', name: 'Voiture de course', brand: 'Ferrari', kind: 'race', color: '#d40000', unlock: 4 },
+    { id: 'police', name: 'Voiture de police', brand: 'Peugeot', kind: 'police', color: '#ffffff', unlock: 8 },
+    { id: 'pompiers', name: 'Camion de pompiers', brand: 'Iveco', kind: 'fire', color: '#d62828', unlock: 12 },
+    { id: 'depanneuse', name: 'Dépanneuse', brand: 'Ford', kind: 'tow', color: '#f77f00', unlock: 18 },
+    { id: 'bus', name: 'Bus d\u2019autoroute', brand: 'Mercedes-Benz', kind: 'bus', color: '#2b6cb0', unlock: 25 },
+    { id: 'citerne', name: 'Camion-citerne', brand: 'Volvo', kind: 'tanker', color: '#1d3557', unlock: 32 },
+    { id: 'poidslourd', name: 'Super Poids Lourd', brand: 'Scania', kind: 'truck', color: '#c1121f', unlock: 40 }
   ];
 
   ERM.Data = { BOUNDS, MAP_RATIO, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };

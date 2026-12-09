@@ -49,3 +49,8 @@ Règles :
 - Durée ≤ 800 ms, easing `ease-out`.
 - Changement de voie : `transform: translateX` 250 ms.
 - Respecter `prefers-reduced-motion: reduce` (animations quasi nulles).
+
+## 4. Garage, monnaie et carte (v3)
+- Chaque véhicule affiche sa **marque** sous l'icône (Renault, Ferrari, Peugeot, Iveco, Ford, Mercedes-Benz, Volvo, Scania) ; changement instantané avec `Sound.engine()`, partout (carte, route, mini-carte).
+- Pièces 1 € / 2 € : rondes et métalliques. Billets 5 € (gris-vert, pont) et 10 € (rouge corail, arche, un peu plus grand) : rectangulaires, bande argentée, valeur dans les coins. Glissement vers la caisse ≤ 520 ms.
+- Carte : aucune étiquette ni cartouche ne doit chevaucher une ville, une coche ou la voiture (`layoutMap`). Seule exception aux animations courtes : la **pulsation lumineuse** en boucle des villes atteignables (désactivée en prefers-reduced-motion).

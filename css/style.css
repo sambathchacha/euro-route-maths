@@ -21,7 +21,8 @@ body {
   font-size: 20px;
   min-height: 100vh;
 }
-button { font: inherit; color: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.city-btn { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, [role="button"]:focus-visible, input:focus-visible { outline: 4px solid #ffb703; outline-offset: 3px; }
 [hidden] { display: none !important; }
 .svg-wrap { display: inline-flex; }
@@ -37,6 +38,13 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible { outli
 .stars.bump { animation: bump .5s ease-out; }
 @keyframes bump { 50% { transform: scale(1.3); } }
 .top-actions { display: flex; gap: 8px; align-items: center; }
+/* Bouton garage du bandeau : véhicule actif + marque dessous + libellé. */
+.garage-btn { display: flex; align-items: center; gap: 10px; background: #ffffff22; border: 2px solid #ffd60a; color: #fff; border-radius: 14px; padding: 4px 12px 4px 6px; min-height: 56px; font-weight: bold; }
+.garage-btn:hover { background: #ffffff33; }
+.gb-veh { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+.gb-car svg { width: 64px; height: 30px; display: block; }
+.gb-brand { font-size: .7rem; color: #ffd60a; letter-spacing: .4px; margin-top: 1px; }
+.gb-label { white-space: nowrap; font-size: .95rem; }
 .top-btn { white-space: nowrap; background: #ffffff22; border: 2px solid #ffffff55; color: #fff; border-radius: 12px; padding: 8px 12px; min-height: 48px; }
 .mentor-btn { background: none; border: 0; color: #ffffff80; font-size: .7rem; padding: 4px; }
 .mentor-btn:hover { color: #fff; }
@@ -81,9 +89,13 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .map { width: 100%; height: auto; display: block; max-height: 56vh; }
 #map-consigne { margin-top: 4px; }
 .city-btn { cursor: pointer; outline: none; }
-.city-btn .ring { animation: ring 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.city-btn .ring { transform-box: fill-box; transform-origin: center; }
+/* Destinations possibles : halo lumineux qui pulse (seul élément animé de la carte). */
+.pulse-city .ring { filter: drop-shadow(0 0 6px #ffb703); animation: ring 1.2s ease-in-out infinite; }
+.pulse-city .halo { transform-box: fill-box; transform-origin: center; animation: halo 1.2s ease-out infinite; pointer-events: none; }
+@keyframes ring { 50% { stroke-width: 10; filter: drop-shadow(0 0 12px #ffd60a); } }
+@keyframes halo { from { transform: scale(1); opacity: .8; } to { transform: scale(2.3); opacity: 0; } }
 .city-btn:hover .ring, .city-btn:focus-visible .ring { stroke: #1d3557; stroke-width: 10; animation: none; }
-@keyframes ring { 50% { opacity: .35; } }
 .map-panel { text-align: center; }
 .map-tip { font-size: 1.15rem; color: #495057; }
 .map-here { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.25rem; margin: 8px 0 2px; flex-wrap: wrap; }
@@ -207,10 +219,15 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .money.coin { width: 66px; height: 66px; border-radius: 50%; border: 8px solid; font-size: 1rem; box-shadow: inset 0 0 0 2px #0002; }
 .money.m1 { background: #c8ccd0; border-color: #d4af37; }   /* 1 € : centre argenté, anneau doré */
 .money.m2 { background: #d4af37; border-color: #c8ccd0; }   /* 2 € : centre doré, anneau argenté */
-.money.bill { width: 104px; height: 60px; border-radius: 6px; font-size: 1.25rem; border: 2px solid #0003; }
-.money.m5 { background: linear-gradient(135deg, #b8c0c8, #8f9ba6); }
-.money.m10 { background: linear-gradient(135deg, #e8a3a3, #c96b6b); }
-.tray .money { cursor: pointer; }
+/* Billets : vrais rectangles SVG (formats 120 × 62 et 127 × 67, le 10 € un peu plus grand). */
+.money.bill { display: inline-block; line-height: 0; filter: drop-shadow(0 2px 3px #0003); }
+.money.bill svg { display: block; width: 100%; height: auto; }
+.money.m5 { width: 120px; }
+.money.m10 { width: 127px; }
+.tray-item { background: none; border: 0; padding: 2px; border-radius: 10px; cursor: pointer; line-height: 0; }
+.tray-item .money.m5 { width: 96px; }
+.tray-item .money.m10 { width: 102px; }
+.tray-item .money.coin { width: 56px; height: 56px; border-width: 7px; }
 .money-line { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
 /* Parking */
@@ -244,8 +261,17 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .op { font-size: 2rem; }
 .block-num { display: inline-flex; flex-direction: column; align-items: center; }
 .blocks { display: inline-flex; align-items: flex-end; gap: 3px; }
-.ten { width: 10px; height: 64px; background: var(--blue); border-radius: 2px; background-image: repeating-linear-gradient(to bottom, transparent 0 5.4px, #fff8 5.4px 6.4px); }
-.units { display: inline-grid; grid-template-columns: repeat(5, 12px); gap: 3px; }
+/* Barres de dizaines (10 cubes empilés) et cubes d'unités ; .ghost = ce qui manque (pointillés). */
+.ten { display: inline-flex; flex-direction: column-reverse; gap: 1px; }
+.cube { width: 13px; height: 13px; background: var(--blue); border-radius: 2px; box-shadow: inset -2px -2px 0 #0003; display: inline-block; }
+.units { display: inline-grid; grid-template-columns: repeat(5, 13px); gap: 2px; align-self: flex-end; }
+.cube.ghost, .ten.ghost .cube { background: transparent; box-shadow: none; outline: 2px dashed var(--ok); outline-offset: -2px; }
+.big-num { font-size: 2rem; }
+.hint-body .row > .svg-wrap:has(.numline) { width: min(620px, 100%); }
+.numline { width: 100%; height: auto; display: block; }
+.car-groups { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0; }
+.car-group { display: inline-flex; gap: 2px; padding: 4px 6px; border: 2px dashed #adb5bd; border-radius: 10px; background: #fff; }
+.mini-car { width: 14px; height: 32px; display: block; }
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--red); display: inline-block; }
 .dots { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 200px; }
 .dots.b .dot { background: var(--blue); }
@@ -256,7 +282,10 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .g-cell.part { background: linear-gradient(90deg, var(--soft) 50%, transparent 50%); }
 .coin-step { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-weight: bold; }
 .hint .money.coin { width: 48px; height: 48px; border-width: 6px; font-size: .8rem; }
-.hint .money.bill { width: 74px; height: 44px; font-size: 1rem; }
+.hint .money.m5 { width: 78px; }
+.hint .money.m10 { width: 83px; }
+.money-line .money.m5 { width: 100px; }
+.money-line .money.m10 { width: 106px; }
 .hint .clock { width: 190px; height: 190px; }
 
 /* ---------- Arrivée / fin ---------- */
@@ -273,11 +302,18 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .unlock-veh .veh-side { width: 140px; }
 
 /* ---------- Garage ---------- */
-.garage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-.veh-card { background: #fff; border: 3px solid #dee2e6; border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 150px; }
-.veh-card .veh-side { width: 150px; height: 70px; }
+.modal-box.garage-box { width: min(920px, 100%); text-align: center; }
+.garage-tip { margin: 0 0 10px; color: #495057; }
+.garage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 40vw), 1fr)); gap: 12px; text-align: center; }
+.veh-card { background: #fff; border: 3px solid #dee2e6; border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 190px; }
+.veh-card .veh-side { width: 160px; height: 75px; }
+.veh-card:hover:not(.locked) { border-color: #ffb703; }
+.veh-name { font-size: 1.1rem; line-height: 1.2; }
+/* Plaque de marque, façon logo chromé. */
+.brand-plate { display: inline-block; padding: 2px 12px; border-radius: 99px; background: linear-gradient(#f8f9fa, #ced4da); border: 1px solid #adb5bd; font-weight: bold; letter-spacing: .5px; color: #212529; font-size: .95rem; }
 .veh-card.selected { border-color: var(--ok); box-shadow: 0 0 0 4px #2a9d8f44; }
-.veh-card.locked { cursor: default; }
+.veh-card.selected .veh-state { color: var(--ok); font-weight: bold; }
+.veh-card.locked { cursor: default; background: #f1f3f5; }
 .veh-card.locked .veh-side { filter: grayscale(1) brightness(.5); opacity: .5; }
 .badge-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0; }
 .badge-sm { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: .75rem; }
@@ -308,7 +344,11 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
   body { font-size: 18px; }
   .brand-name { display: none; }
   .top-btn { padding: 6px 8px; }
-  .top-btn .lbl { display: none; }
+  .top-btn .lbl, .gb-label { display: none; }
+  .garage-btn { padding: 2px 6px; min-height: 48px; }
+  .gb-car svg { width: 52px; height: 24px; }
+  .garage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .veh-card .veh-side { width: 120px; height: 56px; }
   .topbar { gap: 8px; padding: 8px; }
   .prompt { font-size: 2rem; }
   .lane-sign { min-width: 84px; font-size: 1.4rem; }
@@ -321,3 +361,12 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Code de sauvegarde (Mentor) ---------- */
+.save-code { margin-top: 16px; border-top: 1px solid #dee2e6; padding-top: 8px; }
+.save-code summary { cursor: pointer; color: #495057; font-size: .95rem; min-height: 32px; }
+.code-export { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 10px; }
+.code-box { font-family: "Courier New", monospace; font-size: 1.6rem; font-weight: bold; letter-spacing: 3px; background: #f1f3f5; border: 2px dashed #adb5bd; border-radius: 8px; padding: 4px 12px; }
+.link-btn.small { margin: 0; padding: 6px 14px; }
+#code-input { font-family: "Courier New", monospace; text-transform: uppercase; letter-spacing: 2px; width: 140px; font-size: 1.2rem; padding: 8px; border: 2px solid var(--ink); border-radius: 10px; }
+.code-msg { font-size: .95rem; }

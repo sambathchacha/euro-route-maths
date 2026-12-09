@@ -49,6 +49,26 @@
     return shuffle(Array.from(set)).map(String);
   }
 
+  /* Bonds sur la droite numérique (aide « bonds kilométriques ») de `from` à `to`.
+   * En avant : jusqu'à la dizaine suivante, puis de 10 en 10, puis le reste.
+   * En arrière : de 10 en 10, puis les unités. Au-delà de 9 dizaines, un seul grand bond. */
+  function hops(from, to) {
+    const out = [];
+    let x = from;
+    if (to > from) {
+      const next = Math.ceil(x / 10) * 10;
+      if (x % 10 !== 0 && next < to) { out.push([x, next]); x = next; }
+      let tens = Math.floor((to - x) / 10);
+      if (tens > 9) { out.push([x, x + tens * 10]); x += tens * 10; } else while (tens-- > 0) { out.push([x, x + 10]); x += 10; }
+      if (x < to) out.push([x, to]);
+    } else if (to < from) {
+      let tens = Math.floor((from - to) / 10);
+      if (tens > 9) { out.push([x, x - tens * 10]); x -= tens * 10; } else while (tens-- > 0) { out.push([x, x - 10]); x -= 10; }
+      if (x > to) out.push([x, to]);
+    }
+    return out.map(([a, b]) => ({ from: a, to: b }));
+  }
+
   /* level : 1 (début du voyage) à 3 (fin). */
   const levelFor = (cityIndex) => Math.min(3, 1 + Math.floor((cityIndex || 0) / 3));
 
@@ -71,7 +91,7 @@
         prompt: `${a} ${add ? '+' : '−'} ${b} = ?`,
         options: numericOptions(answer, [1, -1, 10, -10, 2, -2]),
         answer: String(answer),
-        hint: { type: 'blocks', a, b, op: add ? '+' : '-', result: answer }
+        hint: { type: 'blocks', a, b, op: add ? '+' : '-', result: answer, hops: hops(a, answer) }
       };
     },
     doubles(level) {
@@ -108,7 +128,7 @@
         prompt: `${n} × ${k} = ?`,
         options: numericOptions(answer, [k, -k, 1, -1]),
         answer: String(answer),
-        hint: { type: 'rows', rows: n, cols: k, result: answer }
+        hint: { type: 'cars', groups: n, per: k, result: answer }
       };
     },
     compare(level) {
@@ -137,7 +157,7 @@
         options: ['<', '=', '>'],
         answer,
         fixedOrder: true,
-        hint: { type: 'compare', left, right, lv, rv }
+        hint: { type: 'line', left, right, lv, rv }
       };
     },
     complements(level) {
@@ -151,7 +171,7 @@
         prompt: `${known} + ? = ${target}`,
         options: numericOptions(answer, [step, -step, 2 * step, -5].filter((d) => d !== 0)),
         answer: String(answer),
-        hint: { type: 'gauge', target, known }
+        hint: { type: 'complement', target, known, hops: hops(known, target) }
       };
     },
     heure() {
@@ -208,7 +228,7 @@
       target, known, unit,
       answer: target - known,
       steps: target === 100 ? [10, 5] : [1, 5].filter((s) => s < target),
-      hint: { type: 'gauge', target, known }
+      hint: { type: 'complement', target, known, hops: hops(known, target) }
     };
   }
 
@@ -246,7 +266,7 @@
         rows, cols,
         options: numericOptions(answer, [cols, -cols, 1, -1]),
         answer: String(answer),
-        hint: { type: 'rows', rows, cols, result: answer }
+        hint: { type: 'cars', groups: rows, per: cols, result: answer }
       };
     }
     const nCols = 5, nRows = 4;
@@ -283,5 +303,5 @@
     }
   }
 
-  ERM.Math = { NOTIONS, GAMES, GAME_ORDER, gamesFor, question, levelFor, greedy, _route: route };
+  ERM.Math = { NOTIONS, GAMES, GAME_ORDER, gamesFor, question, levelFor, greedy, hops, _route: route };
 })();
