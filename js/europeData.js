@@ -47,7 +47,8 @@
     IE: { dir: 'v', colors: ['#169b62', '#ffffff', '#ff883e'] },
     HR: { dir: 'h', colors: ['#ff0000', '#ffffff', '#171796'] },
     RS: { dir: 'h', colors: ['#c6363c', '#0c4076', '#ffffff'] },
-    RO: { dir: 'v', colors: ['#002b7f', '#fcd116', '#ce1126'] }
+    RO: { dir: 'v', colors: ['#002b7f', '#fcd116', '#ce1126'] },
+    LU: { dir: 'h', colors: ['#ed2939', '#ffffff', '#00a1de'] }
   };
 
   /* Limitation sur autoroute par pays. advisory = vitesse seulement conseillée
@@ -56,7 +57,7 @@
     FR: { speed: 130 }, BE: { speed: 120 }, NL: { speed: 100 }, DE: { speed: 130, advisory: true },
     CZ: { speed: 130 }, AT: { speed: 130 }, CH: { speed: 120 }, IT: { speed: 130 }, ES: { speed: 120 },
     GB: { speed: 70, unit: 'mph' }, PT: { speed: 120 }, DK: { speed: 130 }, PL: { speed: 140 }, HU: { speed: 130 }, GR: { speed: 130 },
-    NO: { speed: 110 }, SE: { speed: 120 }, IE: { speed: 120 }, HR: { speed: 130 }, RS: { speed: 130 }, RO: { speed: 130 }
+    NO: { speed: 110 }, SE: { speed: 120 }, IE: { speed: 120 }, HR: { speed: 130 }, RS: { speed: 130 }, RO: { speed: 130 }, LU: { speed: 130 }
   };
 
   /* label : côté préféré pour écrire le nom de la ville sur la carte.
@@ -136,7 +137,10 @@
     { id: 'belgrade', name: 'Belgrade', country: 'Serbie', code: 'RS', lon: 20.46, lat: 44.79, label: 'right',
       fact: 'Deux grands fleuves se rejoignent ici !' },
     { id: 'bucarest', name: 'Bucarest', country: 'Roumanie', code: 'RO', lon: 26.1, lat: 44.43, label: 'above',
-      fact: 'Un des plus grands palais du monde !' }
+      fact: 'Un des plus grands palais du monde !' },
+    // v8 : 38ᵉ ville.
+    { id: 'luxembourg', name: 'Luxembourg', country: 'Luxembourg', code: 'LU', lon: 6.13, lat: 49.61, label: 'left',
+      fact: 'Un petit pays où le bus est gratuit !' }
   ].map((c) => Object.assign(c, toPct(c.lon, c.lat)));
 
   /* Liaisons autoroutières réelles (dans les deux sens).
@@ -145,7 +149,9 @@
   const ROUTES = [
     { a: 'paris', b: 'bruxelles', roads: ['A1'], euro: ['E15', 'E19'], km: 310, bend: 0.12 },
     { a: 'bruxelles', b: 'amsterdam', roads: ['A12'], euro: ['E19'], km: 210, bend: -0.15 },
-    { a: 'bruxelles', b: 'strasbourg', roads: ['A4'], euro: ['E411', 'E25'], km: 430, bend: -0.12 },
+    { a: 'bruxelles', b: 'luxembourg', roads: ['A4', 'A6'], euro: ['E411', 'E25'], km: 215, bend: -0.1 },
+    { a: 'luxembourg', b: 'strasbourg', roads: ['A31', 'A4'], euro: ['E25'], km: 225, bend: 0.1 },
+    { a: 'luxembourg', b: 'francfort', roads: ['A1', 'A64'], euro: ['E44'], km: 250, bend: -0.1 },
     { a: 'paris', b: 'lyon', roads: ['A6'], euro: ['E15'], km: 465, bend: -0.12 },
     { a: 'strasbourg', b: 'zurich', roads: ['A35', 'A3'], euro: ['E25'], km: 220, bend: -0.2 },
     { a: 'berlin', b: 'prague', roads: ['A13', 'D8'], euro: ['E55'], km: 350, bend: 0.15 },
@@ -413,9 +419,9 @@
     FR: 'FRANCE', BE: 'BELGIQUE · BELGIË', NL: 'NEDERLAND', DE: 'DEUTSCHLAND', CZ: 'ČESKÁ REPUBLIKA', AT: 'ÖSTERREICH',
     CH: 'SCHWEIZ · SUISSE', IT: 'ITALIA', ES: 'ESPAÑA', GB: 'UNITED KINGDOM', PT: 'PORTUGAL', DK: 'DANMARK', PL: 'POLSKA',
     HU: 'MAGYARORSZÁG', GR: 'ΕΛΛΑΔΑ', NO: 'NORGE', SE: 'SVERIGE', IE: 'ÉIRE · IRELAND', HR: 'HRVATSKA',
-    RS: 'СРБИЈА · SRBIJA', RO: 'ROMÂNIA'
+    RS: 'СРБИЈА · SRBIJA', RO: 'ROMÂNIA', LU: 'LËTZEBUERG · LUXEMBOURG'
   };
-  const EU = ['FR', 'BE', 'NL', 'DE', 'CZ', 'AT', 'IT', 'ES', 'PT', 'DK', 'PL', 'HU', 'GR', 'SE', 'IE', 'HR', 'RO'];
+  const EU = ['FR', 'BE', 'NL', 'DE', 'CZ', 'AT', 'IT', 'ES', 'PT', 'DK', 'PL', 'HU', 'GR', 'SE', 'IE', 'HR', 'RO', 'LU'];
 
   const cityById = (id) => CITIES.find((c) => c.id === id);
 
@@ -477,13 +483,25 @@
     return out;
   }
 
-  /* ---------- Carte 2 : France métropolitaine (14 villes, vraies autoroutes) ---------- */
+  /* ---------- Carte 2 : France métropolitaine (27 villes + Luxembourg, vraies autoroutes) ---------- */
   const FR_BOUNDS = { lonMin: -5.6, lonMax: 10.0, latMin: 41.15, latMax: 51.45 };
   const FR_RATIO = +(((FR_BOUNDS.lonMax - FR_BOUNDS.lonMin) * Math.cos((46.3 * Math.PI) / 180)) / (FR_BOUNDS.latMax - FR_BOUNDS.latMin)).toFixed(3);
-  const frPct = (lon, lat) => ({
-    x: +(((lon - FR_BOUNDS.lonMin) / (FR_BOUNDS.lonMax - FR_BOUNDS.lonMin)) * 100).toFixed(2),
-    y: +(((FR_BOUNDS.latMax - lat) / (FR_BOUNDS.latMax - FR_BOUNDS.latMin)) * 100).toFixed(2)
-  });
+  /* Petite loupe ronde sur la Lorraine (Luxembourg, Metz, Nancy sont à moins de 60 km les uns des autres) :
+   * les points proches du centre sont écartés, le reste de la carte ne bouge pas. Déformation douce et
+   * monotone (force < 2,2) : côtes, frontières et routes passent par la même fonction et restent cohérentes. */
+  const FR_LOUPE = { lon: 6.2, lat: 49.12, k: 1.0, w: 0.75 }, FR_COS = Math.cos((46.3 * Math.PI) / 180);
+  function frLoupe(lon, lat) {
+    const dx = (lon - FR_LOUPE.lon) * FR_COS, dy = lat - FR_LOUPE.lat;
+    const g = 1 + FR_LOUPE.k * Math.exp(-(dx * dx + dy * dy) / (FR_LOUPE.w * FR_LOUPE.w));
+    return [FR_LOUPE.lon + (dx * g) / FR_COS, FR_LOUPE.lat + dy * g];
+  }
+  const frPct = (lon0, lat0) => {
+    const [lon, lat] = frLoupe(lon0, lat0);
+    return {
+      x: +(((lon - FR_BOUNDS.lonMin) / (FR_BOUNDS.lonMax - FR_BOUNDS.lonMin)) * 100).toFixed(2),
+      y: +(((FR_BOUNDS.latMax - lat) / (FR_BOUNDS.latMax - FR_BOUNDS.latMin)) * 100).toFixed(2)
+    };
+  };
   /* Côtes détaillées de la France (les frontières terrestres reprennent les mêmes segments que la carte d'Europe). */
   const FR_MED = [[3.11, 42.52], [3.04, 42.7], [3.05, 42.92], [3.1, 43.1], [3.3, 43.25], [3.5, 43.28], [3.7, 43.4], [3.93, 43.53],
     [4.12, 43.55], [4.43, 43.45], [4.7, 43.35], [4.95, 43.4], [5.15, 43.33], [5.36, 43.29], [5.54, 43.21], [5.75, 43.13],
@@ -515,39 +533,78 @@
     { id: 'lyon', name: 'Lyon', lon: 4.84, lat: 45.76, label: 'right', icon: '🦁', fact: EU_FACT('lyon') },
     { id: 'dijon', name: 'Dijon', lon: 5.04, lat: 47.32, label: 'left', icon: '🦉', fact: 'Touche la chouette, ça porte bonheur !' },
     { id: 'clermont', name: 'Clermont-Ferrand', lon: 3.08, lat: 45.78, label: 'below', icon: '🌋', fact: 'Des volcans endormis tout autour !' },
-    { id: 'reims', name: 'Reims', lon: 4.03, lat: 49.26, label: 'above', icon: '👑', fact: 'Les rois de France étaient couronnés ici !' }
-  ].map((c) => Object.assign(c, { country: 'France', code: 'FR' }, frPct(c.lon, c.lat)));
-  /* Autoroutes réelles (4 au plus par ville, aucun cul-de-sac). */
+    { id: 'reims', name: 'Reims', lon: 4.03, lat: 49.26, label: 'above', icon: '👑', fact: 'Les rois de France étaient couronnés ici !' },
+    // v8 : ajouter seulement à la fin (l'ordre sert au code de sauvegarde, 37 places au plus).
+    { id: 'metz', name: 'Metz', lon: 6.18, lat: 49.12, label: 'left', icon: '🎪', fact: 'Un musée avec un toit en forme de chapeau !' },
+    { id: 'nancy', name: 'Nancy', lon: 6.18, lat: 48.69, label: 'left', icon: '✨', fact: 'Une grande place aux grilles dorées !' },
+    { id: 'besancon', name: 'Besançon', lon: 6.02, lat: 47.24, label: 'right', icon: '⏰', fact: 'La ville des horloges !' },
+    { id: 'grenoble', name: 'Grenoble', lon: 5.72, lat: 45.19, label: 'right', icon: '🚡', fact: 'Des bulles qui montent dans la montagne !' },
+    { id: 'annecy', name: 'Annecy', lon: 6.13, lat: 45.9, label: 'right', icon: '🦢', fact: 'Un lac à l’eau toute claire !' },
+    { id: 'rouen', name: 'Rouen', lon: 1.1, lat: 49.44, label: 'above', icon: '🕰️', fact: 'Une grosse horloge dorée au-dessus de la rue !' },
+    { id: 'caen', name: 'Caen', lon: -0.37, lat: 49.18, label: 'below', icon: '🏛️', fact: 'Deux abbayes vieilles de presque 1000 ans !' },
+    { id: 'brest', name: 'Brest', lon: -4.49, lat: 48.39, label: 'above', icon: '🐧', fact: 'Un aquarium géant avec des manchots !' },
+    { id: 'orleans', name: 'Orléans', lon: 1.91, lat: 47.9, label: 'right', icon: '🛡️', fact: 'Jeanne d’Arc a sauvé la ville !' },
+    { id: 'tours', name: 'Tours', lon: 0.69, lat: 47.39, label: 'below', icon: '🏰', fact: 'Plein de châteaux tout autour !' },
+    { id: 'limoges', name: 'Limoges', lon: 1.26, lat: 45.83, label: 'left', icon: '🍵', fact: 'Ici, on fabrique de la porcelaine !' },
+    { id: 'biarritz', name: 'Biarritz', lon: -1.56, lat: 43.48, label: 'left', icon: '🏄', fact: 'La plage préférée des surfeurs !' },
+    { id: 'perpignan', name: 'Perpignan', lon: 2.9, lat: 42.7, label: 'left', icon: '🍑', fact: 'Les abricots poussent au soleil !' },
+    // Ville voisine, juste au nord de Metz : on passe la frontière.
+    { id: 'luxembourg', name: 'Luxembourg', lon: 6.13, lat: 49.61, label: 'above', icon: '🇱🇺', fact: EU_FACT('luxembourg'),
+      country: 'Luxembourg', code: 'LU' }
+  ].map((c) => Object.assign({ country: 'France', code: 'FR' }, c, frPct(c.lon, c.lat)));
+  /* Autoroutes réelles. 4 au plus par ville (5 pour le grand carrefour de Lyon) ; seul le Luxembourg,
+   * ville frontière, est en bout de ligne. */
   const FR_ROUTES = [
     { a: 'paris', b: 'lille', roads: ['A1'], euro: ['E19'], km: 225, bend: 0.08 },
     { a: 'paris', b: 'reims', roads: ['A4'], euro: ['E50'], km: 145, bend: -0.08 },
-    { a: 'reims', b: 'strasbourg', roads: ['A4'], euro: ['E50'], km: 350, bend: -0.06 },
+    { a: 'reims', b: 'metz', roads: ['A4'], euro: ['E50'], km: 190, bend: -0.06 },
+    { a: 'metz', b: 'strasbourg', roads: ['A4'], euro: ['E25'], km: 160, bend: 0.1 },
     { a: 'lille', b: 'reims', roads: ['A26'], euro: ['E17'], km: 200, bend: 0.06 },
-    { a: 'reims', b: 'dijon', roads: ['A26', 'A5', 'A31'], euro: ['E17'], km: 285, bend: 0.06 },
-    { a: 'strasbourg', b: 'dijon', roads: ['A35', 'A36'], euro: ['E25', 'E60'], km: 330, bend: -0.1 },
-    { a: 'paris', b: 'rennes', roads: ['A11', 'A81'], euro: ['E50'], km: 350, bend: 0.06 },
-    { a: 'paris', b: 'clermont', roads: ['A10', 'A71'], euro: ['E11'], km: 420, bend: 0.08 },
+    { a: 'luxembourg', b: 'metz', roads: ['A31'], euro: ['E25'], km: 65, bend: 0.1 },
+    { a: 'metz', b: 'nancy', roads: ['A31'], euro: ['E21'], km: 55, bend: 0.12 },
+    { a: 'nancy', b: 'dijon', roads: ['A31'], euro: ['E21'], km: 215, bend: -0.08 },
+    { a: 'strasbourg', b: 'besancon', roads: ['A35', 'A36'], euro: ['E25', 'E60'], km: 245, bend: -0.1 },
+    { a: 'besancon', b: 'dijon', roads: ['A36'], euro: ['E60'], km: 95, bend: 0.1 },
+    { a: 'paris', b: 'rouen', roads: ['A13'], euro: ['E5'], km: 135, bend: 0.08 },
+    { a: 'rouen', b: 'caen', roads: ['A13'], euro: ['E46'], km: 130, bend: -0.08 },
+    { a: 'caen', b: 'rennes', roads: ['A84'], euro: ['E3'], km: 185, bend: 0.06 },
+    { a: 'rennes', b: 'brest', roads: ['N12'], euro: ['E50'], km: 245, bend: -0.06 },
+    { a: 'brest', b: 'nantes', roads: ['N165'], euro: ['E60'], km: 300, bend: 0.1 },
     { a: 'rennes', b: 'nantes', roads: ['N137'], euro: ['E3'], km: 110, bend: 0.1 },
     { a: 'nantes', b: 'bordeaux', roads: ['A83', 'A10'], euro: ['E3', 'E5'], km: 345, bend: 0.08 },
+    { a: 'tours', b: 'nantes', roads: ['A85', 'A11'], euro: ['E60'], km: 210, bend: -0.06 },
+    { a: 'paris', b: 'orleans', roads: ['A10'], euro: ['E5'], km: 130, bend: 0.06 },
+    { a: 'orleans', b: 'tours', roads: ['A10'], euro: ['E5', 'E60'], km: 115, bend: -0.08 },
+    { a: 'tours', b: 'bordeaux', roads: ['A10'], euro: ['E5'], km: 345, bend: -0.06 },
+    { a: 'orleans', b: 'clermont', roads: ['A71'], euro: ['E11'], km: 300, bend: 0.06 },
+    { a: 'orleans', b: 'limoges', roads: ['A71', 'A20'], euro: ['E9'], km: 270, bend: -0.06 },
+    { a: 'limoges', b: 'toulouse', roads: ['A20'], euro: ['E9'], km: 290, bend: 0.06 },
+    { a: 'limoges', b: 'clermont', roads: ['A89'], euro: ['E70'], km: 180, bend: -0.1 },
     { a: 'bordeaux', b: 'toulouse', roads: ['A62'], euro: ['E72'], km: 245, bend: 0.06 },
-    { a: 'toulouse', b: 'montpellier', roads: ['A61', 'A9'], euro: ['E80', 'E15'], km: 245, bend: -0.08 },
-    { a: 'toulouse', b: 'clermont', roads: ['A20', 'A89'], euro: ['E9', 'E70'], km: 375, bend: 0.12 },
+    { a: 'bordeaux', b: 'biarritz', roads: ['A63'], euro: ['E5', 'E70'], km: 190, bend: 0.08 },
+    { a: 'biarritz', b: 'toulouse', roads: ['A64'], euro: ['E80'], km: 300, bend: 0.08 },
+    { a: 'toulouse', b: 'perpignan', roads: ['A61', 'A9'], euro: ['E80', 'E15'], km: 205, bend: -0.08 },
+    { a: 'montpellier', b: 'perpignan', roads: ['A9'], euro: ['E15'], km: 155, bend: 0.1 },
     { a: 'montpellier', b: 'marseille', roads: ['A9', 'A54', 'A7'], euro: ['E80'], km: 170, bend: -0.1 },
     { a: 'montpellier', b: 'clermont', roads: ['A75', 'A9'], euro: ['E11'], km: 330, bend: 0.06 },
     { a: 'marseille', b: 'nice', roads: ['A7', 'A8'], euro: ['E80'], km: 200, bend: -0.12 },
     { a: 'marseille', b: 'lyon', roads: ['A7'], euro: ['E15'], km: 315, bend: 0.06 },
     { a: 'nice', b: 'lyon', roads: ['A8', 'A7'], euro: ['E80', 'E15'], km: 470, bend: 0.16 },
     { a: 'lyon', b: 'dijon', roads: ['A6', 'A31'], euro: ['E15', 'E21'], km: 195, bend: -0.06 },
-    { a: 'lyon', b: 'clermont', roads: ['A89'], euro: ['E70'], km: 165, bend: -0.08 }
+    { a: 'lyon', b: 'clermont', roads: ['A89'], euro: ['E70'], km: 165, bend: -0.08 },
+    { a: 'lyon', b: 'grenoble', roads: ['A43', 'A48'], euro: ['E711'], km: 110, bend: 0.08 },
+    { a: 'grenoble', b: 'annecy', roads: ['A41'], euro: ['E712'], km: 105, bend: 0.1 },
+    { a: 'annecy', b: 'dijon', roads: ['A41', 'A40', 'A39'], euro: ['E21'], km: 270, bend: -0.12 }
   ];
   const FR_GREY = '#e7e9ec';
   const FRANCE = Object.assign({
     id: 'france', name: 'France', ratio: FR_RATIO, travel: 'road', badge: 'city', clip: true, landFill: false, coast: false,
     cities: FR_CITIES, routes: FR_ROUTES,
-    land: LAND_LONLAT.map((poly) => poly.map(([lon, lat]) => frPct(lon, lat))),
-    countries: COUNTRIES_LONLAT.filter((c) => c.code !== 'FR').map((c) => ({ code: c.code, fill: FR_GREY, points: c.poly.map(([lon, lat]) => frPct(lon, lat)) })),
+    // Contours densifiés : sous la loupe de Lorraine, les frontières se courbent en douceur.
+    land: LAND_LONLAT.map((poly) => densify(poly, 4, true).map(([lon, lat]) => frPct(lon, lat))),
+    countries: COUNTRIES_LONLAT.filter((c) => c.code !== 'FR').map((c) => ({ code: c.code, fill: FR_GREY, points: densify(c.poly, 4, true).map(([lon, lat]) => frPct(lon, lat)) })),
     // La France est dessinée par-dessus, avec ses côtes détaillées (non découpée par le contour simplifié).
-    overlay: [FR_MAIN, FR_CORSE].map((poly) => ({ code: 'FR', fill: '#f6eedb', points: poly.map(([lon, lat]) => frPct(lon, lat)) })),
+    overlay: [FR_MAIN, FR_CORSE].map((poly) => ({ code: 'FR', fill: '#f6eedb', points: densify(poly, 4, true).map(([lon, lat]) => frPct(lon, lat)) })),
     decor: {
       labels: [['Manche', -2.6, 50.2], ['Océan Atlantique', -4.2, 45.6], ['Mer Méditerranée', 5.2, 42.1], ['Belgique', 4.4, 50.8],
         ['Allemagne', 8.9, 49.6], ['Suisse', 7.7, 46.85], ['Italie', 8.6, 44.9], ['Espagne', 0.2, 41.75], ['Royaume-Uni', -1.4, 51.15]]

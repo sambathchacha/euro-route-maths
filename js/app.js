@@ -988,8 +988,9 @@
   /* ================= Écran d'accueil : Mode Histoire ou Mode Libre ================= */
   const MAP_CARDS = {
     alsace: { icon: '🏰', title: 'Strasbourg & Alsace', sub: 'Rayon de 50 km · 10 étapes · à vélo' },
-    france: { icon: '🇫🇷', title: 'Carte de France', sub: '14 grandes villes · autoroutes' },
-    europe: { icon: '🇪🇺', title: 'Carte d’Europe', sub: '37 villes · frontières' }
+    // Les nombres de villes suivent les données : ajouter une ville met la carte à jour toute seule.
+    france: { icon: '🇫🇷', title: 'Carte de France', sub: `${MAPS.france.cities.filter((c) => c.code === 'FR').length} villes + Luxembourg · autoroutes` },
+    europe: { icon: '🇪🇺', title: 'Carte d’Europe', sub: `${MAPS.europe.cities.length} villes · frontières` }
   };
   /* Petite carte d'aperçu (contours et routes seulement, sans texte). */
   function thumbSVG(id) {
@@ -1861,6 +1862,11 @@
     const w = S.worlds.story[ch.map];
     let pos = M.cities.findIndex((c) => c.id === w.current);
     if (pos < 0 || (ch.zone && M.cities[pos].zone !== ch.zone)) pos = M.cities.findIndex((c) => c.id === ch.start);
+    // Le code n'a que 37 places par carte : une ville ajoutée après (Luxembourg, 38ᵉ d'Europe) est notée par sa voisine.
+    if (pos >= V4_POS) {
+      const near = M.neighbors(M.cities[pos].id).map((n) => M.cities.indexOf(n.city)).find((i) => i >= 0 && i < V4_POS);
+      pos = near !== undefined ? near : M.cities.findIndex((c) => c.id === ch.start);
+    }
     return pos;
   }
   function exportCode() {
