@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euro-Route Maths (CE1)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="btn-home" type="button" aria-label="Retour à la carte">
+      <span class="shield-a">A1</span><span class="brand-name">Euro-Route Maths</span>
+    </button>
+    <div class="stars" aria-live="polite"><span aria-hidden="true">★</span> <b id="star-count">0</b></div>
+    <div class="top-actions">
+      <button type="button" id="btn-garage" class="top-btn" aria-label="Garage et badges">🚗 <span class="lbl">Garage</span></button>
+      <button type="button" id="btn-mute" class="top-btn" aria-label="Couper le son">🔊</button>
+      <button type="button" id="btn-mentor" class="mentor-btn" aria-label="Mode Mentor (adulte)">⚙ Adulte</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- Carte du voyage -->
+    <section class="screen" id="screen-home" hidden>
+      <div class="map-wrap" id="map"></div>
+      <div class="next-leg" id="next-leg"></div>
+      <button type="button" class="big-btn" id="btn-go">🚗 En route !</button>
+    </section>
+
+    <!-- Mini-jeu en cours -->
+    <section class="screen" id="screen-game" hidden>
+      <div class="leg-header" id="leg-header"></div>
+      <p class="consigne" id="consigne"></p>
+      <div class="play" id="play"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <div class="hint" id="hint" hidden></div>
+    </section>
+
+    <!-- Arrivée dans une ville -->
+    <section class="screen center" id="screen-arrival" hidden></section>
+
+    <!-- Garage -->
+    <section class="screen" id="screen-garage" hidden></section>
+
+    <!-- Fin du voyage -->
+    <section class="screen center" id="screen-finish" hidden></section>
+  </main>
+
+  <!-- Mode Mentor (adulte) -->
+  <div class="modal" id="mentor" hidden role="dialog" aria-modal="true" aria-labelledby="mentor-title">
+    <div class="modal-box">
+      <h2 id="mentor-title">Mode Mentor</h2>
+      <div id="mentor-body"></div>
+      <button type="button" class="link-btn" id="mentor-close">Fermer</button>
+    </div>
+  </div>
+
+  <script src="js/europeData.js"></script>
+  <script src="js/mathGenerator.js"></script>
+  <script src="js/soundEngine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

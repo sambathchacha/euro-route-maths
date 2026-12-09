@@ -1,0 +1,93 @@
+/* Euro-Route Maths — sons synthétisés avec l'API Web Audio (aucun fichier audio).
+ * Voir .claude/skills/game-feel-vehicules §2. */
+(function () {
+  'use strict';
+  const ERM = (window.ERM = window.ERM || {});
+  const KEY = 'euroRouteMaths.muted';
+
+  let ctx = null;
+  let master = null;
+  let muted = false;
+  try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* stockage indisponible */ }
+
+  /* Création paresseuse : uniquement après un geste de l'utilisateur (politique autoplay). */
+  function ensure() {
+    if (muted) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.22;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  /* Une note avec enveloppe attaque/relâche (évite les clics). */
+  function tone({ type = 'sine', freq = 440, to = null, start = 0, dur = 0.2, vol = 0.6, filter = null }) {
+    const c = ensure();
+    if (!c) return;
+    const t0 = c.currentTime + start;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (to) osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    let node = osc;
+    if (filter) {
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = filter;
+      osc.connect(f);
+      node = f;
+    }
+    node.connect(g);
+    g.connect(master);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  }
+
+  const Sound = {
+    engine() {
+      tone({ type: 'sawtooth', freq: 55, to: 140, dur: 0.7, vol: 0.5, filter: 700 });
+      tone({ type: 'sawtooth', freq: 58, to: 150, dur: 0.7, vol: 0.3, filter: 500 });
+    },
+    horn() {
+      tone({ type: 'square', freq: 400, dur: 0.32, vol: 0.25, filter: 2000 });
+      tone({ type: 'square', freq: 500, dur: 0.32, vol: 0.25, filter: 2000 });
+    },
+    success() {
+      [523, 659, 784].forEach((f, i) => tone({ type: 'triangle', freq: f, start: i * 0.09, dur: 0.22, vol: 0.5 }));
+    },
+    toll() {
+      tone({ type: 'sine', freq: 1200, dur: 0.12, vol: 0.4 });
+      tone({ type: 'sine', freq: 1500, start: 0.1, dur: 0.16, vol: 0.35 });
+    },
+    coin() {
+      tone({ type: 'sine', freq: 1800, dur: 0.08, vol: 0.3 });
+    },
+    soft() {
+      tone({ type: 'sine', freq: 300, to: 250, dur: 0.3, vol: 0.25 });
+    },
+    badge() {
+      [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', freq: f, start: i * 0.12, dur: 0.3, vol: 0.5 }));
+    },
+    click() {
+      tone({ type: 'sine', freq: 660, dur: 0.06, vol: 0.2 });
+    },
+    isMuted: () => muted,
+    setMuted(v) {
+      muted = !!v;
+      try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) { /* ignoré */ }
+      if (master) master.gain.value = muted ? 0 : 0.22;
+    },
+    toggle() { Sound.setMuted(!muted); return muted; }
+  };
+
+  ERM.Sound = Sound;
+})();

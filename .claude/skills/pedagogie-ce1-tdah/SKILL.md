@@ -1,0 +1,47 @@
+---
+name: pedagogie-ce1-tdah
+description: Règles pédagogiques (programme CE1 français) et ergonomie adaptée TDAH pour Euro-Route Maths. À lire avant d'ajouter ou modifier une question, un mini-jeu, une consigne ou un retour d'erreur.
+---
+
+# Pédagogie CE1 + ergonomie TDAH
+
+## 1. Notions autorisées (strictement CE1)
+
+Ne générer **que** ces notions. Toute autre notion (division posée, fractions, décimaux, heures en minutes quelconques, centimes) est interdite.
+
+| Clé (`mathGenerator.js`) | Notion | Bornes |
+|---|---|---|
+| `complements` | Compléments à 10, 20, 100 | à 100 : par dizaines ou multiples de 5 |
+| `addsub` | Additions / soustractions simples | résultats ≤ 100, pas de résultat négatif |
+| `doubles` | Doubles et moitiés | doubles ≤ 50+50 ; moitiés de nombres pairs ≤ 100 |
+| `tables` | Tables de ×2, ×3, ×4, ×5 | facteur 1 à 10 |
+| `compare` | Comparaison `<`, `>`, `=` | nombres ≤ 100 ou petites expressions (ex. `7+5 ? 12`) |
+| `heure` | Lecture de l'heure | heures pile et demies uniquement (ex. 3 h, 3 h 30) |
+| `monnaie` | Monnaie | euros entiers, pièces 1 € / 2 €, billets 5 € / 10 € ; total ≤ 50 € |
+| `reperage` | Repérage sur quadrillage (Parking) | grille ≤ 5 colonnes (A–E) × 4 lignes (1–4), case codée « B3 » |
+
+Le Mode Mentor (adulte) peut restreindre la génération à une seule de ces clés.
+
+## 2. Ergonomie TDAH (non négociable)
+
+- **Étapes ultra-courtes** : 3 questions maximum entre deux villes. Jamais plus.
+- **Un seul élément à la fois** : une question visible à la fois, pas de liste, pas de pop-up empilés. Les éléments décoratifs ne bougent pas pendant la réflexion.
+- **Consignes < 10 mots** : vérifier en comptant les mots (ex. « Choisis la bonne voie ! » = 4 mots). Utiliser le tutoiement, des verbes d'action.
+- **Aucun chronomètre stressant** : pas de compte à rebours, pas de barre de temps, pas de score de vitesse. La voiture avance seulement quand l'enfant répond.
+- **Erreur = aide, jamais punition** :
+  - ne jamais retirer d'étoiles ;
+  - ne jamais faire reculer la voiture ni la progression ;
+  - afficher automatiquement une **aide visuelle** (points/dizaines, droite numérique, pièces dessinées, horloge commentée) ;
+  - message bienveillant (« Presque ! Regarde l'aide. ») et nouvel essai sur la même question.
+- **Récompense immédiate** : son + animation courte (< 1 s) à chaque bonne réponse ; badge pays à chaque ville.
+- **Cibles larges** : boutons ≥ 64 px, gros contrastes, police lisible (≥ 22 px pour la question).
+- **Prévisibilité** : même structure d'écran pour chaque mini-jeu (consigne en haut, zone de jeu au centre, aide en bas).
+- **Respect de `prefers-reduced-motion`**.
+
+## 3. Check-list avant commit
+
+- [ ] Toute question générée appartient au tableau §1 et respecte les bornes.
+- [ ] Chaque consigne affichée fait moins de 10 mots.
+- [ ] Aucune logique ne décrémente `stars` ni la progression.
+- [ ] Chaque question a une fonction d'aide (`hint`) non vide.
+- [ ] Pas de `setTimeout` qui fait échouer une question.
