@@ -102,12 +102,52 @@
       tone({ type: 'triangle', freq: 440, to: 2640, start: 0.05, dur: 0.6, vol: 0.12 });
       tone({ type: 'sine', freq: 1760, start: 0.55, dur: 0.2, vol: 0.12 });
     },
-    /* Bruitage d'un véhicule choisi ou débloqué (v.sound : 'siren', 'deep', 'electric', sinon moteur). */
+    /* Sonnette de vélo « dring-dring » : deux coups métalliques (partiels inharmoniques, décroissance rapide). */
+    bell() {
+      [0, 0.2].forEach((t) => {
+        tone({ type: 'sine', freq: 2093, start: t, dur: 0.35, vol: 0.3 });
+        tone({ type: 'sine', freq: 2637, start: t, dur: 0.28, vol: 0.18 });
+        tone({ type: 'triangle', freq: 4186, start: t, dur: 0.12, vol: 0.06 });
+      });
+    },
+    /* Petits pas feutrés (piéton). */
+    steps() {
+      [0, 0.18, 0.36].forEach((t, i) => tone({ type: 'sine', freq: i % 2 ? 150 : 130, to: 70, start: t, dur: 0.12, vol: 0.4 }));
+    },
+    /* Roue libre du vélo : léger cliquetis montant. */
+    pedal() {
+      for (let i = 0; i < 6; i++) tone({ type: 'triangle', freq: 900 + i * 60, start: i * 0.06, dur: 0.04, vol: 0.08 });
+    },
+    /* Fanfare de nouveau chapitre (courte, joyeuse, sans stridence). */
+    fanfare() {
+      [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone({ type: 'triangle', freq: f, start: i * 0.11, dur: i === 5 ? 0.45 : 0.18, vol: 0.45 }));
+      tone({ type: 'sine', freq: 262, start: 0.55, dur: 0.5, vol: 0.25 });
+    },
+    /* Coup de tampon sur le passeport : choc sourd. */
+    stamp() {
+      tone({ type: 'sine', freq: 160, to: 55, dur: 0.18, vol: 0.6 });
+      tone({ type: 'triangle', freq: 320, to: 120, dur: 0.08, vol: 0.2 });
+    },
+    /* Départ d'un trajet selon la façon de voyager. */
+    go(kind) {
+      if (kind === 'walk') Sound.steps();
+      else if (kind === 'bike') Sound.bell();
+      else Sound.engine();
+    },
+    /* Le voyageur avance d'un tiers du trajet. */
+    move(kind) {
+      if (kind === 'walk') Sound.steps();
+      else if (kind === 'bike') Sound.pedal();
+      else Sound.drive();
+    },
+    /* Bruitage d'un véhicule choisi ou débloqué (v.sound : 'siren', 'deep', 'electric', 'bell', 'steps', sinon moteur). */
     vehicle(v) {
       const kind = v && v.sound;
       if (kind === 'siren') Sound.siren();
       else if (kind === 'deep') Sound.deepHorn();
       else if (kind === 'electric') Sound.electric();
+      else if (kind === 'bell') Sound.bell();
+      else if (kind === 'steps') Sound.steps();
       else Sound.engine();
     },
     click() {

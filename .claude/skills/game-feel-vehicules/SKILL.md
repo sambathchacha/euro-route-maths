@@ -77,3 +77,11 @@ Règles :
 - Son au choix / au déblocage (`Sound.vehicle(v)` selon `v.sound`) : `siren` = sirène douce (police, ambulance), `deep` = klaxon grave (poids lourds, 4x4, tracteur, utilitaires), `electric` = montée électrique futuriste (Porsche), sinon `engine`.
 - Code de sauvegarde v3 : **12 caractères** (37 villes + étoiles + véhicule + somme de contrôle) ; les codes à 6 et 9 caractères restent acceptés. Un véhicule verrouillé par les nouveaux seuils revient à la citadine.
 - Barre du haut : jamais coupée à droite (texte secondaire masqué progressivement ≤ 860 / 560 / 380 px).
+
+## 8. Trois cartes, Mode Histoire et Mode Libre (v7)
+- `ERM.Data.MAPS = { alsace, france, europe }`. Chaque carte fournit `cities`, `routes`, `land`, `decor`, `ratio`, `travel` (`local` ou `road`) et `badge` (`city` ou `country`). `useMap(id)` dans `app.js` rebranche les variables de carte actives.
+- **Alsace** : projection « fisheye » logarithmique centrée sur la cathédrale (r → ln(1 + r/1,2)), pour lisser le centre de Strasbourg et Colmar (~65 km) sur un même écran. Les polygones de décor (Rhin, Ill, Vosges, Allemagne) sont prolongés très loin pour que les bords courbés restent hors champ. Les panneaux sont **blancs à texte vert** (`localSign`), les distances sont en mètres sous 5 km, et les chemins portent un nom réel (Route des Vins, Véloroute du Rhin EV15…).
+- **France** : projection équirectangulaire, 14 villes, autoroutes réelles (A1, A4, A6, A7, A8, A9, A10, A11, A20, A71…). La France est dessinée par-dessus des voisins gris.
+- **Montures** (`ERM.Data.MOUNTS`) : Piéton (sons `steps`) et Vélo (son `bell`), avec un dessin SVG vu de dessus et de profil. Le garage reste verrouillé tant que la Citadine n'est pas débloquée (35 ★ en Histoire).
+- **Nouveaux sons** : `bell`, `steps`, `pedal`, `fanfare` (nouveau chapitre), `stamp` (passeport), `go(kind)` et `move(kind)` selon la monture.
+- **Code de sauvegarde v4 (6 caractères)** : étoiles (0–1023), véhicule et position Histoire sur la carte du chapitre, avec checksum et brouillage affine mod 2^30. Les cases visitées n'y sont pas, faute de place. Les codes 9 et 12 caractères (v2, v3) mènent au Mode Libre Europe. Un ancien code v1 (6 caractères) à une faute près d'un code v4 affiche un avertissement avant chargement.

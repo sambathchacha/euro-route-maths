@@ -51,3 +51,10 @@ Après une erreur, sans retirer d'étoile : barres de dizaines + cubes d'unités
 
 ## Carte calme (v6)
 Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut aller. Le point de départ est un anneau bleu **immobile** ; aucun numéro d'autoroute sur les lignes (seulement dans les panneaux de destination). Moins d'éléments à l'écran = moins de distraction.
+
+## Mode Histoire par chapitres (v7)
+- Ch1 : à pied dans Strasbourg (0 ★, 4 lieux seulement, nombres ≤ 20). Ch2 : à vélo dans toute l'Alsace (15 ★). Ch3 : en voiture en France (35 ★, garage ouvert). Ch4 : l'Europe avec le passeport (70 ★).
+- Une seule barre d'objectif est visible : « Prochain objectif : Débloquer le Vélo (12 / 15 ★) ». Un seul but à la fois, jamais de liste.
+- Le passage de chapitre est une célébration courte (≤ 1 s de confettis), avec **un seul gros bouton** principal (« Partir… ») et un bouton secondaire discret pour rester.
+- Les mini-jeux gardent leur notion mais changent d'habillage selon la monture : panier de bretzels, ticket de tram, boulangerie, chalet de Noël, arceaux à vélos. Le vocabulaire reste celui du CE1.
+- Accueil : deux choix seulement (Histoire, ou Libre avec 3 grandes cartes). Tout se fait au clic comme au clavier (Tab, Entrée, Échap).

@@ -450,5 +450,197 @@
     { id: 'porsche', name: 'Super Voiture Électrique', brand: 'Porsche', kind: 'ev', color: '#5bc0eb', unlock: 180, sound: 'electric' }
   ];
 
-  ERM.Data = { BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };
+
+  /* ============================================================================================
+   * Les 3 cartes du jeu : Strasbourg & Alsace (local, à pied / à vélo), France (autoroutes), Europe.
+   * Chaque carte a ses propres villes, routes, fonds et décor. Les identifiants de villes sont propres
+   * à chaque carte (la Strasbourg de la carte de France n'est pas celle de l'Europe).
+   * IMPORTANT (codes de sauvegarde) : dans chaque carte, ajouter des villes seulement à la fin.
+   * ============================================================================================ */
+  function makeIndex(cities, routes) {
+    const byId = (id) => cities.find((c) => c.id === id);
+    return {
+      cityById: byId,
+      neighbors: (id) => routes.filter((r) => r.a === id || r.b === id).map((r) => ({ city: byId(r.a === id ? r.b : r.a), route: r })),
+      routeBetween: (a, b) => routes.find((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)) || null
+    };
+  }
+  /* Densifie un tracé (lon, lat) avant une projection non linéaire, pour garder des courbes douces. */
+  function densify(poly, n, closed) {
+    const out = [];
+    const last = closed ? poly.length : poly.length - 1;
+    for (let i = 0; i < last; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      for (let k = 0; k < n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    }
+    if (!closed) out.push(poly[poly.length - 1]);
+    return out;
+  }
+
+  /* ---------- Carte 2 : France métropolitaine (14 villes, vraies autoroutes) ---------- */
+  const FR_BOUNDS = { lonMin: -5.6, lonMax: 10.0, latMin: 41.15, latMax: 51.45 };
+  const FR_RATIO = +(((FR_BOUNDS.lonMax - FR_BOUNDS.lonMin) * Math.cos((46.3 * Math.PI) / 180)) / (FR_BOUNDS.latMax - FR_BOUNDS.latMin)).toFixed(3);
+  const frPct = (lon, lat) => ({
+    x: +(((lon - FR_BOUNDS.lonMin) / (FR_BOUNDS.lonMax - FR_BOUNDS.lonMin)) * 100).toFixed(2),
+    y: +(((FR_BOUNDS.latMax - lat) / (FR_BOUNDS.latMax - FR_BOUNDS.latMin)) * 100).toFixed(2)
+  });
+  /* Côtes détaillées de la France (les frontières terrestres reprennent les mêmes segments que la carte d'Europe). */
+  const FR_MED = [[3.11, 42.52], [3.04, 42.7], [3.05, 42.92], [3.1, 43.1], [3.3, 43.25], [3.5, 43.28], [3.7, 43.4], [3.93, 43.53],
+    [4.12, 43.55], [4.43, 43.45], [4.7, 43.35], [4.95, 43.4], [5.15, 43.33], [5.36, 43.29], [5.54, 43.21], [5.75, 43.13],
+    [5.93, 43.1], [6.13, 43.03], [6.37, 43.13], [6.68, 43.2], [6.77, 43.42], [7.01, 43.55], [7.13, 43.56], [7.27, 43.69], [7.45, 43.75]];
+  const FR_ATL = [[2.37, 51.05], [1.85, 50.96], [1.58, 50.87], [1.6, 50.72], [1.58, 50.52], [1.55, 50.2], [1.37, 50.06], [1.08, 49.93],
+    [0.37, 49.76], [0.2, 49.71], [0.1, 49.49], [0.23, 49.42], [0.07, 49.36], [-0.25, 49.29], [-0.62, 49.34], [-1.05, 49.39],
+    [-1.27, 49.59], [-1.26, 49.67], [-1.62, 49.65], [-1.94, 49.72], [-1.88, 49.53], [-1.8, 49.37], [-1.6, 48.84], [-1.5, 48.64],
+    [-1.85, 48.68], [-2.02, 48.65], [-2.32, 48.68], [-2.73, 48.53], [-3.05, 48.78], [-3.44, 48.82], [-3.98, 48.73], [-4.4, 48.65],
+    [-4.77, 48.36], [-4.5, 48.3], [-4.55, 48.2], [-4.33, 48.1], [-4.73, 48.04], [-4.53, 48.01], [-4.37, 47.8], [-3.92, 47.87],
+    [-3.37, 47.73], [-3.12, 47.48], [-2.8, 47.55], [-2.52, 47.29], [-2.2, 47.27], [-2.1, 47.11], [-2.15, 46.92], [-1.79, 46.5],
+    [-1.17, 46.15], [-1.1, 45.95], [-1.03, 45.62], [-1.06, 45.57], [-1.2, 45.0], [-1.22, 44.65], [-1.3, 44.21], [-1.45, 43.64],
+    [-1.56, 43.48], [-1.7, 43.4]];
+  const rev = (k) => BORDERS[k].slice().reverse();
+  const FR_MAIN = [].concat(BORDERS.ES_FR, FR_MED, rev('FR_IT'), rev('FR_CH'), rev('FR_DE'), rev('FR_LU'), rev('FR_BE'), FR_ATL);
+  const FR_CORSE = [[9.4, 43.01], [9.47, 42.8], [9.53, 42.55], [9.45, 42.1], [9.4, 41.95], [9.28, 41.6], [9.1, 41.39], [8.8, 41.55],
+    [8.8, 41.7], [8.62, 41.9], [8.6, 42.08], [8.7, 42.25], [8.6, 42.4], [8.75, 42.58], [9.15, 42.73], [9.3, 42.85], [9.35, 43.0]];
+  const EU_FACT = (id) => (CITIES.find((c) => c.id === id) || {}).fact;
+  const FR_CITIES = [
+    { id: 'strasbourg', name: 'Strasbourg', lon: 7.75, lat: 48.58, label: 'right', icon: '⛪', fact: EU_FACT('strasbourg') },
+    { id: 'paris', name: 'Paris', lon: 2.35, lat: 48.86, label: 'below', icon: '🗼', fact: EU_FACT('paris') },
+    { id: 'lille', name: 'Lille', lon: 3.06, lat: 50.63, label: 'right', icon: '🧇', fact: 'Ici, on mange des gaufres fourrées !' },
+    { id: 'rennes', name: 'Rennes', lon: -1.68, lat: 48.11, label: 'above', icon: '🏠', fact: 'Des maisons à colombages tout de travers !' },
+    { id: 'nantes', name: 'Nantes', lon: -1.55, lat: 47.22, label: 'left', icon: '🐘', fact: 'Un éléphant géant en bois se promène !' },
+    { id: 'bordeaux', name: 'Bordeaux', lon: -0.58, lat: 44.84, label: 'left', icon: '🍇', fact: EU_FACT('bordeaux') },
+    { id: 'toulouse', name: 'Toulouse', lon: 1.44, lat: 43.6, label: 'below', icon: '🚀', fact: 'La ville des avions et des fusées !' },
+    { id: 'montpellier', name: 'Montpellier', lon: 3.88, lat: 43.61, label: 'below', icon: '☀️', fact: 'Sa grande place s’appelle « l’Œuf » !' },
+    { id: 'marseille', name: 'Marseille', lon: 5.37, lat: 43.3, label: 'below', icon: '⛵', fact: EU_FACT('marseille') },
+    { id: 'nice', name: 'Nice', lon: 7.26, lat: 43.7, label: 'right', icon: '🌴', fact: EU_FACT('nice') },
+    { id: 'lyon', name: 'Lyon', lon: 4.84, lat: 45.76, label: 'right', icon: '🦁', fact: EU_FACT('lyon') },
+    { id: 'dijon', name: 'Dijon', lon: 5.04, lat: 47.32, label: 'left', icon: '🦉', fact: 'Touche la chouette, ça porte bonheur !' },
+    { id: 'clermont', name: 'Clermont-Ferrand', lon: 3.08, lat: 45.78, label: 'below', icon: '🌋', fact: 'Des volcans endormis tout autour !' },
+    { id: 'reims', name: 'Reims', lon: 4.03, lat: 49.26, label: 'above', icon: '👑', fact: 'Les rois de France étaient couronnés ici !' }
+  ].map((c) => Object.assign(c, { country: 'France', code: 'FR' }, frPct(c.lon, c.lat)));
+  /* Autoroutes réelles (4 au plus par ville, aucun cul-de-sac). */
+  const FR_ROUTES = [
+    { a: 'paris', b: 'lille', roads: ['A1'], euro: ['E19'], km: 225, bend: 0.08 },
+    { a: 'paris', b: 'reims', roads: ['A4'], euro: ['E50'], km: 145, bend: -0.08 },
+    { a: 'reims', b: 'strasbourg', roads: ['A4'], euro: ['E50'], km: 350, bend: -0.06 },
+    { a: 'lille', b: 'reims', roads: ['A26'], euro: ['E17'], km: 200, bend: 0.06 },
+    { a: 'reims', b: 'dijon', roads: ['A26', 'A5', 'A31'], euro: ['E17'], km: 285, bend: 0.06 },
+    { a: 'strasbourg', b: 'dijon', roads: ['A35', 'A36'], euro: ['E25', 'E60'], km: 330, bend: -0.1 },
+    { a: 'paris', b: 'rennes', roads: ['A11', 'A81'], euro: ['E50'], km: 350, bend: 0.06 },
+    { a: 'paris', b: 'clermont', roads: ['A10', 'A71'], euro: ['E11'], km: 420, bend: 0.08 },
+    { a: 'rennes', b: 'nantes', roads: ['N137'], euro: ['E3'], km: 110, bend: 0.1 },
+    { a: 'nantes', b: 'bordeaux', roads: ['A83', 'A10'], euro: ['E3', 'E5'], km: 345, bend: 0.08 },
+    { a: 'bordeaux', b: 'toulouse', roads: ['A62'], euro: ['E72'], km: 245, bend: 0.06 },
+    { a: 'toulouse', b: 'montpellier', roads: ['A61', 'A9'], euro: ['E80', 'E15'], km: 245, bend: -0.08 },
+    { a: 'toulouse', b: 'clermont', roads: ['A20', 'A89'], euro: ['E9', 'E70'], km: 375, bend: 0.12 },
+    { a: 'montpellier', b: 'marseille', roads: ['A9', 'A54', 'A7'], euro: ['E80'], km: 170, bend: -0.1 },
+    { a: 'montpellier', b: 'clermont', roads: ['A75', 'A9'], euro: ['E11'], km: 330, bend: 0.06 },
+    { a: 'marseille', b: 'nice', roads: ['A7', 'A8'], euro: ['E80'], km: 200, bend: -0.12 },
+    { a: 'marseille', b: 'lyon', roads: ['A7'], euro: ['E15'], km: 315, bend: 0.06 },
+    { a: 'nice', b: 'lyon', roads: ['A8', 'A7'], euro: ['E80', 'E15'], km: 470, bend: 0.16 },
+    { a: 'lyon', b: 'dijon', roads: ['A6', 'A31'], euro: ['E15', 'E21'], km: 195, bend: -0.06 },
+    { a: 'lyon', b: 'clermont', roads: ['A89'], euro: ['E70'], km: 165, bend: -0.08 }
+  ];
+  const FR_GREY = '#e7e9ec';
+  const FRANCE = Object.assign({
+    id: 'france', name: 'France', ratio: FR_RATIO, travel: 'road', badge: 'city', clip: true, landFill: false, coast: false,
+    cities: FR_CITIES, routes: FR_ROUTES,
+    land: LAND_LONLAT.map((poly) => poly.map(([lon, lat]) => frPct(lon, lat))),
+    countries: COUNTRIES_LONLAT.filter((c) => c.code !== 'FR').map((c) => ({ code: c.code, fill: FR_GREY, points: c.poly.map(([lon, lat]) => frPct(lon, lat)) })),
+    // La France est dessinée par-dessus, avec ses côtes détaillées (non découpée par le contour simplifié).
+    overlay: [FR_MAIN, FR_CORSE].map((poly) => ({ code: 'FR', fill: '#f6eedb', points: poly.map(([lon, lat]) => frPct(lon, lat)) })),
+    decor: {
+      labels: [['Manche', -2.6, 50.2], ['Océan Atlantique', -4.2, 45.6], ['Mer Méditerranée', 5.2, 42.1], ['Belgique', 4.4, 50.8],
+        ['Allemagne', 8.9, 49.6], ['Suisse', 7.7, 46.85], ['Italie', 8.6, 44.9], ['Espagne', 0.2, 41.75], ['Royaume-Uni', -1.4, 51.15]]
+        .map(([text, lon, lat]) => Object.assign({ text }, frPct(lon, lat)))
+    }
+  }, makeIndex(FR_CITIES, FR_ROUTES));
+
+  /* ---------- Carte 1 : Strasbourg & Alsace (environ 50 km autour de Strasbourg) ----------
+   * Projection « œil-de-poisson » centrée sur la cathédrale : les distances au centre sont compressées
+   * (logarithme), pour que les quartiers de Strasbourg (1 à 3 km) et les villes d'Alsace (20 à 60 km)
+   * restent tous lisibles sur la même carte. Les directions sont exactes. */
+  const AL_C = { lon: 7.7509, lat: 48.5818 };
+  const AL_KX = 111.32 * Math.cos((AL_C.lat * Math.PI) / 180), AL_KY = 111.2, AL_R0 = 1.2;
+  function alRaw(lon, lat) {
+    const dx = (lon - AL_C.lon) * AL_KX, dy = (lat - AL_C.lat) * AL_KY, r = Math.hypot(dx, dy);
+    if (r < 1e-9) return [0, 0];
+    const k = Math.log(1 + r / AL_R0) / r;
+    return [dx * k, -dy * k];
+  }
+  const AL_FRAME = { x0: -3.75, x1: 2.35, y0: -3.85, y1: 4.25 };
+  const AL_RATIO = +((AL_FRAME.x1 - AL_FRAME.x0) / (AL_FRAME.y1 - AL_FRAME.y0)).toFixed(3);
+  const alPct = (lon, lat) => {
+    const [X, Y] = alRaw(lon, lat);
+    return { x: +(((X - AL_FRAME.x0) / (AL_FRAME.x1 - AL_FRAME.x0)) * 100).toFixed(2), y: +(((Y - AL_FRAME.y0) / (AL_FRAME.y1 - AL_FRAME.y0)) * 100).toFixed(2) };
+  };
+  /* zone 'sxb' = quartiers de Strasbourg (chapitre 1, à pied). */
+  const AL_CITIES = [
+    { id: 'sxb-centre', name: 'Strasbourg Centre', sub: 'Cathédrale', lon: 7.7509, lat: 48.5818, label: 'above', zone: 'sxb', icon: '⛪',
+      fact: 'La cathédrale est en grès rose des Vosges !' },
+    { id: 'sxb-gare', name: 'Strasbourg Gare', lon: 7.7345, lat: 48.5848, label: 'left', zone: 'sxb', icon: '🚆',
+      fact: 'Une immense bulle de verre couvre la gare !' },
+    { id: 'orangerie', name: 'Parc de l’Orangerie', lon: 7.777, lat: 48.5935, label: 'right', zone: 'sxb', icon: '🦢',
+      fact: 'Des cigognes font leur nid dans le parc !' },
+    { id: 'illkirch', name: 'Illkirch', lon: 7.715, lat: 48.53, label: 'right', zone: 'sxb', icon: '🌊',
+      fact: 'Son nom veut dire « l’église sur l’Ill » !' },
+    { id: 'molsheim', name: 'Molsheim', lon: 7.492, lat: 48.542, label: 'left', icon: '🏎️', fact: 'Les voitures Bugatti sont fabriquées ici !' },
+    { id: 'obernai', name: 'Obernai', lon: 7.482, lat: 48.462, label: 'left', icon: '🪣', fact: 'Un vieux puits avec six seaux !' },
+    { id: 'saverne', name: 'Saverne', lon: 7.362, lat: 48.741, label: 'above', icon: '🌹', fact: 'Une roseraie avec des centaines de roses !' },
+    { id: 'haguenau', name: 'Haguenau', lon: 7.79, lat: 48.815, label: 'right', icon: '🌳', fact: 'Une immense forêt entoure la ville !' },
+    { id: 'selestat', name: 'Sélestat', lon: 7.454, lat: 48.26, label: 'left', icon: '📚', fact: 'Une bibliothèque de plus de 500 ans !' },
+    { id: 'colmar', name: 'Colmar', lon: 7.358, lat: 48.079, label: 'right', icon: '🛶', fact: 'La « Petite Venise » : des maisons au bord de l’eau !' }
+  ].map((c) => Object.assign(c, { country: 'Alsace', code: 'FR' }, alPct(c.lon, c.lat)));
+  /* Chemins réels : rues et promenades à pied dans Strasbourg, véloroutes et routes de campagne en Alsace.
+   * km : distance réelle approximative (les trajets à pied s'affichent en mètres). */
+  const AL_ROUTES = [
+    { a: 'sxb-centre', b: 'sxb-gare', path: 'Rue du Maire-Kuss', km: 1.3, bend: 0.12 },
+    { a: 'sxb-centre', b: 'orangerie', path: 'Allée de la Robertsau', km: 2.2, bend: -0.1 },
+    { a: 'sxb-gare', b: 'orangerie', path: 'Boulevard Clemenceau', km: 3.3, bend: -0.28 },
+    { a: 'sxb-centre', b: 'illkirch', path: 'Le long du tram A', km: 7, bend: -0.1 },
+    { a: 'sxb-gare', b: 'illkirch', path: 'Berges de l’Ill', km: 7, bend: 0.12 },
+    { a: 'sxb-gare', b: 'molsheim', path: 'Piste du canal de la Bruche', km: 25, bend: 0.05 },
+    { a: 'orangerie', b: 'saverne', path: 'Canal de la Marne au Rhin', km: 45, bend: 0.12 },
+    { a: 'orangerie', b: 'haguenau', path: 'Route de Bischwiller', km: 30, bend: -0.1 },
+    { a: 'haguenau', b: 'saverne', path: 'Route du Pays de Hanau', km: 40, bend: 0.12 },
+    { a: 'saverne', b: 'molsheim', path: 'Route de Wasselonne', km: 30, bend: 0.1 },
+    { a: 'molsheim', b: 'obernai', path: 'Route des Vins d’Alsace', km: 12, bend: 0.12 },
+    { a: 'obernai', b: 'selestat', path: 'Route des Vins d’Alsace', km: 27, bend: 0.12 },
+    { a: 'selestat', b: 'colmar', path: 'Route des Vins d’Alsace', km: 23, bend: 0.2 },
+    { a: 'colmar', b: 'illkirch', path: 'Véloroute du Rhin (EV15)', km: 70, bend: -0.16 }
+  ].map((r) => Object.assign({ roads: [], euro: [] }, r));
+  const alPoly = (poly, closed) => densify(poly, 10, closed).map(([lon, lat]) => alPct(lon, lat));
+  const RHINE = [[7.59, 47.56], [7.57, 48.03], [7.6, 48.18], [7.64, 48.3], [7.7, 48.42], [7.77, 48.52], [7.8, 48.575], [7.84, 48.63],
+    [7.93, 48.72], [8.03, 48.8], [8.1, 48.88], [8.2, 48.97], [8.3, 49.2], [8.45, 49.6], [8.45, 50.6], [8.6, 60]];
+  const ILL = [[7.3, 47.4], [7.36, 48.1], [7.42, 48.2], [7.455, 48.26], [7.56, 48.36], [7.65, 48.43], [7.71, 48.52], [7.745, 48.578],
+    [7.765, 48.6], [7.8, 48.635], [7.865, 48.665]];
+  const VOSGES = [[-20, 38], [7.1, 38], [7.15, 47.6], [7.25, 48.05], [7.3, 48.17], [7.36, 48.3], [7.4, 48.42], [7.4, 48.5], [7.36, 48.58],
+    [7.3, 48.68], [7.31, 48.76], [7.4, 48.86], [7.5, 48.95], [7.6, 49.3], [7.8, 51], [8.0, 62], [-20, 62]];
+  // Les points lointains assurent que les bords courbes de la projection restent hors de l'écran.
+  const GERMANY = RHINE.concat([[40, 62], [40, 38], [7.59, 38]]);
+  const ALSACE = Object.assign({
+    id: 'alsace', name: 'Strasbourg & Alsace', ratio: AL_RATIO, travel: 'local', badge: 'city', clip: false, landFill: true, coast: false,
+    cities: AL_CITIES, routes: AL_ROUTES,
+    land: [[{ x: -400, y: -400 }, { x: 500, y: -400 }, { x: 500, y: 500 }, { x: -400, y: 500 }]],
+    countries: [{ code: 'DE', fill: '#efe5dc', points: alPoly(GERMANY, true) }],
+    decor: {
+      hills: [{ name: 'Vosges', fill: '#e3ebd8', points: alPoly(VOSGES, true) }],
+      rivers: [{ name: 'Rhin', width: 16, points: alPoly(RHINE, false) }, { name: 'Ill', width: 7, points: alPoly(ILL, false) }],
+      peaks: [[7.1, 48.15], [7.2, 48.45], [7.05, 48.62], [7.22, 48.9], [6.95, 48.35]].map(([lon, lat]) => alPct(lon, lat)),
+      labels: [['Vosges', 7.0, 48.48], ['Rhin', 8.15, 48.72], ['Allemagne', 8.35, 48.4]].map(([text, lon, lat]) => Object.assign({ text }, alPct(lon, lat)))
+    }
+  }, makeIndex(AL_CITIES, AL_ROUTES));
+
+  const EUROPE = Object.assign({
+    id: 'europe', name: 'Europe', ratio: MAP_RATIO, travel: 'road', badge: 'country', clip: true, landFill: true, coast: true,
+    cities: CITIES, routes: ROUTES, land: LAND, countries: COUNTRIES, decor: {}
+  }, makeIndex(CITIES, ROUTES));
+  const MAPS = { alsace: ALSACE, france: FRANCE, europe: EUROPE };
+
+  /* Le piéton et le vélo du Mode Histoire (pas dans le garage : ils ne comptent pas dans le code véhicule). */
+  const MOUNTS = {
+    walk: { id: 'pieton', name: 'À pied', brand: 'Piéton', kind: 'walker', color: '#2b6cb0', accent: '#e63946', sound: 'steps' },
+    bike: { id: 'velo', name: 'Vélo', brand: 'Vélo', kind: 'bike', color: '#e63946', accent: '#2b6cb0', sound: 'bell' }
+  };
+
+  ERM.Data = { MAPS, MOUNTS, BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };
 })();

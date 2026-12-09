@@ -217,9 +217,10 @@
   }
 
   /* ---------- La Station-Service : compléments ---------- */
-  function stationQuestion(cityIndex) {
+  function stationQuestion(cityIndex, local) {
     const level = levelFor(cityIndex);
-    const target = level === 1 ? 10 : level === 2 ? pick([10, 20]) : pick([20, 100]);
+    // À pied ou à vélo, on remplit un panier de bretzels : 10 ou 20 (pas 100 bretzels !).
+    const target = level === 1 ? 10 : level === 2 || local ? pick([10, 20]) : pick([20, 100]);
     const unit = target === 100 ? 5 : 1;
     const known = target === 100 ? rnd(2, 18) * 5 : rnd(1, target - 1);
     return {
@@ -294,13 +295,28 @@
     return GAME_ORDER.filter((g) => GAMES[g].includes(notion));
   }
 
-  function question(game, notion, cityIndex) {
+  /* theme : 'car' (autoroute), 'walk' (à pied dans Strasbourg) ou 'bike' (à vélo en Alsace).
+   * Mêmes notions et mêmes bornes : seuls l'habillage et les consignes changent (toujours < 10 mots). */
+  const THEMED = {
+    walk: { lane: 'le bon chemin', toll: 'Paie ton ticket de tram !', shop: 'tram', park: 'Trouve le bon chalet de Noël !', place: 'chalet', lot: 'car' },
+    bike: { lane: 'la bonne piste', toll: 'Paie ton goûter à la boulangerie !', shop: 'boulangerie', park: 'Range ton vélo sur la bonne case !', place: 'bike', lot: 'bike', count: 'Compte les vélos garés !' }
+  };
+  function question(game, notion, cityIndex, theme) {
+    const T = THEMED[theme];
+    let q;
     switch (game) {
-      case 'station': return stationQuestion(cityIndex);
-      case 'peage': return peageQuestion(cityIndex);
-      case 'parking': return parkingQuestion(notion, cityIndex);
-      default: return routeQuestion(notion, cityIndex);
+      case 'station': q = stationQuestion(cityIndex, !!T); break;
+      case 'peage': q = peageQuestion(cityIndex); break;
+      case 'parking': q = parkingQuestion(notion, cityIndex); break;
+      default: q = routeQuestion(notion, cityIndex);
     }
+    if (!T) return q;
+    q.consigne = q.consigne.replace('la bonne voie', T.lane);
+    if (game === 'station') Object.assign(q, { consigne: 'Remplis le panier de bretzels !', basket: true, unitLabel: '🥨' });
+    if (game === 'peage') Object.assign(q, { consigne: T.toll, shop: T.shop });
+    if (game === 'parking' && q.mode === 'reperage') Object.assign(q, { consigne: T.park, place: T.place });
+    if (game === 'parking' && q.mode === 'tables') Object.assign(q, { lotKind: T.lot, consigne: T.count || q.consigne });
+    return q;
   }
 
   ERM.Math = { NOTIONS, GAMES, GAME_ORDER, gamesFor, question, levelFor, greedy, hops, _route: route };

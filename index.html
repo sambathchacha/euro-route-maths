@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Euro-Route Maths (CE1)</title>
-  <meta name="claude:search" content="Jeu éducatif de mathématiques pour le CE1 : on choisit sa ville de départ puis ses destinations sur une carte interactive des autoroutes européennes. On répond à de petits calculs en changeant de voie, en faisant le plein, en payant le péage ou en se garant sur un quadrillage. Panneaux routiers bleus, garage de huit véhicules à débloquer, pièces et billets en euros, badges drapeaux.">
+  <meta name="claude:search" content="Jeu éducatif de mathématiques pour le CE1, avec un Mode Histoire et un Mode Libre sur trois cartes : Strasbourg et l'Alsace (à pied puis à vélo), la France (autoroutes) et l'Europe (frontières). On répond à de petits calculs en changeant de voie, en remplissant un réservoir ou un panier, en payant avec des euros ou en trouvant une case sur un quadrillage. Panneaux routiers, garage de seize véhicules à débloquer, badges des villes et des pays.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
     <button class="brand" id="btn-home" type="button" aria-label="Retour à la carte">
       <span class="shield-a">A1</span><span class="brand-name">Euro-Route Maths</span>
+    </button>
+    <button type="button" id="btn-welcome" class="home-btn" aria-label="Accueil : changer de mode ou de carte">
+      <span aria-hidden="true">🏠</span><span class="home-lbl"><b>Accueil</b><small>Changer de carte</small></span>
     </button>
     <div class="stars" aria-live="polite"><span aria-hidden="true">★</span> <b id="star-count">0</b></div>
     <div class="top-actions">
@@ -23,9 +26,18 @@
     </div>
   </header>
 
+  <!-- Mode Histoire : barre d'objectif (prochain déblocage) -->
+  <div class="story-goal" id="story-goal" hidden aria-live="polite"></div>
+
   <main id="app">
-    <!-- Carte interactive de l'Europe -->
+    <!-- Écran d'accueil : Mode Histoire ou Mode Libre (3 cartes) -->
+    <section class="screen" id="screen-welcome" hidden>
+      <div class="welcome" id="welcome"></div>
+    </section>
+
+    <!-- Carte interactive (Alsace, France ou Europe) -->
     <section class="screen" id="screen-home" hidden>
+      <p class="map-title" id="map-title"></p>
       <p class="consigne" id="map-consigne"></p>
       <p class="explored" id="explored" aria-live="polite"></p>
       <div class="map-wrap" id="map"></div>
