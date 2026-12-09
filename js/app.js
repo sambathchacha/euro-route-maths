@@ -868,6 +868,11 @@
           `<circle class="ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${pulse ? 23 : 19}" fill="none" stroke="#ffb703" stroke-width="${pulse ? 7 : 5}"/>` +
           `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(hitRadius(c))}" fill="transparent"/></g>`;
       }
+      // Ville déjà explorée (hors destinations) : un clic rouvre sa carte postale.
+      else if (mode === 'choose' && visited) {
+        g += `<g class="pc-btn" data-city="${c.id}" tabindex="0" role="button" aria-label="Revoir la carte postale de ${c.name}">` +
+          `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(hitRadius(c))}" fill="transparent"/></g>`;
+      }
       m += g;
     });
     // La voiture : garée en ville, ou sur l'autoroute pendant un trajet.
@@ -958,6 +963,10 @@
       consigne.textContent = MAP.travel === 'local' ? 'Choisis ta prochaine étape !' : 'Choisis ta prochaine ville !';
       map.innerHTML = mapSVG({ mode: 'choose' });
       bindCityButtons(map, chooseDestination);
+      map.querySelectorAll('.pc-btn').forEach((el) => {
+        el.addEventListener('click', () => openAlbum(el.dataset.city));
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlbum(el.dataset.city); } });
+      });
       const list = h('div', { class: 'dest-list' });
       neighbors(S.current).forEach(({ city, route }) => {
         list.append(h('button', { type: 'button', class: 'dest-btn', 'data-city': city.id, 'aria-label': `Aller à ${city.name}, ${distText(route.km)}, 3 étapes`, onclick: () => chooseDestination(city.id) },
@@ -966,6 +975,9 @@
       });
       panel.append(h('p', { class: 'map-here' }, T.here + ' ', h('b', { text: here.name }), ' ', mountSign(here.code)), list);
       // Mode Libre : on peut repartir d'ailleurs. Mode Histoire : l'aventure continue depuis l'endroit atteint.
+      const nCards = S.visited.filter((v) => cityById(v)).length;
+      panel.append(h('button', { type: 'button', class: 'album-btn', id: 'btn-album', onclick: () => openAlbum(S.current) },
+        `📮 Mes cartes postales (${nCards})`));
       if (S.mode === 'free') {
         panel.append(h('button', { type: 'button', class: 'change-start', text: '📍 Changer de point de départ', onclick: () => { S.current = null; save(); Sound.click(); renderMap(); } }));
       }
@@ -1646,11 +1658,10 @@
     const box = $('arrival-body');
     box.innerHTML = '';
     box.append(...[
-      h('p', { class: 'arrival-sub', text: 'Tu es arrivé à' }),
-      h('h2', { class: 'arrival-city', id: 'arrival-title', text: city.name }),
-      badgeArt(city),
+      h('h2', { class: 'arrival-city', id: 'arrival-title', text: `Bienvenue à ${city.name} !` }),
+      // Carte postale souvenir : le badge gagné devient son timbre.
+      postcardEl(city),
       h('p', { class: 'arrival-badge', text: firstVisit ? `Badge ${MAP.badge === 'city' ? city.name : city.country} gagné !` : 'Te revoilà à ' + city.name + ' !' }),
-      h('p', { class: 'arrival-fact', text: city.fact }),
       h('p', { class: 'arrival-stars', text: '+' + STARS_PER_CITY + ' ★' }),
       h('p', { class: 'arrival-count', text: exploredText() }),
       allNow ? h('p', { class: 'arrival-all', text: MAP.travel === 'local' ? '🏆 Tu as visité tous les lieux !' : '🏆 Tu as visité toutes les villes !' }) : null,
@@ -1668,6 +1679,225 @@
     return MAP.badge === 'city' && city.icon
       ? h('div', { class: 'badge-big badge-icon', 'aria-hidden': 'true', text: city.icon })
       : h('div', { class: 'badge-big', html: flagSVG(city.code) });
+  }
+
+  /* ================= Carte postale souvenir (arrivée et album) =================
+   * Dessin SVG du monument toujours affiché d'abord (hors ligne, page publiée sans accès au réseau) ;
+   * la photo Wikipédia de la ville le recouvre seulement si elle arrive. */
+  const PC_GROUND = (c) => `<rect y="168" width="300" height="32" fill="${c || '#9ccc65'}"/>`;
+  const PC_WATER = (y) => `<rect y="${y}" width="300" height="${200 - y}" fill="#4f9bd9"/><path d="M24 ${y + 16} h30 M124 ${y + 28} h40 M224 ${y + 14} h34" stroke="#cfe8fa" stroke-width="3" stroke-linecap="round"/>`;
+  const pcLoop = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const pcHouse = (x, w, top, col) => `<rect x="${x}" y="${top + 28}" width="${w}" height="${168 - top - 28}" fill="${col}" stroke="#5d4037" stroke-width="2"/>` +
+    `<path d="M${x - 3} ${top + 28} L${x + w / 2} ${top} L${x + w + 3} ${top + 28}Z" fill="#b5523b" stroke="#5d4037" stroke-width="2"/>` +
+    `<path d="M${x} ${top + 58} H${x + w} M${x + w / 2} ${top + 28} V168" stroke="#5d4037" stroke-width="2"/>` +
+    `<rect x="${x + 7}" y="${top + 36}" width="${w / 2 - 13}" height="14" fill="#fffbe6"/><rect x="${x + w / 2 + 6}" y="${top + 36}" width="${w / 2 - 13}" height="14" fill="#fffbe6"/>`;
+  const PC_ART = {
+    strasbourg: () => PC_GROUND('#c8b89a') +
+      '<rect x="108" y="76" width="100" height="94" fill="#d98a78" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<rect x="108" y="48" width="36" height="40" fill="#cf7d6b" stroke="#8c4a3c" stroke-width="2"/><rect x="172" y="58" width="36" height="30" fill="#cf7d6b" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<path d="M110 48 L126 4 L142 48Z" fill="#c26f5e" stroke="#8c4a3c" stroke-width="2"/><path d="M118 40 H134 M121 28 H131 M124 16 H128" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<circle cx="158" cy="106" r="16" fill="#f6d8a8" stroke="#8c4a3c" stroke-width="3"/><path d="M158 90 V122 M142 106 H174" stroke="#8c4a3c" stroke-width="2"/>' +
+      '<path d="M146 170 v-24 a12 12 0 0 1 24 0 v24z" fill="#7a3b30"/><path d="M118 74 v-14 M134 74 v-14 M182 80 v-12 M198 80 v-12" stroke="#8c4a3c" stroke-width="4"/>',
+    eiffel: () => PC_GROUND() +
+      '<path d="M150 10 L156 10 L160 60 L172 112 L196 170 H180 Q168 138 153 138 Q138 138 126 170 H110 L134 112 L146 60 Z" fill="#8d5a3b"/>' +
+      '<rect x="126" y="106" width="54" height="8" rx="2" fill="#6e4329"/><rect x="141" y="56" width="24" height="6" rx="2" fill="#6e4329"/><rect x="152" y="0" width="2" height="12" fill="#6e4329"/>' +
+      '<path d="M141 70 L165 100 M165 70 L141 100 M130 124 L176 160 M176 124 L130 160" stroke="#6e4329" stroke-width="2"/>',
+    colosseum: () => PC_GROUND('#d9c48f') +
+      '<path d="M36 170 V82 Q150 56 264 82 V170 Z" fill="#d8b98a" stroke="#9c7b52" stroke-width="2"/><path d="M216 74 L264 82 V122 Q244 104 232 112 Q226 92 216 74Z" fill="#bfe3f7"/>' +
+      '<path d="M36 114 H264 M36 142 H264" stroke="#b3936a" stroke-width="4"/>' +
+      [92, 120, 148].map((y) => pcLoop(9, (i) => `<path d="M${46 + i * 24} ${y + 20} v-11 a7 7 0 0 1 14 0 v11z" fill="#8a6a45"/>`)).join(''),
+    bigben: () => PC_GROUND() +
+      '<rect x="40" y="122" width="220" height="48" fill="#c9a66b" stroke="#8a6d3b" stroke-width="2"/>' + pcLoop(10, (i) => `<rect x="${48 + i * 21}" y="132" width="9" height="18" fill="#7d6230"/>`) +
+      '<rect x="128" y="40" width="44" height="130" fill="#d4b06a" stroke="#8a6d3b" stroke-width="2"/><rect x="123" y="50" width="54" height="54" fill="#b8913f" stroke="#8a6d3b" stroke-width="2"/>' +
+      '<circle cx="150" cy="77" r="20" fill="#fff8e1" stroke="#5a4520" stroke-width="3"/><path d="M150 77 V63 M150 77 L160 81" stroke="#222" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M125 40 L150 4 L175 40Z" fill="#4a5a3a"/>',
+    sagrada: () => PC_GROUND('#d9c48f') + '<rect x="58" y="118" width="184" height="52" fill="#b98f58" stroke="#8a6a3d" stroke-width="2"/>' +
+      [[66, 26, 62], [98, 28, 36], [132, 32, 14], [168, 28, 36], [200, 26, 62]].map(([x, w, t]) =>
+        `<path d="M${x} 170 V${t + w} Q${x} ${t} ${x + w / 2} ${t - 10} Q${x + w} ${t} ${x + w} ${t + w} V170 Z" fill="#c9a26b" stroke="#8a6a3d" stroke-width="2"/>` +
+        pcLoop(3, (k) => `<circle cx="${x + w / 2}" cy="${t + w + 12 + k * 18}" r="3" fill="#6b4f2e"/>`)).join('') +
+      '<path d="M262 170 V30 H214 M262 30 h20 M232 30 v26" stroke="#f4b400" stroke-width="4" fill="none"/>',
+    atomium: () => {
+      const pts = [[150, 28], [102, 66], [198, 66], [150, 96], [102, 126], [198, 126], [150, 158], [124, 96], [176, 96]];
+      const links = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [0, 3], [3, 6], [1, 4], [2, 5]];
+      return PC_GROUND() + '<path d="M150 158 L126 170 M150 158 L174 170" stroke="#90a4ae" stroke-width="6"/>' +
+        links.map(([a, b]) => `<path d="M${pts[a][0]} ${pts[a][1]} L${pts[b][0]} ${pts[b][1]}" stroke="#90a4ae" stroke-width="7"/>`).join('') +
+        pts.slice(0, 7).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15" fill="#cfd8dc" stroke="#78909c" stroke-width="2"/><circle cx="${x - 5}" cy="${y - 5}" r="4" fill="#fff"/>`).join('');
+    },
+    brandenburg: () => PC_GROUND('#cfd8dc') +
+      '<rect x="58" y="70" width="184" height="22" fill="#e0cfa4" stroke="#a8956a" stroke-width="2"/><rect x="108" y="56" width="84" height="16" fill="#d9c592" stroke="#a8956a" stroke-width="2"/>' +
+      pcLoop(6, (i) => `<rect x="${66 + i * 32}" y="92" width="13" height="76" fill="#e8d8b0" stroke="#a8956a" stroke-width="2"/>`) +
+      '<path d="M128 56 l6 -14 h8 l2 -6 h6 l2 6 h8 l6 14z M146 42 v-20 h8 v20" fill="#4c8c6a"/>',
+    elephant: () => PC_GROUND() +
+      '<rect x="98" y="58" width="96" height="10" fill="#8d5a3b"/><path d="M104 58 v-14 M188 58 v-14 M104 46 H188" stroke="#5d4037" stroke-width="3"/>' +
+      '<circle cx="124" cy="48" r="6" fill="#e63946"/><circle cx="148" cy="48" r="6" fill="#0055a4"/><circle cx="170" cy="48" r="6" fill="#f4a261"/>' +
+      '<ellipse cx="148" cy="106" rx="68" ry="40" fill="#8d8d8d"/>' + [96, 124, 166, 192].map((x) => `<rect x="${x}" y="130" width="17" height="40" fill="#757575"/>`).join('') +
+      '<circle cx="214" cy="94" r="28" fill="#9e9e9e"/><ellipse cx="198" cy="96" rx="13" ry="20" fill="#7d7d7d"/><circle cx="224" cy="86" r="3.5" fill="#222"/>' +
+      '<path d="M236 104 q16 32 -2 58" stroke="#9e9e9e" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="120" cy="104" r="9" fill="none" stroke="#5d5d5d" stroke-width="3"/>',
+    castle: () => PC_GROUND() + '<rect x="84" y="92" width="132" height="78" fill="#cdb79e" stroke="#8d7a62" stroke-width="2"/>' +
+      pcLoop(8, (i) => `<rect x="${86 + i * 17}" y="82" width="10" height="11" fill="#cdb79e" stroke="#8d7a62" stroke-width="2"/>`) +
+      '<rect x="58" y="70" width="38" height="100" fill="#bfa78c" stroke="#8d7a62" stroke-width="2"/><rect x="204" y="70" width="38" height="100" fill="#bfa78c" stroke="#8d7a62" stroke-width="2"/>' +
+      '<path d="M54 70 L77 28 L100 70Z M200 70 L223 28 L246 70Z" fill="#3d5a99"/><path d="M77 28 V12 l15 5 -15 5" fill="#e63946" stroke="#555" stroke-width="2"/>' +
+      '<path d="M136 170 v-30 a14 14 0 0 1 28 0 v30z" fill="#6b4f3a"/><rect x="71" y="96" width="12" height="16" fill="#5d4a36"/><rect x="217" y="96" width="12" height="16" fill="#5d4a36"/>',
+    mountain: () => '<path d="M0 170 L80 62 L138 140 L200 40 L300 170Z" fill="#7a8f9e"/><path d="M80 62 L66 82 L80 76 L94 84Z M200 40 L182 66 L200 58 L218 68Z" fill="#fff"/>' + PC_GROUND('#8bc34a') +
+      '<path d="M24 158 L214 50" stroke="#333" stroke-width="2"/>' + [[80, 126], [150, 87]].map(([x, y]) => `<path d="M${x} ${y - 14} v6" stroke="#333" stroke-width="2"/><circle cx="${x}" cy="${y}" r="10" fill="#d6f0ff" stroke="#333" stroke-width="2" opacity=".9"/>`).join(''),
+    port: () => PC_WATER(130) + '<rect x="0" y="118" width="96" height="16" fill="#b0a18a"/>' +
+      '<rect x="40" y="62" width="18" height="56" fill="#fff" stroke="#555" stroke-width="2"/><rect x="40" y="74" width="18" height="10" fill="#e63946"/><rect x="40" y="98" width="18" height="10" fill="#e63946"/>' +
+      '<rect x="36" y="52" width="26" height="10" fill="#333"/><path d="M38 52 L49 40 L60 52Z" fill="#e63946"/><circle cx="49" cy="57" r="3" fill="#ffd166"/>' +
+      '<path d="M150 142 h92 l-12 16 h-68z" fill="#e63946"/><rect x="194" y="72" width="3" height="70" fill="#5d4037"/><path d="M197 74 L232 138 H197Z" fill="#fff"/><path d="M194 82 L164 138 H194Z" fill="#f1faee"/>',
+    oldtown: () => PC_GROUND('#c8b89a') + [['#f4a261', 70], ['#e9c46a', 52], ['#a8dadc', 64], ['#e5989b', 46], ['#b8e0a0', 66]].map(([c, t], i) => pcHouse(14 + i * 56, 50, t, c)).join(''),
+    church: () => PC_GROUND() + '<rect x="104" y="100" width="112" height="70" fill="#e8dcc8" stroke="#9e8e72" stroke-width="2"/><path d="M100 100 L160 70 L220 100Z" fill="#8d6e63"/>' +
+      '<rect x="66" y="62" width="42" height="108" fill="#ddd0b8" stroke="#9e8e72" stroke-width="2"/><path d="M62 62 L87 14 L112 62Z" fill="#6d8b74"/><path d="M87 14 V2 M82 7 H92" stroke="#6d5e48" stroke-width="3"/>' +
+      '<circle cx="160" cy="124" r="13" fill="#90caf9" stroke="#9e8e72" stroke-width="3"/><path d="M78 170 v-22 a9 9 0 0 1 18 0 v22z" fill="#6b4f3a"/><rect x="80" y="80" width="14" height="22" rx="7" fill="#6b4f3a"/>',
+    bridge: () => PC_WATER(140) + '<rect x="0" y="118" width="40" height="30" fill="#9ccc65"/><rect x="260" y="118" width="40" height="30" fill="#9ccc65"/>' +
+      // Arche sous le tablier, reliée par des piliers (comme un pont de pierre).
+      '<path d="M40 150 Q150 62 260 150" stroke="#8d6e63" stroke-width="12" fill="none"/>' +
+      pcLoop(11, (i) => { const t = (i + 1) / 12, x = 40 + 220 * t, y = 150 * (1 - t) ** 2 + 124 * t * (1 - t) + 150 * t * t; return `<path d="M${x.toFixed(0)} 104 V${y.toFixed(0)}" stroke="#8d6e63" stroke-width="5"/>`; }) +
+      '<rect x="16" y="94" width="268" height="12" fill="#a1887f" stroke="#6d4c41" stroke-width="2"/>',
+    tower: () => PC_GROUND() + '<rect x="70" y="118" width="160" height="52" fill="#efe3c8" stroke="#b39f78" stroke-width="2"/>' +
+      '<rect x="124" y="42" width="52" height="128" fill="#e6d3b3" stroke="#b39f78" stroke-width="2"/><rect x="117" y="34" width="66" height="14" fill="#d8c19a"/>' +
+      pcLoop(5, (i) => `<rect x="${119 + i * 13}" y="26" width="8" height="9" fill="#d8c19a"/>`) + '<rect x="140" y="10" width="20" height="18" fill="#e6d3b3"/><path d="M136 10 L150 0 L164 10Z" fill="#c9a26b"/>' +
+      '<rect x="143" y="60" width="14" height="24" rx="7" fill="#6b4f3a"/><rect x="143" y="100" width="14" height="24" rx="7" fill="#6b4f3a"/>',
+    park: () => PC_GROUND('#8bc34a') + '<ellipse cx="82" cy="176" rx="62" ry="12" fill="#4f9bd9"/>' +
+      '<rect x="192" y="88" width="16" height="82" fill="#795548"/><circle cx="200" cy="96" r="38" fill="#4caf50"/><circle cx="176" cy="112" r="22" fill="#43a047"/><circle cx="226" cy="110" r="22" fill="#43a047"/>' +
+      '<ellipse cx="200" cy="58" rx="22" ry="7" fill="#8d6e63"/><ellipse cx="198" cy="47" rx="13" ry="7" fill="#fff" stroke="#999"/><path d="M188 47 q10 6 18 2" stroke="#222" stroke-width="4" fill="none"/>' +
+      '<path d="M208 44 q8 -10 6 -20" stroke="#fff" stroke-width="4" fill="none"/><circle cx="214" cy="24" r="5" fill="#fff" stroke="#999"/><path d="M218 23 l12 3 -12 2z" fill="#e63946"/>',
+    forest: () => PC_GROUND('#7cb342') + [[30, 70, '#2e7d32'], [80, 50, '#388e3c'], [130, 66, '#1b5e20'], [180, 44, '#2e7d32'], [230, 60, '#388e3c'], [262, 80, '#1b5e20']].map(([x, t, c]) =>
+      `<rect x="${x + 16}" y="150" width="8" height="20" fill="#6d4c41"/><path d="M${x} 154 L${x + 20} ${t} L${x + 40} 154Z" fill="${c}"/><path d="M${x + 6} 120 L${x + 20} ${t - 14 + 40} L${x + 34} 120Z" fill="${c}" opacity=".85"/>`).join(''),
+    station: () => PC_GROUND('#b0bec5') + '<rect x="56" y="92" width="188" height="78" fill="#e8d6b0" stroke="#a1887f" stroke-width="2"/>' +
+      pcLoop(6, (i) => `<path d="M${70 + i * 30} 150 v-26 a8 8 0 0 1 16 0 v26z" fill="#8d6e63"/>`) +
+      '<path d="M40 170 V118 Q150 36 260 118 V170Z" fill="#a8d8f0" opacity=".55" stroke="#5c7c8a" stroke-width="3"/><path d="M96 170 V84 M150 170 V76 M204 170 V84 M40 140 H260" stroke="#5c7c8a" stroke-width="2" fill="none" opacity=".7"/>' +
+      '<circle cx="150" cy="104" r="11" fill="#fff" stroke="#333" stroke-width="2"/><path d="M150 104 V97 M150 104 h5" stroke="#333" stroke-width="2"/>',
+    palace: () => PC_GROUND() + '<rect x="36" y="100" width="228" height="70" fill="#efe3c8" stroke="#b39f78" stroke-width="2"/><rect x="32" y="94" width="236" height="8" fill="#d7c39a"/>' +
+      pcLoop(10, (i) => (i === 4 || i === 5 ? '' : `<rect x="${46 + i * 22}" y="112" width="10" height="20" fill="#8fb3c9"/>`)) + pcLoop(10, (i) => `<rect x="${46 + i * 22}" y="142" width="10" height="18" fill="#8fb3c9"/>`) +
+      '<rect x="120" y="68" width="60" height="28" fill="#efe3c8" stroke="#b39f78" stroke-width="2"/><path d="M118 70 Q150 18 182 70Z" fill="#7aa6a0" stroke="#5b8580" stroke-width="2"/><rect x="146" y="22" width="8" height="12" fill="#7aa6a0"/>' +
+      '<path d="M138 170 v-24 a12 12 0 0 1 24 0 v24z" fill="#6b4f3a"/>',
+    beach: () => '<rect y="118" width="300" height="52" fill="#4f9bd9"/><path d="M0 166 Q150 140 300 166 V200 H0Z" fill="#f2d49b"/>' +
+      '<path d="M206 142 Q216 92 248 100 Q276 106 270 142Z" fill="#9e8f80"/><path d="M160 130 H214" stroke="#6d6d6d" stroke-width="4"/><rect x="242" y="80" width="6" height="22" fill="#fff"/>' +
+      '<path d="M60 168 V124" stroke="#555" stroke-width="3"/><path d="M32 128 Q60 98 88 128Z" fill="#e63946"/><path d="M98 172 l-4 -18 M98 160 h20 l4 12" stroke="#1e88e5" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    lake: () => '<path d="M0 132 L60 70 L120 132Z M90 132 L172 52 L254 132Z M200 132 L262 82 L300 116 V132Z" fill="#90a4ae"/><path d="M172 52 L158 70 L172 64 L186 72Z" fill="#fff"/>' + PC_WATER(130) +
+      '<ellipse cx="150" cy="158" rx="46" ry="8" fill="#a1887f"/><rect x="124" y="118" width="52" height="40" fill="#e8dcc8" stroke="#8d7a62" stroke-width="2"/><path d="M120 118 L150 98 L180 118Z" fill="#b5523b"/><rect x="142" y="134" width="16" height="24" rx="8" fill="#6b4f3a"/>',
+    jet: () => '<path d="M0 132 L60 70 L120 132Z M90 132 L172 52 L254 132Z M200 132 L262 82 L300 116 V132Z" fill="#90a4ae"/>' + PC_WATER(130) +
+      '<path d="M146 132 C142 90 146 40 150 16 C154 40 158 90 154 132Z" fill="#e3f2fd" stroke="#90caf9" stroke-width="2"/><circle cx="160" cy="26" r="6" fill="#e3f2fd"/><circle cx="142" cy="34" r="5" fill="#e3f2fd"/>' +
+      '<path d="M110 136 H190" stroke="#6d6d6d" stroke-width="5"/>',
+    volcano: () => '<path d="M14 170 L120 62 H180 L286 170Z" fill="#8d6e63"/><path d="M120 62 Q150 76 180 62" fill="#5d4037"/><path d="M112 72 L130 98 L150 78 L170 98 L188 72" fill="none" stroke="#6d4c41" stroke-width="3"/>' + PC_GROUND('#8bc34a'),
+    clock: () => PC_GROUND('#c8b89a') + pcHouse(20, 70, 70, '#f4a261') + pcHouse(210, 70, 76, '#a8dadc') +
+      '<rect x="118" y="44" width="64" height="126" fill="#e6d3b3" stroke="#8d7a62" stroke-width="2"/><path d="M112 44 L150 8 L188 44Z" fill="#8d6e63"/>' +
+      '<circle cx="150" cy="84" r="23" fill="#ffd166" stroke="#5d4037" stroke-width="4"/>' + pcLoop(12, (i) => { const a = i * Math.PI / 6; return `<circle cx="${(150 + 17 * Math.sin(a)).toFixed(1)}" cy="${(84 - 17 * Math.cos(a)).toFixed(1)}" r="1.8" fill="#5d4037"/>`; }) +
+      '<path d="M150 84 V70 M150 84 L160 90" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M136 170 v-30 a14 14 0 0 1 28 0 v30z" fill="#6b4f3a"/>',
+    quai: () => PC_WATER(142) + '<rect y="128" width="300" height="14" fill="#a1887f"/>' +
+      [['#f4a261', 58], ['#e9c46a', 44], ['#a8dadc', 62], ['#e5989b', 40], ['#b8e0a0', 54]].map(([c, t], i) => `<g transform="translate(0 -40)">${pcHouse(12 + i * 56, 50, t, c)}</g>`).join(''),
+    temple: () => '<path d="M0 170 Q150 126 300 170 V200 H0Z" fill="#c5b48f"/>' + PC_GROUND('#c5b48f') +
+      '<rect x="66" y="132" width="168" height="10" fill="#efe6d2" stroke="#b5a787" stroke-width="2"/>' + pcLoop(8, (i) => `<rect x="${74 + i * 20.5}" y="86" width="11" height="46" fill="#f5eedd" stroke="#b5a787" stroke-width="1.5"/>`) +
+      '<rect x="62" y="74" width="176" height="13" fill="#efe6d2" stroke="#b5a787" stroke-width="2"/><path d="M62 74 L150 46 L238 74Z" fill="#e6dcc4" stroke="#b5a787" stroke-width="2"/>',
+    rocket: () => PC_GROUND() + '<rect x="88" y="30" width="14" height="140" fill="#9e9e9e"/>' + pcLoop(6, (i) => `<path d="M88 ${40 + i * 22} L102 ${58 + i * 22} M102 ${40 + i * 22} L88 ${58 + i * 22}" stroke="#757575" stroke-width="2"/>`) +
+      '<path d="M102 70 H135" stroke="#9e9e9e" stroke-width="4"/><rect x="120" y="92" width="14" height="72" rx="5" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/><rect x="166" y="92" width="14" height="72" rx="5" fill="#eceff1" stroke="#90a4ae" stroke-width="2"/>' +
+      '<rect x="135" y="42" width="30" height="126" rx="4" fill="#fafafa" stroke="#90a4ae" stroke-width="2"/><path d="M135 44 Q150 2 165 44Z" fill="#e63946"/><rect x="135" y="82" width="30" height="8" fill="#0055a4"/>'
+  };
+  function postcardArt(city) {
+    const draw = PC_ART[city.art] || PC_ART.oldtown;
+    return `<svg class="pc-art" viewBox="0 0 300 200" role="img" aria-label="Dessin : ${city.monument}">` +
+      '<rect width="300" height="200" fill="#bfe3f7"/><circle cx="262" cy="34" r="16" fill="#ffd166"/><path d="M22 42 q12 -14 26 -2 q12 -8 22 4z" fill="#fff" opacity=".9"/>' +
+      draw() + '</svg>';
+  }
+
+  /* Photo de la ville : API publique Wikipédia (résumé de page → miniature).
+   * Jamais dans un cadre (la page publiée sur claude.ai interdit tout accès au réseau) ni hors ligne ;
+   * une adresse trouvée est gardée sur l'appareil, un échec n'est pas retenté pendant la partie. */
+  const PHOTO_KEY = 'euroRouteMaths.photos';
+  const photoCache = (() => { try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch (e) { return {}; } })();
+  const photoMiss = new Set();
+  let photoOffline = false; // Wikipédia injoignable : on n'insiste pas avant le prochain chargement de la page
+  let photoQueue = Promise.resolve(); // une seule demande à la fois
+  function photosAllowed() {
+    try { if (window.self !== window.top) return false; } catch (e) { return false; }
+    return !photoOffline && typeof fetch === 'function' && navigator.onLine !== false;
+  }
+  function photoUrl(title) {
+    if (photoCache[title]) return Promise.resolve(photoCache[title]);
+    const run = () => {
+      if (!title || photoMiss.has(title) || !photosAllowed()) return Promise.resolve(null);
+      if (photoCache[title]) return Promise.resolve(photoCache[title]);
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctl ? setTimeout(() => ctl.abort(), 6000) : 0;
+      return fetch('https://fr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')), ctl ? { signal: ctl.signal } : undefined)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          const url = j && j.thumbnail && j.thumbnail.source;
+          if (typeof url === 'string' && /^https:\/\/upload\.wikimedia\.org\//.test(url)) {
+            photoCache[title] = url;
+            try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photoCache)); } catch (e) { /* stockage plein : tant pis */ }
+            return url;
+          }
+          photoMiss.add(title);
+          return null;
+        })
+        .catch(() => { photoOffline = true; return null; })
+        .finally(() => clearTimeout(timer));
+    };
+    photoQueue = photoQueue.then(run, run);
+    return photoQueue;
+  }
+  function postcardEl(city) {
+    const pic = h('div', { class: 'pc-picture', html: postcardArt(city) });
+    const stamp = h('div', { class: 'pc-stamp', 'aria-hidden': 'true' }, badgeArt(city));
+    const credit = h('p', { class: 'pc-credit', hidden: true }, 'Photo : ',
+      h('a', { href: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent((city.wikiTitle || '').replace(/ /g, '_')), target: '_blank', rel: 'noopener', text: 'Wikipédia' }));
+    const card = h('figure', { class: 'postcard', 'data-city': city.id }, pic, stamp,
+      h('figcaption', { class: 'pc-text' },
+        h('p', { class: 'pc-monument', text: '📍 ' + (city.monument || city.name) }),
+        h('p', { class: 'pc-fact', text: city.funFact || city.fact || '' }),
+        credit));
+    photoUrl(city.wikiTitle).then((url) => {
+      if (!url || !card.isConnected) return;
+      const img = h('img', { class: 'pc-photo', alt: `Photo de ${city.name}`, referrerpolicy: 'no-referrer', decoding: 'async' });
+      img.addEventListener('load', () => { pic.classList.add('has-photo'); credit.hidden = false; });
+      img.addEventListener('error', () => { img.remove(); delete photoCache[city.wikiTitle]; photoMiss.add(city.wikiTitle); });
+      img.src = url;
+      pic.append(img);
+    });
+    return card;
+  }
+
+  /* Album : revoir les cartes postales des lieux déjà explorés de la carte active (◀ ▶, flèches du clavier). */
+  let albumOpen = false, albumIds = [], albumIdx = 0, albumReturnFocus = null;
+  function openAlbum(id) {
+    albumIds = S.visited.filter((v) => cityById(v));
+    if (!albumIds.length) return;
+    albumIdx = Math.max(0, albumIds.indexOf(id));
+    albumReturnFocus = document.activeElement;
+    albumOpen = true;
+    $('album').hidden = false;
+    Sound.click();
+    renderAlbum();
+    $('album-close').focus();
+  }
+  function renderAlbum() {
+    const city = cityById(albumIds[albumIdx]);
+    const body = $('album-body');
+    body.innerHTML = '';
+    const many = albumIds.length > 1;
+    body.append(
+      h('h2', { id: 'album-title', text: `📮 ${city.name}` }),
+      postcardEl(city),
+      h('div', { class: 'album-nav' },
+        h('button', { type: 'button', class: 'ctrl album-prev', 'aria-label': 'Carte postale précédente', disabled: !many, onclick: () => stepAlbum(-1) }, '◀'),
+        h('span', { class: 'album-pos', text: `${albumIdx + 1} / ${albumIds.length}` }),
+        h('button', { type: 'button', class: 'ctrl album-next', 'aria-label': 'Carte postale suivante', disabled: !many, onclick: () => stepAlbum(1) }, '▶')),
+      h('button', { type: 'button', class: 'link-btn', id: 'album-close', text: 'Fermer', onclick: closeAlbum }));
+  }
+  function stepAlbum(d) {
+    if (albumIds.length < 2) return;
+    albumIdx = (albumIdx + d + albumIds.length) % albumIds.length;
+    Sound.pick();
+    const keep = document.activeElement && document.activeElement.classList.contains('album-prev') ? '.album-prev' : '.album-next';
+    renderAlbum();
+    document.querySelector('#album ' + keep).focus();
+  }
+  function closeAlbum() {
+    if (!albumOpen) return;
+    albumOpen = false;
+    $('album').hidden = true;
+    if (albumReturnFocus && albumReturnFocus.focus && document.contains(albumReturnFocus)) albumReturnFocus.focus();
   }
 
   /* Passeport européen stylisé (bordeaux, cercle d'étoiles) avec une vignette autoroutière collée. */
@@ -2079,10 +2309,16 @@
   $('btn-mentor').addEventListener('click', openMentor);
   $('mentor-close').addEventListener('click', closeMentor);
   $('mentor').addEventListener('click', (e) => { if (e.target.id === 'mentor') closeMentor(); });
+  $('album').addEventListener('click', (e) => { if (e.target.id === 'album') closeAlbum(); });
 
   document.addEventListener('keydown', (e) => {
     if (mentorOpen) { if (e.key === 'Escape') closeMentor(); return; }
     if (garageOpen) { if (e.key === 'Escape') closeGarage(); return; }
+    if (albumOpen) {
+      if (e.key === 'Escape') closeAlbum();
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stepAlbum(e.key === 'ArrowLeft' ? -1 : 1); }
+      return;
+    }
     if (arrivalOpen) { if (e.key === 'Escape') closeArrival(); return; }
     if (currentScreen !== 'game' || !S.leg || S.leg.game !== 'route' || !routeKeys) return;
     const onButton = e.target && e.target.tagName === 'BUTTON';
@@ -2098,5 +2334,5 @@
   renderWelcome();
 
   // Exposé pour les tests automatisés.
-  ERM.App = { state: () => S, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor };
+  ERM.App = { state: () => S, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
 })();

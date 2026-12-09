@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Euro-Route Maths (CE1)</title>
-  <meta name="claude:search" content="Jeu éducatif de mathématiques pour le CE1, avec un Mode Histoire et un Mode Libre sur trois cartes : Strasbourg et l'Alsace (à pied puis à vélo), la France (27 villes et le Luxembourg, sur les vraies autoroutes) et l'Europe (38 villes et leurs frontières). On répond à de petits calculs en changeant de voie, en remplissant un réservoir ou un panier, en payant avec des euros ou en trouvant une case sur un quadrillage. Panneaux routiers, garage de seize véhicules à débloquer, badges des villes et des pays.">
+  <meta name="claude:search" content="Jeu éducatif de mathématiques pour le CE1, avec un Mode Histoire et un Mode Libre sur trois cartes : Strasbourg et l'Alsace (à pied puis à vélo), la France (27 villes et le Luxembourg, sur les vraies autoroutes) et l'Europe (38 villes et leurs frontières). On répond à de petits calculs en changeant de voie, en remplissant un réservoir ou un panier, en payant avec des euros ou en trouvant une case sur un quadrillage. Panneaux routiers, garage de seize véhicules à débloquer, badges des villes et des pays, et une carte postale souvenir de chaque monument à collectionner dans un album.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -58,6 +58,11 @@
   <!-- Panneau d'arrivée (par-dessus la carte) -->
   <div class="modal" id="arrival" hidden role="dialog" aria-modal="true" aria-labelledby="arrival-title">
     <div class="modal-box arrival-box" id="arrival-body"></div>
+  </div>
+
+  <!-- Album des cartes postales des lieux déjà explorés -->
+  <div class="modal" id="album" hidden role="dialog" aria-modal="true" aria-labelledby="album-title">
+    <div class="modal-box album-box" id="album-body"></div>
   </div>
 
   <!-- Garage (accessible depuis la carte comme pendant un trajet) -->

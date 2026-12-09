@@ -693,6 +693,93 @@
   }, makeIndex(CITIES, ROUTES));
   const MAPS = { alsace: ALSACE, france: FRANCE, europe: EUROPE };
 
+  /* ---------- Cartes postales souvenir ----------
+   * Pour chaque lieu (même identifiant = même ville sur la carte de France et d'Europe) :
+   *  - monument : le lieu emblématique, illustré sur la carte postale ;
+   *  - funFact : UNE phrase courte, vraie, à la portée d'un élève de CE1 ;
+   *  - wikiTitle : titre exact de la page Wikipédia française de la ville (photo miniature) ;
+   *  - art : dessin SVG de secours (monument célèbre, ou dessin générique : château, montagne, port…). */
+  const CULTURE = {
+    // Strasbourg & Alsace
+    'sxb-centre': ['Cathédrale Notre-Dame de Strasbourg', 'Pendant plus de 200 ans, ce fut le bâtiment le plus haut du monde !', 'Cathédrale Notre-Dame de Strasbourg', 'strasbourg'],
+    'sxb-gare': ['La verrière de la gare', 'Une immense bulle de verre recouvre la vieille gare !', 'Gare de Strasbourg', 'station'],
+    orangerie: ['Parc de l’Orangerie', 'Des cigognes font leur nid tout en haut des arbres !', 'Parc de l\'Orangerie', 'park'],
+    illkirch: ['Les berges de l’Ill', 'Des péniches glissent sur le canal du Rhône au Rhin !', 'Illkirch-Graffenstaden', 'bridge'],
+    molsheim: ['La Metzig', 'Ce joli bâtiment était autrefois la maison des bouchers !', 'Molsheim', 'oldtown'],
+    obernai: ['Le beffroi d’Obernai', 'Selon la légende, sainte Odile, patronne de l’Alsace, est née ici !', 'Obernai', 'clock'],
+    saverne: ['Château des Rohan', 'Les bateaux du canal s’arrêtent juste devant le château !', 'Saverne', 'castle'],
+    haguenau: ['La forêt de Haguenau', 'Une des plus grandes forêts de France pousse ici !', 'Haguenau', 'forest'],
+    selestat: ['La Bibliothèque humaniste', 'Des livres écrits à la main il y a plus de 500 ans sont gardés ici !', 'Sélestat', 'oldtown'],
+    colmar: ['La Petite Venise', 'Le sculpteur de la statue de la Liberté est né à Colmar !', 'Colmar', 'quai'],
+    // France (et villes françaises de la carte d'Europe)
+    strasbourg: ['Cathédrale Notre-Dame', 'Son horloge astronomique fait défiler des personnages chaque jour à midi et demi !', 'Strasbourg', 'strasbourg'],
+    paris: ['La tour Eiffel', 'La tour Eiffel grandit de quelques centimètres quand il fait chaud !', 'Paris', 'eiffel'],
+    lille: ['La Vieille Bourse', 'Chaque septembre, une immense brocante remplit toutes les rues !', 'Lille', 'oldtown'],
+    rennes: ['Le Parlement de Bretagne', 'Ses vieilles maisons en bois penchent depuis des siècles !', 'Rennes', 'palace'],
+    nantes: ['Le Grand Éléphant', 'Un éléphant mécanique de 12 mètres promène des visiteurs sur son dos !', 'Nantes', 'elephant'],
+    bordeaux: ['Le Miroir d’eau', 'Le miroir d’eau fabrique aussi un nuage de brouillard !', 'Bordeaux', 'quai'],
+    toulouse: ['La Cité de l’espace', 'On y voit une fusée Ariane 5 en taille réelle !', 'Toulouse', 'rocket'],
+    montpellier: ['La place de la Comédie', 'Une fontaine, les Trois Grâces, se dresse au milieu de la place !', 'Montpellier', 'oldtown'],
+    marseille: ['Notre-Dame-de-la-Garde', 'Les Marseillais l’appellent « la Bonne Mère » !', 'Marseille', 'church'],
+    nice: ['La promenade des Anglais', 'Des chaises bleues célèbres bordent la promenade au bord de la mer !', 'Nice', 'beach'],
+    lyon: ['Basilique de Fourvière', 'Chaque 8 décembre, la ville s’illumine de milliers de bougies !', 'Lyon', 'church'],
+    dijon: ['La chouette de Notre-Dame', 'On caresse la petite chouette sculptée de la main gauche pour faire un vœu !', 'Dijon', 'church'],
+    clermont: ['Le puy de Dôme', 'Ce volcan s’est endormi il y a plus de 10 000 ans !', 'Clermont-Ferrand', 'volcano'],
+    reims: ['Cathédrale Notre-Dame de Reims', 'Sur sa façade, un ange sculpté sourit : c’est l’Ange au sourire !', 'Reims', 'church'],
+    metz: ['Cathédrale Saint-Étienne', 'Ses vitraux sont si grands qu’on l’appelle « la lanterne du Bon Dieu » !', 'Metz', 'church'],
+    nancy: ['La place Stanislas', 'Ses grandes grilles sont décorées de feuilles d’or !', 'Nancy', 'palace'],
+    besancon: ['La citadelle de Vauban', 'Le célèbre architecte Vauban a construit cette énorme forteresse !', 'Besançon', 'castle'],
+    grenoble: ['Les Bulles de la Bastille', 'Des œufs transparents montent jusqu’au fort de la Bastille !', 'Grenoble', 'mountain'],
+    annecy: ['Le palais de l’Isle', 'Ce petit château au milieu de l’eau était autrefois une prison !', 'Annecy', 'lake'],
+    rouen: ['Le Gros-Horloge', 'Cette grande horloge dorée n’a qu’une seule aiguille !', 'Rouen', 'clock'],
+    caen: ['Le château de Caen', 'Guillaume le Conquérant l’a fait construire il y a presque 1 000 ans !', 'Caen', 'castle'],
+    brest: ['Océanopolis', 'Des manchots et des phoques nagent dans cet aquarium géant !', 'Brest', 'port'],
+    orleans: ['Cathédrale Sainte-Croix', 'Jeanne d’Arc a délivré la ville en 1429 !', 'Orléans', 'church'],
+    tours: ['La place Plumereau', 'Ses maisons à colombages ont plus de 500 ans !', 'Tours', 'oldtown'],
+    limoges: ['La gare des Bénédictins', 'Sa gare, avec son grand clocher, est l’une des plus belles de France !', 'Limoges', 'station'],
+    biarritz: ['Le rocher de la Vierge', 'Une passerelle mène à un rocher au milieu des vagues !', 'Biarritz', 'beach'],
+    perpignan: ['Le Castillet', 'Cette porte en briques rouges servait autrefois de prison !', 'Perpignan', 'castle'],
+    luxembourg: ['Le pont Adolphe', 'Au Luxembourg, les bus et les trams sont gratuits pour tout le monde !', 'Luxembourg (ville)', 'bridge'],
+    // Europe
+    bruxelles: ['L’Atomium', 'L’Atomium est un minuscule cristal de fer agrandi 165 milliards de fois !', 'Bruxelles', 'atomium'],
+    amsterdam: ['Les canaux', 'Il y a plus de vélos que d’habitants à Amsterdam !', 'Amsterdam', 'quai'],
+    berlin: ['La porte de Brandebourg', 'Tout en haut, un char est tiré par quatre chevaux !', 'Berlin', 'brandenburg'],
+    prague: ['L’horloge astronomique', 'Chaque heure, des apôtres défilent dans ses petites fenêtres !', 'Prague', 'clock'],
+    vienne: ['Le château de Schönbrunn', 'Le plus vieux zoo du monde se trouve dans son parc !', 'Vienne (Autriche)', 'palace'],
+    zurich: ['L’église Saint-Pierre', 'Son clocher porte le plus grand cadran d’horloge d’Europe !', 'Zurich', 'clock'],
+    milan: ['La cathédrale de Milan', 'Plus de 3 000 statues décorent cette cathédrale !', 'Milan', 'church'],
+    barcelone: ['La Sagrada Família', 'Sa construction a commencé il y a plus de 140 ans !', 'Barcelone', 'sagrada'],
+    madrid: ['Le Palais royal', 'Ce palais compte plus de 3 000 pièces !', 'Madrid', 'palace'],
+    londres: ['Big Ben', 'Big Ben, c’est le nom de la grosse cloche, pas de la tour !', 'Londres', 'bigben'],
+    lisbonne: ['La tour de Belém', 'Les grands explorateurs partaient d’ici pour traverser les océans !', 'Lisbonne', 'tower'],
+    geneve: ['Le jet d’eau', 'Le jet d’eau monte jusqu’à 140 mètres de haut !', 'Genève', 'jet'],
+    rome: ['Le Colisée', 'Environ 50 000 spectateurs pouvaient s’asseoir dans le Colisée !', 'Rome', 'colosseum'],
+    naples: ['Le Vésuve', 'Ce volcan a recouvert la ville de Pompéi il y a presque 2 000 ans !', 'Naples', 'volcano'],
+    munich: ['L’hôtel de ville', 'Des personnages dansent dans le carillon de l’hôtel de ville !', 'Munich', 'clock'],
+    francfort: ['Les gratte-ciel', 'On surnomme la ville « Mainhattan » à cause de ses tours !', 'Francfort-sur-le-Main', 'tower'],
+    hambourg: ['L’Elbphilharmonie', 'Cette salle de concert ressemble à une vague de verre posée sur le port !', 'Hambourg', 'port'],
+    copenhague: ['La Petite Sirène', 'La célèbre statue de la Petite Sirène mesure à peine plus d’un mètre !', 'Copenhague', 'port'],
+    varsovie: ['La vieille ville', 'La vieille ville a été entièrement reconstruite après la guerre !', 'Varsovie', 'oldtown'],
+    budapest: ['Le Parlement', 'Le Parlement, au bord du Danube, compte presque 700 pièces !', 'Budapest', 'palace'],
+    athenes: ['Le Parthénon', 'Ce temple a été construit il y a environ 2 500 ans !', 'Athènes', 'temple'],
+    oslo: ['L’Opéra d’Oslo', 'On peut marcher sur le toit de l’opéra !', 'Oslo', 'port'],
+    stockholm: ['Le musée Vasa', 'On y voit un vrai bateau de bois vieux de près de 400 ans !', 'Stockholm', 'port'],
+    dublin: ['Trinity College', 'Sa bibliothèque garde un livre décoré à la main il y a 1 200 ans !', 'Dublin', 'oldtown'],
+    edimbourg: ['Le château d’Édimbourg', 'Le château est construit sur un ancien volcan !', 'Édimbourg', 'castle'],
+    porto: ['Le pont Dom-Luís', 'Ce pont a deux étages : un pour le métro, un pour les voitures !', 'Porto', 'bridge'],
+    seville: ['La Giralda', 'Pour monter en haut de la tour, on pouvait y aller à cheval !', 'Séville', 'tower'],
+    palerme: ['La cathédrale de Palerme', 'Ici, on mange la glace dans une petite brioche !', 'Palerme', 'church'],
+    zagreb: ['L’église Saint-Marc', 'Son toit montre les blasons de la ville en tuiles colorées !', 'Zagreb', 'church'],
+    belgrade: ['La forteresse de Belgrade', 'La forteresse surveille l’endroit où deux grands fleuves se rejoignent !', 'Belgrade', 'castle'],
+    bucarest: ['Le palais du Parlement', 'C’est l’un des bâtiments les plus lourds du monde !', 'Bucarest', 'palace']
+  };
+  [ALSACE, FRANCE, EUROPE].forEach((M) => M.cities.forEach((c) => {
+    const k = CULTURE[c.id];
+    // Espace insécable avant « ! ? : » et après « (typographie française : pas de « ! » seul en début de ligne).
+    const nb = (t) => t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+    if (k) Object.assign(c, { monument: nb(k[0]), funFact: nb(k[1]), wikiTitle: k[2], art: k[3] });
+  }));
+
   /* Le piéton et le vélo du Mode Histoire (pas dans le garage : ils ne comptent pas dans le code véhicule). */
   const MOUNTS = {
     walk: { id: 'pieton', name: 'À pied', brand: 'Piéton', kind: 'walker', color: '#2b6cb0', accent: '#e63946', sound: 'steps' },

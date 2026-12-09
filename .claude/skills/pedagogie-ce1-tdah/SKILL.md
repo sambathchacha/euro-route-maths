@@ -58,3 +58,8 @@ Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut
 - Le passage de chapitre est une célébration courte (≤ 1 s de confettis), avec **un seul gros bouton** principal (« Partir… ») et un bouton secondaire discret pour rester.
 - Les mini-jeux gardent leur notion mais changent d'habillage selon la monture : panier de bretzels, ticket de tram, boulangerie, chalet de Noël, arceaux à vélos. Le vocabulaire reste celui du CE1.
 - Accueil : deux choix seulement (Histoire, ou Libre avec 3 grandes cartes). Tout se fait au clic comme au clavier (Tab, Entrée, Échap).
+
+## Carte postale d'arrivée (v9)
+- Écran d'arrivée : « Bienvenue à [Ville] ! », puis **une seule** carte postale (image + monument + une phrase découverte), puis le badge, les étoiles et un seul gros bouton. Il n'y a plus de seconde anecdote (`fact`) à côté.
+- `funFact` : une seule phrase, vraie, concrète, avec des nombres ronds qu'un CE1 peut se représenter (« 12 mètres », « 50 000 spectateurs »). Le monument est en ≥ 1,35 rem gras et la phrase en ≥ 1,25 rem.
+- La photo n'est jamais une attente : le dessin s'affiche immédiatement, et la photo se fond par-dessus seulement si elle arrive (pas de chargement visible, pas de saut de mise en page grâce au cadre en 3:2).
