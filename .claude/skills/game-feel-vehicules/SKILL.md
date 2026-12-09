@@ -26,6 +26,8 @@ Aucun fichier audio. Tous les sons sont synthétisés :
 | `toll()` | Péage / pièce | `sine` 1200 Hz très court ×2 (« ding-ding ») |
 | `soft()` | Erreur douce | `sine` 300→250 Hz, volume bas (jamais agressif) |
 | `badge()` | Badge débloqué | arpège montant 4 notes |
+| `drive()` | La voiture avance sur la carte | `sawtooth` 70→180 Hz filtré + `triangle`, 0,55 s |
+| `pick()` | Ville choisie sur la carte | deux `triangle` 660 Hz puis 880 Hz (« bip-bip ») |
 
 Règles :
 - `AudioContext` créé **paresseusement** au premier geste utilisateur (politique autoplay).
@@ -33,7 +35,16 @@ Règles :
 - **Bouton Muet** toujours visible dans la barre du haut (🔊/🔇), état sauvegardé dans `localStorage`.
 - Le son d'erreur reste doux : jamais de buzzer.
 
-## 3. Animations
+## 3. Carte interactive de l'Europe (`js/europeData.js` + `mapSVG()` dans `js/app.js`)
+
+- Réseau = **graphe** : `CITIES` (coordonnées `x`, `y` en % de la carte) et `ROUTES` (liaisons réelles : `roads` nationaux en cartouche rouge, `euro` en cartouche vert, `km`).
+- Fond épuré : mer `#d6ebf7`, terre `#f3f0e4`, aucune frontière ni relief. Toutes les autoroutes en gris discret.
+- Au choix de destination, **seules** les autoroutes partant de la ville actuelle s'illuminent (orange `#f4a261` + liseré blanc) avec leur cartouche rouge ; les autres villes sont estompées.
+- Ville visitée : point bleu + **coche verte** `#2a9d8f`. La voiture est garée sur la ville actuelle.
+- Pendant un trajet : la partie parcourue devient bleue `#0055a4`, la voiture suit la courbe, orientée dans le sens de la route, d'un tiers par bonne réponse (jamais en arrière).
+- Chaque ville cliquable est aussi focalisable au clavier (`tabindex`, Entrée/Espace) ; les destinations existent aussi en gros panneaux bleus sous la carte (tactile).
+
+## 4. Animations
 
 - Durée ≤ 800 ms, easing `ease-out`.
 - Changement de voie : `transform: translateX` 250 ms.

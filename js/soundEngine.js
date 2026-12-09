@@ -68,6 +68,16 @@
       tone({ type: 'sine', freq: 1200, dur: 0.12, vol: 0.4 });
       tone({ type: 'sine', freq: 1500, start: 0.1, dur: 0.16, vol: 0.35 });
     },
+    /* La voiture avance d'un tiers du trajet sur la carte : court « vroum » montant. */
+    drive() {
+      tone({ type: 'sawtooth', freq: 70, to: 180, dur: 0.55, vol: 0.35, filter: 600 });
+      tone({ type: 'triangle', freq: 140, to: 260, dur: 0.5, vol: 0.15 });
+    },
+    /* Choix d'une ville sur la carte : « bip-bip » clair. */
+    pick() {
+      tone({ type: 'triangle', freq: 660, dur: 0.1, vol: 0.35 });
+      tone({ type: 'triangle', freq: 880, start: 0.09, dur: 0.14, vol: 0.35 });
+    },
     coin() {
       tone({ type: 'sine', freq: 1800, dur: 0.08, vol: 0.3 });
     },

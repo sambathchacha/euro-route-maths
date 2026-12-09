@@ -76,8 +76,32 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .km-marker.current { opacity: 1; outline: 3px solid #ffb703; }
 
 /* ---------- Carte ---------- */
-.map-wrap { background: #fff; border-radius: var(--radius); padding: 6px; box-shadow: 0 2px 8px #0001; }
-.map { width: 100%; height: auto; display: block; max-height: 52vh; }
+/* Carte interactive : fond épuré (mer + terre), seules les routes utiles s'illuminent. */
+.map-wrap { background: #d6ebf7; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 8px #0001; max-width: 760px; margin: 0 auto; }
+.map { width: 100%; height: auto; display: block; max-height: 56vh; }
+#map-consigne { margin-top: 4px; }
+.city-btn { cursor: pointer; outline: none; }
+.city-btn .ring { animation: ring 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.city-btn:hover .ring, .city-btn:focus-visible .ring { stroke: #1d3557; stroke-width: 10; animation: none; }
+@keyframes ring { 50% { opacity: .35; } }
+.map-panel { text-align: center; }
+.map-tip { font-size: 1.15rem; color: #495057; }
+.map-here { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.25rem; margin: 8px 0 2px; flex-wrap: wrap; }
+.map-here .sign-speed, .map-here .sign-advisory { width: 56px; height: 56px; font-size: 1.05rem; border-width: 7px; }
+.map-here .sign-advisory { border-width: 3px; }
+.dest-list { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 8px 0; }
+.dest-btn { background: none; border: 0; padding: 6px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: var(--tap); }
+.dest-btn:hover .sign-highway, .dest-btn:focus-visible .sign-highway { outline-color: #ffb703; box-shadow: 0 0 0 6px #ffb70366; }
+.dest-btn .sign-highway { min-width: 170px; }
+.dest-btn .sign-dest { font-size: 1.3rem; }
+.steps { display: inline-flex; align-items: center; gap: 4px; font-size: .95rem; font-weight: bold; color: #495057; }
+.step-dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--red); }
+.change-start { margin: 12px auto 0; display: block; background: none; border: 2px solid #adb5bd; color: #495057; border-radius: 99px; padding: 10px 18px; min-height: 48px; font-size: 1rem; }
+.leg-map { width: 300px; max-width: 100%; border-radius: 12px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 2px 8px #0002; background: #d6ebf7; }
+.leg-map .map { max-height: none; }
+.arrival-box { text-align: center; }
+.arrival-count { font-weight: bold; color: #495057; }
+.arrival-all { font-size: 1.3rem; font-weight: bold; color: #e0a800; }
 .next-leg { display: flex; gap: 18px; align-items: center; justify-content: center; margin: 16px 0; flex-wrap: wrap; }
 .big-btn {
   display: block; margin: 14px auto; min-height: var(--tap); padding: 12px 34px;
@@ -289,6 +313,8 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
   .prompt { font-size: 2rem; }
   .lane-sign { min-width: 84px; font-size: 1.4rem; }
   .road { height: 270px; }
+  .leg-map { order: 3; width: 100%; }
+  .dest-btn .sign-highway { min-width: 140px; }
 }
 
 /* ---------- Mouvement réduit ---------- */
