@@ -29,11 +29,14 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible { outli
 
 /* ---------- Barre du haut ---------- */
 .topbar {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; max-width: 100vw; overflow: hidden;
   padding: 8px 14px; background: var(--ink); color: #fff;
   position: sticky; top: 0; z-index: 10;
 }
-.brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; color: #fff; font-weight: bold; font-size: 1.05rem; padding: 4px; }
+.brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; color: #fff; font-weight: bold; font-size: 1.05rem; padding: 4px; min-width: 0; flex: 0 1 auto; }
+.brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Bandeau : tout doit tenir dans la largeur ; le titre rétrécit en premier, jamais les boutons. */
+.topbar > .stars, .top-actions { flex: 0 0 auto; }
 .stars { white-space: nowrap; margin-left: auto; font-size: 1.4rem; font-weight: bold; color: #ffd60a; background: #ffffff1a; padding: 4px 14px; border-radius: 99px; }
 .stars.bump { animation: bump .5s ease-out; }
 @keyframes bump { 50% { transform: scale(1.3); } }
@@ -44,7 +47,8 @@ button:focus-visible, [role="button"]:focus-visible, input:focus-visible { outli
 .gb-veh { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
 .gb-car svg { width: 64px; height: 30px; display: block; }
 .gb-brand { font-size: .7rem; color: #ffd60a; letter-spacing: .4px; margin-top: 1px; }
-.gb-label { white-space: nowrap; font-size: .95rem; }
+.gb-label { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; white-space: nowrap; font-size: .95rem; }
+.gb-label small { font-size: .72rem; font-weight: normal; opacity: .9; }
 .top-btn { white-space: nowrap; background: #ffffff22; border: 2px solid #ffffff55; color: #fff; border-radius: 12px; padding: 8px 12px; min-height: 48px; }
 .mentor-btn { background: none; border: 0; color: #ffffff80; font-size: .7rem; padding: 4px; }
 .mentor-btn:hover { color: #fff; }
@@ -86,7 +90,7 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 /* ---------- Carte ---------- */
 /* Carte interactive : fond épuré (mer + terre), seules les routes utiles s'illuminent. */
 .map-wrap { background: #d6ebf7; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 8px #0001; max-width: 920px; margin: 0 auto; }
-.map { width: 100%; height: auto; display: block; max-height: 60vh; }
+.map { width: 100%; height: auto; display: block; max-height: 70vh; }
 /* Pays : fonds très doux, frontières fines et nettes (non grossies par le zoom), côte un peu plus marquée. */
 .map .land polygon { fill: #f3f0e4; }
 .map .country { stroke: #94a3b8; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -321,9 +325,10 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 /* ---------- Garage ---------- */
 .modal-box.garage-box { width: min(920px, 100%); text-align: center; }
 .garage-tip { margin: 0 0 10px; color: #495057; }
-.garage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 40vw), 1fr)); gap: 12px; text-align: center; }
-.veh-card { background: #fff; border: 3px solid #dee2e6; border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 190px; }
-.veh-card .veh-side { width: 160px; height: 75px; }
+.garage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; text-align: center; } /* 16 véhicules = 4 × 4 */
+.veh-card { background: #fff; border: 3px solid #dee2e6; border-radius: var(--radius); padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 150px; min-width: 0; }
+.veh-card .veh-side { width: 100%; max-width: 150px; height: auto; aspect-ratio: 120 / 56; }
+.veh-card .veh-name { font-size: .95rem; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
 .veh-card:hover:not(.locked) { border-color: #ffb703; }
 .veh-name { font-size: 1.1rem; line-height: 1.2; }
 /* Plaque de marque, façon logo chromé. */
@@ -356,16 +361,25 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .danger-btn { margin-top: 14px; background: #fff; color: var(--red); border: 2px solid var(--red); border-radius: 10px; padding: 8px 14px; }
 .link-btn { display: block; margin: 14px auto 0; background: var(--ink); color: #fff; border: 0; border-radius: 10px; padding: 10px 24px; }
 
+/* Écrans moyens : le titre disparaît, le bouton Garage garde seulement « Garage ». */
+@media (max-width: 860px) {
+  .brand-name { display: none; }
+  .gb-label small { display: none; }
+}
+
 /* ---------- Petits écrans ---------- */
 @media (max-width: 560px) {
   body { font-size: 18px; }
   .brand-name { display: none; }
   .top-btn { padding: 6px 8px; }
-  .top-btn .lbl, .gb-label { display: none; }
+  .top-btn .lbl, .gb-label { display: none !important; }
   .garage-btn { padding: 2px 6px; min-height: 48px; }
   .gb-car svg { width: 52px; height: 24px; }
-  .garage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .veh-card .veh-side { width: 120px; height: 56px; }
+  .garage-grid { gap: 5px; }
+  .veh-card { padding: 5px 2px; min-height: 118px; border-width: 2px; }
+  .veh-card .veh-name { font-size: .7rem; }
+  .veh-card .brand-plate { font-size: .62rem; padding: 1px 5px; }
+  .veh-card .veh-state { font-size: .62rem; }
   .topbar { gap: 8px; padding: 8px; }
   .prompt { font-size: 2rem; }
   .lane-sign { min-width: 84px; font-size: 1.4rem; }
@@ -387,3 +401,15 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .link-btn.small { margin: 0; padding: 6px 14px; }
 #code-input { font-family: "Courier New", monospace; text-transform: uppercase; letter-spacing: 2px; width: 140px; font-size: 1.2rem; padding: 8px; border: 2px solid var(--ink); border-radius: 10px; }
 .code-msg { font-size: .95rem; }
+
+/* Ville de départ : anneau bleu fixe (aucune animation). */
+.map .start-ring { pointer-events: none; }
+
+/* Très petits écrans (≤ 380 px) : étoiles compactes, Mentor réduit à l'icône. */
+@media (max-width: 380px) {
+  .topbar { gap: 5px; padding: 8px 6px; }
+  .stars { font-size: 1.15rem; padding: 3px 8px; }
+  .mentor-lbl { display: none; }
+  .mentor-btn { font-size: 1rem; padding: 4px 2px; }
+  .top-btn { padding: 6px; }
+}

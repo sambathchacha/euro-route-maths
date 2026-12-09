@@ -5,16 +5,24 @@
   'use strict';
   const ERM = (window.ERM = window.ERM || {});
 
-  /* Cadre géographique de la carte (projection équirectangulaire simple). */
-  const BOUNDS = { lonMin: -10.2, lonMax: 25, latMin: 36.6, latMax: 56.6 };
-  /* Rapport largeur / hauteur de la carte (≈ cos(47°) × 35,2° / 20°). */
-  const MAP_RATIO = 1.2;
+  /* Cadre géographique de la carte (projection équirectangulaire), de Lisbonne à Bucarest et d'Athènes à Oslo. */
+  const BOUNDS = { lonMin: -10.0, lonMax: 27.6, latMin: 36.7, latMax: 60.8 };
+  /* Rapport largeur / hauteur de la carte (≈ cos(48,5°) × 37,6° / 24,1°). */
+  const MAP_RATIO = 1.03;
+  /* Légère « loupe » sur l'Europe centrale (zone la plus dense) : chaque axe est étiré autour du centre
+   * puis remis à l'échelle. La déformation est monotone : villes, côtes et frontières restent cohérentes. */
+  const LOUPE = { lon: 10.5, lat: 48.5, strength: 0.5, width: 0.16 };
+  function stretch(u, c) {
+    const f = (x) => x + LOUPE.strength * (x - c) * Math.exp(-(((x - c) / LOUPE.width) ** 2));
+    return (f(u) - f(0)) / (f(1) - f(0));
+  }
+  const LOUPE_U = (LOUPE.lon - BOUNDS.lonMin) / (BOUNDS.lonMax - BOUNDS.lonMin);
+  const LOUPE_V = (BOUNDS.latMax - LOUPE.lat) / (BOUNDS.latMax - BOUNDS.latMin);
 
   function toPct(lon, lat) {
-    return {
-      x: +(((lon - BOUNDS.lonMin) / (BOUNDS.lonMax - BOUNDS.lonMin)) * 100).toFixed(1),
-      y: +(((BOUNDS.latMax - lat) / (BOUNDS.latMax - BOUNDS.latMin)) * 100).toFixed(1)
-    };
+    const u = (lon - BOUNDS.lonMin) / (BOUNDS.lonMax - BOUNDS.lonMin);
+    const v = (BOUNDS.latMax - lat) / (BOUNDS.latMax - BOUNDS.latMin);
+    return { x: +(stretch(u, LOUPE_U) * 100).toFixed(2), y: +(stretch(v, LOUPE_V) * 100).toFixed(2) };
   }
 
   /* Drapeaux dessinés en SVG : bandes 'v' (verticales) ou 'h' (horizontales). */
@@ -33,7 +41,13 @@
     DK: { special: 'nordic', bg: '#c8102e', cross: '#ffffff' },
     PL: { dir: 'h', colors: ['#ffffff', '#dc143c'] },
     HU: { dir: 'h', colors: ['#ce2939', '#ffffff', '#477050'] },
-    GR: { special: 'greece' }
+    GR: { special: 'greece' },
+    NO: { special: 'nordic', bg: '#ba0c2f', cross: '#ffffff', inner: '#00205b' },
+    SE: { special: 'nordic', bg: '#006aa7', cross: '#fecc02' },
+    IE: { dir: 'v', colors: ['#169b62', '#ffffff', '#ff883e'] },
+    HR: { dir: 'h', colors: ['#ff0000', '#ffffff', '#171796'] },
+    RS: { dir: 'h', colors: ['#c6363c', '#0c4076', '#ffffff'] },
+    RO: { dir: 'v', colors: ['#002b7f', '#fcd116', '#ce1126'] }
   };
 
   /* Limitation sur autoroute par pays. advisory = vitesse seulement conseillée
@@ -41,7 +55,8 @@
   const SPEED = {
     FR: { speed: 130 }, BE: { speed: 120 }, NL: { speed: 100 }, DE: { speed: 130, advisory: true },
     CZ: { speed: 130 }, AT: { speed: 130 }, CH: { speed: 120 }, IT: { speed: 130 }, ES: { speed: 120 },
-    GB: { speed: 70, unit: 'mph' }, PT: { speed: 120 }, DK: { speed: 130 }, PL: { speed: 140 }, HU: { speed: 130 }, GR: { speed: 130 }
+    GB: { speed: 70, unit: 'mph' }, PT: { speed: 120 }, DK: { speed: 130 }, PL: { speed: 140 }, HU: { speed: 130 }, GR: { speed: 130 },
+    NO: { speed: 110 }, SE: { speed: 120 }, IE: { speed: 120 }, HR: { speed: 130 }, RS: { speed: 130 }, RO: { speed: 130 }
   };
 
   /* label : côté préféré pour écrire le nom de la ville sur la carte.
@@ -99,7 +114,29 @@
     { id: 'budapest', name: 'Budapest', country: 'Hongrie', code: 'HU', lon: 19.04, lat: 47.5, label: 'right',
       fact: 'Le Danube coupe la ville en deux !' },
     { id: 'athenes', name: 'Athènes', country: 'Grèce', code: 'GR', lon: 23.73, lat: 37.98, label: 'left',
-      fact: 'Un temple très ancien sur la colline !' }
+      fact: 'Un temple très ancien sur la colline !' },
+    { id: 'oslo', name: 'Oslo', country: 'Norvège', code: 'NO', lon: 10.75, lat: 59.91, label: 'above',
+      fact: 'Ici, presque toutes les voitures neuves sont électriques !' },
+    { id: 'stockholm', name: 'Stockholm', country: 'Suède', code: 'SE', lon: 18.07, lat: 59.33, label: 'below',
+      fact: 'Une ville construite sur quatorze îles !' },
+    { id: 'dublin', name: 'Dublin', country: 'Irlande', code: 'IE', lon: -6.26, lat: 53.35, label: 'below',
+      fact: 'Le pays aux mille nuances de vert !' },
+    { id: 'edimbourg', name: 'Édimbourg', country: 'Royaume-Uni', code: 'GB', lon: -3.19, lat: 55.95, label: 'right',
+      fact: 'Un château perché sur un ancien volcan !' },
+    { id: 'porto', name: 'Porto', country: 'Portugal', code: 'PT', lon: -8.61, lat: 41.15, label: 'right',
+      fact: 'Des ponts géants au-dessus du fleuve !' },
+    { id: 'seville', name: 'Séville', country: 'Espagne', code: 'ES', lon: -5.98, lat: 37.39, label: 'right',
+      fact: 'Il y fait très chaud en été !' },
+    { id: 'nice', name: 'Nice', country: 'France', code: 'FR', lon: 7.26, lat: 43.7, label: 'below',
+      fact: 'Une longue promenade au bord de la mer !' },
+    { id: 'palerme', name: 'Palerme', country: 'Italie', code: 'IT', lon: 13.36, lat: 38.12, label: 'below',
+      fact: 'Sur la plus grande île de la Méditerranée !' },
+    { id: 'zagreb', name: 'Zagreb', country: 'Croatie', code: 'HR', lon: 15.98, lat: 45.81, label: 'below',
+      fact: 'Une église au toit de tuiles colorées !' },
+    { id: 'belgrade', name: 'Belgrade', country: 'Serbie', code: 'RS', lon: 20.46, lat: 44.79, label: 'right',
+      fact: 'Deux grands fleuves se rejoignent ici !' },
+    { id: 'bucarest', name: 'Bucarest', country: 'Roumanie', code: 'RO', lon: 26.1, lat: 44.43, label: 'above',
+      fact: 'Un des plus grands palais du monde !' }
   ].map((c) => Object.assign(c, toPct(c.lon, c.lat)));
 
   /* Liaisons autoroutières réelles (dans les deux sens).
@@ -114,7 +151,6 @@
     { a: 'berlin', b: 'prague', roads: ['A13', 'D8'], euro: ['E55'], km: 350, bend: 0.15 },
     { a: 'prague', b: 'vienne', roads: ['D1'], euro: ['E50', 'E461'], km: 335, bend: -0.12 },
     { a: 'zurich', b: 'milan', roads: ['A2'], euro: ['E35'], km: 280, bend: 0.15 },
-    { a: 'milan', b: 'vienne', roads: ['A4', 'A23'], euro: ['E55'], km: 870, bend: 0.12 },
     { a: 'barcelone', b: 'madrid', roads: ['A-2'], euro: ['E90'], km: 620, bend: -0.12 },
     // Tunnel sous la Manche : la voiture monte dans la navette Eurotunnel entre Calais et Folkestone.
     { a: 'paris', b: 'londres', roads: ['A16', 'M20'], euro: ['E15'], km: 460, bend: 0.1, tunnel: 'Eurotunnel' },
@@ -122,7 +158,6 @@
     { a: 'paris', b: 'bordeaux', roads: ['A10'], euro: ['E5'], km: 585, bend: 0.1 },
     { a: 'bordeaux', b: 'madrid', roads: ['A63', 'A-1'], euro: ['E5'], km: 690, bend: 0.1 },
     { a: 'bordeaux', b: 'lyon', roads: ['A89'], euro: ['E70'], km: 550, bend: -0.1 },
-    { a: 'lisbonne', b: 'madrid', roads: ['A6', 'A-5'], euro: ['E90'], km: 625, bend: -0.1 },
     { a: 'lyon', b: 'marseille', roads: ['A7'], euro: ['E15'], km: 315, bend: 0.12 },
     { a: 'marseille', b: 'barcelone', roads: ['A9', 'AP-7'], euro: ['E15'], km: 510, bend: -0.12 },
     { a: 'lyon', b: 'geneve', roads: ['A42', 'A40'], euro: ['E62'], km: 150, bend: -0.2 },
@@ -142,44 +177,80 @@
     { a: 'munich', b: 'vienne', roads: ['A8', 'A1'], euro: ['E60'], km: 435, bend: -0.1 },
     { a: 'vienne', b: 'budapest', roads: ['M1'], euro: ['E60'], km: 245, bend: 0.12 },
     { a: 'varsovie', b: 'budapest', roads: ['S7', 'M3'], euro: ['E77'], km: 850, bend: 0.1 },
-    { a: 'budapest', b: 'athenes', roads: ['M5', 'A1'], euro: ['E75'], km: 1500, bend: 0.1 },
     { a: 'milan', b: 'rome', roads: ['A1'], euro: ['E35'], km: 575, bend: 0.12 },
-    { a: 'rome', b: 'naples', roads: ['A1'], euro: ['E45'], km: 225, bend: -0.15 }
+    { a: 'rome', b: 'naples', roads: ['A1'], euro: ['E45'], km: 225, bend: -0.15 },
+    // Nouvelles villes (v6). ferry / bridge : passage en bateau ou sur un pont, affiché sur le panneau.
+    { a: 'lisbonne', b: 'porto', roads: ['A1'], euro: ['E1'], km: 315, bend: 0.12 },
+    { a: 'porto', b: 'madrid', roads: ['A4', 'A-6'], euro: ['E82'], km: 560, bend: -0.1 },
+    { a: 'lisbonne', b: 'seville', roads: ['A2', 'A-49'], euro: ['E1'], km: 460, bend: -0.12 },
+    { a: 'seville', b: 'madrid', roads: ['A-4'], euro: ['E5'], km: 530, bend: 0.1 },
+    { a: 'marseille', b: 'nice', roads: ['A8'], euro: ['E80'], km: 200, bend: -0.15 },
+    { a: 'nice', b: 'milan', roads: ['A10', 'A7'], euro: ['E80', 'E62'], km: 315, bend: 0.15 },
+    { a: 'naples', b: 'palerme', roads: ['A2', 'A20'], euro: ['E45', 'E90'], km: 720, bend: -0.25, ferry: 'Ferry du détroit de Messine' },
+    { a: 'rome', b: 'palerme', roads: ['A12'], euro: ['E80'], km: 480, bend: -0.15, ferry: 'Ferry Civitavecchia–Palerme' },
+    { a: 'naples', b: 'athenes', roads: ['A16', 'A8'], euro: ['E842', 'E55'], km: 900, bend: 0.15, ferry: 'Ferry Bari–Patras' },
+    { a: 'vienne', b: 'zagreb', roads: ['A2', 'A9'], euro: ['E59'], km: 370, bend: 0.12 },
+    { a: 'budapest', b: 'zagreb', roads: ['M7', 'A4'], euro: ['E71'], km: 350, bend: -0.1 },
+    { a: 'zagreb', b: 'belgrade', roads: ['A3'], euro: ['E70'], km: 390, bend: 0.1 },
+    { a: 'budapest', b: 'belgrade', roads: ['M5', 'A1'], euro: ['E75'], km: 380, bend: 0.1 },
+    { a: 'belgrade', b: 'athenes', roads: ['A1'], euro: ['E75'], km: 1080, bend: 0.08 },
+    { a: 'belgrade', b: 'bucarest', roads: ['DN6'], euro: ['E70'], km: 600, bend: -0.12 },
+    { a: 'bucarest', b: 'athenes', roads: ['DN5', 'A1'], euro: ['E85', 'E79', 'E75'], km: 1190, bend: -0.1 },
+    { a: 'londres', b: 'edimbourg', roads: ['A1'], euro: ['E15'], km: 650, bend: 0.1 },
+    { a: 'londres', b: 'dublin', roads: ['M1', 'A55'], euro: ['E13', 'E22'], km: 520, bend: -0.12, ferry: 'Ferry Holyhead–Dublin' },
+    { a: 'dublin', b: 'edimbourg', roads: ['M1', 'M74'], euro: ['E1', 'E18'], km: 400, bend: -0.15, ferry: 'Ferry Belfast–Cairnryan' },
+    { a: 'copenhague', b: 'oslo', roads: [], euro: ['E20', 'E6'], km: 600, bend: -0.12, bridge: 'Pont de l\u2019Øresund' },
+    { a: 'copenhague', b: 'stockholm', roads: [], euro: ['E20', 'E4'], km: 650, bend: 0.12, bridge: 'Pont de l\u2019Øresund' },
+    { a: 'oslo', b: 'stockholm', roads: [], euro: ['E18'], km: 520, bend: -0.12 }
   ];
 
   /* Contours stylisés (lon, lat). */
   const LAND_LONLAT = [
-    // Continent : Péninsule ibérique → Méditerranée → Italie → Balkans/Grèce → est → Baltique → Danemark → mer du Nord → Atlantique.
+    // 0 Continent : Ibérie → Méditerranée → Italie → Balkans/Grèce → Turquie d'Europe → mer Noire → bord est
+    //   → golfe de Finlande → pays baltes → Baltique → Danemark → mer du Nord → Atlantique.
     [[-9.3, 43.1], [-8.8, 41.9], [-8.7, 40.6], [-9.4, 39.3], [-9.5, 38.7], [-8.8, 38.5], [-8.8, 37.9], [-9.0, 37.0],
       [-7.4, 37.2], [-6.3, 36.8], [-5.6, 36.0], [-4.4, 36.7], [-2.1, 36.7], [-0.7, 37.6], [0.2, 38.7], [-0.3, 39.4],
-      [0.0, 39.9], [0.9, 41.0], [2.2, 41.3], [3.2, 41.9], [3.1, 42.4], [3.5, 43.3], [4.8, 43.4], [6.0, 43.1],
+      [0.0, 39.9], [0.9, 41.0], [2.2, 41.3], [3.2, 41.9], [3.1, 42.4], [3.5, 43.3], [4.8, 43.4], [6.0, 43.1], [7.2, 43.62],
       [7.5, 43.8], [8.8, 44.4], [9.8, 44.1], [10.3, 43.5], [11.0, 42.5], [12.5, 41.7], [14.3, 40.8], [15.6, 40.0],
       [15.6, 38.1], [16.1, 38.9], [16.6, 39.6], [17.2, 40.4], [18.5, 40.1], [17.5, 40.6], [16.1, 41.4], [14.4, 42.3],
       [13.5, 43.6], [12.3, 44.5], [12.4, 45.4], [13.6, 45.6], [14.4, 45.1], [15.0, 44.5], [15.9, 43.7], [17.0, 43.2],
       [18.5, 42.4], [19.4, 41.8], [19.4, 40.6], [20.2, 39.6], [20.9, 38.8], [21.1, 38.3], [21.6, 37.0], [22.5, 36.4],
       [23.2, 36.5], [22.8, 37.5], [24.0, 37.7], [24.0, 38.2], [23.0, 39.0], [22.9, 39.4], [22.6, 40.3], [22.9, 40.6],
-      [23.8, 40.7], [25.5, 40.9], [25.5, 57.0], [21.0, 57.0], [21.1, 55.7], [21.2, 55.2], [20.0, 54.9], [19.6, 54.4],
-      [18.7, 54.4], [18.5, 54.8], [17.0, 54.7], [16.0, 54.3], [14.3, 53.9], [13.8, 54.1], [12.4, 54.4], [10.9, 54.0],
-      [10.1, 54.4], [9.9, 54.8], [9.6, 55.5], [10.2, 56.0], [10.9, 56.4], [10.5, 57.0], [8.1, 57.0], [8.1, 55.5],
-      [8.6, 54.9], [8.9, 53.9], [8.0, 53.6], [6.9, 53.5], [5.1, 53.4], [4.7, 52.9], [4.2, 52.0], [3.4, 51.4],
-      [2.5, 51.1], [1.6, 50.1], [0.2, 49.5], [-1.3, 49.7], [-1.6, 48.7], [-4.6, 48.4], [-2.2, 47.2], [-1.2, 46.2],
-      [-1.8, 43.4], [-8.0, 43.7]],
-    // Grande-Bretagne
+      [23.8, 40.7], [24.9, 40.95], [26.04, 40.73], [26.2, 40.05], [26.6, 40.4], [27.5, 40.95], [28.6, 41.0], [28.9, 41.1],
+      [28.3, 41.5], [28.0, 41.98], [27.6, 42.4], [27.9, 43.2], [28.6, 43.75], [28.7, 44.3], [29.6, 45.2], [29.6, 59.6],
+      [28.0, 59.45], [26.0, 59.6], [24.5, 59.5], [23.4, 59.25], [23.5, 58.5], [24.3, 58.3], [24.3, 57.87], [24.4, 57.2],
+      [24.1, 57.0], [23.2, 57.0], [22.6, 57.75], [21.4, 57.3], [21.0, 56.5], [21.05, 56.07], [21.1, 55.7], [21.2, 55.2],
+      [20.0, 54.9], [19.6, 54.4], [18.7, 54.4], [18.5, 54.8], [17.0, 54.7], [16.0, 54.3], [14.3, 53.9], [13.8, 54.1],
+      [12.4, 54.4], [10.9, 54.0], [10.1, 54.4], [9.9, 54.8], [9.6, 55.5], [10.2, 56.0], [10.9, 56.4], [10.3, 56.9],
+      [10.6, 57.75], [9.9, 57.6], [8.6, 57.1], [8.1, 56.8], [8.1, 55.5], [8.6, 54.9], [8.9, 53.9], [8.0, 53.6], [6.9, 53.5],
+      [5.1, 53.4], [4.7, 52.9], [4.2, 52.0], [3.4, 51.4], [2.5, 51.1], [1.6, 50.1], [0.2, 49.5], [-1.3, 49.7], [-1.6, 48.7],
+      [-4.6, 48.4], [-2.2, 47.2], [-1.2, 46.2], [-1.8, 43.4], [-8.0, 43.7]],
+    // 1 Grande-Bretagne (avec l'Écosse)
     [[-5.7, 50.0], [-3.0, 50.6], [0.0, 50.8], [1.4, 51.2], [1.7, 52.6], [0.3, 53.4], [-0.2, 54.5], [-1.5, 55.6],
-      [-2.1, 56.0], [-2.6, 57.0], [-5.6, 57.0], [-5.5, 55.4], [-4.9, 54.8], [-3.2, 54.9], [-3.0, 53.3], [-4.6, 53.3],
+      [-2.1, 55.95], [-3.3, 56.05], [-2.6, 56.3], [-2.2, 56.9], [-1.8, 57.6], [-3.3, 57.7], [-3.1, 58.6], [-5.0, 58.6],
+      [-5.3, 57.8], [-5.8, 57.3], [-5.6, 56.5], [-5.5, 55.4], [-4.9, 54.8], [-3.2, 54.9], [-3.0, 53.3], [-4.6, 53.3],
       [-4.0, 52.2], [-5.2, 51.7], [-3.0, 51.2], [-4.2, 51.1]],
-    // Irlande
+    // 2 Irlande
     [[-6.0, 53.3], [-6.2, 54.0], [-5.5, 54.6], [-6.0, 55.2], [-7.3, 55.4], [-8.5, 54.9], [-8.4, 54.3], [-10.0, 54.2],
       [-9.6, 53.5], [-10.0, 53.4], [-9.3, 52.6], [-10.0, 52.0], [-9.8, 51.6], [-8.0, 51.8], [-6.4, 52.2]],
-    // Danemark (Seeland, Fionie) et sud de la Suède
+    // 3 Seeland, 4 Fionie (Danemark)
     [[10.9, 55.7], [11.6, 56.0], [12.5, 56.1], [12.75, 55.7], [12.2, 55.2], [11.3, 55.2]],
     [[9.7, 55.5], [10.3, 55.6], [10.7, 55.2], [10.2, 55.0], [9.8, 55.2]],
-    [[12.8, 57.0], [12.9, 55.9], [12.9, 55.4], [14.2, 55.4], [14.4, 56.0], [15.9, 56.1], [16.5, 56.3], [16.6, 57.0]],
-    // Corse, Sardaigne, Sicile, Baléares
+    // 5 Scandinavie (Norvège + Suède)
+    [[5.0, 61.6], [4.9, 60.5], [5.5, 59.3], [5.6, 58.8], [6.6, 58.1], [7.5, 58.0], [8.3, 58.15], [9.5, 58.9], [10.0, 59.05],
+      [10.5, 59.6], [10.65, 59.82], [10.85, 59.75], [10.9, 59.2], [11.2, 59.0], [11.2, 58.4], [11.9, 57.7], [12.5, 56.9],
+      [12.8, 56.5], [12.9, 55.9], [12.9, 55.4], [14.2, 55.4], [14.4, 56.0], [15.9, 56.1], [16.5, 56.3], [16.6, 57.5],
+      [16.7, 58.4], [17.8, 58.9], [18.5, 59.3], [18.9, 59.8], [18.3, 60.3], [17.3, 60.7], [17.2, 61.6]],
+    // 6 Corse, 7 Sardaigne, 8 Sicile, 9 Baléares
     [[9.4, 43.0], [9.6, 42.2], [9.2, 41.4], [8.6, 41.9], [8.7, 42.6]],
     [[8.4, 41.1], [9.6, 41.0], [9.7, 39.2], [8.9, 38.9], [8.4, 39.5]],
     [[12.4, 38.1], [13.4, 38.2], [15.6, 38.3], [15.1, 37.3], [15.1, 36.7], [14.3, 37.0], [12.5, 37.6]],
-    [[2.4, 39.6], [3.1, 39.9], [3.4, 39.5], [2.9, 39.3]]
+    [[2.4, 39.6], [3.1, 39.9], [3.4, 39.5], [2.9, 39.3]],
+    // 10 Finlande (sud), 11 Anatolie (côte ouest de la Turquie)
+    [[21.3, 61.6], [21.4, 60.9], [21.5, 60.6], [22.5, 60.0], [23.0, 59.85], [25.0, 60.2], [26.5, 60.4], [28.0, 60.5],
+      [29.6, 60.6], [29.6, 61.6]],
+    [[26.4, 40.25], [26.1, 40.0], [26.6, 39.5], [27.0, 39.0], [26.4, 38.6], [26.3, 38.3], [27.0, 38.0], [27.3, 37.4],
+      [27.6, 37.0], [28.0, 36.7], [29.6, 36.4], [29.6, 40.9], [29.0, 40.95], [28.0, 40.4], [27.5, 40.35], [26.7, 40.4]]
   ];
   const LAND = LAND_LONLAT.map((poly) => poly.map(([lon, lat]) => toPct(lon, lat)));
 
@@ -223,9 +294,9 @@
     PL_LT: [[23.5, 53.95], [22.8, 54.35]],
     PL_RU: [[22.8, 54.35], [21.0, 54.35], [19.6, 54.45]],
     RU_LT: [[22.8, 54.35], [22.9, 54.8], [22.0, 55.07], [21.27, 55.25]],
-    LT_LV: [[21.05, 56.07], [22.0, 56.4], [24.0, 56.3], [25.5, 56.15]],
-    LT_BY: [[23.5, 53.95], [24.5, 53.95], [25.5, 54.2]],
-    BY_UA: [[23.6, 51.5], [24.5, 51.9], [25.5, 51.9]],
+    LT_LV: [[21.05, 56.07], [22.0, 56.4], [24.0, 56.3], [25.5, 56.15], [26.6, 55.7]],
+    LT_BY: [[23.5, 53.95], [24.5, 53.95], [25.5, 54.2], [25.8, 54.9], [26.6, 55.7]],
+    BY_UA: [[23.6, 51.5], [24.5, 51.9], [25.5, 51.9], [27.0, 51.6], [29.6, 51.5]],
     SK_HU: [[17.1, 48.0], [17.8, 47.75], [18.8, 47.8], [18.9, 48.05], [19.6, 48.2], [20.3, 48.25], [21.0, 48.5], [22.15, 48.4]],
     SK_UA: [[22.15, 48.4], [22.56, 49.08]],
     HU_UA: [[22.15, 48.4], [22.9, 48.0]],
@@ -250,9 +321,19 @@
     MK_GR: [[22.93, 41.34], [22.0, 41.15], [20.95, 40.86]],
     RS_BG: [[22.35, 42.32], [22.7, 42.9], [22.4, 43.5], [22.68, 44.22]],
     RS_RO: [[22.68, 44.22], [22.0, 44.6], [21.4, 44.8], [21.35, 45.2], [20.6, 45.6], [20.26, 46.12]],
-    BG_RO: [[22.68, 44.22], [23.5, 43.8], [24.5, 43.7], [25.5, 43.65]],
-    BG_GR: [[22.93, 41.34], [24.0, 41.5], [25.5, 41.3]],
-    RO_UA: [[22.9, 48.0], [24.0, 47.95], [25.5, 47.9]],
+    BG_RO: [[22.68, 44.22], [23.5, 43.8], [24.5, 43.7], [25.5, 43.65], [26.5, 44.05], [27.3, 44.1], [28.0, 43.8], [28.6, 43.75]],
+    BG_GR: [[22.93, 41.34], [24.0, 41.5], [25.3, 41.25], [26.0, 41.35], [26.35, 41.72]],
+    GR_TR: [[26.35, 41.72], [26.6, 41.6], [26.3, 41.25], [26.04, 40.73]],
+    BG_TR: [[26.35, 41.72], [27.0, 42.0], [27.6, 42.0], [28.0, 41.98]],
+    RO_UA: [[22.9, 48.0], [24.0, 47.95], [25.5, 47.9], [26.6, 48.25]],
+    RO_MD: [[26.6, 48.25], [27.2, 47.8], [28.1, 46.9], [28.2, 45.5]],
+    MD_UA: [[26.6, 48.25], [27.5, 48.45], [28.5, 48.3], [29.6, 48.3]],
+    LV_BY: [[26.6, 55.7], [28.2, 56.1]],
+    BY_RU: [[28.2, 56.1], [29.6, 55.9]],
+    LV_RU: [[28.2, 56.1], [27.7, 57.3]],
+    LV_EE: [[27.7, 57.3], [26.0, 57.8], [25.3, 58.0], [24.3, 57.87]],
+    EE_RU: [[27.7, 57.3], [27.4, 58.0], [27.8, 58.9], [28.0, 59.45]],
+    NO_SE: [[11.2, 59.0], [11.6, 59.1], [12.0, 59.9], [12.5, 60.5], [12.3, 61.0], [12.2, 61.6]],
     IE_NI: [[-7.0, 55.25], [-7.3, 55.05], [-7.6, 54.7], [-8.2, 54.5], [-7.6, 54.15], [-7.0, 54.3], [-6.27, 54.05]]
   };
   /* Un pays = suite de morceaux : nom de frontière (préfixe « - » = parcourue à l'envers) ou points en mer / hors carte. */
@@ -268,7 +349,7 @@
     NL: ['BE_NL', 'NL_DE', [[7.1, 53.7], [5.0, 53.6], [4.5, 53.3], [4.3, 52.4], [3.6, 51.8], [3.0, 51.6]]],
     DE: ['-NL_DE', 'BE_DE', 'LU_DE', 'FR_DE', 'DE_CH', 'DE_AT', 'DE_CZ', 'DE_PL', [[14.2, 54.3], [13.0, 54.7], [11.0, 54.6], [10.2, 54.6]],
       '-DE_DK', [[8.2, 54.9], [7.8, 54.0], [7.1, 53.7]]],
-    DK: ['DE_DK', [[10.5, 55.0], [10.5, 56.0], [11.0, 56.6], [10.6, 57.2], [8.0, 57.2], [7.8, 55.5]]],
+    DK: ['DE_DK', [[10.5, 55.0], [10.5, 56.0], [11.0, 56.6], [11.0, 57.9], [8.0, 57.9], [7.8, 55.5]]],
     CH: ['DE_CH', 'CH_AT', 'CH_IT', '-FR_CH'],
     IT: ['-FR_IT', '-CH_IT', 'AT_IT', 'SI_IT', [[13.2, 45.2], [14.0, 44.2], [15.3, 43.0], [17.2, 41.9], [18.8, 40.4], [18.8, 39.8],
       [17.5, 38.0], [15.6, 37.6], [12.0, 40.5], [11.5, 41.0], [10.0, 42.8], [9.5, 43.9], [8.5, 43.7]]],
@@ -276,10 +357,16 @@
     CZ: ['-AT_CZ', '-CZ_SK', '-CZ_PL', '-DE_CZ'],
     PL: ['-DE_PL', 'CZ_PL', 'PL_SK', 'PL_UA', 'PL_BY', 'PL_LT', 'PL_RU', [[19.0, 54.9], [17.0, 55.0], [14.5, 54.3]]],
     RU: ['-PL_RU', 'RU_LT', [[20.5, 55.2], [19.8, 54.9]]],
-    LT: ['-RU_LT', '-PL_LT', 'LT_BY', [[26.0, 54.2], [26.0, 56.15]], '-LT_LV', [[20.8, 56.0], [20.9, 55.3]]],
-    LV: ['LT_LV', [[26.0, 56.15], [26.0, 57.5], [21.0, 57.5], [20.8, 56.5]]],
-    BY: ['BY_UA', [[26.0, 51.9], [26.0, 54.2]], '-LT_BY', '-PL_BY'],
-    UA: ['SK_UA', 'PL_UA', 'BY_UA', [[26.0, 51.9], [26.0, 47.9]], '-RO_UA', '-HU_UA'],
+    LT: ['-RU_LT', '-PL_LT', 'LT_BY', '-LT_LV', [[20.8, 56.0], [20.9, 55.3]]],
+    LV: ['LT_LV', 'LV_BY', 'LV_RU', 'LV_EE', [[23.8, 58.1], [22.8, 58.1], [21.0, 57.8], [20.8, 56.5]]],
+    EE: ['-LV_EE', 'EE_RU', [[27.0, 59.7], [24.5, 59.7], [23.2, 59.4], [23.2, 58.5], [23.8, 58.1]]],
+    RUE: ['BY_RU', [[29.6, 59.6], [28.0, 59.6]], '-EE_RU', '-LV_RU'],
+    BY: ['BY_UA', [[29.6, 55.9]], '-BY_RU', '-LV_BY', '-LT_BY', '-PL_BY'],
+    UA: ['SK_UA', 'PL_UA', 'BY_UA', [[29.6, 48.3]], '-MD_UA', '-RO_UA', '-HU_UA'],
+    MD: ['RO_MD', [[29.6, 45.45]], '-MD_UA'],
+    NO: ['NO_SE', [[4.0, 61.6], [4.0, 58.0], [7.0, 57.6], [9.5, 58.5], [11.0, 58.7]]],
+    SE: ['NO_SE', [[19.5, 61.6], [19.8, 59.0], [17.0, 55.0], [13.0, 55.2], [12.6, 56.4], [11.5, 57.4], [11.0, 58.7]]],
+    TR: ['-BG_TR', 'GR_TR', [[26.1, 40.3], [27.5, 40.7], [28.7, 40.9], [29.6, 41.0], [29.6, 41.5], [28.5, 41.9]]],
     SK: ['SK_HU', 'SK_UA', '-PL_SK', 'CZ_SK', '-AT_SK'],
     HU: ['AT_HU', 'SK_HU', 'HU_UA', 'HU_RO', 'HU_RS', 'HU_HR', 'HU_SI'],
     SI: ['AT_SI', '-HU_SI', 'SI_HR', [[13.6, 45.5]], '-SI_IT'],
@@ -289,9 +376,9 @@
     ME: ['BA_ME', 'HR_ME', [[19.0, 41.9]], '-ME_AL', '-RS_ME'],
     AL: ['ME_AL', [[19.0, 41.5], [19.0, 40.4], [19.8, 39.6]], '-AL_GR', '-AL_MK', '-RS_AL'],
     MK: ['AL_MK', '-MK_GR', '-MK_BG', '-RS_MK'],
-    GR: ['-AL_GR', '-MK_GR', 'BG_GR', [[26.0, 41.3], [26.0, 36.0], [21.0, 36.0], [20.0, 38.0], [19.6, 39.5]]],
-    BG: ['MK_BG', 'BG_GR', [[26.0, 41.3], [26.0, 43.65]], '-BG_RO', '-RS_BG'],
-    RO: ['-RS_RO', 'BG_RO', [[26.0, 43.65], [26.0, 47.9]], '-RO_UA', 'HU_RO'],
+    GR: ['-AL_GR', '-MK_GR', 'BG_GR', 'GR_TR', [[25.6, 40.3], [25.8, 38.0], [25.0, 36.0], [21.0, 36.0], [20.0, 38.0], [19.6, 39.5]]],
+    BG: ['MK_BG', 'BG_GR', 'BG_TR', [[28.6, 42.0], [29.0, 43.0], [28.9, 43.75]], '-BG_RO', '-RS_BG'],
+    RO: ['-RS_RO', 'BG_RO', [[29.0, 44.0], [29.6, 45.0], [29.6, 45.45], [28.2, 45.5]], '-RO_MD', '-RO_UA', 'HU_RO'],
     // Irlande : l'île est partagée entre l'Irlande et l'Irlande du Nord (Royaume-Uni).
     IE: ['IE_NI', [[-6.0, 53.8], [-5.8, 51.5], [-11.0, 51.0], [-11.0, 55.6], [-7.0, 55.6]]],
     NI: ['IE_NI', [[-5.3, 54.0], [-5.2, 55.4], [-7.0, 55.6]]]
@@ -311,10 +398,10 @@
   const COUNTRY_TINT = {
     FR: 'A', ES: 'C', PT: 'B', BE: 'C', NL: 'B', LU: 'B', DE: 'D', CH: 'C', IT: 'B', AT: 'A', CZ: 'C', PL: 'B', SK: 'D', HU: 'C',
     SI: 'D', HR: 'A', RS: 'B', BA: 'C', ME: 'D', AL: 'A', MK: 'C', GR: 'B', BG: 'A', RO: 'D', UA: 'A', BY: 'C', LT: 'A', RU: 'C',
-    LV: 'B', DK: 'A', SE: 'B', GB: 'B', NI: 'B', IE: 'C'
+    LV: 'B', DK: 'A', SE: 'B', GB: 'B', NI: 'B', IE: 'C', NO: 'A', FI: 'C', EE: 'A', RUE: 'D', MD: 'B', TR: 'C'
   };
   /* Îles = polygones de LAND (index) attribués à un pays, dessinées après le continent. */
-  const ISLANDS = [[1, 'GB'], [6, 'FR'], [7, 'IT'], [8, 'IT'], [9, 'ES'], [3, 'DK'], [4, 'DK'], [5, 'SE']];
+  const ISLANDS = [[1, 'GB'], [6, 'FR'], [7, 'IT'], [8, 'IT'], [9, 'ES'], [3, 'DK'], [4, 'DK'], [10, 'FI'], [11, 'TR']];
   const COUNTRIES_LONLAT = Object.keys(COUNTRY_PARTS).map((code) => ({ code, poly: buildCountry(COUNTRY_PARTS[code]) }))
     .concat(ISLANDS.map(([i, code]) => ({ code, poly: LAND_LONLAT[i], island: true })));
   const COUNTRIES = COUNTRIES_LONLAT.map((c) => ({
@@ -325,9 +412,10 @@
   const BORDER_NAMES = {
     FR: 'FRANCE', BE: 'BELGIQUE · BELGIË', NL: 'NEDERLAND', DE: 'DEUTSCHLAND', CZ: 'ČESKÁ REPUBLIKA', AT: 'ÖSTERREICH',
     CH: 'SCHWEIZ · SUISSE', IT: 'ITALIA', ES: 'ESPAÑA', GB: 'UNITED KINGDOM', PT: 'PORTUGAL', DK: 'DANMARK', PL: 'POLSKA',
-    HU: 'MAGYARORSZÁG', GR: 'ΕΛΛΑΔΑ'
+    HU: 'MAGYARORSZÁG', GR: 'ΕΛΛΑΔΑ', NO: 'NORGE', SE: 'SVERIGE', IE: 'ÉIRE · IRELAND', HR: 'HRVATSKA',
+    RS: 'СРБИЈА · SRBIJA', RO: 'ROMÂNIA'
   };
-  const EU = ['FR', 'BE', 'NL', 'DE', 'CZ', 'AT', 'IT', 'ES', 'PT', 'DK', 'PL', 'HU', 'GR'];
+  const EU = ['FR', 'BE', 'NL', 'DE', 'CZ', 'AT', 'IT', 'ES', 'PT', 'DK', 'PL', 'HU', 'GR', 'SE', 'IE', 'HR', 'RO'];
 
   const cityById = (id) => CITIES.find((c) => c.id === id);
 
@@ -340,17 +428,26 @@
     return ROUTES.find((r) => (r.a === a && r.b === b) || (r.a === b && r.b === a)) || null;
   }
 
-  /* 8 véhicules. unlock = nombre total d'étoiles GAGNÉES (on ne dépense jamais d'étoiles).
-   * brand = marque affichée sous le véhicule (garage et bandeau du haut). */
+  /* 16 véhicules. unlock = nombre total d'étoiles GAGNÉES (on ne dépense jamais d'étoiles).
+   * brand = marque affichée sous le véhicule (garage et bandeau du haut). sound = bruitage au choix / déblocage.
+   * IMPORTANT : ajouter seulement à la fin (l'ordre sert au code de sauvegarde). */
   const VEHICLES = [
     { id: 'citadine', name: 'Citadine', brand: 'Renault', kind: 'car', color: '#f4c20d', unlock: 0 },
-    { id: 'course', name: 'Voiture de course', brand: 'Ferrari', kind: 'race', color: '#d40000', unlock: 4 },
-    { id: 'police', name: 'Voiture de police', brand: 'Peugeot', kind: 'police', color: '#ffffff', unlock: 8 },
-    { id: 'pompiers', name: 'Camion de pompiers', brand: 'Iveco', kind: 'fire', color: '#d62828', unlock: 12 },
-    { id: 'depanneuse', name: 'Dépanneuse', brand: 'Ford', kind: 'tow', color: '#f77f00', unlock: 18 },
-    { id: 'bus', name: 'Bus d\u2019autoroute', brand: 'Mercedes-Benz', kind: 'bus', color: '#2b6cb0', unlock: 25 },
-    { id: 'citerne', name: 'Camion-citerne', brand: 'Volvo', kind: 'tanker', color: '#1d3557', unlock: 32 },
-    { id: 'poidslourd', name: 'Super Poids Lourd', brand: 'Scania', kind: 'truck', color: '#c1121f', unlock: 40 }
+    { id: 'course', name: 'Voiture de course', brand: 'Ferrari', kind: 'race', color: '#d40000', unlock: 15 },
+    { id: 'police', name: 'Voiture de police', brand: 'Peugeot', kind: 'police', color: '#ffffff', unlock: 25, sound: 'siren' },
+    { id: 'pompiers', name: 'Camion de pompiers', brand: 'Iveco', kind: 'fire', color: '#d62828', unlock: 35, sound: 'deep' },
+    { id: 'depanneuse', name: 'Dépanneuse', brand: 'Ford', kind: 'tow', color: '#f77f00', unlock: 45, sound: 'deep' },
+    { id: 'bus', name: 'Car longue distance', brand: 'FlixBus', kind: 'coach', color: '#73d700', accent: '#ff6900', unlock: 55, sound: 'deep' },
+    { id: 'citerne', name: 'Camion-citerne', brand: 'Volvo', kind: 'tanker', color: '#1d3557', unlock: 65, sound: 'deep' },
+    { id: 'poidslourd', name: 'Super Poids Lourd', brand: 'Scania', kind: 'truck', color: '#c1121f', unlock: 75, sound: 'deep' },
+    { id: 'ambulance', name: 'Ambulance', brand: 'Citroën', kind: 'ambulance', color: '#ffffff', accent: '#2a9d8f', unlock: 85, sound: 'siren' },
+    { id: 'taxi', name: 'Taxi londonien', brand: 'Austin', kind: 'cab', color: '#1f1f1f', unlock: 95 },
+    { id: 'campingcar', name: 'Camping-car', brand: 'Volkswagen', kind: 'camper', color: '#e85d3f', accent: '#fdf6e3', unlock: 105 },
+    { id: 'quatrequatre', name: '4x4 Tout-terrain', brand: 'Land Rover', kind: 'offroad', color: '#3d6b45', unlock: 120, sound: 'deep' },
+    { id: 'tracteur', name: 'Tracteur agricole', brand: 'John Deere', kind: 'tractor', color: '#367c2b', accent: '#ffde00', unlock: 135, sound: 'deep' },
+    { id: 'livraison', name: 'Camion de livraison', brand: 'MAN', kind: 'delivery', color: '#e9ecef', accent: '#264653', unlock: 150, sound: 'deep' },
+    { id: 'chasseneige', name: 'Chasse-neige', brand: 'Unimog', kind: 'plow', color: '#ff9f1c', unlock: 165, sound: 'deep' },
+    { id: 'porsche', name: 'Super Voiture Électrique', brand: 'Porsche', kind: 'ev', color: '#5bc0eb', unlock: 180, sound: 'electric' }
   ];
 
   ERM.Data = { BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };

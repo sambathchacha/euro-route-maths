@@ -59,7 +59,8 @@
     d.allDone = !!d.allDone && d.visited.length === CITIES.length;
     const veh = VEHICLES.find((v) => v.id === d.vehicle);
     if (!veh || veh.unlock > d.stars) d.vehicle = 'citadine';
-    d.seenVehicles = d.seenVehicles.filter((id) => VEHICLES.some((v) => v.id === id));
+    // Seuls les véhicules réellement débloqués comptent comme « déjà vus » (les seuils ont changé).
+    d.seenVehicles = d.seenVehicles.filter((id) => VEHICLES.some((v) => v.id === id && v.unlock <= d.stars));
     if (!d.seenVehicles.includes('citadine')) d.seenVehicles.unshift('citadine');
     return d;
   }
@@ -126,7 +127,8 @@
         '<circle cx="12" cy="10" r="4.2" fill="#ffe900" stroke="#fff" stroke-width=".6"/><rect x="10.3" y="7.6" width="3.4" height="4.4" rx="1" fill="#da291c" stroke="#fff" stroke-width=".6"/>');
     }
     if (f.special === 'nordic') {
-      return wrap(`<rect width="30" height="20" fill="${f.bg}"/><rect x="9" width="4" height="20" fill="${f.cross}"/><rect y="8" width="30" height="4" fill="${f.cross}"/>`);
+      return wrap(`<rect width="30" height="20" fill="${f.bg}"/><rect x="9" width="4" height="20" fill="${f.cross}"/><rect y="8" width="30" height="4" fill="${f.cross}"/>` +
+        (f.inner ? `<rect x="10" width="2" height="20" fill="${f.inner}"/><rect y="9" width="30" height="2" fill="${f.inner}"/>` : ''));
     }
     if (f.special === 'greece') {
       let g = '';
@@ -144,9 +146,22 @@
     return `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${r}<rect width="30" height="20" fill="none" stroke="#0003"/></svg>`;
   }
 
+  /* Tracteur vu de dessus : petites roues avant, grosses roues arrière jaunes. */
+  function tractorTop(v, extraClass) {
+    let s = `<svg class="veh-top ${extraClass || ''}" viewBox="0 0 40 90" aria-hidden="true">`;
+    s += '<rect x="6" y="10" width="6" height="14" rx="2" fill="#222"/><rect x="28" y="10" width="6" height="14" rx="2" fill="#222"/>';
+    s += '<rect x="0" y="52" width="10" height="30" rx="3" fill="#222"/><rect x="30" y="52" width="10" height="30" rx="3" fill="#222"/>';
+    s += `<rect x="2" y="62" width="6" height="10" rx="1" fill="${v.accent}"/><rect x="32" y="62" width="6" height="10" rx="1" fill="${v.accent}"/>`;
+    s += `<rect x="13" y="4" width="14" height="38" rx="4" fill="${v.color}" stroke="#222" stroke-width="1.5"/><circle cx="20" cy="14" r="2" fill="#333"/>`;
+    s += `<rect x="10" y="40" width="20" height="34" rx="3" fill="${v.color}" stroke="#222" stroke-width="1.5"/><rect x="13" y="44" width="14" height="18" rx="2" fill="#9ad1f5"/>`;
+    s += `<rect x="12" y="76" width="16" height="6" rx="1" fill="${v.accent}"/>`;
+    return s + '<rect x="15" y="5" width="4" height="2" fill="#fff59d"/><rect x="21" y="5" width="4" height="2" fill="#fff59d"/></svg>';
+  }
+
   /* Véhicule vu de dessus (route, parking, carte). L'avant est en haut. viewBox 40 × 90. */
-  const LONG_KINDS = ['fire', 'tow', 'bus', 'tanker', 'truck'];
+  const LONG_KINDS = ['fire', 'tow', 'bus', 'coach', 'tanker', 'truck', 'delivery'];
   function vehicleTop(v, extraClass) {
+    if (v.kind === 'tractor') return tractorTop(v, extraClass);
     const long = LONG_KINDS.includes(v.kind);
     const y0 = long ? 2 : 12, y1 = long ? 88 : 78, mid = (y0 + y1) / 2;
     const S1 = 'stroke="#222" stroke-width="1.5"';
@@ -157,7 +172,49 @@
     if (long) s += '<rect x="1" y="50" width="5" height="11" rx="2" fill="#222"/><rect x="34" y="50" width="5" height="11" rx="2" fill="#222"/>';
     const cab = (c) => `<rect x="4" y="2" width="32" height="20" rx="6" fill="${c}" ${S1}/><rect x="8" y="5" width="24" height="7" rx="2" fill="#9ad1f5"/>`;
     const lights = '<rect x="7" y="3" width="6" height="3" rx="1" fill="#fff59d"/><rect x="27" y="3" width="6" height="3" rx="1" fill="#fff59d"/>';
+    const front = '<rect x="7" y="3" width="6" height="3" rx="1" fill="#fff59d"/><rect x="27" y="3" width="6" height="3" rx="1" fill="#fff59d"/>';
     switch (v.kind) {
+      case 'coach': // FlixBus : vert vif, bandes orange
+        s += `<rect x="4" y="2" width="32" height="86" rx="7" fill="${v.color}" ${S1}/><rect x="8" y="5" width="24" height="8" rx="2" fill="#9ad1f5"/>`;
+        for (let y = 18; y < 80; y += 10) s += `<rect x="5" y="${y}" width="3" height="7" fill="#9ad1f5"/><rect x="32" y="${y}" width="3" height="7" fill="#9ad1f5"/>`;
+        s += `<rect x="4" y="15" width="32" height="3" fill="${v.accent}"/><rect x="10" y="58" width="20" height="5" rx="1" fill="${v.accent}"/>`;
+        s += `<rect x="14" y="36" width="12" height="9" rx="1" fill="#ffffff66"/><rect x="4" y="83" width="32" height="3" fill="${v.accent}"/>`;
+        return s + front + '</svg>';
+      case 'delivery':
+        s += cab(v.accent) + lights;
+        s += `<rect x="3" y="24" width="34" height="64" rx="3" fill="${v.color}" ${S1}/><rect x="3" y="50" width="34" height="8" fill="${v.accent}"/>`;
+        return s + '</svg>';
+      case 'ambulance':
+        s += `<rect x="4" y="8" width="32" height="76" rx="6" fill="${v.color}" ${S1}/><rect x="8" y="13" width="24" height="9" rx="2" fill="#9ad1f5"/>`;
+        s += `<rect x="4" y="30" width="3" height="50" fill="${v.accent}"/><rect x="33" y="30" width="3" height="50" fill="${v.accent}"/>`;
+        s += '<rect x="9" y="25" width="10" height="4" rx="1" fill="#3a86ff"/><rect x="21" y="25" width="10" height="4" rx="1" fill="#d0021b"/>';
+        s += '<rect x="16.5" y="40" width="7" height="22" fill="#d0021b"/><rect x="9" y="47.5" width="22" height="7" fill="#d0021b"/>';
+        return s + front + '</svg>';
+      case 'cab': // taxi londonien noir
+        s += `<rect x="5" y="10" width="30" height="70" rx="11" fill="${v.color}" ${S1}/><rect x="9" y="20" width="22" height="10" rx="3" fill="#9ad1f5"/>`;
+        s += '<rect x="10" y="66" width="20" height="7" rx="2" fill="#9ad1f5"/><rect x="13" y="38" width="14" height="6" rx="1" fill="#ffd60a"/>';
+        return s + '<rect x="8" y="11" width="6" height="3" rx="1" fill="#fff59d"/><rect x="26" y="11" width="6" height="3" rx="1" fill="#fff59d"/></svg>';
+      case 'camper': // combi Volkswagen deux tons, toit relevable
+        s += `<rect x="4" y="8" width="32" height="76" rx="9" fill="${v.color}" ${S1}/><rect x="8" y="12" width="24" height="9" rx="3" fill="#9ad1f5"/>`;
+        s += `<rect x="7" y="27" width="26" height="48" rx="5" fill="${v.accent}" stroke="#bbb" stroke-width="1"/>`;
+        for (let y = 33; y < 72; y += 8) s += `<line x1="9" y1="${y}" x2="31" y2="${y}" stroke="#ddd" stroke-width="1.2"/>`;
+        return s + front.replace(/y="3"/g, 'y="9"') + '</svg>';
+      case 'offroad': // Land Rover : carré, galerie de toit, roue de secours
+        s += `<rect x="4" y="10" width="32" height="70" rx="4" fill="${v.color}" ${S1}/><rect x="8" y="16" width="24" height="9" rx="1" fill="#9ad1f5"/>`;
+        for (let y = 32; y < 70; y += 7) s += `<line x1="8" y1="${y}" x2="32" y2="${y}" stroke="#222" stroke-width="1.4"/>`;
+        s += '<rect x="7" y="30" width="26" height="42" fill="none" stroke="#222" stroke-width="1.6"/><circle cx="20" cy="82" r="6" fill="#222"/><circle cx="20" cy="82" r="2.5" fill="#888"/>';
+        return s + front.replace(/y="3"/g, 'y="11"') + '</svg>';
+      case 'plow': // Unimog chasse-neige : lame à l'avant
+        s += '<polygon points="0,1 40,1 37,9 3,9" fill="#adb5bd" stroke="#222" stroke-width="1.5"/>';
+        s += '<line x1="6" y1="3" x2="10" y2="8" stroke="#ff6b00" stroke-width="2"/><line x1="18" y1="3" x2="22" y2="8" stroke="#ff6b00" stroke-width="2"/><line x1="30" y1="3" x2="34" y2="8" stroke="#ff6b00" stroke-width="2"/>';
+        s += `<rect x="5" y="11" width="30" height="22" rx="4" fill="${v.color}" ${S1}/><rect x="9" y="14" width="22" height="7" rx="2" fill="#9ad1f5"/><rect x="15" y="25" width="10" height="4" rx="1" fill="#ffb703"/>`;
+        s += `<rect x="5" y="35" width="30" height="42" rx="2" fill="#495057" ${S1}/>`;
+        for (let y = 40; y < 76; y += 7) s += `<line x1="7" y1="${y}" x2="33" y2="${y}" stroke="#6c757d" stroke-width="1.2"/>`;
+        return s + '</svg>';
+      case 'ev': // Porsche électrique : profil fuselé, toit vitré, éclair
+        s += `<rect x="5" y="8" width="30" height="76" rx="14" fill="${v.color}" ${S1}/><rect x="9" y="24" width="22" height="36" rx="9" fill="#1d3557"/>`;
+        s += '<polygon points="22,11 16,19 20,19 17,24 25,15 21,15" fill="#ffd60a"/><rect x="8" y="9" width="24" height="2" rx="1" fill="#e0fbfc"/><rect x="8" y="80" width="24" height="2" rx="1" fill="#ff006e"/>';
+        return s + '</svg>';
       case 'truck':
         s += cab(v.color) + lights;
         s += `<rect x="3" y="24" width="34" height="64" rx="3" fill="#eef1f4" ${S1}/>`;
@@ -213,7 +270,58 @@
     const S1 = 'stroke="#222" stroke-width="1.5"';
     const cabR = (col) => `<path d="M86 42 V16 Q86 10 92 10 H104 Q110 10 113 20 L116 30 V42 Z" fill="${col}" ${S1}/><path d="M96 14 H105 Q108 14 110 22 H96 Z" fill="#9ad1f5"/>`;
     let body = '';
+    const a = v.accent;
     switch (v.kind) {
+      case 'coach': // FlixBus
+        body = `<rect x="4" y="6" width="112" height="38" rx="7" fill="${c}" ${S1}/>`;
+        for (let x = 12; x < 96; x += 16) body += `<rect x="${x}" y="11" width="12" height="13" rx="2" fill="#9ad1f5"/>`;
+        body += `<rect x="102" y="10" width="11" height="22" rx="2" fill="#9ad1f5"/><rect x="4" y="29" width="112" height="4" fill="${a}"/><rect x="4" y="40" width="112" height="4" fill="${a}"/>`;
+        body += '<text x="52" y="39" font-size="7.5" font-family="Arial, sans-serif" font-weight="bold" fill="#fff" text-anchor="middle">FlixBus</text>' + wheels([24, 96]);
+        break;
+      case 'ambulance':
+        body = `<path d="M6 44 V12 Q6 8 10 8 H88 Q94 8 98 14 L112 26 Q116 28 116 34 V44 Z" fill="${c}" ${S1}/><path d="M92 13 H96 L108 26 H92 Z" fill="#9ad1f5"/>`;
+        body += `<rect x="6" y="31" width="110" height="5" fill="${a}"/><rect x="40" y="13" width="6" height="16" fill="#d0021b"/><rect x="35" y="18" width="16" height="6" fill="#d0021b"/>`;
+        body += '<rect x="62" y="4" width="8" height="4" rx="1" fill="#3a86ff"/><rect x="71" y="4" width="8" height="4" rx="1" fill="#d0021b"/>' + wheels([26, 94]);
+        break;
+      case 'cab': // taxi londonien
+        body = `<path d="M8 44 V30 Q8 22 18 22 L32 10 Q35 7 42 7 H78 Q86 7 90 14 L96 22 H104 Q112 22 112 32 V44 Z" fill="${c}" ${S1}/>`;
+        body += '<path d="M36 12 H56 V22 H28 Z" fill="#9ad1f5"/><path d="M60 12 H78 Q83 12 86 22 H60 Z" fill="#9ad1f5"/>';
+        body += '<rect x="50" y="1" width="16" height="6" rx="1" fill="#ffd60a" stroke="#222" stroke-width="1"/><text x="58" y="6" font-size="4.5" font-family="Arial" font-weight="bold" text-anchor="middle">TAXI</text>' + wheels([28, 92]);
+        break;
+      case 'camper': // combi Volkswagen
+        body = `<path d="M6 44 V14 Q6 6 14 6 H102 Q110 6 113 16 L116 30 V44 Z" fill="${a}" ${S1}/><path d="M6 27 H116 V44 H6 Z" fill="${c}"/>`;
+        body += `<path d="M98 27 L108 18 L116 27 Z" fill="${c}"/><rect x="20" y="1" width="60" height="5" rx="2" fill="${a}" ${S1}/>`;
+        for (let x = 14; x < 90; x += 18) body += `<rect x="${x}" y="11" width="14" height="12" rx="2" fill="#9ad1f5"/>`;
+        body += '<rect x="100" y="10" width="11" height="12" rx="2" fill="#9ad1f5"/><circle cx="111" cy="33" r="4" fill="#fff" stroke="#222"/>' + `<path d="M6 44 V27 H116 V44 Z" fill="none" ${S1}/>` + wheels([26, 94]);
+        break;
+      case 'offroad': { // Land Rover Defender
+        const big = (xs) => xs.map((x) => `<circle cx="${x}" cy="44" r="10" fill="#222"/><circle cx="${x}" cy="44" r="4" fill="#aaa"/>`).join('');
+        body = `<rect x="12" y="10" width="96" height="30" rx="3" fill="${c}" ${S1}/><rect x="16" y="6" width="86" height="3" fill="#333"/>`;
+        body += '<rect x="24" y="14" width="22" height="12" rx="1" fill="#9ad1f5"/><rect x="50" y="14" width="22" height="12" rx="1" fill="#9ad1f5"/><path d="M80 14 H96 L102 26 H80 Z" fill="#9ad1f5"/>';
+        body += '<circle cx="8" cy="25" r="9" fill="#222"/><circle cx="8" cy="25" r="4" fill="#666"/>' + big([32, 90]);
+        break;
+      }
+      case 'tractor': // John Deere : grosse roue arrière, petite roue avant
+        body = `<rect x="50" y="24" width="60" height="15" rx="4" fill="${c}" ${S1}/><rect x="84" y="6" width="4" height="18" fill="#333"/>`;
+        body += `<rect x="22" y="3" width="34" height="27" rx="3" fill="${c}" ${S1}/><rect x="26" y="7" width="26" height="17" rx="2" fill="#9ad1f5"/>`;
+        body += `<circle cx="32" cy="38" r="17" fill="#222"/><circle cx="32" cy="38" r="8" fill="${a}"/><circle cx="98" cy="45" r="10" fill="#222"/><circle cx="98" cy="45" r="4.5" fill="${a}"/>`;
+        break;
+      case 'delivery': // camion de livraison MAN
+        body = `<rect x="4" y="4" width="80" height="38" rx="3" fill="${c}" ${S1}/><rect x="4" y="27" width="80" height="7" fill="${a}"/>`;
+        body += `<path d="M12 12 h20 M12 18 h30" stroke="${a}" stroke-width="3" stroke-linecap="round"/>` + cabR(a) + wheels([20, 100]);
+        break;
+      case 'plow': { // Unimog chasse-neige
+        const big = (xs) => xs.map((x) => `<circle cx="${x}" cy="44" r="10" fill="#222"/><circle cx="${x}" cy="44" r="4" fill="#ddd"/>`).join('');
+        body = `<rect x="14" y="26" width="72" height="12" fill="#495057" ${S1}/>` + cabR(c).replace(/M86 42/, 'M84 40');
+        body += '<path d="M112 22 L119 16 L119 47 L110 47 Z" fill="#adb5bd" stroke="#222" stroke-width="1.5"/><path d="M114 24 l4 -3 M114 32 l4 -3 M114 40 l4 -3" stroke="#ff6b00" stroke-width="2"/>';
+        body += '<rect x="95" y="5" width="10" height="5" rx="1" fill="#ffb703"/>' + big([36, 94]);
+        break;
+      }
+      case 'ev': // Porsche électrique
+        body = `<path d="M6 40 V33 Q8 27 22 26 L42 16 Q48 13 58 13 H74 Q84 13 94 20 L112 27 Q117 29 117 36 V40 Z" fill="${c}" ${S1}/>`;
+        body += '<path d="M46 18 Q52 16 58 16 H72 Q80 16 88 23 H40 Z" fill="#1d3557"/><polygon points="62,25 57,32 61,32 58,38 67,29 63,29 66,25" fill="#ffd60a"/>';
+        body += '<rect x="104" y="30" width="12" height="2" rx="1" fill="#e0fbfc"/><rect x="6" y="32" width="6" height="2" rx="1" fill="#ff006e"/>' + wheels([28, 94]);
+        break;
       case 'bus':
         body = `<rect x="6" y="8" width="108" height="36" rx="6" fill="${c}" ${S1}/>`;
         for (let x = 14; x < 100; x += 17) body += `<rect x="${x}" y="14" width="13" height="12" rx="2" fill="#9ad1f5"/>`;
@@ -335,6 +443,8 @@
         route.euro.map((e) => h('span', { class: 'shield-e', text: e }))),
       h('div', { class: 'sign-dest', text: dest }),
       route.tunnel ? h('div', { class: 'sign-tunnel', text: '🚆 ' + route.tunnel + ' (tunnel sous la Manche)' }) : null,
+      route.ferry ? h('div', { class: 'sign-tunnel', text: '⛴️ ' + route.ferry }) : null,
+      route.bridge ? h('div', { class: 'sign-tunnel', text: '🌉 ' + route.bridge }) : null,
       h('div', { class: 'sign-km', text: route.km + ' km' }));
   }
   /* Panneau de frontière : bleu, cercle de 12 étoiles de l'Union européenne (pays membres)
@@ -431,10 +541,13 @@
   function layoutMap(mode, here, near, font, legGeom, t, frame) {
     const M = 5; // marge intérieure : le rendu du texte déborde un peu de la boîte estimée
     const outside = (b) => b[0] < frame[0] + M || b[1] < frame[1] + M || b[0] + b[2] > frame[0] + frame[2] - M || b[1] + b[3] > frame[1] + frame[3] - M;
-    const obstacles = CITIES.map((c) => { const p = pt(c); return { id: c.id, box: [p.x - 16, p.y - 16, 32, 32] }; });
+    const startId = mode !== 'start' ? (S.leg ? S.leg.from : here) : null; // ville entourée de l'anneau bleu
+    const obstacles = CITIES.map((c) => { const p = pt(c), r = c.id === startId ? 28 : 16; return { id: c.id, box: [p.x - r, p.y - r, 2 * r, 2 * r] }; });
     const carAt = (legGeom && (mode === 'travel' || mode === 'mini')) ? qAt(legGeom, t) : (here && mode !== 'start' ? pt(cityById(here)) : null);
     const carW = mode === 'mini' ? font * 1.2 : 30;
-    if (carAt) obstacles.push({ id: 'car', box: [carAt.x - carW / 2, carAt.y - carW * 1.12, carW, carW * 2.25] });
+    // Sur la route, la voiture est tournée dans le sens du trajet : on réserve un carré autour d'elle.
+    const moving = legGeom && (mode === 'travel' || mode === 'mini');
+    if (carAt) obstacles.push({ id: 'car', box: moving ? [carAt.x - carW * 1.12, carAt.y - carW * 1.12, carW * 2.25, carW * 2.25] : [carAt.x - carW / 2, carAt.y - carW * 1.12, carW, carW * 2.25] });
     const shown = CITIES.filter((c) => mode !== 'mini' || (S.leg && (c.id === S.leg.from || c.id === S.leg.to)));
     // Ville actuelle et voisines d'abord : ce sont elles qu'il faut lire en priorité.
     const prio = (c) => (c.id === here ? 0 : near.some((n) => n.city.id === c.id) ? 1 : 2);
@@ -468,7 +581,8 @@
       if (!S.visited.includes(c.id)) return;
       const p = pt(c), co = c.id === here && mode !== 'start' ? 24 : 13;
       let best = null, bestScore = Infinity;
-      for (const [sx, sy] of [[1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+      const spots = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1.35, 0], [-1.35, 0], [0, -1.35], [0, 1.35]];
+      for (const [sx, sy] of spots.concat(spots.map(([x, y]) => [x * 1.6, y * 1.6]))) {
         const box = [p.x + sx * co - 11, p.y + sy * co - 11, 22, 22];
         const score = placed.filter((b) => hit(b, box)).length * 3 + obstacles.filter((o) => o.id !== c.id && hit(o.box, box)).length;
         if (score < bestScore) { best = { x: p.x + sx * co, y: p.y + sy * co, box }; bestScore = score; }
@@ -483,28 +597,7 @@
       checks[c.id] = best;
       obstacles.push({ id: 'check:' + c.id, box: best.box });
     });
-    const shields = [];
-    near.forEach(({ route }) => {
-      const g = routeGeom(route, here);
-      const label = route.roads[0];
-      const w = 18 + label.length * 15, hgt = 34;
-      let pick = null, pickScore = Infinity;
-      // Le long de la route d'abord, puis à côté de la route (liaisons courtes comme Lyon–Genève).
-      const cands = [];
-      [0, 30, -30, 50, -50, 72, -72, 95, -95].forEach((off) => [0.5, 0.4, 0.6, 0.32, 0.68, 0.25, 0.75, 0.18, 0.82, 0.12, 0.88].forEach((tt) => cands.push([tt, off])));
-      for (const [tt, off] of cands) {
-        const p0 = qAt(g, tt);
-        const dx = g.p1.x - g.p0.x, dy = g.p1.y - g.p0.y, len = Math.hypot(dx, dy) || 1;
-        const p = { x: p0.x - (dy / len) * off, y: p0.y + (dx / len) * off };
-        const box = [p.x - w / 2, p.y - hgt / 2, w, hgt];
-        const score = (outside(box) ? 5 : 0) + placed.filter((b) => hit(b, box)).length + obstacles.filter((o) => hit(o.box, box)).length +
-          shields.filter((sh) => hit(sh.box, box)).length * 2;
-        if (score < pickScore) { pick = { box }; pickScore = score; }
-        if (!score) break;
-      }
-      shields.push({ label, x: pick.box[0], y: pick.box[1], w, h: hgt, box: pick.box });
-    });
-    return { labels, shields, checks };
+    return { labels, checks };
   }
 
   /* opts.mode : 'start' (choisir le départ), 'choose' (choisir la destination),
@@ -554,27 +647,27 @@
     COUNTRIES.forEach((c) => { m += `<polygon class="country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
     m += '</g>';
     m += `<g class="coast">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
+    // Les traversées en ferry sont en pointillés (la voiture monte sur un bateau).
+    const dash = (r, w) => (r.ferry ? ` stroke-dasharray="${w * 1.6} ${w * 1.4}"` : '');
     // Toutes les autoroutes, discrètes.
     ROUTES.forEach((r) => {
       if (r === legRoute && (mode === 'travel' || mode === 'mini')) return;
       if (mode === 'choose' && (r.a === here || r.b === here)) return;
-      m += `<path d="${qPath(routeGeom(r, r.a))}" fill="none" stroke="#a7afb8" stroke-width="7" stroke-linecap="round" opacity="${mode === 'choose' ? 0.45 : 0.7}"/>`;
+      m += `<path d="${qPath(routeGeom(r, r.a))}" fill="none" stroke="#a7afb8" stroke-width="7" stroke-linecap="round"${dash(r, 7)} opacity="${mode === 'choose' ? 0.45 : 0.7}"/>`;
     });
     // Autoroutes qui partent de la ville actuelle : elles s'illuminent.
     near.forEach(({ route }) => {
       const g = routeGeom(route, here);
       m += `<path d="${qPath(g)}" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>`;
-      m += `<path class="route-lit" d="${qPath(g)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"/>`;
+      m += `<path class="route-lit" d="${qPath(g)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"${dash(route, 14)}/>`;
     });
-    // Placement sans chevauchement : étiquettes de villes d'abord, puis cartouches d'autoroutes.
+    // Placement sans chevauchement des noms de villes et des coches. Pas de cartouches sur la carte :
+    // les numéros d'autoroute sont sur les grands panneaux bleus sous la carte (anti-distraction).
     const layout = layoutMap(mode, here, near, mode === 'mini' ? miniFont : 27, legGeom, opts.t || 0, frame);
-    layout.shields.forEach((sh) => {
-      m += `<g transform="translate(${f1(sh.x)} ${f1(sh.y)})"><rect width="${f1(sh.w)}" height="${sh.h}" rx="7" fill="#d0021b" stroke="#fff" stroke-width="4"/><text x="${f1(sh.w / 2)}" y="25" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial, sans-serif">${sh.label}</text></g>`;
-    });
     // Trajet en cours : partie parcourue en bleu.
     if (legGeom && (mode === 'travel' || mode === 'mini')) {
       m += `<path d="${qPath(legGeom)}" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>`;
-      m += `<path d="${qPath(legGeom)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"/>`;
+      m += `<path d="${qPath(legGeom)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"${dash(legRoute, 14)}/>`;
       m += `<path class="route-done" d="${qPart(legGeom, opts.t || 0)}" fill="none" stroke="#0055a4" stroke-width="14" stroke-linecap="round"/>`;
     }
     // Villes.
@@ -586,6 +679,9 @@
       const dim = (mode === 'choose' && !nearIds.has(c.id) && !isHere) || (mode === 'mini' && !onLeg);
       const selectable = mode === 'start' || (mode === 'choose' && nearIds.has(c.id)) || (mode === 'travel' && S.leg && c.id === S.leg.to);
       let g = `<g opacity="${dim ? 0.45 : 1}">`;
+      // Ville de départ : anneau bleu fixe (le halo jaune pulsant est réservé aux voisines accessibles).
+      const isStart = mode !== 'start' && c.id === (S.leg ? S.leg.from : here);
+      if (isStart) g += `<circle class="start-ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="25" fill="none" stroke="#0055a4" stroke-width="6"/>`;
       g += `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${isHere ? 16 : 11}" fill="${visited ? '#0055a4' : '#fff'}" stroke="#1d3557" stroke-width="4"/>`;
       if (visited) {
         const ck = layout.checks[c.id]; // la coche reste visible à côté de la voiture garée
@@ -737,7 +833,7 @@
     const from = cityById(S.leg.from), to = cityById(S.leg.to);
     // Dernière étape d'un trajet entre deux pays : panneau de frontière du pays d'arrivée.
     const crossing = from.code !== to.code && S.leg.q === QUESTIONS_PER_LEG - 1;
-    box.append(highwaySign(route, to.name), crossing ? borderSign(to) : null, mini, markers);
+    box.append(...[highwaySign(route, to.name), crossing ? borderSign(to) : null, mini, markers].filter(Boolean));
   }
 
   /* Fait avancer la voiture le long de l'autoroute sur la petite carte (≤ 800 ms, ease-out). */
@@ -1201,6 +1297,8 @@
     save();
     updateStars(true);
     Sound.badge();
+    // Nouveau véhicule : son bruitage juste après la fanfare du badge.
+    if (fresh.length) setTimeout(() => Sound.vehicle(fresh[fresh.length - 1]), 650);
     renderMap(); // la carte propose déjà les prochaines destinations, sous le panneau d'arrivée
     const box = $('arrival-body');
     box.innerHTML = '';
@@ -1285,7 +1383,7 @@
     if (S.vehicle === id) { Sound.horn(); return; }
     S.vehicle = id;
     save();
-    Sound.engine();
+    Sound.vehicle(VEHICLES.find((v) => v.id === id));
     refreshVehicleViews();
     renderGarage();
     const card = document.querySelector(`.veh-card[data-vehicle="${id}"]`);
@@ -1310,14 +1408,16 @@
   }
 
   /* ================= Code de sauvegarde portable =================
-   * Format actuel, 9 caractères en base 32 (45 bits) : villes visitées (26 bits, ordre de CITIES),
-   * étoiles (11 bits, max 2047), véhicule au volant (3 bits) et somme de contrôle (5 bits).
-   * Ancien format, 6 caractères (30 bits) : 12 villes + étoiles + véhicule + contrôle sur 4 bits.
-   * Les anciens codes restent lisibles : les 12 premières villes de CITIES n'ont jamais changé d'ordre. */
+   * Format actuel (v3), 12 caractères en base 32 (60 bits) : villes visitées (37 bits, ordre de CITIES),
+   * étoiles (11 bits, max 2047), véhicule au volant (4 bits, ordre de VEHICLES) et somme de contrôle (8 bits).
+   * Anciens formats toujours lisibles (CITIES et VEHICLES ne font que s'allonger, jamais réordonnés) :
+   *  - 9 caractères (v2) : 26 villes + étoiles + véhicule sur 3 bits + contrôle 5 bits ;
+   *  - 6 caractères (v1) : 12 villes + étoiles + véhicule sur 3 bits + contrôle 4 bits. */
   const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // sans 0/O ni 1/I/L ambigus
   const CODE_MASK = 0x2a5f3c1;
-  const CODE_CITY_BITS = 26;
   const CODE_MASK2 = 0x5a3c96e1b7n; // 40 bits
+  const CODE_MASK3 = 0xb3a5c96e1d27fn; // 52 bits
+  const CODE_CITY_BITS = 37;
   function codeChecksum(data) {
     let c = 7;
     for (let i = 0; i < 7; i++) c = (c * 5 + ((data >>> (4 * i)) & 15)) & 15;
@@ -1328,21 +1428,26 @@
     for (let i = 0n; i < 8n; i++) c = (c * 7 + Number((data >> (5n * i)) & 31n) + 3) % 31;
     return c;
   }
+  function codeChecksum3(data) {
+    let c = 91;
+    for (let i = 0n; i < 13n; i++) c = (c * 31 + Number((data >> (4n * i)) & 15n) + 7) % 251;
+    return c;
+  }
   function exportCode() {
     let visited = 0n;
     CITIES.slice(0, CODE_CITY_BITS).forEach((c, i) => { if (S.visited.includes(c.id)) visited |= 1n << BigInt(i); });
     const stars = BigInt(Math.min(2047, S.stars));
     const veh = BigInt(Math.max(0, VEHICLES.findIndex((v) => v.id === S.vehicle)));
-    const data = visited | (stars << 26n) | (veh << 37n);
-    let value = ((data ^ CODE_MASK2) << 5n) | BigInt(codeChecksum2(data));
+    const data = visited | (stars << 37n) | (veh << 48n);
+    let value = ((data ^ CODE_MASK3) << 8n) | BigInt(codeChecksum3(data));
     let out = '';
-    for (let i = 0; i < 9; i++) { out = CODE_ALPHABET[Number(value & 31n)] + out; value >>= 5n; }
+    for (let i = 0; i < 12; i++) { out = CODE_ALPHABET[Number(value & 31n)] + out; value >>= 5n; }
     return out;
   }
   const formatCode = (code) => code.match(/.{1,3}/g).join('-');
   function decodeCode(raw) {
     const txt = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-    if (txt.length !== 6 && txt.length !== 9) return null;
+    if (![6, 9, 12].includes(txt.length)) return null;
     let value = 0n;
     for (const ch of txt) {
       const k = CODE_ALPHABET.indexOf(ch);
@@ -1350,19 +1455,23 @@
       value = value * 32n + BigInt(k);
     }
     let visitedBits, stars, vehIdx, nCities;
-    if (txt.length === 6) { // ancien code (carte à 12 villes)
+    if (txt.length === 6) { // v1 : carte à 12 villes
       const v = Number(value);
       const data = ((v >>> 4) ^ CODE_MASK) >>> 0;
       if (data >>> 26 || codeChecksum(data) !== (v & 15)) return null;
       visitedBits = BigInt(data & 4095); stars = (data >>> 12) & 2047; vehIdx = (data >>> 23) & 7; nCities = 12;
-    } else {
+    } else if (txt.length === 9) { // v2 : carte à 26 villes
       const data = (value >> 5n) ^ CODE_MASK2;
       if (data >> 40n || codeChecksum2(data) !== Number(value & 31n)) return null;
-      visitedBits = data & ((1n << 26n) - 1n); stars = Number((data >> 26n) & 2047n); vehIdx = Number((data >> 37n) & 7n); nCities = CODE_CITY_BITS;
+      visitedBits = data & ((1n << 26n) - 1n); stars = Number((data >> 26n) & 2047n); vehIdx = Number((data >> 37n) & 7n); nCities = 26;
+    } else { // v3
+      const data = (value >> 8n) ^ CODE_MASK3;
+      if (data >> 52n || codeChecksum3(data) !== Number(value & 255n)) return null;
+      visitedBits = data & ((1n << 37n) - 1n); stars = Number((data >> 37n) & 2047n); vehIdx = Number((data >> 48n) & 15n); nCities = CODE_CITY_BITS;
     }
     const visited = CITIES.slice(0, nCities).filter((c, i) => (visitedBits >> BigInt(i)) & 1n).map((c) => c.id);
     const veh = VEHICLES[vehIdx];
-    return { visited, stars, vehicle: veh && veh.unlock <= stars ? veh.id : 'citadine', legacy: txt.length === 6 };
+    return { visited, stars, vehicle: veh && veh.unlock <= stars ? veh.id : 'citadine', legacy: txt.length < 12 };
   }
   function applyCode(d) {
     S.stars = d.stars;
@@ -1381,14 +1490,14 @@
     const code = exportCode();
     const shown = formatCode(code);
     const copyMsg = h('span', { class: 'code-msg', 'aria-live': 'polite' });
-    const input = h('input', { type: 'text', id: 'code-input', maxlength: '11', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code de sauvegarde à importer', placeholder: 'ABC-DEF-GHJ' });
+    const input = h('input', { type: 'text', id: 'code-input', maxlength: '16', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code de sauvegarde à importer', placeholder: 'ABC-DEF-GHJ-KMN' });
     const msg = h('div', { class: 'code-msg', id: 'code-msg', 'aria-live': 'polite' });
     const check = () => {
       msg.innerHTML = '';
       const d = decodeCode(input.value);
-      if (!d) { msg.append(h('p', { class: 'mentor-err', text: 'Code incorrect. Vérifie les 9 caractères.' })); return; }
+      if (!d) { msg.append(h('p', { class: 'mentor-err', text: 'Code incorrect. Vérifie les 12 caractères.' })); return; }
       const veh = VEHICLES.find((v) => v.id === d.vehicle);
-      msg.append(h('p', { text: `Ce code contient : ${d.stars} ★, ${d.visited.length} ville(s) visitée(s), ${veh.name} ${veh.brand}${d.legacy ? ' (ancien code à 6 caractères)' : ''}. Il remplace la progression de cet appareil.` }),
+      msg.append(h('p', { text: `Ce code contient : ${d.stars} ★, ${d.visited.length} ville(s) visitée(s), ${veh.name} ${veh.brand}${d.legacy ? ' (ancien code, toujours valable)' : ''}. Il remplace la progression de cet appareil.` }),
         h('button', { type: 'button', class: 'ctrl go', id: 'code-apply', text: 'Charger ce code', onclick: () => {
           applyCode(d); closeMentor(); renderMap();
         } }));

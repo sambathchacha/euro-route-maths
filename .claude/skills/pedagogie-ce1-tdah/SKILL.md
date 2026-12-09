@@ -48,3 +48,6 @@ Le Mode Mentor (adulte) peut restreindre la génération à une seule de ces cl�
 
 ## Aides visuelles automatiques (v3)
 Après une erreur, sans retirer d'étoile : barres de dizaines + cubes d'unités (addition, soustraction, compléments, avec cubes fantômes pour le manque) ; droite graduée à bonds « +N km » à partir de la 2ᵉ erreur et pour les comparaisons ; groupes de voitures pour les tables ×2 à ×5.
+
+## Carte calme (v6)
+Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut aller. Le point de départ est un anneau bleu **immobile** ; aucun numéro d'autoroute sur les lignes (seulement dans les panneaux de destination). Moins d'éléments à l'écran = moins de distraction.

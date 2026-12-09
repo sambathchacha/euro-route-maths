@@ -51,7 +51,7 @@ Règles :
 - Respecter `prefers-reduced-motion: reduce` (animations quasi nulles).
 
 ## 4. Garage, monnaie et carte (v3)
-- Chaque véhicule affiche sa **marque** sous l'icône (Renault, Ferrari, Peugeot, Iveco, Ford, Mercedes-Benz, Volvo, Scania) ; changement instantané avec `Sound.engine()`, partout (carte, route, mini-carte).
+- Chaque véhicule affiche sa **marque** sous l'icône (voir §7 pour la liste à 16 véhicules) ; changement instantané avec `Sound.engine()`, partout (carte, route, mini-carte).
 - Pièces 1 € / 2 € : rondes et métalliques. Billets 5 € (gris-vert, pont) et 10 € (rouge corail, arche, un peu plus grand) : rectangulaires, bande argentée, valeur dans les coins. Glissement vers la caisse ≤ 520 ms.
 - Carte : aucune étiquette ni cartouche ne doit chevaucher une ville, une coche ou la voiture (`layoutMap`). Seule exception aux animations courtes : la **pulsation lumineuse** en boucle des villes atteignables (désactivée en prefers-reduced-motion).
 
@@ -67,3 +67,13 @@ Règles :
 - Fonds très doux (sable `#f4efe1`, beige `#ebe3cd`, vert-gris `#e2e8dc`, beige rosé `#efe5dc`), jamais la même teinte pour deux voisins ; frontières `#94a3b8`, 1,5 px (`vector-effect: non-scaling-stroke`).
 - Toute nouvelle ville doit tomber dans son vrai pays (test point-dans-polygone).
 - Passage de frontière : à la **dernière étape** d'un trajet entre deux pays, panneau bleu (cercle de 12 étoiles UE, ou drapeau pour la Suisse et le Royaume-Uni) avec le nom local et le nom français.
+
+## 7. Carte à 37 villes, garage à 16 véhicules (v6)
+- 37 villes (ajout Oslo, Stockholm, Dublin, Édimbourg, Porto, Séville, Nice, Palerme, Zagreb, Belgrade, Bucarest), **2 à 4 routes par ville**, aucun cul-de-sac. Une liaison maritime ou un pont se déclare sur la route (`ferry:` / `bridge:`) : trait **pointillé** sur la carte et ligne ⛴️ / 🌉 dans le panneau bleu.
+- Projection avec **loupe** douce centrée sur l'Europe centrale (`toPct`), pour écarter les villes proches sans déformer les côtes.
+- **Plus aucun cartouche rouge sur les lignes de la carte** : les numéros d'autoroute vivent uniquement dans les panneaux bleus.
+- Ville de départ du trajet : **anneau bleu fixe** `#0055a4` (pas d'animation) ; seules les villes voisines atteignables ont le **halo jaune pulsant**.
+- Garage : grille **4 × 4**, 16 véhicules, chacun avec son SVG (vue de dessus + vue de profil) et sa marque. FlixBus : vert `#73d700`, orange `#ff6900`. `VEHICLES` : **ajouter seulement à la fin** (l'index sert au code).
+- Son au choix / au déblocage (`Sound.vehicle(v)` selon `v.sound`) : `siren` = sirène douce (police, ambulance), `deep` = klaxon grave (poids lourds, 4x4, tracteur, utilitaires), `electric` = montée électrique futuriste (Porsche), sinon `engine`.
+- Code de sauvegarde v3 : **12 caractères** (37 villes + étoiles + véhicule + somme de contrôle) ; les codes à 6 et 9 caractères restent acceptés. Un véhicule verrouillé par les nouveaux seuils revient à la citadine.
+- Barre du haut : jamais coupée à droite (texte secondaire masqué progressivement ≤ 860 / 560 / 380 px).

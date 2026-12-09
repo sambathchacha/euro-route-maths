@@ -87,6 +87,29 @@
     badge() {
       [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', freq: f, start: i * 0.12, dur: 0.3, vol: 0.5 }));
     },
+    /* Sirène douce (ambulance, police) : deux notes qui alternent, volume bas, sans stridence. */
+    siren() {
+      for (let i = 0; i < 4; i++) tone({ type: 'triangle', freq: i % 2 ? 587 : 784, start: i * 0.22, dur: 0.24, vol: 0.28 });
+    },
+    /* Klaxon grave (poids lourds, 4x4, tracteur…) : deux notes basses filtrées. */
+    deepHorn() {
+      tone({ type: 'sawtooth', freq: 147, dur: 0.55, vol: 0.32, filter: 900 });
+      tone({ type: 'sawtooth', freq: 185, dur: 0.55, vol: 0.26, filter: 900 });
+    },
+    /* Son électrique futuriste (Porsche) : montée douce et scintillement aigu, sans bruit de moteur. */
+    electric() {
+      tone({ type: 'sine', freq: 220, to: 1320, dur: 0.7, vol: 0.32 });
+      tone({ type: 'triangle', freq: 440, to: 2640, start: 0.05, dur: 0.6, vol: 0.12 });
+      tone({ type: 'sine', freq: 1760, start: 0.55, dur: 0.2, vol: 0.12 });
+    },
+    /* Bruitage d'un véhicule choisi ou débloqué (v.sound : 'siren', 'deep', 'electric', sinon moteur). */
+    vehicle(v) {
+      const kind = v && v.sound;
+      if (kind === 'siren') Sound.siren();
+      else if (kind === 'deep') Sound.deepHorn();
+      else if (kind === 'electric') Sound.electric();
+      else Sound.engine();
+    },
     click() {
       tone({ type: 'sine', freq: 660, dur: 0.06, vol: 0.2 });
     },
