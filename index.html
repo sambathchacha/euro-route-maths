@@ -47,7 +47,11 @@
     <!-- Mini-jeu en cours -->
     <section class="screen" id="screen-game" hidden>
       <div class="leg-header" id="leg-header"></div>
-      <p class="consigne" id="consigne"></p>
+      <div class="step-bar" id="step-bar"></div>
+      <div class="ask-row">
+        <p class="consigne" id="consigne"></p>
+        <button type="button" class="listen-btn" id="btn-listen" aria-label="Écouter la question à voix haute">🔊 Écouter</button>
+      </div>
       <div class="play" id="play"></div>
       <p class="feedback" id="feedback" aria-live="polite"></p>
       <div class="hint" id="hint" hidden></div>

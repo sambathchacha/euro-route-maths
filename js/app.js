@@ -188,6 +188,7 @@
   function show(name) {
     document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + name; });
     currentScreen = name;
+    Sound.stopSpeak();
     window.scrollTo(0, 0);
     renderGoal();
   }
@@ -1150,7 +1151,9 @@
     $('feedback').className = 'feedback';
     $('hint').hidden = true;
     $('hint').innerHTML = '';
+    Sound.stopSpeak();
     renderLegHeader();
+    renderStepBar();
     $('consigne').textContent = cur.consigne;
     const play = $('play');
     play.innerHTML = '';
@@ -1173,6 +1176,79 @@
     // Dernière étape d'un trajet entre deux pays : panneau de frontière du pays d'arrivée.
     const crossing = from.code !== to.code && S.leg.q === QUESTIONS_PER_LEG - 1;
     box.append(...[destSign(route, to.name), crossing ? borderSign(to) : null, mini, markers].filter(Boolean));
+  }
+
+  /* ---------- Barre des étapes : le véhicule choisi avance vers le drapeau à chaque étape réussie ----------
+   * Calme : aucun chronomètre, aucune course ; le véhicule ne bouge que quand l'enfant a répondu juste. */
+  const FLAG_SVG = '<svg viewBox="0 0 32 40" width="30" height="38" aria-hidden="true"><path d="M5 3 V38" stroke="#444" stroke-width="3" stroke-linecap="round"/>' +
+    '<rect x="6" y="4" width="22" height="16" fill="#fff" stroke="#222" stroke-width="1.5"/>' +
+    '<path d="M6 4h5.5v5.3H6zM17 4h5.5v5.3H17zM11.5 9.3H17v5.3h-5.5zM22.5 9.3H28v5.3h-5.5zM6 14.6h5.5V20H6zM17 14.6h5.5V20H17z" fill="#222"/></svg>';
+  function stepBarState(q) {
+    return { step: Math.min(q + 1, QUESTIONS_PER_LEG), p: q / QUESTIONS_PER_LEG };
+  }
+  function renderStepBar() {
+    const box = $('step-bar');
+    if (!box || !S.leg) return;
+    const n = QUESTIONS_PER_LEG, q = S.leg.q;
+    const st = stepBarState(q);
+    box.innerHTML = '';
+    box.setAttribute('role', 'progressbar');
+    box.setAttribute('aria-valuemin', '0');
+    box.setAttribute('aria-valuemax', String(n));
+    box.setAttribute('aria-valuenow', String(q));
+    box.setAttribute('aria-label', `Étape ${st.step} sur ${n}`);
+    const dots = [];
+    for (let k = 1; k < n; k++) dots.push(h('span', { class: 'sb-dot' + (k <= q ? ' done' : ''), style: `--d:${k / n}`, 'data-k': k }));
+    const line = h('div', { class: 'sb-line', style: `--p:${st.p}` },
+      h('div', { class: 'sb-rail' }, h('div', { class: 'sb-fill' })),
+      ...dots,
+      h('span', { class: 'sb-flag', html: FLAG_SVG }),
+      h('span', { class: 'sb-veh', html: vehicleSide(currentVehicle()) }));
+    box.append(h('b', { class: 'sb-label', text: `Étape ${st.step} / ${n}` }), line);
+  }
+  /* Étape réussie : le véhicule glisse jusqu'au point suivant (la barre garde son numéro d'étape jusqu'à la question suivante). */
+  function advanceStepBar() {
+    const box = $('step-bar');
+    if (!box || !S.leg) return;
+    const q = S.leg.q, n = QUESTIONS_PER_LEG;
+    const line = box.querySelector('.sb-line');
+    if (line) line.style.setProperty('--p', String(q / n));
+    box.querySelectorAll('.sb-dot').forEach((d) => d.classList.toggle('done', Number(d.dataset.k) <= q));
+    box.setAttribute('aria-valuenow', String(q));
+    const lbl = box.querySelector('.sb-label');
+    if (lbl) lbl.textContent = `Étape ${Math.min(q, n)} / ${n} ✓`;
+  }
+
+  /* ---------- Lecture vocale ---------- */
+  /* Signes lus comme à l'école : « 7 plus combien égale 10 ». */
+  function spokenMath(t) {
+    return String(t).replace(/\s*\+\s*/g, ' plus ').replace(/\s*[−-]\s*/g, ' moins ').replace(/\s*×\s*/g, ' fois ')
+      .replace(/\s*=\s*/g, ' égale ').replace(/\?/g, ' combien ').replace(/\s+/g, ' ').trim();
+  }
+  const euros = (n) => `${n} euro${n > 1 ? 's' : ''}`;
+  /* Texte de la question courante : la consigne puis les données du problème (jamais la réponse). */
+  function questionSpeech() {
+    if (!cur) return '';
+    let more = '';
+    if (cur.notion === 'compare') more = `Compare ${spokenMath(cur.hint.left)} et ${spokenMath(cur.hint.right)}.`;
+    else if (cur.notion === 'monnaie' && cur.visual && cur.visual.type === 'coins') more = 'Tu vois ' + cur.visual.items.map(euros).join(', ') + '.';
+    else if (cur.notion === 'monnaie' && cur.price) more = `Le prix est de ${euros(cur.price)}.`;
+    else if (cur.notion === 'complements' && cur.target) more = cur.basket ? `Le panier contient ${cur.known} bretzels. Il en faut ${cur.target}.` : `Le réservoir contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.`;
+    else if (cur.notion === 'reperage' && cur.target) more = `Case ${cur.target[0]} ${cur.target.slice(1)}.`;
+    else if (cur.prompt) more = spokenMath(cur.prompt) + '.';
+    return `${cur.consigne} ${more}`.replace(/\s+/g, ' ').trim();
+  }
+  /* Lit le texte ; le bouton s'éclaire pendant la lecture. Sans synthèse vocale, rien ne se passe. */
+  function speakWith(btn, text) {
+    document.querySelectorAll('.listen-btn.speaking').forEach((b) => b.classList.remove('speaking'));
+    Sound.speak(text, (st) => { if (btn) btn.classList.toggle('speaking', st === 'start'); });
+  }
+  /* Bouton « 🔊 Écouter » d'une carte postale ; masqué si le navigateur ne sait pas parler. */
+  function listenButton(getText) {
+    const b = h('button', { type: 'button', class: 'listen-btn', 'aria-label': 'Écouter à voix haute', text: '🔊 Écouter' });
+    if (!Sound.canSpeak()) b.hidden = true;
+    b.addEventListener('click', () => speakWith(b, getText()));
+    return b;
   }
 
   /* Fait avancer la voiture le long de l'autoroute sur la petite carte (≤ 800 ms, ease-out). */
@@ -1203,12 +1279,39 @@
     if (ok) st.ok++; else st.ko++;
   }
 
+  /* ---------- Bilan de la séance (Mode Mentor) ----------
+   * Gardé seulement en mémoire pendant la séance (rien n'est écrit dans la sauvegarde) :
+   * par grande compétence, questions menées à bout, réussites au premier essai et erreurs. */
+  const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage']];
+  const session = { trips: 0, cats: {} };
+  function sessionCat(q) {
+    switch (q && q.notion) {
+      case 'addsub': return q.hint && q.hint.op === '+' ? 'add' : 'sub';
+      case 'complements': return 'sub';
+      case 'tables': case 'doubles': return 'mul';
+      case 'monnaie': return 'money';
+      default: return null; // comparer, heure, repérage : hors des quatre grandes compétences du bilan
+    }
+  }
+  function sessionRecord(q, kind, firstTry) {
+    const c = sessionCat(q);
+    if (!c) return;
+    const r = (session.cats[c] = session.cats[c] || { done: 0, first: 0, err: 0 });
+    if (kind === 'err') r.err++;
+    else { r.done++; if (firstTry) r.first++; }
+  }
+  function sessionReset() {
+    session.trips = 0;
+    session.cats = {};
+  }
+
   function onCorrect(explain) {
     if (locked) return;
     locked = true;
     Sound.success();
     S.stars++;
     stat(cur.notion, true);
+    sessionRecord(cur, 'ok', attempts === 0);
     save();
     updateStars(true);
     const fb = $('feedback');
@@ -1220,6 +1323,7 @@
     S.leg.q++;
     save();
     animateLegCar(fromQ / QUESTIONS_PER_LEG, S.leg.q / QUESTIONS_PER_LEG);
+    advanceStepBar();
     setTimeout(() => Sound.move(mountKind()), 280);
     clearTimeout(pendingAdvance);
     pendingAdvance = setTimeout(advance, 1300);
@@ -1239,6 +1343,7 @@
     attempts++;
     Sound.soft();
     stat(cur.notion, false);
+    sessionRecord(cur, 'err');
     save();
     const fb = $('feedback');
     fb.className = 'feedback ko';
@@ -1639,6 +1744,7 @@
     S.current = city.id;
     S.leg = null;
     S.trips++;
+    session.trips++;
     S.km = Math.round((S.km + route.km) * 10) / 10;
     S.stars += STARS_PER_CITY;
     if (firstVisit) S.visited.push(city.id);
@@ -1660,7 +1766,7 @@
     box.append(...[
       h('h2', { class: 'arrival-city', id: 'arrival-title', text: `Bienvenue à ${city.name} !` }),
       // Carte postale souvenir : le badge gagné devient son timbre.
-      postcardEl(city),
+      postcardEl(city, true),
       h('p', { class: 'arrival-badge', text: firstVisit ? `Badge ${MAP.badge === 'city' ? city.name : city.country} gagné !` : 'Te revoilà à ' + city.name + ' !' }),
       h('p', { class: 'arrival-stars', text: '+' + STARS_PER_CITY + ' ★' }),
       h('p', { class: 'arrival-count', text: exploredText() }),
@@ -1837,7 +1943,7 @@
     photoQueue = photoQueue.then(run, run);
     return photoQueue;
   }
-  function postcardEl(city) {
+  function postcardEl(city, welcome) {
     const pic = h('div', { class: 'pc-picture', html: postcardArt(city) });
     const stamp = h('div', { class: 'pc-stamp', 'aria-hidden': 'true' }, badgeArt(city));
     const credit = h('p', { class: 'pc-credit', hidden: true }, 'Photo : ',
@@ -1846,6 +1952,7 @@
       h('figcaption', { class: 'pc-text' },
         h('p', { class: 'pc-monument', text: '📍 ' + (city.monument || city.name) }),
         h('p', { class: 'pc-fact', text: city.funFact || city.fact || '' }),
+        listenButton(() => `${welcome ? `Bienvenue à ${city.name} ! ` : ''}${city.monument || city.name}. ${city.funFact || city.fact || ''}`),
         credit));
     photoUrl(city.wikiTitle).then((url) => {
       if (!url || !card.isConnected) return;
@@ -1872,6 +1979,7 @@
     $('album-close').focus();
   }
   function renderAlbum() {
+    Sound.stopSpeak();
     const city = cityById(albumIds[albumIdx]);
     const body = $('album-body');
     body.innerHTML = '';
@@ -1896,6 +2004,7 @@
   function closeAlbum() {
     if (!albumOpen) return;
     albumOpen = false;
+    Sound.stopSpeak();
     $('album').hidden = true;
     if (albumReturnFocus && albumReturnFocus.focus && document.contains(albumReturnFocus)) albumReturnFocus.focus();
   }
@@ -1950,6 +2059,7 @@
   function closeArrival() {
     if (!arrivalOpen) return;
     arrivalOpen = false;
+    Sound.stopSpeak();
     $('arrival').hidden = true;
     $('arrival-body').classList.remove('celebrate');
     Sound.click();
@@ -2039,6 +2149,8 @@
     if (currentScreen === 'game' && S.leg) {
       const car = document.querySelector('.player-car');
       if (car) car.innerHTML = vehicleTop(currentVehicle());
+      const sv = document.querySelector('.sb-veh');
+      if (sv) sv.innerHTML = vehicleSide(currentVehicle());
       const mini = $('leg-map');
       if (mini) mini.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });
       document.querySelectorAll('.park-car, .cell.parked').forEach((el) => { el.innerHTML = vehicleTop(currentVehicle()); });
@@ -2268,6 +2380,7 @@
     const table = h('table', { class: 'stats' }, h('thead', null, h('tr', null, h('th', { text: 'Notion' }), h('th', { text: '✓' }), h('th', { text: 'Aides' }))), h('tbody', null, rows));
     body.append(
       h('h3', { text: 'Notion à travailler' }), list,
+      bilanSection(),
       h('h3', { text: 'Suivi' }),
       h('p', { class: 'mentor-info', text: `${S.mode === 'story' ? `Mode Histoire, chapitre ${S.storyCh}` : 'Mode Libre'} · Carte : ${MAP.name} · Lieu : ${S.current ? cityById(S.current).name : '—'} · ${exploredText()} · Trajets : ${S.trips} · ${Math.round(S.km)} km · Étoiles : ${S.stars} · Chapitre débloqué : ${Math.max(S.chapter, chapterFor(S.stars))} / 4` }),
       table,
@@ -2276,9 +2389,29 @@
         const btn = e.currentTarget;
         if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Sûr ? Cliquer encore pour tout effacer'; return; }
         const muted = Sound.isMuted();
+        sessionReset();
         S = bindWorld(defaults()); useMap(mapId()); save(); Sound.setMuted(muted); updateStars(); refreshTopVehicle(); closeMentor(); renderWelcome();
       } }),
       saveCodeSection());
+  }
+  /* 📊 Bilan de la séance : réussites au premier essai / questions menées à bout, par grande compétence. */
+  function bilanSection() {
+    const rows = SESSION_CATS.map(([key, label]) => {
+      const r = session.cats[key];
+      if (!r || !r.done) return h('li', { class: 'bilan-row none' }, h('span', { text: `${label} : ` }), h('span', { class: 'bilan-none', text: 'pas encore joué' }));
+      const good = r.first === r.done;
+      return h('li', { class: 'bilan-row ' + (good ? 'good' : 'warn') },
+        h('span', { text: `${label} : ` }),
+        h('b', { text: `${r.first} / ${r.done}` }),
+        h('span', { text: good ? ' ✅' : ' ⚠️', 'aria-label': good ? 'tout du premier coup' : 'à retravailler' }),
+        r.err ? h('small', { class: 'bilan-err', text: ` · ${r.err} erreur${r.err > 1 ? 's' : ''}` }) : null);
+    });
+    return h('section', { class: 'bilan', id: 'bilan' },
+      h('h3', { text: '📊 Bilan de la séance' }),
+      h('ul', { class: 'bilan-list' }, rows),
+      h('p', { class: 'mentor-info', id: 'bilan-trips', text: `Trajets terminés sur la séance : ${session.trips}` }),
+      h('p', { class: 'bilan-note', text: 'Réussites au premier essai sur questions terminées.' }),
+      h('button', { type: 'button', class: 'link-btn small', id: 'bilan-reset', text: 'Remettre à zéro le bilan de séance', onclick: () => { sessionReset(); renderMentor(); const b = document.getElementById('bilan-reset'); if (b) b.focus(); } }));
   }
   function setNotion(key) {
     S.mentorNotion = key;
@@ -2307,6 +2440,9 @@
   $('garage').addEventListener('click', (e) => { if (e.target.id === 'garage') closeGarage(); });
   $('btn-mute').addEventListener('click', () => { Sound.toggle(); refreshMute(); Sound.click(); });
   $('btn-mentor').addEventListener('click', openMentor);
+  // Lecture vocale : le bouton disparaît proprement si le navigateur ne sait pas parler.
+  if (!Sound.canSpeak()) $('btn-listen').hidden = true;
+  else $('btn-listen').addEventListener('click', () => speakWith($('btn-listen'), questionSpeech()));
   $('mentor-close').addEventListener('click', closeMentor);
   $('mentor').addEventListener('click', (e) => { if (e.target.id === 'mentor') closeMentor(); });
   $('album').addEventListener('click', (e) => { if (e.target.id === 'album') closeAlbum(); });
@@ -2334,5 +2470,5 @@
   renderWelcome();
 
   // Exposé pour les tests automatisés.
-  ERM.App = { state: () => S, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
+  ERM.App = { session: () => session, questionSpeech, state: () => S, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
 })();

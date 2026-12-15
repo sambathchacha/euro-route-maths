@@ -559,3 +559,35 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .pc-photo { transition: none; } }
 #map .map-car { pointer-events: none; } /* le clic passe à la ville en dessous (carte postale) */
+
+/* ---------- Barre des étapes du trajet (calme : aucun chronomètre) ---------- */
+.step-bar { max-width: 640px; margin: 10px auto 0; padding: 6px 12px 10px; text-align: center; }
+.sb-label { display: block; font-size: 1.25rem; color: var(--ink); margin-bottom: 6px; }
+.sb-line { --p: 0; position: relative; height: 40px; margin: 0 44px 0 8px; }
+.sb-rail { position: absolute; left: 0; right: -34px; top: 26px; height: 10px; background: #dfe6ee; border-radius: 99px; overflow: hidden; }
+.sb-fill { height: 100%; width: calc(var(--p) * (100% - 98px) + 32px); background: #0055a4; border-radius: 99px; transition: width .8s ease-out; }
+.sb-dot { position: absolute; top: 25px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid #9fb0c2; transform: translateX(-50%); left: calc(var(--d) * (100% - 64px) + 32px); box-sizing: content-box; margin-top: -1px; }
+.sb-dot.done { border-color: #0055a4; background: #0055a4; }
+.sb-flag { position: absolute; right: -44px; top: -2px; line-height: 0; }
+.sb-veh { position: absolute; top: 4px; width: 64px; left: calc(var(--p) * (100% - 64px)); line-height: 0; transition: left .8s ease-out; }
+.sb-veh svg { width: 64px; height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) { .sb-veh, .sb-fill { transition: none; } }
+
+/* ---------- Lecture vocale ---------- */
+.ask-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin: 12px 0 8px; }
+.ask-row .consigne { margin: 0; }
+.listen-btn {
+  min-height: var(--tap); padding: 8px 18px; font-size: 1.2rem; font-weight: bold; color: #0055a4; background: #fff;
+  border: 3px solid #0055a4; border-radius: 99px; cursor: pointer;
+}
+.listen-btn:hover, .listen-btn:focus-visible { background: #e8f1fb; }
+.listen-btn.speaking { background: #0055a4; color: #fff; }
+.pc-text .listen-btn { margin: 8px 0 2px; min-height: 48px; }
+
+/* ---------- Bilan de la séance (Mode Mentor) ---------- */
+.bilan-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.bilan-row { padding: 5px 0; border-bottom: 1px solid #dee2e6; font-size: 1.05rem; }
+.bilan-row.good b { color: #1f7a70; }
+.bilan-row.warn b { color: #b5651d; }
+.bilan-none, .bilan-err, .bilan-note { color: #6c757d; }
+.bilan-note { font-size: .85rem; margin: 2px 0 8px; }

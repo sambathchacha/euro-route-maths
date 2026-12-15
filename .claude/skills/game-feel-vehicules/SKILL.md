@@ -106,3 +106,7 @@ Règles :
 - **France (27 villes + Luxembourg et Kehl)** et **Europe (39 villes)** : Kehl n'est qu'à 5 km de Strasbourg, donc elle est dessinée un peu décalée (`disp: [lon, lat]`, position d'affichage, toujours côté allemand) pour que les étiquettes restent lisibles ; `lon`/`lat` gardent la vraie position.
 - Routes : Strasbourg–Kehl (B28/E52, Pont de l'Europe, 5 km). En Europe, l'ancienne liaison directe Strasbourg–Munich passe par Kehl (Kehl–Munich A5/A8, E52, 355 km). Sur la carte de France, Luxembourg et Kehl sont les deux seuls bouts de ligne.
 - **Code v4** : Kehl (39ᵉ d'Europe) est enregistrée sous sa première voisine ayant une place (Strasbourg).
+
+## 12. Barre des étapes et voix (v11)
+- `.step-bar` : rail bleu `#0055a4` qui se remplit derrière le véhicule (`vehicleSide`, 64 px), deux points de passage et le drapeau à damier ; `--p` (0, ⅓, ⅔, 1) pilote la position avec une transition de 0,8 s `ease-out`, supprimée en `prefers-reduced-motion`. Le véhicule change aussi quand on change de véhicule au garage en plein trajet.
+- `Sound.speak(texte, rappel)`, `Sound.stopSpeak()`, `Sound.canSpeak()` : `speechSynthesis` en `fr-FR`, débit 0,95, voix française si disponible. Le bouton `.listen-btn` (cible ≥ 56 px, bord bleu) s'éclaire (`.speaking`) pendant la lecture. Le bouton Muet ne coupe pas la voix : elle ne part qu'au clic.

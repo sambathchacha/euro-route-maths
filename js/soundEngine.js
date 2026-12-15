@@ -52,6 +52,20 @@
     osc.stop(t0 + dur + 0.05);
   }
 
+  /* Synthèse vocale : absente sur certains navigateurs, auquel cas les boutons « Écouter » sont masqués. */
+  const synth = (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ? window.speechSynthesis : null;
+  let frVoice = null;
+  function pickVoice() {
+    try {
+      const vs = synth.getVoices() || [];
+      frVoice = vs.find((v) => /^fr[-_]FR/i.test(v.lang)) || vs.find((v) => /^fr/i.test(v.lang)) || null;
+    } catch (e) { frVoice = null; }
+  }
+  if (synth) {
+    pickVoice();
+    try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { /* ignoré */ }
+  }
+
   const Sound = {
     engine() {
       tone({ type: 'sawtooth', freq: 55, to: 140, dur: 0.7, vol: 0.5, filter: 700 });
@@ -152,6 +166,30 @@
     },
     click() {
       tone({ type: 'sine', freq: 660, dur: 0.06, vol: 0.2 });
+    },
+    /* ---------- Lecture vocale (API native du navigateur, aucune dépendance) ---------- */
+    canSpeak: () => !!synth,
+    /* Lit le texte en français, posément. onState('start' | 'end') permet d'éclairer le bouton. Sans synthèse vocale : ne fait rien. */
+    speak(text, onState) {
+      if (!synth || !text) return false;
+      try {
+        synth.cancel();
+        const u = new window.SpeechSynthesisUtterance(String(text));
+        u.lang = 'fr-FR';
+        u.rate = 0.95;
+        if (!frVoice) pickVoice();
+        if (frVoice) u.voice = frVoice;
+        const tell = (st) => { try { if (onState) onState(st); } catch (e) { /* ignoré */ } };
+        u.onstart = () => tell('start');
+        u.onend = () => tell('end');
+        u.onerror = () => tell('end');
+        synth.speak(u);
+        return true;
+      } catch (e) { return false; }
+    },
+    stopSpeak() {
+      if (!synth) return;
+      try { synth.cancel(); } catch (e) { /* ignoré */ }
     },
     isMuted: () => muted,
     setMuted(v) {
