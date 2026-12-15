@@ -72,3 +72,5 @@ Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut
 ## Vue intérieure (v12)
 - Le tableau de bord ne prend que **22 % de la fenêtre de route** et n'a aucune animation continue : le volant ne tourne que quand l'enfant change de voie ou valide (≤ 0,5 s). Pas de voyant clignotant, pas de compteur qui bouge : rien ne distrait pendant le calcul.
 - Le klaxon du moyeu ou de la sonnette est un jeu au clic, jamais une consigne ; il n'a aucun effet sur la question, les étoiles ou la progression.
+- **Sur toutes les étapes** : route à 3 voies = cockpit complet (22 % de la route) ; station-service, péage, parking = version **compacte de 70 à 90 px en bas d'écran**, qui ne cache jamais les pièces, billets, pompes ni places de parking (l'écran réserve sa place). L'enfant voit toujours dans quel véhicule il voyage, sans élément de plus à traiter.
+- Les emblèmes sont de simples monogrammes (pas de logos de marque) ; le gyrophare est fixe, jamais clignotant.

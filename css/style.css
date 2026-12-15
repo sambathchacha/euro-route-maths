@@ -612,3 +612,19 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 /* La voiture vue de dessus se rétrécit un peu pour laisser la place au tableau de bord sans toucher les panneaux. */
 .road.has-cockpit .player-car { width: 50px; }
 .road.has-cockpit .player-car svg { width: 50px; height: 112px; }
+
+/* ---------- Vue intérieure : version compacte (station-service, péage, parking) ---------- */
+/* L'écran de jeu garde le bandeau en bas du viewport quand il y a de la place, et après le contenu sinon : il ne masque jamais rien. */
+#screen-game.with-cockpit { position: relative; min-height: calc(100vh - 100px); padding-bottom: 104px; }
+.cockpit-slot { position: absolute; left: 0; right: 0; bottom: 0; }
+.cockpit-slot:empty { display: none; }
+.cockpit.compact { position: relative; left: auto; right: auto; bottom: auto; height: clamp(70px, 11vh, 90px); overflow: hidden; border-radius: 14px 14px 0 0; pointer-events: none; z-index: 1; }
+.cockpit.compact .cockpit-in { pointer-events: none; }
+/* Gyrophare discret et fixe en haut du pare-brise. */
+.ck-light {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 4; pointer-events: none;
+  display: flex; width: 60px; height: 9px; border-radius: 0 0 8px 8px; background: #1a1f27; overflow: visible;
+}
+.ck-light i { flex: 1; display: block; height: 100%; }
+.ck-light i:first-child { background: var(--l1); border-bottom-left-radius: 8px; box-shadow: -10px 8px 26px 8px color-mix(in srgb, var(--l1) 38%, transparent); }
+.ck-light i:last-child { background: var(--l2); border-bottom-right-radius: 8px; box-shadow: 10px 8px 26px 8px color-mix(in srgb, var(--l2) 38%, transparent); }
