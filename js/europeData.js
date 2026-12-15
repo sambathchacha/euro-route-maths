@@ -140,8 +140,12 @@
       fact: 'Un des plus grands palais du monde !' },
     // v8 : 38ᵉ ville.
     { id: 'luxembourg', name: 'Luxembourg', country: 'Luxembourg', code: 'LU', lon: 6.13, lat: 49.61, label: 'left',
-      fact: 'Un petit pays où le bus est gratuit !' }
-  ].map((c) => Object.assign(c, toPct(c.lon, c.lat)));
+      fact: 'Un petit pays où le bus est gratuit !' },
+    // v10 : 39ᵉ ville. Kehl est à 5 km de Strasbourg : on la dessine un peu plus à l'est (disp) pour que les deux
+    // noms restent lisibles, toujours du côté allemand du Rhin.
+    { id: 'kehl', name: 'Kehl', country: 'Allemagne', code: 'DE', lon: 7.815, lat: 48.573, disp: [8.75, 48.62], label: 'below',
+      fact: 'Une passerelle relie la France à l’Allemagne !' }
+  ].map((c) => Object.assign(c, toPct(...(c.disp || [c.lon, c.lat]))));
 
   /* Liaisons autoroutières réelles (dans les deux sens).
    * roads = numéros nationaux (cartouche rouge), euro = itinéraires européens (cartouche vert).
@@ -170,7 +174,8 @@
     { a: 'geneve', b: 'milan', roads: ['A40', 'A5'], euro: ['E25'], km: 330, bend: 0.2 },
     { a: 'geneve', b: 'zurich', roads: ['A1'], euro: ['E62', 'E25'], km: 280, bend: -0.12 },
     { a: 'strasbourg', b: 'francfort', roads: ['A5'], euro: ['E35'], km: 220, bend: 0.15 },
-    { a: 'strasbourg', b: 'munich', roads: ['A8'], euro: ['E52'], km: 360, bend: -0.1 },
+    { a: 'strasbourg', b: 'kehl', roads: ['B28'], euro: ['E52'], km: 5, bend: 0.1, bridge: 'Pont de l\u2019Europe sur le Rhin' },
+    { a: 'kehl', b: 'munich', roads: ['A5', 'A8'], euro: ['E52'], km: 355, bend: -0.1 },
     { a: 'amsterdam', b: 'francfort', roads: ['A12', 'A3'], euro: ['E35'], km: 440, bend: -0.1 },
     { a: 'amsterdam', b: 'hambourg', roads: ['A1'], euro: ['E22'], km: 460, bend: -0.1 },
     { a: 'francfort', b: 'hambourg', roads: ['A7'], euro: ['E45'], km: 490, bend: 0.1 },
@@ -550,15 +555,19 @@
     { id: 'perpignan', name: 'Perpignan', lon: 2.9, lat: 42.7, label: 'left', icon: '🍑', fact: 'Les abricots poussent au soleil !' },
     // Ville voisine, juste au nord de Metz : on passe la frontière.
     { id: 'luxembourg', name: 'Luxembourg', lon: 6.13, lat: 49.61, label: 'above', icon: '🇱🇺', fact: EU_FACT('luxembourg'),
-      country: 'Luxembourg', code: 'LU' }
-  ].map((c) => Object.assign({ country: 'France', code: 'FR' }, c, frPct(c.lon, c.lat)));
-  /* Autoroutes réelles. 4 au plus par ville (5 pour le grand carrefour de Lyon) ; seul le Luxembourg,
-   * ville frontière, est en bout de ligne. */
+      country: 'Luxembourg', code: 'LU' },
+    // Ville voisine en face de Strasbourg, de l'autre côté du Rhin (dessinée un peu plus à l'est pour rester lisible).
+    { id: 'kehl', name: 'Kehl', lon: 7.815, lat: 48.573, disp: [8.45, 48.58], label: 'right', icon: '🌉', fact: EU_FACT('kehl'),
+      country: 'Allemagne', code: 'DE' }
+  ].map((c) => Object.assign({ country: 'France', code: 'FR' }, c, frPct(...(c.disp || [c.lon, c.lat]))));
+  /* Autoroutes réelles. 4 au plus par ville (5 pour le grand carrefour de Lyon) ; seuls le Luxembourg et Kehl,
+   * villes frontières, sont en bout de ligne. */
   const FR_ROUTES = [
     { a: 'paris', b: 'lille', roads: ['A1'], euro: ['E19'], km: 225, bend: 0.08 },
     { a: 'paris', b: 'reims', roads: ['A4'], euro: ['E50'], km: 145, bend: -0.08 },
     { a: 'reims', b: 'metz', roads: ['A4'], euro: ['E50'], km: 190, bend: -0.06 },
     { a: 'metz', b: 'strasbourg', roads: ['A4'], euro: ['E25'], km: 160, bend: 0.1 },
+    { a: 'strasbourg', b: 'kehl', roads: ['B28'], euro: ['E52'], km: 5, bend: 0.1, bridge: 'Pont de l\u2019Europe sur le Rhin' },
     { a: 'lille', b: 'reims', roads: ['A26'], euro: ['E17'], km: 200, bend: 0.06 },
     { a: 'luxembourg', b: 'metz', roads: ['A31'], euro: ['E25'], km: 65, bend: 0.1 },
     { a: 'metz', b: 'nancy', roads: ['A31'], euro: ['E21'], km: 55, bend: 0.12 },
@@ -645,8 +654,11 @@
     { id: 'saverne', name: 'Saverne', lon: 7.362, lat: 48.741, label: 'above', icon: '🌹', fact: 'Une roseraie avec des centaines de roses !' },
     { id: 'haguenau', name: 'Haguenau', lon: 7.79, lat: 48.815, label: 'right', icon: '🌳', fact: 'Une immense forêt entoure la ville !' },
     { id: 'selestat', name: 'Sélestat', lon: 7.454, lat: 48.26, label: 'left', icon: '📚', fact: 'Une bibliothèque de plus de 500 ans !' },
-    { id: 'colmar', name: 'Colmar', lon: 7.358, lat: 48.079, label: 'right', icon: '🛶', fact: 'La « Petite Venise » : des maisons au bord de l’eau !' }
-  ].map((c) => Object.assign(c, { country: 'Alsace', code: 'FR' }, alPct(c.lon, c.lat)));
+    { id: 'colmar', name: 'Colmar', lon: 7.358, lat: 48.079, label: 'right', icon: '🛶', fact: 'La « Petite Venise » : des maisons au bord de l’eau !' },
+    // En Allemagne, juste de l'autre côté du Rhin (à vélo dès le chapitre 2).
+    { id: 'kehl', name: 'Kehl', lon: 7.815, lat: 48.573, label: 'right', icon: '🌉', fact: 'Une passerelle relie la France à l’Allemagne !',
+      country: 'Allemagne', code: 'DE' }
+  ].map((c) => Object.assign({ country: 'Alsace', code: 'FR' }, c, alPct(c.lon, c.lat)));
   /* Chemins réels : rues et promenades à pied dans Strasbourg, véloroutes et routes de campagne en Alsace.
    * km : distance réelle approximative (les trajets à pied s'affichent en mètres). */
   const AL_ROUTES = [
@@ -654,6 +666,8 @@
     { a: 'sxb-centre', b: 'orangerie', path: 'Allée de la Robertsau', km: 2.2, bend: -0.1 },
     { a: 'sxb-gare', b: 'orangerie', path: 'Boulevard Clemenceau', km: 3.3, bend: -0.28 },
     { a: 'sxb-centre', b: 'illkirch', path: 'Le long du tram A', km: 7, bend: -0.1 },
+    { a: 'orangerie', b: 'kehl', path: 'Passerelle des Deux Rives', km: 4, bend: 0.12 },
+    { a: 'sxb-centre', b: 'kehl', path: 'Pont de l’Europe (tram D)', km: 4.5, bend: -0.12 },
     { a: 'sxb-gare', b: 'illkirch', path: 'Berges de l’Ill', km: 7, bend: 0.12 },
     { a: 'sxb-gare', b: 'molsheim', path: 'Piste du canal de la Bruche', km: 25, bend: 0.05 },
     { a: 'orangerie', b: 'saverne', path: 'Canal de la Marne au Rhin', km: 45, bend: 0.12 },
@@ -740,6 +754,7 @@
     biarritz: ['Le rocher de la Vierge', 'Une passerelle mène à un rocher au milieu des vagues !', 'Biarritz', 'beach'],
     perpignan: ['Le Castillet', 'Cette porte en briques rouges servait autrefois de prison !', 'Perpignan', 'castle'],
     luxembourg: ['Le pont Adolphe', 'Au Luxembourg, les bus et les trams sont gratuits pour tout le monde !', 'Luxembourg (ville)', 'bridge'],
+    kehl: ['La passerelle des Deux Rives', 'Ce pont pour piétons et vélos relie la France et l’Allemagne au-dessus du Rhin !', 'Kehl', 'bridge'],
     // Europe
     bruxelles: ['L’Atomium', 'L’Atomium est un minuscule cristal de fer agrandi 165 milliards de fois !', 'Bruxelles', 'atomium'],
     amsterdam: ['Les canaux', 'Il y a plus de vélos que d’habitants à Amsterdam !', 'Amsterdam', 'quai'],

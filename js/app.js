@@ -999,9 +999,9 @@
 
   /* ================= Écran d'accueil : Mode Histoire ou Mode Libre ================= */
   const MAP_CARDS = {
-    alsace: { icon: '🏰', title: 'Strasbourg & Alsace', sub: 'Rayon de 50 km · 10 étapes · à vélo' },
+    alsace: { icon: '🏰', title: 'Strasbourg & Alsace', sub: `Rayon de 50 km · ${MAPS.alsace.cities.length} étapes · à vélo` },
     // Les nombres de villes suivent les données : ajouter une ville met la carte à jour toute seule.
-    france: { icon: '🇫🇷', title: 'Carte de France', sub: `${MAPS.france.cities.filter((c) => c.code === 'FR').length} villes + Luxembourg · autoroutes` },
+    france: { icon: '🇫🇷', title: 'Carte de France', sub: `${MAPS.france.cities.filter((c) => c.code === 'FR').length} villes + ${MAPS.france.cities.filter((c) => c.code !== 'FR').map((c) => c.name).join(' et ')} · autoroutes` },
     europe: { icon: '🇪🇺', title: 'Carte d’Europe', sub: `${MAPS.europe.cities.length} villes · frontières` }
   };
   /* Petite carte d'aperçu (contours et routes seulement, sans texte). */
