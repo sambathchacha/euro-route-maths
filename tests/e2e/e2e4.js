@@ -194,7 +194,7 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   const s4 = await st(p2);
   check(s4._w.current === 'paris' && s4._w.visited.length === 2 && s4._w.leg && s4._w.leg.q === 1 && s4.vehicle === 'pompiers', 'v2 save migrated to free Europe');
   const raw = await p2.evaluate(() => JSON.parse(localStorage.getItem('euroRouteMaths.v1')));
-  check(raw.version === 3 && !('current' in raw) && raw.worlds.free.europe.current === 'paris', 'saved without shortcut keys');
+  check(raw.version === 4 && !('current' in raw) && raw.worlds.free.europe.current === 'paris', 'saved without shortcut keys');
   console.log('ERRORS:', errors.length ? errors.join('\n') : 'none');
   await browser.close();
 })();

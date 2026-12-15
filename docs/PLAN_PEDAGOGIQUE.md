@@ -190,6 +190,16 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 
 ## 12. Journal des phases
 
+### Phase 4 (terminée)
+Premier changement des fichiers du jeu, sans effet visible : `index.html` charge `progression.js`, `arith.js`, `problems.js` (avant `app.js`) ; `js/app.js` : version 4, `defaults()` avec `skills`,
+`migrate()` 3→4 (une version supérieure n'est jamais abaissée), `load()` via `Progress.inspect` (bloc absent → vierge ; réparé ou abîmé → copie brute dans `euroRouteMaths.skillsBackup` ;
+**version future → bloc conservé tel quel dans `S.skills`, jamais lu** : `ERM.App.skills()` renvoie `null`), l'enregistrement conserve les champs inconnus, « Effacer toute la progression » réinitialise aussi `skills`
+avec un avertissement explicite si un bloc futur existe. `ERM.App.skills()` / `skillsStatus()` exposés.
+- Non fait volontairement : conversion de `mentorNotion 'addsub'` → `null` (elle changerait le comportement visible du Mentor ; reportée à la phase du Mentor) ; l'option `tables` est stockée mais pas encore appliquée.
+- Les codes de transfert (6 caractères) sont inchangés et indépendants de `skills` (test).
+- Tests : `tests/state.test.js` passe à 20 (T6 : v3→v4, aller-retour, bloc abîmé / illisible, bloc futur identique octet pour octet après jeu et enregistrement, version non abaissée, taille, codes de transfert). `tests/e2e/e2e4.js` : attente `version === 4`.
+`npm test` : 117 verts ; e2e `e2e4` et `pc` verts.
+
 ### Phase 3 (terminée)
 `js/problems.js` (`ERM.Problems`, ≈ 170 lignes, non branché). `build(pos, op, numPos, rng, {recent, addPos})` et `make(sk, rng, {op, recent, today})` (opération par `Progress.pickProblemOp`).
 - Situations : 5A réunir / retirer ; 5B et plus + comparer / partie manquante ; donnée inutile (`c`) et mot-piège à partir de 5C (30 % piège, 30 % donnée inutile).

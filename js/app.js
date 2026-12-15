@@ -6,10 +6,12 @@
   const { MAPS, MOUNTS, BORDER_NAMES, EU, VEHICLES, FLAGS, SPEED } = ERM.Data;
   const MathGen = ERM.Math;
   const Sound = ERM.Sound;
+  const Progress = ERM.Progress;
 
   const QUESTIONS_PER_LEG = 3;
   const STARS_PER_CITY = 2;
   const STORE_KEY = 'euroRouteMaths.v1';
+  const SKILLS_BACKUP_KEY = 'euroRouteMaths.skillsBackup';
 
   /* ================= Mode Histoire : chapitres =================
    * Les étoiles ne se dépensent jamais : chaque chapitre s'ouvre quand le total d'étoiles atteint son seuil.
@@ -31,7 +33,7 @@
   const emptyWorlds = () => ({ alsace: emptyWorld(), france: emptyWorld(), europe: emptyWorld() });
   function defaults() {
     return {
-      version: 3,
+      version: 4,
       mode: 'free',       // 'story' (Mode Histoire) ou 'free' (Mode Libre)
       freeMap: 'europe',  // carte choisie en Mode Libre
       storyStarted: false,
@@ -45,11 +47,13 @@
       seenVehicles: ['citadine'],
       legCount: 0,
       mentorNotion: null,
-      stats: {}
+      stats: {},
+      skills: Progress.defaultSkills() // progression pédagogique (parcours, fenêtres, mélange) — voir js/progression.js
     };
   }
   /* Convertit les anciennes sauvegardes sans rien perdre :
-   * v1 (parcours linéaire) → v2 (carte d'Europe) → v3 (3 cartes, Mode Histoire / Mode Libre). */
+   * v1 (parcours linéaire) → v2 (carte d'Europe) → v3 (3 cartes, Mode Histoire / Mode Libre) → v4 (bloc `skills`).
+   * Une version plus récente que celle-ci n'est jamais abaissée. Le bloc `skills` est géré à part (voir load). */
   function migrate(d) {
     if (!d.version || d.version === 1) {
       const OLD = ['paris', 'bruxelles', 'amsterdam', 'berlin', 'prague', 'vienne', 'zurich', 'milan', 'barcelone', 'madrid'];
@@ -71,6 +75,7 @@
       d.freeMap = 'europe';
       d.version = 3;
     }
+    if (d.version === 3) d.version = 4;
     return d;
   }
   function cleanWorld(raw, map) {
@@ -84,12 +89,30 @@
     w.allDone = !!w.allDone && w.visited.length === map.cities.length;
     return w;
   }
+  /* État du bloc `skills` au chargement : 'absent' | 'ok' | 'repaired' | 'future' | 'damaged'.
+   * 'future' : bloc écrit par une version plus récente ; il est conservé tel quel, jamais lu ni modifié (S.skills est alors la copie brute). */
+  let skillsStatus = 'absent';
   function load() {
     let d = defaults();
+    let rawSkills;
+    skillsStatus = 'absent';
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) d = Object.assign(defaults(), migrate(JSON.parse(raw)));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        rawSkills = parsed && typeof parsed === 'object' ? parsed.skills : undefined;
+        d = Object.assign(defaults(), migrate(parsed));
+      }
     } catch (e) { /* stockage indisponible ou corrompu */ }
+    const insp = Progress.inspect(rawSkills);
+    skillsStatus = insp.status;
+    if (insp.status === 'future') d.skills = rawSkills;
+    else {
+      d.skills = insp.skills;
+      if (insp.status === 'damaged' || insp.status === 'repaired') { // copie brute avant réparation
+        try { localStorage.setItem(SKILLS_BACKUP_KEY, JSON.stringify(rawSkills)); } catch (e) { /* ignoré */ }
+      }
+    }
     const worlds = d.worlds || {};
     d.worlds = {};
     ['story', 'free'].forEach((mode) => {
@@ -2959,10 +2982,16 @@
       h('button', { type: 'button', class: 'danger-btn', text: 'Effacer toute la progression', onclick: (e) => {
         // Confirmation en deux clics (window.confirm est bloqué dans certains cadres).
         const btn = e.currentTarget;
-        if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Sûr ? Cliquer encore pour tout effacer'; return; }
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = '1';
+          btn.textContent = skillsStatus === 'future'
+            ? 'Sûr ? Cela efface aussi une progression de calcul d’une version plus récente. Cliquer encore pour tout effacer'
+            : 'Sûr ? Cliquer encore pour tout effacer';
+          return;
+        }
         const muted = Sound.isMuted();
         sessionReset();
-        S = bindWorld(defaults()); useMap(mapId()); save(); Sound.setMuted(muted); updateStars(); refreshTopVehicle(); closeMentor(); renderWelcome();
+        S = bindWorld(defaults()); skillsStatus = 'absent'; useMap(mapId()); save(); Sound.setMuted(muted); updateStars(); refreshTopVehicle(); closeMentor(); renderWelcome();
       } }),
       saveCodeSection());
   }
@@ -3049,5 +3078,5 @@
   renderWelcome();
 
   // Exposé pour les tests automatisés.
-  ERM.App = { session: () => session, questionSpeech, state: () => S, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
+  ERM.App = { session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
 })();
