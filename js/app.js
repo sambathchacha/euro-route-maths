@@ -3224,6 +3224,7 @@
     });
     const table = h('table', { class: 'stats' }, h('thead', null, h('tr', null, h('th', { text: 'Notion' }), h('th', { text: '✓' }), h('th', { text: 'Aides' }))), h('tbody', null, rows));
     body.append(
+      skillsSection(),
       h('h3', { text: 'Notion à travailler' }), list,
       bilanSection(),
       h('h3', { text: 'Suivi' }),
@@ -3244,6 +3245,68 @@
         S = bindWorld(defaults()); skillsStatus = 'absent'; useMap(mapId()); save(); Sound.setMuted(muted); updateStars(); refreshTopVehicle(); closeMentor(); renderWelcome();
       } }),
       saveCodeSection());
+  }
+  /* 🧭 Progression pédagogique (Mentor) : vue par parcours, déblocage, retour, remise à zéro, parcours imposé, détente, tables, suggestions.
+   * Aucune action automatique : tout changement est décidé ici par l'adulte, en deux touchers, et noté dans le journal. */
+  const TRACK_TITLE = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes (compréhension)' };
+  function skillsSection() {
+    const box = h('div', { class: 'skills-box' }, h('h3', { text: '🧭 Progression en calcul' }));
+    const sk = skillsNow();
+    if (!sk) {
+      box.append(h('p', { class: 'mentor-info', text: 'La progression de calcul de cet appareil a été enregistrée par une version plus récente du jeu : elle est conservée telle quelle mais pas utilisée (les exercices d’origine sont proposés).' }));
+      return box;
+    }
+    const redo = () => { save(); const y = $('mentor-body').scrollTop; renderMentor(); $('mentor-body').scrollTop = y; };
+    /* Bouton en deux temps : le premier toucher demande confirmation. */
+    const act = (label, sure, fn, cls) => h('button', { type: 'button', class: 'skill-btn ' + (cls || ''), text: label, onclick: (e) => {
+      const b = e.currentTarget;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = sure; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = label; } }, 4000); return; }
+      fn(); redo();
+    } });
+    const steps = (labels, t, calc, key) => h('div', { class: 'skill-steps' }, labels.map((lab, i) => {
+      const ok = t.ok[i], cur = i === t.pos;
+      const mark = ok === 1 ? '✓' : ok === 2 ? '⏩' : cur ? '●' : '';
+      const conf = !calc && ok === 1 && Progress.needsConfirm(sk, key, i);
+      return h('span', { class: 'skill-step' + (cur ? ' cur' : '') + (ok ? ' done' : ''), title: ok === 2 ? 'débloqué par l’adulte' : conf ? 'à confirmer' : '', text: `${lab} ${mark}` });
+    }));
+    const winText = (t, st) => {
+      const F = t.win.filter((x) => x === 'F').length, H = t.win.length - F, ab = st.ab;
+      return `${F} réussites seules sur ${t.win.length} (il en faut 8 sur 10)` + (H ? ` · ${H} avec aide` : '') + (ab ? ` · ${ab} abandon${ab > 1 ? 's' : ''}` : '');
+    };
+    Progress.TRACKS.forEach((k) => {
+      const t = sk.tracks[k], labs = Progress.LABELS[k];
+      const row = h('div', { class: 'skill-row' + (sk.focus === k ? ' focus' : '') },
+        h('b', { text: `${TRACK_TITLE[k]} : étape ${labs[t.pos]}` }), steps(labs, t, false, k),
+        h('p', { class: 'skill-info', text: winText(t, t.stat[t.pos]) + (labs.some((_, i) => Progress.needsConfirm(sk, k, i)) ? ' · à confirmer (beaucoup d’abandons)' : '') }),
+        h('div', { class: 'skill-actions' },
+          t.pos < 5 ? act('Débloquer la suite', 'Sûr ? Toucher encore', () => Progress.unlock(sk, k, t.pos + 1)) : null,
+          t.pos > 0 ? act('Revenir en arrière', 'Sûr ? Toucher encore', () => Progress.revert(sk, k, t.pos - 1)) : null,
+          act(sk.focus === k ? 'Arrêter de se concentrer' : 'Se concentrer ici', 'Sûr ? Toucher encore', () => Progress.setFocus(sk, sk.focus === k ? null : k)),
+          act('Remettre à zéro', 'Sûr ? Tout effacer pour ce parcours', () => Progress.resetTrack(sk, k), 'danger')));
+      box.append(row);
+      if (k === 'prob') ['add', 'sub'].forEach((op) => {
+        const c = t.calc[op];
+        box.append(h('div', { class: 'skill-row sub' },
+          h('b', { text: `Calcul dans les problèmes, ${op === 'add' ? 'additions' : 'soustractions'} : palier ${Progress.LABELS.calc[c.pos]}` }), steps(Progress.LABELS.calc, c, true),
+          h('p', { class: 'skill-info', text: winText(c, c.stat[c.pos]) }),
+          h('div', { class: 'skill-actions' },
+            c.pos < 2 ? act('Débloquer la suite', 'Sûr ? Toucher encore', () => Progress.unlockCalc(sk, op, c.pos + 1)) : null,
+            c.pos > 0 ? act('Revenir en arrière', 'Sûr ? Toucher encore', () => Progress.revertCalc(sk, op, c.pos - 1)) : null)));
+      });
+    });
+    if (Progress.isComplete(sk)) box.append(h('p', { class: 'skill-done', text: '🏆 Résolution complète de problèmes maîtrisée.' }));
+    // Réglages
+    const tablesLabels = ['Désactivées', '×2 et ×5 (petits nombres)', '×2 à ×5'];
+    const opts = h('div', { class: 'skill-opts' },
+      h('label', { class: 'notion-item' }, h('input', { type: 'checkbox', id: 'skill-detente', checked: sk.detente, onchange: (e) => { Progress.setDetente(sk, e.target.checked); save(); } }), h('span', { text: 'Questions de détente (heure, repérage, comparer, doubles…)' })),
+      h('p', { class: 'skill-info', text: 'Multiplications (tables) : facultatives, jamais comptées dans la maîtrise.' }),
+      h('div', { class: 'skill-actions' }, tablesLabels.map((lab, i) => h('button', { type: 'button', class: 'skill-btn' + (sk.options.tables === i ? ' sel' : ''), 'aria-pressed': sk.options.tables === i ? 'true' : 'false', text: lab, onclick: () => { Progress.setTables(sk, i); redo(); } }))));
+    box.append(opts);
+    // Suggestions (jamais appliquées seules)
+    const sug = Progress.suggestions(sk);
+    box.append(h('h4', { text: 'Suggestions' }), sug.length ? h('ul', { class: 'skill-sug' }, sug.map((x) => h('li', { text: x.text }))) : h('p', { class: 'skill-info', text: 'Rien à signaler pour le moment.' }));
+    if (sk.log.length) box.append(h('details', { class: 'skill-log' }, h('summary', { text: 'Dernières décisions' }), h('ul', null, sk.log.slice(-8).reverse().map((e) => h('li', { text: `${e.d} · ${e.t} : ${e.from} → ${e.to}` })))));
+    return box;
   }
   /* 📊 Bilan de la séance : réussites au premier essai / questions menées à bout, par grande compétence. */
   function bilanSection() {

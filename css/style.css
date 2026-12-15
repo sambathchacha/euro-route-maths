@@ -866,3 +866,17 @@ img.veh-img {
 .problem-go { min-width: 160px; }
 .big-calc { font-size: 1.8rem; font-weight: bold; }
 @media (max-width: 560px) { .problem-line { font-size: 1.3rem; } .op-btn { min-width: 72px; font-size: 1.5rem; } }
+
+/* ---------- Mentor : progression en calcul ---------- */
+.skill-row { border: 2px solid #dee2e6; border-radius: 12px; padding: 8px 12px; margin: 8px 0; background: #fff; }
+.skill-row.sub { margin-left: 18px; background: #f8f9fa; }
+.skill-row.focus { border-color: #1d5fa8; box-shadow: 0 0 0 3px #1d5fa833; }
+.skill-steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.skill-step { padding: 4px 10px; border-radius: 99px; background: #e9ecef; font-weight: bold; }
+.skill-step.done { background: #d3f0e9; } .skill-step.cur { outline: 3px solid #ffb703; }
+.skill-info { margin: 4px 0; color: #495057; }
+.skill-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.skill-btn { min-height: 48px; padding: 6px 14px; font-weight: bold; background: #fff; border: 2px solid var(--ink); border-radius: 12px; }
+.skill-btn.danger { color: var(--red); border-color: var(--red); } .skill-btn.sel { background: #cfe8ff; border-color: #1d5fa8; }
+.skill-done { font-weight: bold; color: #1f7a70; }
+.skill-sug { padding-left: 1.2em; } .skill-sug li { margin: 4px 0; }

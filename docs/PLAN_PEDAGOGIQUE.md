@@ -176,7 +176,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | Terminée | voir journal |
 | 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | Terminée | voir journal |
 | 7 | 2 | Écrans des étapes 5 et 6 | Terminée | voir journal |
-| 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | À faire | |
+| 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | Terminée | voir journal |
 | 9 | 3 | 18 cartes bonus et célébrations | À faire | |
 | 10 | 3 | Adaptation de la station, du péage et du parking | À faire | |
 | 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | À faire | |
@@ -189,6 +189,15 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 8 (terminée)
+Section « 🧭 Progression en calcul » du Mentor (`skillsSection` dans `js/app.js`, styles `.skill-*`), au-dessus du choix de notion :
+- Vue par parcours (additions, soustractions, problèmes) : étape courante, 6 étapes (✓ gagnée, ⏩ débloquée par l'adulte, ● courante), fenêtre (« X réussites seules sur n (il en faut 8 sur 10) », aides, abandons, « à confirmer »), et les deux calculs de problèmes (paliers A-C). « Résolution complète maîtrisée » signalée.
+- Actions en **deux touchers** (confirmation qui expire en 4 s), notées au journal (20 dernières) : débloquer la suite, revenir en arrière (acquis conservés), se concentrer sur un parcours (`focus`), remettre à zéro (cartes bonus acquises conservées).
+- Réglages : détente (case), multiplications Désactivées / ×2 et ×5 / ×2 à ×5. Suggestions affichées, jamais appliquées seules.
+- Bloc `skills` futur : message explicatif, aucune commande. La notion « Additions et soustractions » garde son sens de la phase 5.
+- Test : `tests/e2e/sk4.js` (tablette portrait). `npm test` 118 verts ; f13 vert.
+- **Reprise** : phase 9 (18 cartes bonus, `rewards` déjà alimenté par `recordMain`) puis 10 (station, péage, parking) ; aucune des deux commencée.
 
 ### Phase 7 (terminée)
 `renderProblem` (js/app.js), servi par le mélange (source `prob`, `Problems.make`, rappel 1/8, 6 derniers gabarits en mémoire) :
