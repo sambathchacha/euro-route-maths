@@ -87,3 +87,9 @@ Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut
 - À pied et à vélo (début du Mode Histoire) : une gourde graduée à côté du randonneur ou du vélo (« Remplis ta gourde jusqu'au trait ! », 6 mots).
 - Clavier : ↑ → + ou = ajoutent, ↓ ← − enlèvent, Entrée valide. Le bouton **Valider ✓** est en bas à droite, la bande du cockpit en dessous, sur toute la largeur de l'écran.
 
+
+## Péage refondu (v18)
+- Une seule action : composer le montant exact. Borne à gauche : « Tarif : 17 € » en grand, « Payé : X € » et « Il reste à payer : X € » en direct (« Trop payé : X € » si on dépasse, en orange doux, jamais de punition). Plateau au centre : billets 20 / 10 / 5 € et pièces 2 / 1 € avec leur bouton « + X € » (≥ 56 × 60 px), zone « Ton paiement » (chaque pièce ou billet déposé se retire d'un clic) et « Effacer ↺ ». Le billet de 20 € n'apparaît qu'à partir d'un tarif de 8 €.
+- Montant exact : le feu passe du rouge au vert, la flèche s'allume et la barrière se lève (0,9 s). Aucun feu qui clignote, aucune alarme.
+- À pied (ticket de tram) et à vélo (boulangerie) : même mécanique, décor adapté, sans véhicule réaliste.
+- Maquette de référence : dossier Drive « Euro-Route Maths - Peage Maquette » (non affichée : tout est dynamique).

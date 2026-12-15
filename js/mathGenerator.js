@@ -241,14 +241,14 @@
       notion: 'monnaie',
       consigne: 'Paie exactement le péage !',
       price,
-      money: [1, 2, 5, 10],
-      hint: { type: 'pay', price, example: greedy(price) }
+      money: price >= 8 ? [1, 2, 5, 10, 20] : [1, 2, 5, 10],
+      hint: { type: 'pay', price, example: greedy(price, price >= 8) }
     };
   }
-  function greedy(price) {
+  function greedy(price, with20) {
     const out = [];
     let rest = price;
-    for (const v of [10, 5, 2, 1]) while (rest >= v) { out.push(v); rest -= v; }
+    for (const v of (with20 ? [20, 10, 5, 2, 1] : [10, 5, 2, 1])) while (rest >= v) { out.push(v); rest -= v; }
     return out;
   }
 

@@ -269,21 +269,6 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .road.road-walk .lane-sign, .road.road-bike .lane-sign { background: #fff; color: var(--green); outline-color: var(--green); border-color: var(--green); }
 
 /* Péage */
-.toll-booth { display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; }
-.sign-toll { background: var(--blue); color: #fff; border: 3px solid #fff; outline: 3px solid var(--blue); border-radius: 10px; padding: 6px 14px; font-weight: bold; display: flex; gap: 10px; align-items: center; }
-.sign-toll .euro { font-size: 2rem; }
-.ticket { background: #fffbe6; border: 2px dashed #b08900; padding: 10px 18px; font-size: 1.4rem; border-radius: 8px; }
-.ticket b { font-size: 2rem; }
-.barrier-wrap { position: relative; width: 170px; height: 70px; }
-.barrier-post { position: absolute; left: 0; bottom: 0; width: 22px; height: 60px; background: #555; border-radius: 4px; }
-.barrier {
-  position: absolute; left: 14px; bottom: 44px; width: 150px; height: 12px; transform-origin: 4px 50%;
-  background: repeating-linear-gradient(90deg, var(--red) 0 20px, #fff 20px 40px); border-radius: 6px; transition: transform .6s ease-out;
-}
-.barrier.open { transform: rotate(-80deg); }
-.tray { min-height: 92px; margin: 14px auto; max-width: 620px; background: #e9ecef; border: 3px dashed #adb5bd; border-radius: 16px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
-.tray-empty { color: #6c757d; }
-.money-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
 .money-btn { background: none; border: 0; padding: 4px; border-radius: 12px; }
 .money-btn:active { transform: scale(.94); }
 .money { display: inline-flex; align-items: center; justify-content: center; font-weight: bold; user-select: none; }
@@ -295,9 +280,11 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .money.bill svg { display: block; width: 100%; height: auto; }
 .money.m5 { width: 120px; }
 .money.m10 { width: 127px; }
+.money.m20 { width: 134px; }
 .tray-item { background: none; border: 0; padding: 2px; border-radius: 10px; cursor: pointer; line-height: 0; }
 .tray-item .money.m5 { width: 96px; }
 .tray-item .money.m10 { width: 102px; }
+.tray-item .money.m20 { width: 108px; }
 .tray-item .money.coin { width: 56px; height: 56px; border-width: 7px; }
 .money-line { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
@@ -748,3 +735,86 @@ img.veh-img {
   .fv-box { width: min(100%, calc(var(--ratio, 2.2) * 200px)); }
 }
 @media (prefers-reduced-motion: reduce) { .ft-lvl { transition: none; } }
+
+/* ---------- Péage : borne à écran, plateau de paiement, gare de péage ---------- */
+.toll-scene { grid-template-columns: 240px minmax(0, 1fr) 300px; align-items: end; gap: 10px 12px; padding: 16px 12px 0 12px; min-height: 300px; }
+.toll-scene.is-bakery { background: linear-gradient(#bfe3ff 0, #e6f4ff 52%, #c9b89a 52%, #b8a688 100%); }
+/* Borne */
+.toll-machine { position: relative; z-index: 2; background: linear-gradient(120deg, #e3e7eb, #b9c1c9); border: 4px solid #8c96a0; border-radius: 22px 22px 6px 6px; padding: 12px 12px 0; box-shadow: inset -8px 0 0 #0000001a, 0 5px 0 #6c7680; }
+.tm-top { height: 8px; margin: -4px 30px 8px; border-radius: 6px; background: #8c96a0; }
+.tm-screen { background: #0b1210; border-radius: 10px; padding: 8px 12px; box-shadow: inset 0 2px 8px #000b; font-family: "Courier New", monospace; }
+.tm-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; white-space: nowrap; }
+.tm-tarif { color: #ffb347; font-size: 1.3rem; text-shadow: 0 0 8px #ff9a1f77; border-bottom: 1px solid #ffffff22; padding-bottom: 4px; margin-bottom: 4px; }
+.tm-tarif b { font-size: 2.15rem; line-height: 1.1; }
+.tm-paye { color: #6dff8d; font-size: 1.3rem; text-shadow: 0 0 8px #3cff7a77; }
+.tm-paye b { font-size: 1.9rem; line-height: 1.1; }
+.tm-slots { display: flex; gap: 8px; margin-top: 10px; align-items: flex-start; }
+.tm-basket { flex: 1; min-width: 0; background: #d5dbe0; border: 2px solid #9aa4ae; border-radius: 10px; padding: 6px 6px 8px; text-align: center; line-height: 1.15; }
+.tm-basket b { display: block; font-size: 1rem; color: #3a4650; }
+.tm-basket small { display: block; font-size: .72rem; color: #5a6670; margin-bottom: 4px; }
+.tm-bin { position: relative; height: 40px; background: linear-gradient(#7f8993, #5d6670); border-radius: 4px 4px 12px 12px; clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%); overflow: hidden; }
+.tm-bin-coins { position: absolute; inset: auto 10% 6px 10%; display: flex; flex-wrap: wrap-reverse; gap: 1px 2px; justify-content: center; }
+.bc { display: block; width: 14px; height: 14px; border-radius: 50%; border: 3px solid; box-sizing: border-box; }
+.bc.m1 { background: #c8ccd0; border-color: #d4af37; } .bc.m2 { background: #d4af37; border-color: #c8ccd0; }
+.tm-right { display: flex; flex-direction: column; gap: 10px; width: 44px; padding-top: 8px; }
+.tm-slot-bill { display: block; height: 10px; border-radius: 3px; background: #2b3239; box-shadow: inset 0 1px 3px #000; position: relative; }
+.has-bill .tm-slot-bill::after { content: ""; position: absolute; left: 6px; right: 6px; top: -4px; height: 8px; background: #f3f3f3; border-radius: 2px; }
+.tm-cup { display: block; height: 34px; background: linear-gradient(#98a2ac, #6e7882); border-radius: 4px 4px 14px 14px; }
+.tm-rest { margin: 10px -4px 0; background: #f5f7f9; border: 2px solid #9aa4ae; border-bottom: 0; border-radius: 10px 10px 0 0; padding: 8px 8px 10px; text-align: center; font-weight: bold; font-size: 1.1rem; color: #22303c; }
+.is-exact .tm-rest { background: #e1f5e9; color: #0f6b3e; }
+.is-over .tm-rest { background: #fdebd7; color: #a44a00; }
+.is-paid .tm-rest { background: #e1f5e9; color: #0f6b3e; }
+.tm-base { height: 18px; margin: 0 -10px; background: linear-gradient(#a5adb5, #78818a); border-radius: 0 0 8px 8px; }
+/* Plateau tactile */
+.toll-plate { position: relative; z-index: 2; margin-bottom: 14px; background: linear-gradient(#b8814a, #8b5a2b); padding: 10px; border-radius: 20px; box-shadow: 0 6px 0 #5f3c1c, 0 10px 14px #0004; }
+.pl-inner { background: #f3e6cc; border: 3px dashed #c9a971; border-radius: 12px; padding: 10px 10px 12px; }
+.pl-bills { display: flex; justify-content: center; gap: 10px; flex-wrap: nowrap; }
+.pl-bills .money.m20 { width: 112px; } .pl-bills .money.m10 { width: 104px; } .pl-bills .money.m5 { width: 98px; }
+.pl-low { display: flex; gap: 12px; margin-top: 8px; align-items: stretch; }
+.pl-coins { display: flex; gap: 8px; align-items: flex-start; flex: 0 0 auto; }
+.money-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; min-height: 64px; cursor: pointer; }
+.pl-coins .money-btn .money.coin { width: 64px; height: 64px; border-width: 7px; }
+.mb-lbl { background: #fff; border: 2px solid #c9a971; border-radius: 99px; padding: 2px 12px; font-weight: bold; font-size: 1.05rem; color: #22303c; box-shadow: 0 2px 0 #0002; }
+.money-btn:focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+.pl-pay { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pl-title { font-size: 1.15rem; color: #3a2a12; }
+.pay-zone { flex: 1; min-height: 84px; border: 3px dashed #b99a62; border-radius: 12px; background: #fbf3e2; padding: 6px; display: flex; align-items: center; justify-content: center; }
+.pay-items { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; width: 100%; padding-bottom: 34px; }
+.pay-empty { color: #6b5a3a; text-align: center; font-size: 1rem; line-height: 1.25; }
+.pl-clear { position: absolute; right: 6px; bottom: 6px; min-width: 0; min-height: 40px; padding: 2px 12px; font-size: 1rem; border-width: 2px; border-radius: 10px; background: #fff; z-index: 2; }
+.pay-items .tray-item .money.m5 { width: 62px; } .pay-items .tray-item .money.m10 { width: 66px; } .pay-items .tray-item .money.m20 { width: 70px; }
+.pay-items .tray-item .money.coin { width: 40px; height: 40px; border-width: 6px; font-size: .75rem; }
+/* Gare de péage */
+.toll-plaza { position: relative; z-index: 1; width: 100%; aspect-ratio: 330 / 270; align-self: end; }
+.tp-art-wrap { position: absolute; inset: 0; }
+.tp-art { width: 100%; height: 100%; display: block; overflow: visible; }
+.tp-veh { position: absolute; left: 0; bottom: 3%; width: 62%; height: auto; z-index: 2; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 3px 2px #0004); }
+.tp-veh-svg { width: 56%; line-height: 0; }
+.tp-veh-svg svg { width: 100%; height: auto; }
+.tp-art .lamp { opacity: .22; transition: opacity .4s; }
+.tp-art .lamp-red { opacity: 1; filter: drop-shadow(0 0 5px #ff4b3e); }
+.tp-art .tp-go { opacity: .25; } .tp-art .tp-stop { opacity: 1; }
+.tp-art .tp-arm { transform-origin: 304px 178px; transition: transform .9s cubic-bezier(.3, .7, .3, 1); }
+.is-open .tp-art .tp-arm { transform: rotate(78deg); }
+.is-open .tp-art .lamp-red { opacity: .2; filter: none; }
+.is-open .tp-art .lamp-green { opacity: 1; filter: drop-shadow(0 0 6px #4cff7a); }
+.is-open .tp-art .tp-go { opacity: 1; } .is-open .tp-art .tp-stop { opacity: .25; }
+.is-bakery .tp-veh { width: 40%; left: 4%; }
+@media (max-width: 1000px) and (min-width: 701px) {
+  .toll-scene { grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto auto; }
+  .toll-machine { grid-column: 1; grid-row: 1; }
+  .toll-plaza { grid-column: 2; grid-row: 1; max-width: 420px; justify-self: end; }
+  .toll-plate { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 700px) {
+  .toll-scene { grid-template-columns: 1fr; }
+  .toll-plaza { order: 2; max-width: 360px; justify-self: center; }
+  .toll-plate { order: 3; }
+  .pl-low { flex-direction: column; }
+  .pl-coins { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .tp-art .tp-arm, .tp-art .lamp { transition: none; } }
+/* Péage : Valider reste sous la scène (la règle « tablette » de la station-service ne s'applique pas ici). */
+@media (max-width: 860px) and (min-width: 701px) { .toll-wrap .fuel-actions { position: static; margin-top: 12px; } }
+@media (max-width: 700px) { .toll-scene.fuel-scene { padding: 14px 8px 0; } .toll-machine, .toll-plate { width: 100%; box-sizing: border-box; } }
+@media (max-width: 700px) { .toll-scene.fuel-scene { grid-template-columns: minmax(0, 1fr); } .pl-bills { flex-wrap: wrap; } .pl-bills .money.m20 { width: 100px; } .pl-bills .money.m10 { width: 94px; } .pl-bills .money.m5 { width: 88px; } }

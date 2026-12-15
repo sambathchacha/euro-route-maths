@@ -569,9 +569,9 @@
   /* Billet stylisé (pas une reproduction) : 5 € gris-vert/bleu pâle avec pont, 10 € rouge-corail avec arche.
    * Formats réels proportionnels : 120 × 62 mm et 127 × 67 mm. Aucune id SVG (pas de conflit entre copies). */
   function billSVG(value) {
-    const five = value === 5;
-    const W = five ? 120 : 127, H = five ? 62 : 67;
-    const bg = five ? '#c4d3cf' : '#f0a090', light = five ? '#dbe6e9' : '#f8c3b6', deep = five ? '#7f9fae' : '#c8553f', ink = five ? '#24465a' : '#7a1f14';
+    const five = value === 5, twenty = value === 20;
+    const W = five ? 120 : twenty ? 134 : 127, H = five ? 62 : twenty ? 72 : 67;
+    const bg = five ? '#c4d3cf' : twenty ? '#a9c8ef' : '#f0a090', light = five ? '#dbe6e9' : twenty ? '#d3e4f9' : '#f8c3b6', deep = five ? '#7f9fae' : twenty ? '#3b6fb0' : '#c8553f', ink = five ? '#24465a' : twenty ? '#173e73' : '#7a1f14';
     let s = `<svg class="bill-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
     s += `<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="4" fill="${bg}" stroke="${deep}"/>`;
     s += `<rect x="0.5" y="${H * 0.55}" width="${W - 1}" height="${H * 0.45 - 1}" rx="4" fill="${light}" opacity=".6"/>`;
@@ -585,6 +585,9 @@
         s += `<path d="M${x + 3} 50 V40 Q${x + 7.5} 35 ${x + 12} 40 V50 Z" fill="${light}"/>`;
       }
       s += `<line x1="10" y1="51" x2="68" y2="51" stroke="${deep}" stroke-width="1.5"/>`;
+    } else if (twenty) { // fenêtre gothique à deux lancettes
+      s += `<path d="M16 62 V34 Q16 14 28 10 Q40 14 40 34 V62 Z" fill="${deep}" opacity=".8"/><path d="M42 62 V34 Q42 14 54 10 Q66 14 66 34 V62 Z" fill="${deep}" opacity=".8"/>`;
+      s += `<path d="M20 62 V35 Q20 19 28 15 Q36 19 36 35 V62 Z" fill="${light}"/><path d="M46 62 V35 Q46 19 54 15 Q62 19 62 35 V62 Z" fill="${light}"/><circle cx="41" cy="12" r="5" fill="${light}" stroke="${deep}"/>`;
     } else {
       s += `<path d="M18 56 V30 Q36 10 54 30 V56 Z" fill="${deep}" opacity=".8"/>`;
       s += `<path d="M24 56 V32 Q36 18 48 32 V56 Z" fill="${light}"/>`;
@@ -1226,7 +1229,7 @@
     liveCockpit = null;
     const slot = $('cockpit-slot');
     slot.innerHTML = '';
-    slot.classList.toggle('fullbleed', S.leg.game === 'station');
+    slot.classList.toggle('fullbleed', S.leg.game === 'station' || S.leg.game === 'peage');
     stationKeys = null;
     if (S.leg.game !== 'route') { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); } }
     $('screen-game').classList.toggle('with-cockpit', S.leg.game !== 'route');
@@ -1940,64 +1943,139 @@
       : '<svg viewBox="0 0 60 150" width="52" height="130"><path d="M16 60 V28 q0 -14 14 -14 h10 q8 0 8 10 V60" fill="#9aa1a8" stroke="#555" stroke-width="3"/><rect x="14" y="52" width="36" height="58" rx="8" fill="#222"/><path d="M50 62 q10 20 -2 40" stroke="#555" stroke-width="5" fill="none"/><path d="M30 110 q-2 28 -18 30" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
   }
 
-  /* ---------- Mini-jeu 3 : Le Péage Euro ---------- */
+  /* ---------- Mini-jeu 3 : Le Péage Euro ----------
+   * À gauche la borne à écran (Tarif, Payé, Il reste à payer) et son bac à monnaie ; au centre le plateau de paiement tactile
+   * (billets et pièces à toucher, zone « Ton paiement » avec Effacer ↺) ; à droite le véhicule arrêté devant la barrière rayée d'une
+   * gare de péage. Montant exact : le feu passe au vert et la barrière se lève. À pied : ticket de tram ; à vélo : boulangerie. */
+  function tollPlazaSVG(shop) {
+    const bakery = shop === 'boulangerie';
+    const label = shop === 'tram' ? '🚋 TRAM' : bakery ? '🥐 BOULANGERIE' : 'PÉAGE / TOLL';
+    let s = '<svg class="tp-art" viewBox="0 0 330 270" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">';
+    // Route et marquage au sol.
+    s += '<path d="M0 232 H330" stroke="#ffffff88" stroke-width="3" stroke-dasharray="26 18"/><path d="M40 262 L120 226 M120 262 L200 226" stroke="#ffffffaa" stroke-width="5" stroke-linecap="round"/>';
+    if (bakery) {
+      s += '<rect x="170" y="70" width="150" height="160" rx="6" fill="#f3d9a8" stroke="#a8743f" stroke-width="3"/>';
+      s += '<path d="M160 70 H330 V112 H160Z" fill="#fff"/>' + [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${160 + i * 28.4}" y="70" width="14.2" height="42" fill="#d62828"/>`).join('');
+      s += '<path d="M160 112 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0" fill="#d62828"/>';
+      s += '<rect x="186" y="124" width="62" height="106" rx="4" fill="#8ecae6" stroke="#a8743f" stroke-width="3"/><rect x="262" y="140" width="40" height="90" rx="4" fill="#fff8e1" stroke="#a8743f" stroke-width="3"/><text x="282" y="190" text-anchor="middle" font-size="22">🥖</text>';
+      s += '<g class="tp-lamps"><circle class="lamp lamp-red" cx="304" cy="56" r="9" fill="#e53935"/><circle class="lamp lamp-green" cx="304" cy="80" r="9" fill="#43a047"/></g>';
+      return s + '</svg>';
+    }
+    // Auvent bleu et blanc, poteaux, guérites.
+    s += '<path d="M120 58 L330 34 V58 L120 82Z" fill="#fff" stroke="#9db4cc" stroke-width="2"/><path d="M120 58 L330 34 V44 L120 68Z" fill="#2b6cc4"/>';
+    s += '<rect x="150" y="76" width="9" height="150" fill="#aeb8c2"/><rect x="296" y="52" width="9" height="174" fill="#aeb8c2"/>';
+    s += '<rect x="206" y="152" width="40" height="74" rx="4" fill="#3b7ed8" stroke="#1f4f96" stroke-width="2"/><rect x="212" y="160" width="28" height="22" fill="#cde7ff"/>';
+    s += '<rect x="168" y="76" width="92" height="26" rx="4" fill="#f4f6f8" stroke="#7d8a97" stroke-width="2"/><text x="214" y="94" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="12" fill="#22303c">' + label + '</text>';
+    s += '<rect x="258" y="22" width="62" height="34" rx="4" fill="#1d252c" stroke="#59646f" stroke-width="2"/><path class="tp-go" d="M268 46 L276 34 L284 46 M276 34 V50" stroke="#35d36b" stroke-width="3" fill="none" stroke-linecap="round"/><text class="tp-stop" x="302" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#ff6b57">Passage</text><text class="tp-stop" x="302" y="52" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="bold" fill="#ff6b57">interdit</text>';
+    // Feu tricolore : rouge allumé jusqu'au paiement exact.
+    s += '<rect x="268" y="100" width="6" height="126" fill="#555"/><rect x="258" y="92" width="26" height="62" rx="6" fill="#222" stroke="#000" stroke-width="2"/>';
+    s += '<circle class="lamp lamp-red" cx="271" cy="106" r="8" fill="#e53935"/><circle class="lamp lamp-amber" cx="271" cy="123" r="8" fill="#f5a524"/><circle class="lamp lamp-green" cx="271" cy="140" r="8" fill="#43a047"/>';
+    // Barrière rayée rouge et blanc, qui pivote autour de son poteau orange.
+    s += '<rect x="292" y="160" width="22" height="66" rx="4" fill="#f08a24" stroke="#a85a0c" stroke-width="2"/>';
+    s += '<g class="tp-arm"><rect x="214" y="172" width="90" height="12" rx="6" fill="#fff" stroke="#999" stroke-width="1.5"/>' +
+      [0, 1, 2, 3].map((i) => `<rect x="${222 + i * 22}" y="172" width="11" height="12" fill="#d62828"/>`).join('') + '</g>';
+    return s + '</svg>';
+  }
   function renderPeage(play) {
-    const given = [];
-    const barrier = h('div', { class: 'barrier' });
-    // Même mini-jeu de monnaie : péage (voiture), ticket de tram (à pied), boulangerie (à vélo).
     const shop = cur.shop || 'peage';
-    const booth = h('div', { class: 'toll-booth shop-' + shop },
-      h('div', { class: 'sign-toll' }, h('span', { text: shop === 'tram' ? '🚋 TRAM' : shop === 'boulangerie' ? '🥐 BOULANGERIE' : 'PÉAGE' }), h('span', { class: 'euro', text: '€' })),
-      h('div', { class: 'ticket' }, shop === 'boulangerie' ? 'Goûter : ' : 'Ticket : ', h('b', { text: cur.price + ' €' })),
-      shop === 'boulangerie' ? null : h('div', { class: 'barrier-wrap' }, h('div', { class: 'barrier-post' }), barrier));
-    const tray = h('div', { class: 'tray', 'aria-label': 'La caisse : ta monnaie' });
-    const renderTray = () => {
-      tray.innerHTML = '';
-      if (!given.length) tray.append(h('span', { class: 'tray-empty', text: 'Clique sur les pièces ↓' }));
-      given.forEach((v, i) => tray.append(h('button', {
+    const veh = currentVehicle();
+    const local = shop !== 'peage';
+    const price = cur.price;
+    const given = [];
+    const bakery = shop === 'boulangerie';
+    const sum = () => given.reduce((a, v) => a + v, 0);
+
+    /* --- Borne à écran --- */
+    const tarif = h('b', { text: `${price} €` }), paye = h('b', { text: '0 €' }), reste = h('span', { class: 'tm-rest-txt' });
+    const coinsBin = h('div', { class: 'tm-bin-coins' });
+    const machine = h('div', { class: 'toll-machine', role: 'group', 'aria-label': 'Borne de paiement' },
+      h('div', { class: 'tm-top' }),
+      h('div', { class: 'tm-screen' },
+        h('div', { class: 'tm-row tm-tarif' }, h('span', { text: bakery ? 'Goûter :' : 'Tarif :' }), tarif),
+        h('div', { class: 'tm-row tm-paye' }, h('span', { text: 'Payé :' }), paye)),
+      h('div', { class: 'tm-slots' },
+        h('div', { class: 'tm-basket' }, h('b', { text: 'Panier' }), h('small', { text: 'Insérer la monnaie' }), h('div', { class: 'tm-bin' }, coinsBin)),
+        h('div', { class: 'tm-right' }, h('i', { class: 'tm-slot-bill' }), h('i', { class: 'tm-cup' }))),
+      h('div', { class: 'tm-rest' }, reste),
+      h('div', { class: 'tm-base' }));
+
+    /* --- Plateau de paiement --- */
+    const pay = h('div', { class: 'pay-items' });
+    const renderPay = () => {
+      pay.innerHTML = '';
+      if (!given.length) pay.append(h('span', { class: 'pay-empty', text: 'Dépose les pièces et billets ici' }));
+      given.forEach((v, i) => pay.append(h('button', {
         type: 'button', class: 'tray-item', 'aria-label': `Reprendre ${v} euros`,
-        onclick: () => { if (!locked) { given.splice(i, 1); Sound.click(); renderTray(); } }
+        onclick: () => { if (!locked) { given.splice(i, 1); Sound.click(); refresh(); } }
       }, moneyEl(v))));
     };
-    /* Le billet (ou la pièce) glisse du bouton jusqu'à la caisse (FLIP, ≤ 800 ms). */
+    const refresh = () => {
+      const s = sum(), left = price - s;
+      paye.textContent = `${s} €`;
+      reste.textContent = left >= 0 ? `Il reste à payer : ${left} €` : `Trop payé : ${-left} €`;
+      machine.classList.toggle('is-over', left < 0);
+      machine.classList.toggle('is-exact', left === 0);
+      coinsBin.innerHTML = '';
+      given.filter((v) => v < 5).slice(0, 9).forEach((v) => coinsBin.append(h('i', { class: 'bc m' + v })));
+      machine.classList.toggle('has-bill', given.some((v) => v >= 5));
+      renderPay();
+    };
+    /* Le billet (ou la pièce) glisse du bouton jusqu'à la zone de paiement (≤ 800 ms). */
     const flyIn = (fromEl) => {
-      const item = tray.lastElementChild;
-      if (!item || !item.animate) return;
+      const item = pay.lastElementChild;
+      if (!item || !item.animate || !item.classList.contains('tray-item')) return;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const a = fromEl.getBoundingClientRect(), b = item.getBoundingClientRect();
       const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
       item.animate([
-        { transform: `translate(${dx}px, ${dy}px) rotate(-10deg) scale(1.05)` },
-        { transform: `translate(${dx * 0.3}px, ${dy * 0.3 - 18}px) rotate(4deg) scale(1.02)`, offset: 0.6 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(-10deg) scale(1.2)` },
+        { transform: `translate(${dx * 0.3}px, ${dy * 0.3 - 14}px) rotate(4deg) scale(1.05)`, offset: 0.6 },
         { transform: 'none' }
       ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
     };
-    const money = h('div', { class: 'money-row' }, cur.money.map((v) => {
-      const b = h('button', { type: 'button', class: 'money-btn', 'aria-label': 'Donner ' + v + ' euros' }, moneyEl(v));
+    const order = cur.money.slice().sort((a, b) => b - a);
+    const btn = (v) => {
+      const b = h('button', { type: 'button', class: 'money-btn', 'aria-label': 'Donner ' + v + ' euros' }, moneyEl(v), h('span', { class: 'mb-lbl', text: `+ ${v} €` }));
       b.addEventListener('click', () => {
         if (locked || given.length >= 15) return;
         given.push(v);
         if (v >= 5) Sound.click(); else Sound.coin();
-        renderTray();
+        refresh();
         flyIn(b);
       });
       return b;
-    }));
-    const pay = () => {
-      if (locked) return;
-      const sum = given.reduce((s, v) => s + v, 0);
-      cur.hint.given = sum;
-      if (sum === cur.price) {
-        barrier.classList.add('open');
-        Sound.toll();
-        onCorrect(given.join(' € + ') + ' € = ' + cur.price + ' €');
-      } else if (sum > cur.price) onWrong('Trop d’euros ! Regarde l’aide.');
-      else onWrong('Il manque des euros. Regarde l’aide.');
     };
-    play.append(booth, tray, money, h('div', { class: 'controls' },
-      h('button', { type: 'button', class: 'ctrl', text: '↺ Vider', onclick: () => { if (!locked) { given.length = 0; renderTray(); } } }),
-      h('button', { type: 'button', class: 'ctrl go', text: 'Payer ✓', onclick: pay })));
-    renderTray();
+    const clear = h('button', { type: 'button', class: 'ctrl pl-clear', onclick: () => { if (!locked) { given.length = 0; Sound.click(); refresh(); } } }, 'Effacer ', h('span', { 'aria-hidden': 'true', text: '↺' }));
+    const plate = h('div', { class: 'toll-plate' },
+      h('div', { class: 'pl-inner' },
+        h('div', { class: 'pl-bills' }, order.filter((v) => v >= 5).map(btn)),
+        h('div', { class: 'pl-low' },
+          h('div', { class: 'pl-coins' }, order.filter((v) => v < 5).map(btn)),
+          h('div', { class: 'pl-pay' }, h('b', { class: 'pl-title', text: 'Ton paiement :' }), h('div', { class: 'pay-zone', 'aria-label': 'Ton paiement' }, pay), clear))));
+
+    /* --- Gare de péage, véhicule et barrière --- */
+    const vimg = vehImgReady(veh) && !local ? h('img', { class: 'tp-veh', src: vehHref(veh), alt: '', draggable: 'false' }) : h('div', { class: 'tp-veh tp-veh-svg' }, svgEl(vehicleSide(veh)));
+    const plaza = h('div', { class: 'toll-plaza' + (bakery ? ' is-bakery' : ''), 'aria-hidden': 'true' }, h('div', { class: 'tp-art-wrap', html: tollPlazaSVG(shop) }), vimg);
+    if (!local && veh.img && !vehImgReady(veh)) vehImgWait(veh).then((ok) => {
+      if (!ok || !plaza.isConnected) return;
+      plaza.replaceChild(h('img', { class: 'tp-veh', src: vehHref(veh), alt: '', draggable: 'false' }), plaza.querySelector('.tp-veh'));
+    });
+
+    const ok = h('button', { type: 'button', class: 'ctrl go fuel-validate', text: 'Payer / Valider ✓', onclick: () => {
+      if (locked) return;
+      const s = sum();
+      cur.hint.given = s;
+      if (s === price) {
+        plaza.classList.add('is-open');
+        machine.classList.add('is-paid');
+        Sound.toll();
+        onCorrect(given.join(' € + ') + ' € = ' + price + ' €');
+      } else if (s > price) onWrong('Trop d’euros ! Regarde l’aide.');
+      else onWrong('Il manque des euros. Regarde l’aide.');
+    } });
+    const scene = h('div', { class: 'toll-scene fuel-scene' + (bakery ? ' is-bakery' : '') }, machine, plate, plaza);
+    play.append(h('div', { class: 'fuel-wrap toll-wrap' }, scene, h('div', { class: 'fuel-actions' }, ok)));
+    refresh();
   }
 
   /* ---------- Mini-jeu 4 : Le Parking Géométrique ---------- */

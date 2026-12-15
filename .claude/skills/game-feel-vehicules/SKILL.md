@@ -147,3 +147,10 @@ Règles :
 - Testé sur les 16 véhicules × 5 tailles d'écran : citerne dans le véhicule, aucune image cassée, boutons ≥ 52 × 60 px, aucun défilement horizontal, Valider visible, aucune erreur de console.
 - Correctif au passage (cockpits photo) : les 3 panneaux de réponse glissent d'un bloc dans la fenêtre au lieu d'être serrés un à un contre le bord, ce qui les faisait parfois se chevaucher sur téléphone.
 
+
+## 16. Péage : borne, plateau et gare de péage (v18)
+- `renderPeage` : `.toll-scene.fuel-scene` à trois colonnes (240 px | plateau | 300 px). **Borne** `.toll-machine` (gris métal, écran sombre orange « Tarif » et vert « Payé », bac « Panier » qui se remplit de pièces, fente à billets, bandeau « Il reste à payer »). **Plateau** `.toll-plate` (cadre bois, tapis beige) : billets en haut, pièces et « Ton paiement » en bas avec « Effacer ↺ ». **Gare de péage** `.toll-plaza` : SVG (`tollPlazaSVG`) avec auvent bleu et blanc, panneau PÉAGE / TOLL, guérites, feu tricolore, barrière rayée rouge et blanc qui pivote (`.tp-arm`, 78°), plus le **véhicule actif** (`assets/vehicules`, repli SVG) arrêté devant.
+- Classe `.is-open` sur la gare au paiement exact : feu vert, flèche verte, barrière levée. `prefers-reduced-motion` : sans transition.
+- Billet de **20 €** (`billSVG`, bleu, fenêtre gothique) ajouté ; `mathGenerator` le propose pour un tarif ≥ 8 € (exemple d'aide glouton compris).
+- Même `.fuel-validate` (« Payer / Valider ✓ », en bas à droite) et même bande de cockpit pleine largeur (`.cockpit-slot.fullbleed`) que la station-service. Tablette 701–1000 px : borne et gare sur une ligne, plateau dessous ; téléphone : tout en colonne.
+- Testé sur 16 véhicules × 5 tailles d'écran : véhicule dans la gare et avant la barrière, boutons ≥ 56 × 60 px, aucun défilement horizontal, aucune erreur de console.
