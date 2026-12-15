@@ -223,6 +223,7 @@
   function show(name) {
     if (name === 'home' || name === 'welcome') endLegView();
     document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + name; });
+    ERM.TravelUI?.screen(name);
     currentScreen = name;
     Sound.stopSpeak();
     window.scrollTo(0, 0);

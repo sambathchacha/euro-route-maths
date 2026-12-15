@@ -1,0 +1,115 @@
+/* Le canvas garde exactement la même taille pendant les haltes. */
+.immersive {
+  --edge: clamp(12px, 2vw, 28px);
+  --glass: rgba(10, 30, 50, .87);
+  --mint: #58efcf;
+  overflow: hidden;
+  background: #10283b;
+}
+.immersive main { max-width: none; padding: 0; margin: 0; }
+.immersive #story-goal { display: none; }
+#screen-drive, #travel-canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+#travel-canvas { display: block; }
+.glass, .immersive .topbar button, .immersive .stars {
+  color: white;
+  background: var(--glass);
+  border: 1px solid #ffffff47;
+  box-shadow: 0 4px 16px #04182c38;
+  border-radius: 16px;
+  min-height: 48px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+.immersive .topbar {
+  position: fixed;
+  inset: var(--edge) var(--edge) auto auto;
+  background: none;
+  gap: 7px;
+  overflow: visible;
+  padding: 0;
+}
+.immersive .top-actions { gap: 7px; }
+.immersive .topbar button, .immersive .stars {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 46px; padding: 0 11px; height: 48px;
+}
+.immersive .stars { color: #ffda55; font-size: 1.15rem; }
+.immersive .topbar button:hover, #travel-skip:hover { background: #164762; }
+.immersive .brand-name, .immersive .topbar small, .immersive .gb-veh,
+.immersive .mentor-lbl { display: none; }
+.immersive #btn-home::after { content: 'Carte'; font-size: .9rem; }
+.immersive .gb-label, .immersive .home-lbl { display: flex; font-size: .93rem; }
+.immersive #btn-mentor { font-size: 1.35rem; }
+.glass { position: absolute; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+.glass svg, #travel-full svg { width: 23px; height: 23px; flex: none; }
+.travel-fuel svg, #travel-full svg, #travel-skip svg {
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.travel-gps {
+  top: var(--edge); left: var(--edge);
+  width: min(390px, 35vw);
+  display: grid; grid-template-columns: auto 1fr auto;
+  gap: 10px 12px; text-align: left; padding: 15px 18px;
+}
+.travel-gps svg { color: var(--mint); transform: rotate(20deg); }
+#travel-title { font-size: clamp(1rem, 1.4vw, 1.25rem); overflow-wrap: anywhere; }
+#travel-km { white-space: nowrap; color: var(--mint); font-size: 1.05rem; }
+.glass progress { appearance: none; width: 100%; height: 7px; border: 0; background: #ffffff38; border-radius: 9px; overflow: hidden; }
+.glass progress::-webkit-progress-bar { background: transparent; }
+.glass progress::-webkit-progress-value { background: var(--meter, var(--mint)); transition: width .15s linear; }
+.glass progress::-moz-progress-bar { background: var(--meter, var(--mint)); }
+#travel-progress { grid-column: 1 / -1; }
+.travel-fuel, #travel-skip { bottom: var(--edge); font-size: 1rem; }
+.travel-fuel { left: var(--edge); --meter: #ffd35d; }
+.travel-fuel svg { color: var(--meter); }
+#travel-tank { width: clamp(60px, 9vw, 140px); height: 10px; }
+#travel-skip { right: var(--edge); cursor: pointer; }
+#travel-skip svg { width: 18px; }
+
+.at-stop #screen-drive::after { content: ''; position: absolute; inset: 0; background: #06172e66; }
+.at-stop .glass, .at-stop #leg-header, .at-stop #cockpit-slot { display: none; }
+.at-stop #screen-game {
+  position: fixed; z-index: 5; inset: calc(var(--edge) + 60px) 0 var(--edge);
+  width: min(760px, 94vw); height: fit-content; min-height: 0;
+  max-height: calc(100% - 60px - 2 * var(--edge));
+  margin: auto; overflow: auto; overscroll-behavior: contain;
+  padding: 12px clamp(12px, 2vw, 28px) 18px;
+  border-radius: 24px; background: #f7faf9fa;
+  box-shadow: 0 20px 70px #00152766;
+}
+.at-stop #step-bar { margin-top: 0; padding: 0; }
+.at-stop .ask-row { margin: 10px auto; }
+.at-stop .feedback:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .at-stop #screen-game { animation: travel-in .25s ease-out; }
+  .at-stop #screen-game:has(#feedback.ok) { animation: travel-out .35s .93s ease-in both; }
+  @keyframes travel-in { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes travel-out { to { opacity: 0; transform: translateY(12px); } }
+}
+@media (max-width: 1100px) {
+  .immersive #btn-home::after, .immersive .home-lbl { display: none; }
+  .immersive .topbar button { padding: 0 8px; }
+  .travel-gps { width: min(40vw, calc(100vw - 470px)); padding: 12px; gap: 8px; }
+}
+@media (max-width: 760px) {
+  .immersive .topbar { left: var(--edge); }
+  .immersive .topbar, .immersive .top-actions { gap: 4px; }
+  .immersive .topbar button, .immersive .stars { padding: 0 5px; min-width: 42px; }
+  .immersive .gb-label { display: none; }
+  .immersive .garage-btn::before { content: '🚗'; font-size: 1.2rem; }
+  .travel-gps { top: calc(var(--edge) + 56px); width: min(340px, 100% - 2 * var(--edge)); }
+  .travel-fuel, #travel-skip { font-size: .85rem; gap: 5px; padding: 8px; }
+  #travel-tank { width: 44px; }
+}
+@media (max-height: 800px) {
+  .at-stop .kp-key { min-height: 52px; }
+  .at-stop .kp-grid { gap: 7px; }
+  .at-stop #screen-game { padding-block: 9px 14px; }
+}
+/* La station et le péage se dimensionnent ici sur le panneau, pas sur la fenêtre. */
+.at-stop #screen-game:has(.fuel-wrap) { width: min(990px, 96vw); }
+.at-stop .fuel-wrap { width: 100%; left: auto; transform: none; }
+@media (min-width: 761px) and (max-width: 880px) {
+  .immersive .gb-label { display: none; }
+  .immersive .garage-btn::before { content: '🚗'; font-size: 1.2rem; }
+}

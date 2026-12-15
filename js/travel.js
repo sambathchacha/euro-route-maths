@@ -6,6 +6,7 @@
   function stop() {
     const old = session;
     session = null;
+    window.ERM.TravelUI?.screen(null);
     if (old) old.controller.abort();
   }
   function fail(s, error) {
@@ -50,7 +51,9 @@
       }
       const w = s.world;
       w.setVehicle(vehicle);
-      await w.driveToCheckpoint((q + 1) / (total + 1));
+      const motion = w.driveToCheckpoint((q + 1) / (total + 1));
+      window.ERM.TravelUI?.track(w, signal);
+      await motion;
       if (signal.aborted) return;
       if (q === total) await w.arrive();
     } catch (error) { return fail(s, error); }
