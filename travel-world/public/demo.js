@@ -78,10 +78,13 @@
     btn.onclick = () => select(m, a, b);
     $("examples").append(btn);
   }
-  let wasDriving = false;
+  const confirmTrip = $("confirm-trip");
+  let resumeOnClose = false;
   function choose() {
-    wasDriving = world.snapshot().state === "driving";
-    if (wasDriving) {
+    if (picker.open) return;
+    const state = world.snapshot().state;
+    resumeOnClose = state === "driving" || state === "arriving";
+    if (resumeOnClose) {
       world.pause();
       hud();
     }
@@ -92,18 +95,44 @@
   document.querySelectorAll(".change").forEach((b) => (b.onclick = choose));
   $("cancel").onclick = () => picker.close();
   picker.onclose = () => {
-    if (wasDriving) {
+    if (resumeOnClose && !picker.open) {
       world.resume();
       hud();
     }
-    wasDriving = false;
+    resumeOnClose = false;
   };
-  $("go").onclick = () => {
-    wasDriving = false;
+  function switchRoute() {
+    resumeOnClose = false;
     selected = plan(choice());
+    confirmTrip.close();
     picker.close();
     start();
+  }
+  $("go").onclick = () => {
+    if (finish.open) return switchRoute();
+    $("new-trip").textContent =
+      "Repartir de " +
+      maps[map.value].cities[from.value].name +
+      " vers " +
+      maps[map.value].cities[to.value].name +
+      " depuis le début.";
+    confirmTrip.showModal();
   };
+  $("stay").onclick = () => confirmTrip.close();
+  $("leave").onclick = switchRoute;
+  // Keep the header route button interactive while the exercise is open.
+  function panel(dialog, open) {
+    $("shade").hidden = !open;
+    for (const el of [pause, skip, $("restart")]) el.inert = open;
+    if (open) dialog.show();
+    else dialog.close();
+  }
+  async function waitForPicker() {
+    while (picker.open)
+      await new Promise((resolve) =>
+        picker.addEventListener("close", resolve, { once: true }),
+      );
+  }
   function hud() {
     const { state, progress, turn, landscape, remainingKm, fuel } =
       world.snapshot();
@@ -128,8 +157,8 @@
     run++;
     stage = 0;
     locked = true;
-    finish.close();
-    quiz.close();
+    panel(finish, false);
+    panel(quiz, false);
     world.startJourney(selected);
     $("cities").textContent = selected.a.name + " → " + selected.b.name;
     document.title = $("cities").textContent + " · Euro-Route Maths";
@@ -159,7 +188,7 @@
         id !== run
       )
         return;
-      finish.showModal();
+      panel(finish, true);
       return;
     }
     $("step").textContent = "ÉTAPE " + (stage + 1) + " SUR " + tasks.length;
@@ -169,7 +198,7 @@
     locked = false;
     $("message").textContent = "Trouve le résultat.";
     quiz.querySelector(".change").disabled = false;
-    quiz.showModal();
+    panel(quiz, true);
   }
   async function press(key) {
     if (locked || !quiz.open) return;
@@ -185,14 +214,16 @@
       } else {
         locked = true;
         $("message").textContent = "Bravo ! On repart.";
-        quiz.querySelector(".change").disabled = true;
+
         const id = run;
         await new Promise((resolve) => setTimeout(resolve, 1100));
+        await waitForPicker();
         if (id !== run) return;
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
           await quiz.animate([{ opacity: 1 }, { opacity: 0 }], 220).finished;
+        await waitForPicker();
         if (id !== run) return;
-        quiz.close();
+        panel(quiz, false);
         stage++;
         drive(id);
         return;
@@ -217,7 +248,7 @@
   skip.onclick = () => world.skip();
   $("restart").onclick = $("again").onclick = start;
   addEventListener("keydown", (e) => {
-    if (picker.open || e.target.matches(".change")) return;
+    if (picker.open || e.target.matches(".change,#choose")) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (quiz.open) {
       const key = { Enter: "OK", Backspace: "⌫" }[e.key] || e.key;

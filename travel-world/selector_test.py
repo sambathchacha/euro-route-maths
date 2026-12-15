@@ -16,11 +16,13 @@ with sync_playwright() as pw:
     assert page.input_value('#to')=='marseille'
     assert 'Littoral' in page.inner_text('#info')
     page.click('#go')
+    page.click('#leave')
     assert page.inner_text('#cities').lower()=='nice → marseille'
     page.click('#skip')
     page.click('#quiz .change')
     page.locator('#examples button').nth(1).click()
     page.click('#go')
+    page.click('#leave')
     assert page.inner_text('#cities').lower()=='zurich → milan'
     for solution in ['12','9','15']:
         page.click('#skip')

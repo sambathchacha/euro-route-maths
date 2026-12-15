@@ -5,7 +5,10 @@
     content="width=device-width, initial-scale=1"
   />
   <title>Voyages 3D · Euro-Route Maths</title>
-  <link rel="icon" href="data:," /><link rel="stylesheet" href="demo.css" />
+  <link rel="icon" href="data:," /><link
+    rel="stylesheet"
+    href="demo.css?v=0.3.1"
+  />
   <canvas aria-label="Route d’Alsace en 3D"></canvas>
   <header>
     <div class="gps panel">
@@ -75,6 +78,13 @@
     <div id="examples"></div>
     <button id="go">Partir</button> <button id="cancel">Retour</button>
   </dialog>
+  <dialog id="confirm-trip" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Quitter le voyage en cours ?</h2>
+    <p id="new-trip"></p>
+    <button id="stay">Retour</button>
+    <button id="leave">Changer de trajet</button>
+  </dialog>
+  <div id="shade" hidden></div>
   <dialog id="quiz" aria-labelledby="step">
     <small id="step"></small>
     <div class="sum">
@@ -95,6 +105,6 @@
     La démo nécessite WebGL 2. Vérifie l’accélération graphique de ton
     navigateur.
   </dialog>
-  <script src="travel.js"></script>
-  <script src="demo.js"></script>
+  <script src="travel.js?v=0.3.1"></script>
+  <script src="demo.js?v=0.3.1"></script>
 </html>
