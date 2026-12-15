@@ -164,6 +164,11 @@
       else if (kind === 'steps') Sound.steps();
       else Sound.engine();
     },
+    /* Borne de la station-service : petit « tic » qui monte quand on ajoute, descend quand on enlève (plus long pour +5). */
+    pump(up, big) {
+      tone({ type: 'triangle', freq: up ? 520 : 400, to: up ? 700 : 300, dur: 0.1, vol: 0.3 });
+      if (big) tone({ type: 'triangle', freq: up ? 700 : 300, to: up ? 900 : 220, start: 0.09, dur: 0.12, vol: 0.28 });
+    },
     /* Klaxon, sonnette ou sirène du véhicule (clic sur le volant ou la sonnette) : sons courts et doux. */
     honk(v) {
       const kind = v && v.sound;

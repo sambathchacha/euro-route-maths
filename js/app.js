@@ -382,7 +382,7 @@
    * Profil tourné vers la droite, fond transparent. Présent : <img> (object-fit: contain, calé sur le sol) dans le garage,
    * le bandeau, la barre des étapes et le marqueur de la carte. Absent : dessin SVG, puis bascule dès que le fichier est trouvé.
    * Une demande par véhicule et par chargement de page ; les images déjà trouvées sont gardées par le navigateur. */
-  const vehImgState = {}, vehImgPending = {};
+  const vehImgState = {}, vehImgPending = {}, vehImgDims = {};
   /* Adresse absolue : l'image est aussi utilisée dans le SVG de la carte. */
   const vehHref = (v) => new URL(v.img, document.baseURI).href;
   const vehImgReady = (v) => !!(v && v.img && vehImgState[v.id] === 'ok');
@@ -391,7 +391,7 @@
     if (!v || !v.img || vehImgState[v.id] || vehImgPending[v.id]) return;
     vehImgPending[v.id] = true;
     const img = new Image();
-    img.onload = () => { vehImgState[v.id] = 'ok'; vehImgPending[v.id] = false; scheduleVehRefresh(); };
+    img.onload = () => { vehImgDims[v.id] = { w: img.naturalWidth || 1000, h: img.naturalHeight || 450 }; vehImgState[v.id] = 'ok'; vehImgPending[v.id] = false; scheduleVehRefresh(); };
     img.onerror = () => { vehImgState[v.id] = 'no'; vehImgPending[v.id] = false; };
     img.src = vehHref(v);
   }
@@ -410,6 +410,17 @@
       const next = sel && document.querySelector(sel);
       if (next && document.activeElement !== next) next.focus({ preventScroll: true });
     }, 60);
+  }
+  /* Promesse : l'image du véhicule est-elle (ou devient-elle) disponible ? Sert aux écrans déjà affichés qui veulent passer du dessin à l'image. */
+  function vehImgWait(v) {
+    return new Promise((resolve) => {
+      if (vehImgReady(v)) return resolve(true);
+      if (!v || !v.img || vehImgState[v.id] === 'no') return resolve(false);
+      const img = new Image();
+      img.onload = () => { vehImgDims[v.id] = { w: img.naturalWidth || 1000, h: img.naturalHeight || 450 }; vehImgState[v.id] = 'ok'; resolve(true); };
+      img.onerror = () => { vehImgState[v.id] = 'no'; resolve(false); };
+      img.src = vehHref(v);
+    });
   }
   function vehicleSide(v) {
     if (vehImgReady(v)) return `<img class="veh-side veh-img" src="${vehHref(v)}" alt="" draggable="false" decoding="async">`;
@@ -1215,6 +1226,8 @@
     liveCockpit = null;
     const slot = $('cockpit-slot');
     slot.innerHTML = '';
+    slot.classList.toggle('fullbleed', S.leg.game === 'station');
+    stationKeys = null;
     if (S.leg.game !== 'route') { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); } }
     $('screen-game').classList.toggle('with-cockpit', S.leg.game !== 'route');
     renderLegHeader();
@@ -1298,7 +1311,7 @@
     if (cur.notion === 'compare') more = `Compare ${spokenMath(cur.hint.left)} et ${spokenMath(cur.hint.right)}.`;
     else if (cur.notion === 'monnaie' && cur.visual && cur.visual.type === 'coins') more = 'Tu vois ' + cur.visual.items.map(euros).join(', ') + '.';
     else if (cur.notion === 'monnaie' && cur.price) more = `Le prix est de ${euros(cur.price)}.`;
-    else if (cur.notion === 'complements' && cur.target) more = cur.basket ? `Le panier contient ${cur.known} bretzels. Il en faut ${cur.target}.` : `Le réservoir contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.`;
+    else if (cur.notion === 'complements' && cur.target) more = cur.basket ? `La gourde contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.` : `Le réservoir contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.`;
     else if (cur.notion === 'reperage' && cur.target) more = `Case ${cur.target[0]} ${cur.target.slice(1)}.`;
     else if (cur.prompt) more = spokenMath(cur.prompt) + '.';
     return `${cur.consigne} ${more}`.replace(/\s+/g, ' ').trim();
@@ -1642,10 +1655,11 @@
     const lanes = [...box.querySelectorAll('.lane')];
     const signs = lanes.map((l) => l.querySelector('.lane-sign'));
     const sw = Math.max(...signs.map((x) => x.offsetWidth)) || 110;
-    const pitch = Math.max(0.19 * dw, sw + 12);
+    let pitch = Math.max(0.19 * dw, sw + 12);
+    pitch = Math.min(pitch, Math.max(sw + 4, (W - sw - 8) / 2));            // les trois panneaux tiennent toujours dans la fenêtre
+    const mid = Math.max(4 + sw / 2 + pitch, Math.min(W - 4 - sw / 2 - pitch, ox + rx * dw)); // le groupe glisse d'un bloc, sans chevauchement
     lanes.forEach((l, i) => {
-      const cx = ox + rx * dw + (i - 1) * pitch;
-      const x = Math.max(4, Math.min(W - signs[i].offsetWidth - 4, cx - signs[i].offsetWidth / 2));
+      const x = mid + (i - 1) * pitch - signs[i].offsetWidth / 2;
       Object.assign(signs[i].style, { left: x - l.offsetLeft + 'px', top: Math.max(6, (ry - t) * dh) + 'px' });
     });
   }
@@ -1755,46 +1769,175 @@
   }
   let routeKeys = null;
 
-  /* ---------- Mini-jeu 2 : La Station-Service ---------- */
-  function renderStation(play) {
-    let added = 0;
-    const segs = cur.target / cur.unit;
-    const knownSegs = cur.known / cur.unit;
-    const U = cur.unitLabel || 'L'; // 'L' (réservoir) ou 🥨 (panier de bretzels, à pied et à vélo)
-    const tank = h('div', { class: 'tank' + (cur.basket ? ' basket' : ''), 'aria-label': cur.basket ? `Panier : ${cur.known} bretzels sur ${cur.target}` : `Réservoir : ${cur.known} litres sur ${cur.target}` });
-    const cells = [];
-    for (let i = 0; i < segs; i++) {
-      const c = h('div', { class: 'tank-cell' + (i < knownSegs ? ' full' : '') });
-      cells.push(c);
-      tank.append(c);
-    }
-    tank.append(h('div', { class: 'tank-line' }, h('span', { text: cur.target + ' ' + U })));
-    const level = h('div', { class: 'tank-level', style: `left:${(knownSegs / segs) * 100}%` }, h('span', { text: cur.known + ' ' + U }));
-    tank.append(level);
-
-    const pumpVal = h('b', { text: '0' });
-    const pump = h('div', { class: 'pump' }, h('div', { class: 'pump-head', text: cur.basket ? '🥨' : '⛽' }), h('div', { class: 'pump-screen' }, cur.basket ? 'J’ajoute : ' : 'Pompe : ', pumpVal, ' ' + U));
-    const setAdded = (v) => {
-      added = Math.max(0, Math.min(cur.target, v));
-      pumpVal.textContent = added;
-      Sound.click();
+  /* ---------- Mini-jeu 2 : La Station-Service ----------
+   * À gauche, une vraie borne (écran vert, boutons − / + / +5 sur la façade) ; à droite, le véhicule actif avec sa citerne graduée
+   * à l'intérieur de la carrosserie (fuel.tank, fractions de l'image) ; un tuyau noir relie la borne à la citerne. En bas : le bouton
+   * Valider, puis la bande du cockpit sur toute la largeur de l'écran. Les chiffres (Ajouté, Pompe, niveaux) sont vivants. */
+  const NS_SVG = 'http://www.w3.org/2000/svg';
+  const fmtL = (n) => `${n} L`;
+  /* Citerne graduée : verre transparent, liquide ambré (niveau de départ), liquide vif (ce que l'élève ajoute), ligne rouge sur la cible. */
+  function buildFuelTank(known, target, scaleMax, tickStep, bottle) {
+    const pct = (v) => `${(v / scaleMax) * 100}%`;
+    const ticks = [];
+    for (let v = 0; v <= scaleMax + 0.001; v += tickStep) ticks.push(v);
+    const root = h('div', { class: 'fuel-tank' + (bottle ? ' bottle' : ''), role: 'img', 'aria-label': `Réservoir : ${known} litres, cible ${target} litres` },
+      h('div', { class: 'ft-cap' }),
+      h('div', { class: 'ft-glass' },
+        h('div', { class: 'ft-plot' },
+          h('div', { class: 'ft-lvl ft-known', style: `height:${pct(known)}` }),
+          h('div', { class: 'ft-lvl ft-add', style: `bottom:${pct(known)};height:0%` }),
+          h('div', { class: 'ft-lvl ft-over', style: `bottom:${pct(target)};height:0%` }),
+          h('div', { class: 'ft-gap', hidden: true, style: `bottom:${pct(known)};height:${((target - known) / scaleMax) * 100}%` }, h('span', { text: '' })),
+          ...ticks.map((v) => h('div', { class: 'ft-tick', style: `bottom:${pct(v)}` }, h('span', { text: fmtL(v) }))),
+          h('div', { class: 'ft-target', style: `bottom:${pct(target)}` },
+            h('span', { class: 'ft-target-lbl' }, `Cible : ${target} L `, h('i', { class: 'ft-pin', 'aria-hidden': 'true' }))),
+          h('div', { class: 'ft-mark', style: `bottom:${pct(known)}` }, h('span', { text: fmtL(known) })))));
+    const q = (s) => root.querySelector(s);
+    const add = q('.ft-add'), over = q('.ft-over'), gap = q('.ft-gap');
+    return {
+      el: root,
+      /* total = niveau en litres (départ + ajouté), plafonné à l'échelle. */
+      set(addedL) {
+        const total = Math.min(scaleMax, known + addedL);
+        add.style.height = `${(Math.min(total, target) - known > 0 ? (Math.min(total, target) - known) / scaleMax : 0) * 100}%`;
+        over.style.height = `${(total > target ? (total - target) / scaleMax : 0) * 100}%`;
+        root.classList.toggle('is-over', total > target);
+        root.setAttribute('aria-label', `Réservoir : ${known} litres, ${addedL} ajoutés, cible ${target} litres`);
+      },
+      /* Aide après deux erreurs : la zone à remplir porte le nombre de litres qui manquent. */
+      reveal(missing) { gap.hidden = false; gap.firstChild.textContent = `+ ${missing} L`; },
+      done() { root.classList.add('is-done'); }
     };
-    const steps = cur.steps.map((st) => h('button', { type: 'button', class: 'ctrl', onclick: () => !locked && setAdded(added + st), text: `+${st} ${U}` }));
-    const minusStep = cur.target === 100 ? 5 : 1;
-    const minus = h('button', { type: 'button', class: 'ctrl', onclick: () => !locked && setAdded(added - minusStep), text: `−${minusStep} ${U}` });
-    const ok = h('button', { type: 'button', class: 'ctrl go', text: 'Valider ✓', onclick: () => {
+  }
+  /* Ensemble « véhicule + citerne » : image réaliste (ou dessin SVG de repli), citerne calée dans la carrosserie. */
+  function buildFuelVehicle(veh, local, tank) {
+    const rect = (r) => `left:${r[0] * 100}%;top:${r[1] * 100}%;width:${(r[2] - r[0]) * 100}%;height:${(r[3] - r[1]) * 100}%`;
+    let box;
+    if (local) { // à pied / à vélo : la monture et, à côté, la gourde
+      box = h('div', { class: 'fv-box fv-local', style: '--ratio:2.3' }, h('div', { class: 'fv-mount' }, svgEl(vehicleSide(veh))));
+      tank.el.classList.add('bottle');
+      tank.el.style.cssText = rect([0.58, 0.04, 0.94, 0.9]);
+    } else if (veh.fuel && veh.fuel.trailer) { // tracteur : citerne remorquée à gauche
+      box = h('div', { class: 'fv-box fv-trailer', style: `--ratio:${veh.fuel.ratio || 2.7}` },
+        h('div', { class: 'fv-trailer-art', html: trailerSVG() }),
+        vehImgReady(veh) ? h('img', { class: 'fv-img fv-tractor', src: vehHref(veh), alt: '', draggable: 'false' }) : h('div', { class: 'fv-tractor' }, svgEl(vehicleSide(veh))));
+      tank.el.style.cssText = rect(veh.fuel.tank);
+    } else {
+      const dims = vehImgReady(veh) ? vehImgDims[veh.id] : null;
+      box = h('div', { class: 'fv-box', style: `--ratio:${dims ? (dims.w / dims.h).toFixed(3) : 2.14}` },
+        dims ? h('img', { class: 'fv-img', src: vehHref(veh), alt: '', draggable: 'false' }) : h('div', { class: 'fv-svg' }, svgEl(vehicleSide(veh))));
+      tank.el.style.cssText = rect((veh.fuel && veh.fuel.tank) || [0.3, 0.2, 0.75, 0.62]);
+    }
+    box.append(tank.el);
+    return box;
+  }
+  /* Petite remorque-citerne verte tirée par le tracteur (viewBox 300 × 190). */
+  function trailerSVG() {
+    return '<svg viewBox="0 0 300 190" preserveAspectRatio="xMinYMax meet" aria-hidden="true">' +
+      '<path d="M268 126 H300" stroke="#444" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="6" y="10" width="262" height="122" rx="8" fill="#367c2b" stroke="#1d3a17" stroke-width="3"/>' +
+      '<rect x="6" y="10" width="262" height="12" rx="6" fill="#4c9a3d"/><rect x="6" y="118" width="262" height="14" fill="#2b6322"/>' +
+      '<rect x="18" y="130" width="236" height="10" rx="3" fill="#2a2a2a"/>' +
+      '<circle cx="64" cy="146" r="38" fill="#1c1c1c"/><circle cx="64" cy="146" r="22" fill="#ffde00" stroke="#8a7400" stroke-width="3"/><circle cx="64" cy="146" r="6" fill="#8a7400"/>' +
+      '<circle cx="204" cy="146" r="38" fill="#1c1c1c"/><circle cx="204" cy="146" r="22" fill="#ffde00" stroke="#8a7400" stroke-width="3"/><circle cx="204" cy="146" r="6" fill="#8a7400"/>' +
+      '</svg>';
+  }
+  function renderStation(play) {
+    const veh = currentVehicle();
+    const local = !!cur.basket;
+    const electric = !local && !!veh && veh.kind === 'ev';
+    const target = cur.target, known = cur.known;
+    const scaleMax = target <= 20 ? 20 : target;
+    const tickStep = scaleMax <= 20 ? 5 : 20;
+    const minusStep = target === 100 ? 5 : 1;
+    let added = 0, lastDelta = 0;
+
+    const tank = buildFuelTank(known, target, scaleMax, tickStep, local);
+    const vbox = buildFuelVehicle(veh, local, tank);
+    const ajoute = h('b', { text: '+0 L' }), pompe = h('b', { text: '0 L' });
+    const refresh = () => {
+      ajoute.textContent = `${lastDelta < 0 ? '−' : '+'}${Math.abs(lastDelta)} L`;
+      pompe.textContent = fmtL(added);
+      tank.set(added);
+    };
+    /* Un appui : ajoute ou enlève, avec un tic sonore (plus long pour +5) ; en butée, juste un son doux. */
+    const press = (delta) => {
+      if (locked) return;
+      const next = Math.max(0, Math.min(target, added + delta));
+      if (next === added) { Sound.soft(); return; }
+      lastDelta = next - added;
+      added = next;
+      Sound.pump(delta > 0, Math.abs(delta) >= 5);
+      refresh();
+    };
+    const key = (cls, delta, label, aria) => h('button', { type: 'button', class: 'ctrl pk ' + cls, 'aria-label': aria, onclick: () => press(delta), text: label });
+    const keys = [key('minus', -minusStep, `−${minusStep} L`, `Enlever ${minusStep} litre${minusStep > 1 ? 's' : ''}`),
+      ...cur.steps.map((st, i) => key(i === cur.steps.length - 1 && cur.steps.length > 1 ? 'five' : 'plus', st, `+${st} L`, `Ajouter ${st} litre${st > 1 ? 's' : ''}`))];
+    const outlet = h('i', { class: 'pump-outlet', 'aria-hidden': 'true' });
+    const pump = h('div', { class: 'fuel-pump' + (electric ? ' is-ev' : ''), role: 'group', 'aria-label': electric ? 'Borne de recharge' : 'Borne de pompe' },
+      h('div', { class: 'pump-body' },
+        h('div', { class: 'pump-logo', 'aria-hidden': 'true', text: electric ? '⚡' : local ? '💧' : '⛽' }),
+        h('div', { class: 'pump-bezel' },
+          h('div', { class: 'pump-screen' },
+            h('div', { class: 'ps-row' }, h('span', { text: 'Ajouté :' }), ajoute),
+            h('div', { class: 'ps-row' }, h('span', { text: 'Pompe :' }), pompe)),
+          h('div', { class: 'pump-keys' }, ...keys)),
+        outlet),
+      h('div', { class: 'pump-base' }),
+      h('div', { class: 'pump-holder', 'aria-hidden': 'true', html: holderSVG(electric) }));
+    const hose = document.createElementNS(NS_SVG, 'svg');
+    hose.setAttribute('class', 'fuel-hose');
+    hose.setAttribute('aria-hidden', 'true');
+    const scene = h('div', { class: 'fuel-scene' + (local ? ' is-local' : '') }, h('div', { class: 'fuel-ground' }), pump, h('div', { class: 'fuel-veh' }, vbox), hose);
+
+    /* Tuyau souple : de la sortie de la borne jusqu'au flanc gauche de la citerne (recalculé si la fenêtre change). */
+    const placeHose = () => {
+      if (!scene.isConnected) return;
+      const sc = scene.getBoundingClientRect(), a = outlet.getBoundingClientRect(), b = tank.el.getBoundingClientRect();
+      if (!sc.width || !b.width) return;
+      const x1 = a.left + a.width / 2 - sc.left, y1 = a.top + a.height / 2 - sc.top;
+      const x2 = b.left - sc.left + 2, y2 = b.top - sc.top + b.height * 0.42;
+      const dx = Math.max(24, Math.abs(x2 - x1) * 0.4), room = sc.height - Math.max(y1, y2) - 12, sag = Math.max(6, Math.min(Math.abs(y2 - y1) * 0.35 + 26, room));
+      hose.setAttribute('viewBox', `0 0 ${f1(sc.width)} ${f1(sc.height)}`);
+      const below = x2 < x1 + 24; // véhicule sous la borne (tablette, téléphone) : le tuyau descend, puis entre dans la citerne par la gauche
+      const d = below
+        ? `M${f1(x1)} ${f1(y1)} C${f1(x1 + 34)} ${f1(y1 + 70)} ${f1(x2 - 80)} ${f1(Math.max(y1 + 20, y2 - 60))} ${f1(x2)} ${f1(y2)}`
+        : `M${f1(x1)} ${f1(y1)} C${f1(x1 + dx)} ${f1(y1 + sag)} ${f1(x2 - dx)} ${f1(y2 + sag)} ${f1(x2)} ${f1(y2)}`;
+      const plug = electric
+        ? `<g transform="translate(${f1(x2)} ${f1(y2)})"><rect x="-26" y="-9" width="26" height="18" rx="9" fill="#1c1c1c"/><circle cx="-8" cy="0" r="5" fill="#3b9cff"/></g>`
+        : `<g transform="translate(${f1(x2)} ${f1(y2)})"><rect x="-34" y="-7" width="34" height="14" rx="5" fill="#1c1c1c"/><rect x="-52" y="-5" width="20" height="10" rx="3" fill="#555"/><path d="M-30 6 q4 16 14 12 l2 -10z" fill="#1c1c1c"/></g>`;
+      hose.innerHTML = `<path d="${d}" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#5b5f66" stroke-width="2.5" stroke-linecap="round" transform="translate(0 -2)"/>${plug}`;
+    };
+    if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (scene.isConnected) placeHose(); else ro.disconnect(); }); ro.observe(scene); }
+    // L'image du véhicule arrive après l'affichage : on remplace le dessin de repli en gardant la citerne et son niveau.
+    if (!local && veh.img && !vehImgReady(veh)) vehImgWait(veh).then((ok) => {
+      if (!ok || !scene.isConnected || !vbox.isConnected) return;
+      const nb = buildFuelVehicle(veh, local, tank);
+      vbox.replaceWith(nb);
+      requestAnimationFrame(placeHose);
+    });
+    scene.addEventListener('load', placeHose, true); // l'image du véhicule peut arriver après le premier calcul
+
+    const ok = h('button', { type: 'button', class: 'ctrl go fuel-validate', text: 'Valider ✓', onclick: () => {
       if (locked) return;
       if (added === cur.answer) {
-        cells.forEach((c, i) => { if (i >= knownSegs) setTimeout(() => c.classList.add('added'), (i - knownSegs) * 40); });
+        tank.done();
         onCorrect(`${cur.known} + ${cur.answer} = ${cur.target}`);
-      } else if (added > cur.answer) onWrong(cur.basket ? 'Trop de bretzels ! Regarde l’aide.' : 'Ça déborde ! Regarde l’aide.');
-      else onWrong('Pas encore plein ! Regarde l’aide.');
+      } else if (added > cur.answer) onWrong(local ? 'Trop d’eau ! Regarde l’aide.' : 'Ça déborde ! Regarde l’aide.');
+      else onWrong(local ? 'Pas encore pleine ! Regarde l’aide.' : 'Pas encore plein ! Regarde l’aide.');
     } });
-    revealFn = () => {
-      let n = 0;
-      cells.forEach((c, i) => { if (i >= knownSegs) { n++; c.classList.add('count'); c.textContent = cur.unit === 1 ? n : n * cur.unit; } });
-    };
-    play.append(h('div', { class: 'station' }, pump, tank), h('div', { class: 'controls' }, minus, ...steps, ok));
+    revealFn = () => tank.reveal(cur.answer);
+    stationKeys = { press, plus: () => press(cur.steps[0]), minus: () => press(-minusStep), validate: () => ok.click() };
+    play.append(h('div', { class: 'fuel-wrap' }, scene, h('div', { class: 'fuel-actions' }, ok)));
+    refresh();
+    requestAnimationFrame(placeHose);
+  }
+  let stationKeys = null;
+  /* Pistolet (ou prise) accroché sur le côté gauche de la borne. */
+  function holderSVG(electric) {
+    return electric
+      ? '<svg viewBox="0 0 60 150" width="52" height="130"><rect x="22" y="6" width="22" height="110" rx="10" fill="#2b2f36"/><rect x="26" y="16" width="14" height="46" rx="7" fill="#3b9cff"/><path d="M33 116 q0 24 -16 24" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 60 150" width="52" height="130"><path d="M16 60 V28 q0 -14 14 -14 h10 q8 0 8 10 V60" fill="#9aa1a8" stroke="#555" stroke-width="3"/><rect x="14" y="52" width="36" height="58" rx="8" fill="#222"/><path d="M50 62 q10 20 -2 40" stroke="#555" stroke-width="5" fill="none"/><path d="M30 110 q-2 28 -18 30" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
   }
 
   /* ---------- Mini-jeu 3 : Le Péage Euro ---------- */
@@ -2807,6 +2950,13 @@
       return;
     }
     if (arrivalOpen) { if (e.key === 'Escape') closeArrival(); return; }
+    if (currentScreen === 'game' && S.leg && S.leg.game === 'station' && stationKeys && !locked) {
+      const onBtn = e.target && e.target.tagName === 'BUTTON';
+      if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); stationKeys.plus(); }
+      else if (e.key === '-' || e.key === '−' || e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); stationKeys.minus(); }
+      else if ((e.key === 'Enter' || e.key === ' ') && !onBtn) { e.preventDefault(); stationKeys.validate(); }
+      return;
+    }
     if (currentScreen !== 'game' || !S.leg || S.leg.game !== 'route' || !routeKeys) return;
     const onButton = e.target && e.target.tagName === 'BUTTON';
     if (e.key === 'ArrowLeft') { e.preventDefault(); routeKeys.move(-1); }

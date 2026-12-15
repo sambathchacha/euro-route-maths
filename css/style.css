@@ -268,27 +268,6 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .road.road-bike { background-color: #3f8f5a; --dash: repeating-linear-gradient(to bottom, #fff 0 18px, transparent 18px 36px); }
 .road.road-walk .lane-sign, .road.road-bike .lane-sign { background: #fff; color: var(--green); outline-color: var(--green); border-color: var(--green); }
 
-/* Station-service */
-.station { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
-.pump { background: var(--red); color: #fff; border-radius: 16px 16px 6px 6px; padding: 12px; text-align: center; width: 210px; }
-.pump-head { font-size: 2.4rem; }
-.pump-screen { white-space: nowrap; background: #111; color: #7CFC00; font-family: "Courier New", monospace; font-size: 1.35rem; padding: 8px; border-radius: 6px; }
-.pump-screen b { font-size: 1.8rem; }
-.tank {
-  position: relative; display: flex; gap: 3px; padding: 34px 8px 34px; background: #fff; border: 4px solid var(--ink);
-  border-radius: 14px; width: min(560px, 100%);
-}
-.tank-cell { flex: 1; height: 70px; background: #eef1f4; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: bold; transition: background .2s; }
-.tank-cell.full { background: var(--soft); }
-.tank.basket { border-color: #8d5524; background: #fff8ea; border-radius: 10px 10px 40px 40px; }
-.tank.basket .tank-cell.full { background: #e9a44c; }
-.tank-cell.added { background: var(--ok); }
-.tank-cell.count { outline: 2px dashed var(--ok); color: var(--ok); }
-.tank-line { position: absolute; right: 2px; top: 6px; bottom: 6px; width: 5px; background: var(--red); }
-.tank-line span { position: absolute; top: -4px; right: 8px; color: var(--red); font-weight: bold; white-space: nowrap; }
-.tank-level { position: absolute; bottom: 4px; transform: translateX(-50%); font-weight: bold; color: #b5651d; font-size: .95rem; }
-.tank-level::before { content: "▲"; display: block; text-align: center; font-size: .7rem; }
-
 /* Péage */
 .toll-booth { display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; }
 .sign-toll { background: var(--blue); color: #fff; border: 3px solid #fff; outline: 3px solid var(--blue); border-radius: 10px; padding: 6px 14px; font-weight: bold; display: flex; gap: 10px; align-items: center; }
@@ -674,3 +653,98 @@ img.veh-img {
 .garage-mount img.veh-img { width: 90px; }
 .unlock-veh img.veh-img { width: 140px; }
 @media (max-width: 700px) { .gb-car .veh-img { width: 52px; height: 24px; } }
+
+/* ---------- Station-service : borne, véhicule et citerne graduée ---------- */
+/* L'ensemble peut dépasser un peu la colonne centrale pour que le véhicule et sa citerne restent bien lisibles. */
+.fuel-wrap { position: relative; left: 50%; transform: translateX(-50%); width: min(1040px, calc(100vw - 28px)); }
+.fuel-scene {
+  --pump1: #ff5a45; --pump2: #e23a2c; --pump3: #b32a20;
+  position: relative; display: grid; grid-template-columns: 270px 1fr; align-items: end; gap: 6px 14px;
+  padding: 18px 10px 0 40px; min-height: 300px; border-radius: 16px; overflow: hidden;
+  background: linear-gradient(#bfe3ff 0, #e6f4ff 52%, #aab1ba 52%, #9aa1aa 100%);
+}
+.fuel-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: repeating-linear-gradient(90deg, transparent 0 46px, #ffffff66 46px 80px) bottom 38% left 0 / 100% 5px no-repeat; pointer-events: none; }
+.fuel-hose { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+/* Borne */
+.fuel-pump { position: relative; z-index: 2; width: 100%; max-width: 340px; justify-self: start; padding-bottom: 4px; }
+.fuel-pump.is-ev { --pump1: #4aa8ff; --pump2: #2a78dc; --pump3: #1b559f; }
+.pump-body { position: relative; background: linear-gradient(120deg, var(--pump1), var(--pump2)); border-radius: 30px 30px 8px 8px; padding: 12px 12px 14px; box-shadow: inset -10px 0 0 #0000001f, 0 6px 0 var(--pump3); }
+.pump-logo { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 1.6rem; background: #fff; border: 3px solid var(--pump3); border-radius: 99px; width: 44px; height: 44px; display: grid; place-items: center; line-height: 1; }
+.pump-bezel { margin-top: 24px; background: #f3efe6; border: 4px solid #d8d2c4; border-radius: 18px; padding: 10px; }
+.pump-screen { background: #0a1411; border-radius: 10px; padding: 8px 14px; color: #6dff8d; font-family: "Courier New", monospace; font-size: clamp(1rem, 2vw, 1.3rem); text-shadow: 0 0 8px #3cff7a77; box-shadow: inset 0 2px 8px #000a; }
+.ps-row { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; line-height: 1.5; }
+.ps-row b { font-size: 1.15em; min-width: 3.2ch; text-align: right; }
+.pump-keys { display: flex; gap: 8px; margin-top: 10px; }
+.pump-keys .pk {
+  flex: 1; min-width: 0; min-height: 64px; padding: 6px 4px; font-size: clamp(1rem, 1.9vw, 1.2rem); font-weight: bold; color: #fff; border: 0; border-radius: 14px;
+  background: linear-gradient(#4a9cf5, #2166c9); box-shadow: 0 4px 0 #14478d, inset 0 2px 0 #ffffff55; text-shadow: 0 1px 2px #0006;
+}
+.pump-keys .pk.five { background: linear-gradient(#3fd3c0, #1f9f90); box-shadow: 0 4px 0 #16766b, inset 0 2px 0 #ffffff55; }
+.pump-keys .pk:active { transform: translateY(3px); box-shadow: 0 1px 0 #0006; }
+.pump-keys .pk:focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+.pump-outlet { position: absolute; right: -5px; bottom: 118px; width: 12px; height: 12px; border-radius: 50%; background: #222; border: 3px solid #555; }
+.pump-base { height: 22px; margin: 0 -8px; background: linear-gradient(#cfcfcf, #9a9a9a); border-radius: 4px 4px 8px 8px; }
+.pump-holder { position: absolute; left: -34px; top: 34px; z-index: 1; line-height: 0; }
+/* Véhicule et citerne */
+.fuel-veh { position: relative; z-index: 2; justify-self: stretch; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; min-width: 0; }
+.fv-box { position: relative; width: min(100%, calc(var(--ratio, 2.2) * 250px)); aspect-ratio: var(--ratio, 2.2); }
+.fv-box::after { content: ""; position: absolute; left: 4%; right: 4%; bottom: -2%; height: 5%; border-radius: 50%; background: #0003; filter: blur(3px); z-index: 0; }
+.fv-img, .fv-svg, .fv-mount, .fv-tractor { position: absolute; z-index: 1; }
+.fv-img { left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; user-select: none; -webkit-user-drag: none; }
+.fv-svg, .fv-mount { inset: 0; display: flex; align-items: flex-end; }
+.fv-svg .svg-wrap, .fv-mount .svg-wrap { width: 100%; }
+.fv-svg svg, .fv-mount svg { width: 100%; height: auto; }
+.fv-local .fv-mount { left: 0; width: 55%; top: auto; bottom: 0; height: auto; right: auto; }
+.fv-trailer .fv-trailer-art { position: absolute; left: 0; bottom: 0; width: 48%; height: 82%; z-index: 1; }
+.fv-trailer .fv-trailer-art svg { width: 100%; height: 100%; }
+.fv-trailer .fv-tractor { right: 0; bottom: 0; width: 62%; height: 100%; left: auto; top: auto; object-fit: contain; object-position: 100% 100%; }
+.fv-trailer .fv-tractor svg { width: 100%; height: auto; }
+.fuel-tank {
+  position: absolute; z-index: 2; container-type: size; font-weight: bold; color: #1d2733;
+  --fs: clamp(10px, 9.6cqh, 17px);
+}
+.ft-cap { position: absolute; left: 42%; top: max(-6cqh, -9px); width: 16%; height: max(7cqh, 7px); background: linear-gradient(#aab3bb, #6f7882); border-radius: 4px 4px 0 0; border: 1px solid #50585f; }
+.ft-glass {
+  position: absolute; inset: 0; border-radius: 14cqh / 16cqh; overflow: hidden;
+  border: 3px solid #ffffffd9; box-shadow: inset 0 0 0 2px #7f95a8aa, 0 3px 8px #0005;
+  background: linear-gradient(135deg, #ffffff66 0, #ffffff26 40%, #ffffff40 100%); backdrop-filter: blur(1px);
+}
+.ft-plot { position: absolute; left: 24%; right: 5%; top: max(14cqh, 14px); bottom: 8cqh; font-size: var(--fs); line-height: 1; }
+.ft-lvl { position: absolute; left: 0; right: 0; transition: height .35s ease-out, bottom .35s ease-out; }
+.ft-known { bottom: 0; background: linear-gradient(#e7a02f, #c97d13); border-top: 3px solid #f6c76a; border-radius: 4px 4px 0 0; }
+.ft-add { background: linear-gradient(#ffe55c, #ffb800); border-top: 3px solid #fff3a3; }
+.ft-over { background: repeating-linear-gradient(45deg, #ff6b57cc 0 6px, #ff8a7acc 6px 12px); }
+.is-over .ft-tank-warn { display: block; }
+.ft-gap { position: absolute; left: 0; right: 0; border: 2px dashed #1f9f90; background: #2a9d8f22; display: grid; place-items: center; color: #12756a; font-size: calc(var(--fs) * 1.15); z-index: 2; }
+.ft-gap[hidden] { display: none; }
+.ft-tick { position: absolute; left: -17cqw; right: 0; height: 0; border-top: 0 solid transparent; z-index: 1; }
+.ft-tick span { position: absolute; left: 0; bottom: 0; transform: translateY(50%); width: 12.5cqw; text-align: right; white-space: nowrap; }
+.ft-tick::after { content: ""; position: absolute; left: calc(-17cqw + 13.5cqw); width: 2.6cqw; bottom: 0; border-top: 2px solid #1d2733; }
+.ft-target { position: absolute; left: 0; right: 0; height: 0; border-top: 3px solid #d62828; z-index: 3; box-shadow: 0 1px 0 #fff8; }
+.ft-target-lbl { position: absolute; right: 0; bottom: 3px; color: #d62828; white-space: nowrap; display: inline-flex; align-items: center; gap: .25em; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.ft-pin { display: inline-block; width: .8em; height: .8em; background: #d62828; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
+.ft-mark { position: absolute; left: 8%; height: 0; z-index: 3; color: #c96a00; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.ft-mark span { position: absolute; left: 0; bottom: 3px; display: block; }
+.ft-mark span::after { content: "▼"; display: block; font-size: .6em; width: 3.2em; text-align: center; margin-top: 1px; }
+.fuel-tank.bottle .ft-glass { border-radius: 30cqw / 12cqh; }
+.fuel-tank.bottle .ft-cap { left: 36%; width: 28%; }
+.fuel-tank.is-done .ft-target { border-top-color: #1f9f6a; }
+.fuel-tank.is-done .ft-target-lbl { color: #1f9f6a; }
+/* Valider, puis la bande du cockpit sur toute la largeur de l'écran. */
+.fuel-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.fuel-actions .ctrl.go { min-width: 200px; min-height: 64px; font-size: 1.45rem; border-radius: 99px; border-width: 4px; box-shadow: 0 5px 0 #1f7a70; }
+.cockpit-slot.fullbleed { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; }
+.cockpit-slot.fullbleed .cockpit.compact { width: 100%; max-width: none; margin: 0; border-radius: 0; box-shadow: 0 -4px 14px #0003; }
+/* Tablette en portrait : la borne en haut à gauche avec Valider à sa droite, le véhicule en dessous sur toute la largeur (citerne plus grande). */
+@media (max-width: 860px) and (min-width: 701px) {
+  .fuel-scene { grid-template-rows: auto auto; min-height: 0; }
+  .fuel-pump { grid-column: 1; grid-row: 1; }
+  .fuel-veh { grid-column: 1 / -1; grid-row: 2; }
+  .fuel-actions { position: absolute; right: 12px; top: 120px; margin: 0; z-index: 4; }
+}
+@media (max-width: 700px) {
+  .fuel-scene, .fuel-scene.is-local { grid-template-columns: 1fr; padding: 16px 10px 0 38px; gap: 14px; }
+  .fuel-pump { max-width: 100%; }
+  .fv-box { width: min(100%, calc(var(--ratio, 2.2) * 200px)); }
+}
+@media (prefers-reduced-motion: reduce) { .ft-lvl { transition: none; } }

@@ -56,7 +56,7 @@ Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut
 - Ch1 : à pied dans Strasbourg (0 ★, 4 lieux seulement, nombres ≤ 20). Ch2 : à vélo dans toute l'Alsace, jusqu'à Kehl de l'autre côté du Rhin (15 ★). Ch3 : en voiture en France (35 ★, garage ouvert). Ch4 : l'Europe avec le passeport (70 ★).
 - Une seule barre d'objectif est visible : « Prochain objectif : Débloquer le Vélo (12 / 15 ★) ». Un seul but à la fois, jamais de liste.
 - Le passage de chapitre est une célébration courte (≤ 1 s de confettis), avec **un seul gros bouton** principal (« Partir… ») et un bouton secondaire discret pour rester.
-- Les mini-jeux gardent leur notion mais changent d'habillage selon la monture : panier de bretzels, ticket de tram, boulangerie, chalet de Noël, arceaux à vélos. Le vocabulaire reste celui du CE1.
+- Les mini-jeux gardent leur notion mais changent d'habillage selon la monture : gourde du randonneur, ticket de tram, boulangerie, chalet de Noël, arceaux à vélos. Le vocabulaire reste celui du CE1.
 - Accueil : deux choix seulement (Histoire, ou Libre avec 3 grandes cartes). Tout se fait au clic comme au clavier (Tab, Entrée, Échap).
 
 ## Carte postale d'arrivée (v9)
@@ -79,3 +79,11 @@ Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut
 ## Véhicules réalistes (v16)
 - Les véhicules du garage, du bandeau, de la barre des étapes et de la carte sont des images 3D réalistes quand le fichier existe (sinon le dessin). Toujours de profil, tournés vers la droite, jamais déformés ni à l'envers : le sens de lecture reste le même pour l'enfant, et le véhicule gagne en reconnaissabilité sans ajouter d'élément à l'écran.
 - Un véhicule verrouillé reste grisé et assombri : le but à atteindre se voit, sans couleur qui attire l'œil.
+
+## Station-service refondue (v17)
+- **Une seule chose à faire** : amener le liquide jusqu'à la ligne rouge. La borne (à gauche) n'a que trois gros boutons (−1 L, +1 L, +5 L ; −5, +5, +10 pour une cible de 100), tous ≥ 56 × 60 px, avec un petit « tic » sonore à chaque appui (plus long pour +5, doux en butée).
+- **Écran de la borne**, en temps réel : « Ajouté : +X L » (le dernier appui) et « Pompe : X L » (le total ajouté). Aucun chiffre de réponse n'est donné à l'avance : la citerne affiche seulement le niveau de départ (« 8 L ▼ »), les graduations tous les 5 L et la cible (« Cible : 20 L »), jamais le nombre de litres manquants. Après **deux erreurs**, une zone en pointillés dans la citerne indique « + N L » (aide, pas punition ; rien ne recule).
+- Le liquide du départ reste ambré ; ce que l'élève ajoute est une seconde couche, plus vive, qui monte et descend en direct (≤ 0,35 s, aucune animation en boucle). Au-delà de la cible, la partie en trop est hachurée en rouge doux.
+- À pied et à vélo (début du Mode Histoire) : une gourde graduée à côté du randonneur ou du vélo (« Remplis ta gourde jusqu'au trait ! », 6 mots).
+- Clavier : ↑ → + ou = ajoutent, ↓ ← − enlèvent, Entrée valide. Le bouton **Valider ✓** est en bas à droite, la bande du cockpit en dessous, sur toute la largeur de l'écran.
+

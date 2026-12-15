@@ -219,7 +219,7 @@
   /* ---------- La Station-Service : compléments ---------- */
   function stationQuestion(cityIndex, local) {
     const level = levelFor(cityIndex);
-    // À pied ou à vélo, on remplit un panier de bretzels : 10 ou 20 (pas 100 bretzels !).
+    // À pied ou à vélo, on remplit une gourde : 10 ou 20 (pas 100 !).
     const target = level === 1 ? 10 : level === 2 || local ? pick([10, 20]) : pick([20, 100]);
     const unit = target === 100 ? 5 : 1;
     const known = target === 100 ? rnd(2, 18) * 5 : rnd(1, target - 1);
@@ -312,7 +312,7 @@
     }
     if (!T) return q;
     q.consigne = q.consigne.replace('la bonne voie', T.lane);
-    if (game === 'station') Object.assign(q, { consigne: 'Remplis le panier de bretzels !', basket: true, unitLabel: '🥨' });
+    if (game === 'station') Object.assign(q, { consigne: 'Remplis ta gourde jusqu’au trait !', basket: true, unitLabel: 'L' });
     if (game === 'peage') Object.assign(q, { consigne: T.toll, shop: T.shop });
     if (game === 'parking' && q.mode === 'reperage') Object.assign(q, { consigne: T.park, place: T.place });
     if (game === 'parking' && q.mode === 'tables') Object.assign(q, { lotKind: T.lot, consigne: T.count || q.consigne });
