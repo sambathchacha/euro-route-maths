@@ -135,7 +135,18 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 
 ## 8. Décisions techniques de mise en œuvre (prises pendant le développement)
 
-*(complété phase par phase)*
+**Phase 1 (moteur, `js/progression.js`, `ERM.Progress`).**
+- Schéma complété : chaque parcours et chaque fenêtre de calcul porte `rec` (10 dernières issues `F`/`H`/`A`, `A` = abandon, sert aux suggestions) ;
+  `calc.add.complement` a ses propres erreurs (`err`) ; `calc.*.low` compte les calculs dont les nombres étaient trop petits pour le palier visé (non éligibles) ;
+  `days[...].x` agrège les erreurs par `catégorie:h_type` (suggestion « 5 occurrences en 30 jours »).
+- Catégories de jours : `add`, `sub`, `comp` (compréhension), `cadd`, `csub` ; chaque entrée vaut `[réussis seuls, avec aide, erreurs, abandons]`.
+- Statistiques : un calcul est compté au palier de calcul **en cours** ; il n'entre dans la fenêtre que si la classe de ses nombres (0 : ≤ 20, 1 : ≤ 50, 2 : ≤ 99) atteint ce palier.
+- Rappel : `recordMain(..., { recall: true })` compte dans `stat` de la position précédente, jamais dans la fenêtre ; sans effet en position 0.
+- Mélange : `pickGame` (poids 1 / 0,25), `pickSource` (priorité absolue au `focus`, puis détente, garde-fous, poids lissés), `pickProblemOp` (plancher 30 %), `gameSources(adapted)` décrit ce que chaque
+  mini-jeu sert (à passer à `adapted` mini-jeu par mini-jeu en phase 10). La probabilité de détente est le « retard » sur 20 % des 50 dernières questions, plafonné à 60 %.
+- Le plancher de 30 % du choix de l'opération des problèmes n'est presque jamais atteint (le rapport maximal des poids est 2,5) : c'est une garantie de sécurité.
+- **Écart avec le plan v4** : avec 20 % de détente et le poids 0,25, la part de questions de parcours avant la phase 10 est d'environ **43 %** (add 13,6 / sub 13,8 / prob 13,2 / détente 19,7 / hérités 39,7) et non 55 % :
+  l'arithmétique ne permet pas 55 % (route ≈ 57 % des questions, dont une partie en détente). Après adaptation des mini-jeux : parcours ≈ 81 %, détente ≈ 19 %. Si 43 % est jugé trop bas, le levier est le poids 0,25 (validé par le commanditaire).
 
 ## 9. Reprise après compactage — marche à suivre
 
@@ -150,7 +161,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | Phase | Bloc | Contenu | État | Commit |
 |---|---|---|---|---|
 | 0 | 1 | Filet de tests de non-régression | Terminée | `aed411f` |
-| 1 | 1 | Moteur de progression (données, règles, mélange) sans interface | À faire | |
+| 1 | 1 | Moteur de progression (données, règles, mélange) sans interface | Terminée | voir journal |
 | 2 | 1 | Générateur additions / soustractions + signatures d'erreur | À faire | |
 | 3 | 1 | Banque et générateur de problèmes | À faire | |
 | 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | À faire | |
@@ -170,6 +181,12 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 1 (terminée)
+`js/progression.js` (≈ 400 lignes, aucune dépendance, aucun accès au DOM) : création, enregistrement (parcours, calcul, compléments, abandons, rappel), validation 8/10, validation du calcul par opération,
+`isComplete`, `needsConfirm`, actions du Mentor (débloquer/revenir par parcours et par opération de calcul, remise à zéro, focus, détente, tables), mélange (poids, garde-fous, détente, mini-jeux, opération des problèmes),
+suggestions prudentes, `sanitize`/`inspect` (utilisés en phase 4). Tests : `tests/progression.test.js` (26) et `tests/mix.test.js` (18), dont deux propriétés sur 10 000 événements
+(la compréhension ne dépend jamais du calcul ; aucune position ne baisse sans l'adulte). Aucun fichier du jeu modifié. `npm test` : 79 tests verts.
 
 ### Phase 0 (terminée) — `aed411f`
 Tests Node (34/34) : codes de transfert (210 états + 11 anciens codes + invalides), générateurs (bornes CE1, 864 questions de référence), état et sauvegarde (v1/v2/v3, données abîmées,

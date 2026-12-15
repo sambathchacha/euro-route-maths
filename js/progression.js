@@ -1,0 +1,414 @@
+/* Euro-Route Maths — moteur de progression pédagogique (logique pure, sans interface).
+ * Voir docs/PLAN_PEDAGOGIQUE.md. Trois parcours indépendants : additions (1A-2C), soustractions (3A-4C), problèmes (5A-6C).
+ * Le parcours « problèmes » a deux maîtrises : la compréhension (positions) et le calcul (deux fenêtres : additions, soustractions).
+ * Aucune pénalité : rien ici ne retire d'étoile ni ne fait reculer la progression ; seul l'adulte (Mentor) peut revenir en arrière.
+ * Toutes les fonctions qui modifient un bloc « skills » le font sur place. `date` = 'AAAA-MM-JJ' (par défaut : aujourd'hui). */
+(function () {
+  'use strict';
+  const ERM = (window.ERM = window.ERM || {});
+
+  const WINDOW = 10;       // questions retenues par fenêtre
+  const THRESHOLD = 8;     // réussites au premier essai nécessaires sur WINDOW
+  const DAYS_KEPT = 30, LOG_KEPT = 20, HIST_KEPT = 50;
+  const SUPPORTED_V = 1;   // version du bloc « skills » lue par ce code
+  const TRACKS = ['add', 'sub', 'prob'];
+  const LABELS = {
+    add: ['1A', '1B', '1C', '2A', '2B', '2C'],
+    sub: ['3A', '3B', '3C', '4A', '4B', '4C'],
+    prob: ['5A', '5B', '5C', '6A', '6B', '6C'],
+    calc: ['A', 'B', 'C']
+  };
+  const CODE = { add: 'a', sub: 's', prob: 'p', detente: 'd', legacy: 'l' };
+  const DAY_CAT = { add: 'add', sub: 'sub', prob: 'comp', calcadd: 'cadd', calcsub: 'csub', complement: 'cadd' };
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+  /* ---------- Dates ---------- */
+  function todayStr(d) {
+    const x = d || new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
+  }
+  function dayNumber(s) { const m = DATE_RE.test(s) ? s.split('-').map(Number) : null; return m ? Math.floor(Date.UTC(m[0], m[1] - 1, m[2]) / 86400000) : null; }
+  function daysBetween(a, b) { const x = dayNumber(a), y = dayNumber(b); return x === null || y === null ? null : y - x; }
+
+  /* ---------- Création ---------- */
+  const zeroStat = () => ({ n: 0, f: 0, h: 0, e: 0, ab: 0 });
+  const stats = (k) => Array.from({ length: k }, zeroStat);
+  const zeros = (k) => Array(k).fill(0);
+  function newTrack() { return { pos: 0, win: [], rec: [], ok: zeros(6), stat: stats(6), err: {}, last: '' }; }
+  function newCalcOp(withComplement) {
+    const c = { pos: 0, win: [], rec: [], ok: zeros(3), stat: stats(3), err: {}, low: 0, last: '' };
+    if (withComplement) c.complement = Object.assign(zeroStat(), { err: {} });
+    return c;
+  }
+  function defaultSkills() {
+    const prob = newTrack();
+    prob.calc = { add: newCalcOp(true), sub: newCalcOp(false) };
+    return {
+      v: SUPPORTED_V, focus: null, detente: true, options: { tables: 0 },
+      tracks: { add: newTrack(), sub: newTrack(), prob },
+      days: {}, mix: { hist: '' }, legacy: { n: 0, by: {} }, rewards: [], log: []
+    };
+  }
+
+  /* ---------- Enregistrement des résultats ---------- */
+  const cnt = (arr, c) => arr.filter((x) => x === c).length;
+  function bump(map, key) { map[key] = (map[key] || 0) + 1; }
+  /* Les types d'erreur sont des HYPOTHÈSES : stockés « h_… » ; « ambigu » et « other » restent tels quels. */
+  function errKey(type) { return type === 'ambigu' || type === 'other' ? type : 'h_' + String(type).replace(/^h_/, ''); }
+  function dayEntry(sk, date) {
+    if (!sk.days[date]) sk.days[date] = { add: zeros(4), sub: zeros(4), comp: zeros(4), cadd: zeros(4), csub: zeros(4), x: {} };
+    const keys = Object.keys(sk.days).sort();
+    while (keys.length > DAYS_KEPT) delete sk.days[keys.shift()];
+    return sk.days[date];
+  }
+  /* Compte une question dans les statistiques d'un parcours (jamais dans la fenêtre). */
+  function countStat(stat, outcome, errors) {
+    stat.n++; if (outcome === 'F') stat.f++; else stat.h++;
+    stat.e += errors;
+  }
+  function countDay(sk, cat, outcome, errors, errType, date) {
+    const d = dayEntry(sk, date);
+    d[cat][outcome === 'F' ? 0 : 1]++; d[cat][2] += errors;
+    if (errType) bump(d.x, `${cat}:${errKey(errType)}`);
+  }
+  function pushWindow(win, outcome) { win.push(outcome); while (win.length > WINDOW) win.shift(); }
+  const windowPassed = (win) => win.length === WINDOW && cnt(win, 'F') >= THRESHOLD;
+  function pushRec(rec, c) { rec.push(c); while (rec.length > WINDOW) rec.shift(); }
+
+  /* Parcours principal : 'add', 'sub' ou 'prob' (compréhension).
+   * o = { errors, err, recall, date }. Retourne { validated: {track, pos} | null, recall }. */
+  function recordMain(sk, track, outcome, o) {
+    const opt = o || {};
+    if (!TRACKS.includes(track)) throw new Error('parcours inconnu : ' + track);
+    if (outcome !== 'F' && outcome !== 'H') throw new Error('issue inconnue : ' + outcome);
+    const date = opt.date || todayStr(), errors = Math.max(0, opt.errors | 0);
+    const t = sk.tracks[track];
+    const recall = !!opt.recall && t.pos > 0;
+    const p = recall ? t.pos - 1 : t.pos;
+    countStat(t.stat[p], outcome, errors);
+    if (opt.err) bump(t.err, errKey(opt.err));
+    countDay(sk, DAY_CAT[track], outcome, errors, opt.err, date);
+    t.last = date;
+    if (recall) return { validated: null, recall: true };
+    pushWindow(t.win, outcome); pushRec(t.rec, outcome);
+    let validated = null;
+    if (windowPassed(t.win) && t.ok[t.pos] === 0) {
+      validated = { track, pos: t.pos };
+      t.ok[t.pos] = 1;
+      const id = `${track}:${t.pos}`;
+      if (!sk.rewards.includes(id)) sk.rewards.push(id);
+      if (t.pos < t.ok.length - 1) { t.pos++; t.win = []; t.rec = []; }
+    }
+    return { validated, recall: false };
+  }
+
+  /* Calcul dans un problème (étape 6) : op = 'add' | 'sub'. o = { subtype: 'direct'|'complement', classIdx 0..2, errors, err, date }.
+   * Les compléments (op 'add', subtype 'complement') alimentent leur propre compteur et n'entrent JAMAIS dans la fenêtre de validation. */
+  function recordCalc(sk, op, outcome, o) {
+    const opt = o || {};
+    if (op !== 'add' && op !== 'sub') throw new Error('opération inconnue : ' + op);
+    if (outcome !== 'F' && outcome !== 'H') throw new Error('issue inconnue : ' + outcome);
+    const date = opt.date || todayStr(), errors = Math.max(0, opt.errors | 0);
+    const c = sk.tracks.prob.calc[op];
+    if (op === 'add' && opt.subtype === 'complement') {
+      countStat(c.complement, outcome, errors);
+      if (opt.err) bump(c.complement.err, errKey(opt.err));
+      countDay(sk, 'cadd', outcome, errors, opt.err, date);
+      c.last = date;
+      return { validated: null, complement: true };
+    }
+    countStat(c.stat[c.pos], outcome, errors);
+    if (opt.err) bump(c.err, errKey(opt.err));
+    countDay(sk, DAY_CAT['calc' + op], outcome, errors, opt.err, date);
+    c.last = date;
+    const cls = Number.isInteger(opt.classIdx) ? opt.classIdx : 0;
+    if (cls < c.pos) { c.low++; return { validated: null, eligible: false }; } // nombres trop petits pour ce palier
+    pushWindow(c.win, outcome); pushRec(c.rec, outcome);
+    let validated = null;
+    if (windowPassed(c.win) && c.ok[c.pos] === 0) {
+      validated = { calc: op, pos: c.pos };
+      c.ok[c.pos] = 1;
+      if (c.pos < c.ok.length - 1) { c.pos++; c.win = []; c.rec = []; }
+    }
+    return { validated, eligible: true };
+  }
+
+  /* Abandon : l'enfant quitte une question après au moins une interaction. Enregistré à part, jamais dans la fenêtre, sans effet de jeu.
+   * what = 'add' | 'sub' | 'prob' | 'calcadd' | 'calcsub' | 'complement'. */
+  function recordAbandon(sk, what, o) {
+    const date = (o && o.date) || todayStr();
+    let stat, rec = null;
+    if (what === 'add' || what === 'sub' || what === 'prob') { const t = sk.tracks[what]; stat = t.stat[t.pos]; rec = t.rec; t.last = date; }
+    else if (what === 'calcadd' || what === 'calcsub') { const c = sk.tracks.prob.calc[what === 'calcadd' ? 'add' : 'sub']; stat = c.stat[c.pos]; rec = c.rec; c.last = date; }
+    else if (what === 'complement') stat = sk.tracks.prob.calc.add.complement;
+    else throw new Error('abandon inconnu : ' + what);
+    stat.ab++;
+    if (rec) pushRec(rec, 'A');
+    dayEntry(sk, date)[DAY_CAT[what]][3]++;
+    return { abandons: stat.ab };
+  }
+  /* « Résolution complète maîtrisée » : compréhension 6C ET calcul additions 6C ET calcul soustractions 6C, tous gagnés (1), pas débloqués (2). */
+  function isComplete(sk) {
+    const p = sk.tracks.prob;
+    return p.ok[5] === 1 && p.calc.add.ok[2] === 1 && p.calc.sub.ok[2] === 1;
+  }
+  /* Une position validée avec beaucoup d'abandons reste validée mais est signalée « à confirmer ». */
+  function needsConfirm(sk, track, pos) {
+    const t = sk.tracks[track];
+    if (!t || t.ok[pos] !== 1) return false;
+    const s = t.stat[pos];
+    return s.ab >= 3 && s.ab / (s.n + s.ab) >= 0.25;
+  }
+  const successCount = (win) => cnt(win, 'F');
+
+  /* ---------- Actions de l'adulte (Mentor) ---------- */
+  function addLog(sk, entry) { sk.log.push(entry); while (sk.log.length > LOG_KEPT) sk.log.shift(); }
+  function unlock(sk, track, pos, date) {
+    const t = sk.tracks[track];
+    if (!t || !Number.isInteger(pos) || pos < 0 || pos > 5) throw new Error('position invalide');
+    const from = t.pos;
+    for (let i = 0; i < pos; i++) if (t.ok[i] === 0) t.ok[i] = 2;
+    t.pos = pos; t.win = []; t.rec = [];
+    addLog(sk, { d: date || todayStr(), t: track, from, to: pos, by: 'mentor' });
+  }
+  function revert(sk, track, pos, date) {
+    const t = sk.tracks[track];
+    if (!t || !Number.isInteger(pos) || pos < 0 || pos >= t.pos) throw new Error('retour impossible vers ' + pos);
+    const from = t.pos;
+    t.pos = pos; t.win = []; t.rec = []; // les validations restent acquises
+    addLog(sk, { d: date || todayStr(), t: track, from, to: pos, by: 'mentor' });
+  }
+  function unlockCalc(sk, op, pos, date) {
+    const c = sk.tracks.prob.calc[op];
+    if (!c || !Number.isInteger(pos) || pos < 0 || pos > 2) throw new Error('palier invalide');
+    const from = c.pos;
+    for (let i = 0; i < pos; i++) if (c.ok[i] === 0) c.ok[i] = 2;
+    c.pos = pos; c.win = []; c.rec = [];
+    addLog(sk, { d: date || todayStr(), t: 'calc' + op, from, to: pos, by: 'mentor' });
+  }
+  function revertCalc(sk, op, pos, date) {
+    const c = sk.tracks.prob.calc[op];
+    if (!c || !Number.isInteger(pos) || pos < 0 || pos >= c.pos) throw new Error('retour impossible vers ' + pos);
+    const from = c.pos;
+    c.pos = pos; c.win = []; c.rec = [];
+    addLog(sk, { d: date || todayStr(), t: 'calc' + op, from, to: pos, by: 'mentor' });
+  }
+  /* Remise à zéro d'un parcours (les cartes bonus déjà gagnées restent acquises). */
+  function resetTrack(sk, track, date) {
+    if (!TRACKS.includes(track)) throw new Error('parcours inconnu');
+    const from = sk.tracks[track].pos;
+    sk.tracks[track] = newTrack();
+    if (track === 'prob') sk.tracks.prob.calc = { add: newCalcOp(true), sub: newCalcOp(false) };
+    addLog(sk, { d: date || todayStr(), t: track, from, to: 0, by: 'mentor' });
+  }
+  function setFocus(sk, focus) { sk.focus = TRACKS.includes(focus) ? focus : null; }
+  function setDetente(sk, on) { sk.detente = !!on; }
+  function setTables(sk, level) { sk.options.tables = [0, 1, 2].includes(level) ? level : 0; }
+
+  /* ---------- Mélange des parcours ---------- */
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  /* Poids d'un parcours : lissage sur la taille RÉELLE de la fenêtre (une fenêtre vide vaut 0,5, jamais 0). */
+  function weightOf(win, last, today) {
+    const n = win.length, F = cnt(win, 'F');
+    const taux = (F + 2) / (n + 4), manque = 1 - taux, couverture = (WINDOW - n) / WINDOW;
+    const d = last ? daysBetween(last, today || todayStr()) : null;
+    const anciennete = d === null ? 0 : clamp(d / 7, 0, 1);
+    return 1 + 0.5 * manque + 0.5 * couverture + 0.5 * anciennete;
+  }
+  function weight(sk, source, today) {
+    const t = sk.tracks[source];
+    return weightOf(t.win, t.last, today);
+  }
+  /* Choix de l'opération d'un problème : même formule sur les fenêtres de calcul, plancher de 30 % par opération. */
+  function pickProblemOp(sk, rng, today) {
+    const r = rng || Math.random, c = sk.tracks.prob.calc;
+    const wa = weightOf(c.add.win, c.add.last, today), ws = weightOf(c.sub.win, c.sub.last, today);
+    const pAdd = clamp(wa / (wa + ws), 0.3, 0.7);
+    return r() < pAdd ? 'add' : 'sub';
+  }
+  /* Probabilité de proposer une détente quand le mini-jeu en offre une : on vise 20 % des dernières questions (50 au plus).
+   * Le « retard » (détentes attendues − détentes servies) devient la probabilité, plafonnée à 60 % pour éviter les séries. */
+  function detenteProb(hist) {
+    if (hist.length < 10) return 0.2;
+    const d = cnt(hist.split(''), 'd');
+    return clamp(0.2 * (hist.length + 1) - d, 0, 0.6);
+  }
+  function noteSource(sk, source) {
+    sk.mix.hist += CODE[source] || '';
+    if (sk.mix.hist.length > HIST_KEPT) sk.mix.hist = sk.mix.hist.slice(-HIST_KEPT);
+    if (source === 'legacy') sk.legacy.n++;
+  }
+  /* Choisit la source de la prochaine question.
+   * avail = { add, sub, prob, detente, legacy } : ce que le mini-jeu du trajet peut servir.
+   * Priorité absolue au parcours imposé par le Mentor (focus) : aucune contrainte du mélange ne s'applique. Retourne null si rien n'est possible. */
+  function pickSource(sk, avail, rng, today) {
+    const r = rng || Math.random;
+    const a = avail || {};
+    if (sk.focus) return a[sk.focus] ? sk.focus : null;
+    const hist = sk.mix.hist;
+    if (a.detente && sk.detente && r() < detenteProb(hist)) return 'detente';
+    let cand = TRACKS.filter((t) => a[t]);
+    if (cand.length) {
+      const last2 = hist.slice(-2);
+      if (last2.length === 2 && last2[0] === last2[1]) {           // jamais 3 fois de suite la même source
+        const rep = TRACKS.find((t) => CODE[t] === last2[0]);
+        if (rep && cand.length > 1) cand = cand.filter((t) => t !== rep);
+      }
+      const recent = hist.split('').filter((c) => 'asp'.includes(c)).slice(-8);   // chaque source au moins une fois toutes les 8 questions
+      if (recent.length >= 8) {
+        const missing = cand.filter((t) => !recent.includes(CODE[t]));
+        if (missing.length) return missing.sort((x, y) => weight(sk, y, today) - weight(sk, x, today))[0];
+      }
+      const ws = cand.map((t) => weight(sk, t, today)), total = ws.reduce((x, y) => x + y, 0);
+      let x = r() * total;
+      for (let i = 0; i < cand.length; i++) { x -= ws[i]; if (x <= 0) return cand[i]; }
+      return cand[cand.length - 1];
+    }
+    if (a.legacy) return 'legacy';
+    if (a.detente && sk.detente) return 'detente';
+    return null;
+  }
+  /* Ce que chaque mini-jeu sert aujourd'hui. `adapted` : mini-jeux déjà adaptés aux parcours (phase 10). */
+  function gameSources(adapted) {
+    const ad = adapted || {};
+    return {
+      route: { add: true, sub: true, prob: true, detente: true },
+      station: ad.station ? { add: true, sub: true } : { legacy: true },
+      peage: ad.peage ? { add: true, sub: true, prob: true } : { legacy: true },
+      parking: ad.parking ? { add: true, sub: true, prob: true, detente: true } : { legacy: true, detente: true }
+    };
+  }
+  /* Choix du mini-jeu du trajet : poids 1 si le mini-jeu sert des questions de parcours, 0,25 sinon (temporaire, jusqu'à la phase 10).
+   * Avec un focus, seuls les mini-jeux qui servent ce parcours sont possibles (repli : « route »). */
+  function pickGame(sk, sources, rng) {
+    const r = rng || Math.random;
+    let ids = Object.keys(sources);
+    if (sk.focus) {
+      const ok = ids.filter((g) => sources[g][sk.focus]);
+      return ok.length ? ok[Math.floor(r() * ok.length)] : (ids.includes('route') ? 'route' : ids[0]);
+    }
+    const ws = ids.map((g) => (TRACKS.some((t) => sources[g][t]) ? 1 : 0.25)), total = ws.reduce((x, y) => x + y, 0);
+    let x = r() * total;
+    for (let i = 0; i < ids.length; i++) { x -= ws[i]; if (x <= 0) return ids[i]; }
+    return ids[ids.length - 1];
+  }
+  /* Une question de rappel (position précédente) sur huit pour un parcours : réglage de la fréquence à appliquer par l'appelant. */
+  function shouldRecall(sk, track, counter) { return sk.tracks[track].pos > 0 && counter > 0 && counter % 8 === 0; }
+
+  /* ---------- Suggestions pour l'adulte (jamais appliquées seules) ---------- */
+  const ERR_LABEL = {
+    h_concat: 'nombres écrits côte à côte', h_wrong_place: 'chiffre ajouté au mauvais rang', h_carry_forgot: 'retenue oubliée', h_carry_block: 'retenue écrite à part',
+    h_off1: 'décalage de 1', h_op_inverse: 'opération inversée', h_swap_col: 'soustraction colonne par colonne', h_tens_not_reduced: 'dizaine non diminuée après échange',
+    h_one_digit: 'un seul chiffre retiré', h_stop_at_ten: 'arrêt à la dizaine', h_op_wrong: 'mauvais choix d’opération', h_num_unused: 'nombre inutile utilisé',
+    h_num_missing: 'nombre utile oublié', h_order_swapped: 'ordre des nombres inversé', h_keyword_trap: 'piège d’un mot-clé', ambigu: 'erreur ambiguë', other: 'autre erreur'
+  };
+  const TRACK_NAME = { add: 'additions', sub: 'soustractions', prob: 'problèmes' };
+  const CAT_TRACK = { add: 'add', sub: 'sub', comp: 'prob', cadd: 'calcadd', csub: 'calcsub' };
+  const CAT_NAME = { add: 'additions', sub: 'soustractions', comp: 'compréhension des problèmes', cadd: 'calcul des additions (problèmes)', csub: 'calcul des soustractions (problèmes)' };
+  function suggestions(sk, today) {
+    const now = today || todayStr(), out = [];
+    const recentDays = (n) => Object.keys(sk.days).filter((d) => { const k = daysBetween(d, now); return k !== null && k >= 0 && k < n; });
+    TRACKS.forEach((track) => {
+      const t = sk.tracks[track], cat = DAY_CAT[track], lab = LABELS[track][t.pos];
+      const active = recentDays(14).filter((d) => sk.days[d][cat][0] + sk.days[d][cat][1] > 0).length;
+      if (t.win.length === WINDOW && successCount(t.win) < 5 && active >= 2) out.push({ id: `low:${track}`, track, text: `Revoir ${lab} ? Moins de 5 réussites seules sur 10, sur plusieurs jours.` });
+      if (cnt(t.rec, 'A') >= 3) out.push({ id: `ab:${track}`, track, text: `Plusieurs questions abandonnées en ${lab} : difficulté possible.` });
+      const idle = t.last ? daysBetween(t.last, now) : null;
+      if (idle !== null && idle >= 7) out.push({ id: `stale:${track}`, track, text: `Parcours « ${TRACK_NAME[track]} » non pratiqué depuis ${idle} jours.` });
+    });
+    ['add', 'sub'].forEach((op) => {
+      const c = sk.tracks.prob.calc[op];
+      if (cnt(c.rec, 'A') >= 3) out.push({ id: `ab:calc${op}`, track: 'calc' + op, text: `Plusieurs calculs abandonnés (${op === 'add' ? 'additions' : 'soustractions'} en problème).` });
+    });
+    const total = {};
+    recentDays(30).forEach((d) => Object.keys(sk.days[d].x).forEach((k) => { total[k] = (total[k] || 0) + sk.days[d].x[k]; }));
+    Object.keys(total).filter((k) => total[k] >= 5).forEach((k) => {
+      const [cat, type] = k.split(':');
+      out.push({ id: `err:${k}`, track: CAT_TRACK[cat], text: `Possible difficulté (${CAT_NAME[cat]}) : ${ERR_LABEL[type] || type}, ${total[k]} fois en 30 jours.` });
+    });
+    if (sk.tracks.prob.ok[5] === 1 && !isComplete(sk)) out.push({ id: 'calc:lag', track: 'prob', text: 'Compréhension acquise : le calcul reste à consolider avant la résolution complète.' });
+    return out;
+  }
+
+  /* ---------- Lecture sûre d'un bloc enregistré ---------- */
+  const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const nat = (x, max) => (Number.isFinite(x) ? Math.max(0, Math.min(max, Math.floor(x))) : 0);
+  function stable(x) {
+    if (Array.isArray(x)) return '[' + x.map(stable).join(',') + ']';
+    if (isObj(x)) return '{' + Object.keys(x).sort().map((k) => JSON.stringify(k) + ':' + stable(x[k])).join(',') + '}';
+    return JSON.stringify(x);
+  }
+  function cleanStat(s) { const o = isObj(s) ? s : {}; return { n: nat(o.n, 1e6), f: nat(o.f, 1e6), h: nat(o.h, 1e6), e: nat(o.e, 1e6), ab: nat(o.ab, 1e6) }; }
+  function cleanErr(e) {
+    const out = {};
+    if (isObj(e)) Object.keys(e).slice(0, 40).forEach((k) => { if (/^[a-z_:0-9]{1,40}$/.test(k) && Number.isFinite(e[k])) out[k] = nat(e[k], 1e6); });
+    return out;
+  }
+  const cleanList = (a, allowed) => (Array.isArray(a) ? a.filter((x) => allowed.includes(x)).slice(-WINDOW) : []);
+  const cleanDate = (s) => (typeof s === 'string' && DATE_RE.test(s) ? s : '');
+  function cleanTrack(raw, k, extra) {
+    const o = isObj(raw) ? raw : {};
+    const t = { pos: Math.min(k - 1, nat(o.pos, k - 1)), win: cleanList(o.win, ['F', 'H']), rec: cleanList(o.rec, ['F', 'H', 'A']), ok: [], stat: [], err: cleanErr(o.err), last: cleanDate(o.last) };
+    for (let i = 0; i < k; i++) {
+      t.ok.push([0, 1, 2].includes(Array.isArray(o.ok) ? o.ok[i] : 0) ? (Array.isArray(o.ok) ? o.ok[i] : 0) : 0);
+      t.stat.push(cleanStat(Array.isArray(o.stat) ? o.stat[i] : null));
+    }
+    if (extra) Object.assign(t, extra(o));
+    return t;
+  }
+  function cleanCalcOp(raw, withComplement) {
+    return cleanTrack(raw, 3, (o) => {
+      const extra = { low: nat(o.low, 1e6) };
+      if (withComplement) { const c = cleanStat(o.complement); c.err = cleanErr(isObj(o.complement) ? o.complement.err : null); extra.complement = c; }
+      return extra;
+    });
+  }
+  /* Assainit un bloc de la version supportée. Retourne { skills, changed } ; `changed` = une réparation a eu lieu. */
+  function sanitize(raw) {
+    const o = isObj(raw) ? raw : {};
+    const tr = isObj(o.tracks) ? o.tracks : {};
+    const prob = cleanTrack(tr.prob, 6);
+    const rc = isObj(tr.prob) && isObj(tr.prob.calc) ? tr.prob.calc : {};
+    prob.calc = { add: cleanCalcOp(rc.add, true), sub: cleanCalcOp(rc.sub, false) };
+    const sk = {
+      v: SUPPORTED_V,
+      focus: TRACKS.includes(o.focus) ? o.focus : null,
+      detente: o.detente !== false,
+      options: { tables: isObj(o.options) && [0, 1, 2].includes(o.options.tables) ? o.options.tables : 0 },
+      tracks: { add: cleanTrack(tr.add, 6), sub: cleanTrack(tr.sub, 6), prob },
+      days: {}, mix: { hist: '' }, legacy: { n: 0, by: {} }, rewards: [], log: []
+    };
+    if (isObj(o.days)) {
+      Object.keys(o.days).filter((d) => DATE_RE.test(d)).sort().slice(-DAYS_KEPT).forEach((d) => {
+        const e = isObj(o.days[d]) ? o.days[d] : {}, out = { x: cleanErr(e.x) };
+        ['add', 'sub', 'comp', 'cadd', 'csub'].forEach((c) => { out[c] = Array.from({ length: 4 }, (_, i) => nat(Array.isArray(e[c]) ? e[c][i] : 0, 1e6)); });
+        sk.days[d] = out;
+      });
+    }
+    if (isObj(o.mix) && typeof o.mix.hist === 'string') sk.mix.hist = o.mix.hist.replace(/[^aspdl]/g, '').slice(-HIST_KEPT);
+    if (isObj(o.legacy)) { sk.legacy.n = nat(o.legacy.n, 1e9); sk.legacy.by = cleanErr(o.legacy.by); }
+    if (Array.isArray(o.rewards)) sk.rewards = Array.from(new Set(o.rewards.filter((x) => typeof x === 'string' && /^(add|sub|prob):[0-5]$/.test(x))));
+    if (Array.isArray(o.log)) {
+      sk.log = o.log.filter(isObj).slice(-LOG_KEPT).map((e) => ({ d: cleanDate(e.d), t: typeof e.t === 'string' && /^[a-z]{3,8}$/.test(e.t) ? e.t : 'add', from: nat(e.from, 5), to: nat(e.to, 5), by: 'mentor' }));
+    }
+    return { skills: sk, changed: stable(sk) !== stable(raw) };
+  }
+  /* Examine un bloc enregistré : { status: 'absent' | 'ok' | 'repaired' | 'future' | 'damaged', skills }.
+   * 'future' : version plus récente que celle supportée — le bloc n'est ni lu ni modifié (skills = null). */
+  function inspect(raw) {
+    if (raw === undefined || raw === null) return { status: 'absent', skills: defaultSkills() };
+    if (!isObj(raw) || typeof raw.v !== 'number' || !Number.isFinite(raw.v) || raw.v < 1) return { status: 'damaged', skills: sanitize(null).skills };
+    if (raw.v > SUPPORTED_V) return { status: 'future', skills: null };
+    const r = sanitize(raw);
+    return { status: r.changed ? 'repaired' : 'ok', skills: r.skills };
+  }
+
+  ERM.Progress = {
+    WINDOW, THRESHOLD, SUPPORTED_V, TRACKS, LABELS,
+    todayStr, daysBetween, defaultSkills, sanitize, inspect,
+    recordMain, recordCalc, recordAbandon, isComplete, needsConfirm,
+    unlock, revert, unlockCalc, revertCalc, resetTrack, setFocus, setDetente, setTables,
+    weight, weightOf, pickProblemOp, detenteProb, pickSource, pickGame, gameSources, noteSource, shouldRecall, suggestions
+  };
+})();
