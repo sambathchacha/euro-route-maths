@@ -1,0 +1,11 @@
+{
+  "name": "euro-route-maths",
+  "private": true,
+  "description": "Jeu éducatif de mathématiques pour le CE1. Aucune dépendance d'exécution : le jeu s'ouvre directement avec index.html.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/e2e/run.js",
+    "test:capture": "node tests/tools/capture-reference.js"
+  },
+  "engines": { "node": ">=20" }
+}

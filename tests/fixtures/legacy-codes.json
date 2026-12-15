@@ -1,0 +1,403 @@
+{
+ "codes": [
+  {
+   "format": "v1",
+   "visited": [
+    0
+   ],
+   "stars": 0,
+   "veh": 0,
+   "code": "P7YH26",
+   "decoded": {
+    "format": "v1",
+    "visited": [
+     "paris"
+    ],
+    "stars": 0,
+    "vehicle": "citadine",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v1",
+   "visited": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "stars": 30,
+   "veh": 1,
+   "code": "K64H9B",
+   "decoded": {
+    "format": "v1",
+    "visited": [
+     "paris",
+     "bruxelles",
+     "amsterdam",
+     "strasbourg"
+    ],
+    "stars": 30,
+    "vehicle": "course",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v1",
+   "visited": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "stars": 120,
+   "veh": 3,
+   "code": "T4HJZE",
+   "decoded": {
+    "format": "v1",
+    "visited": [
+     "paris",
+     "bruxelles",
+     "amsterdam",
+     "strasbourg",
+     "berlin",
+     "prague",
+     "vienne",
+     "zurich",
+     "milan",
+     "lyon",
+     "barcelone",
+     "madrid"
+    ],
+    "stars": 120,
+    "vehicle": "pompiers",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v1",
+   "visited": [],
+   "stars": 0,
+   "veh": 0,
+   "code": "P7YH2V",
+   "decoded": {
+    "format": "v1",
+    "visited": [],
+    "stars": 0,
+    "vehicle": "citadine",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v2",
+   "visited": [
+    0,
+    3,
+    7
+   ],
+   "stars": 20,
+   "veh": 1,
+   "code": "HBQBFSBYU",
+   "decoded": {
+    "format": "v2",
+    "visited": [
+     "paris",
+     "strasbourg",
+     "zurich"
+    ],
+    "stars": 20,
+    "vehicle": "course",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v2",
+   "visited": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+   ],
+   "stars": 400,
+   "veh": 5,
+   "code": "ZKZQL9LA4",
+   "decoded": {
+    "format": "v2",
+    "visited": [
+     "paris",
+     "bruxelles",
+     "amsterdam",
+     "strasbourg",
+     "berlin",
+     "prague",
+     "vienne",
+     "zurich",
+     "milan",
+     "lyon",
+     "barcelone",
+     "madrid",
+     "londres",
+     "lisbonne",
+     "bordeaux",
+     "marseille",
+     "geneve",
+     "rome",
+     "naples",
+     "munich",
+     "francfort",
+     "hambourg",
+     "copenhague",
+     "varsovie",
+     "budapest",
+     "athenes"
+    ],
+    "stars": 400,
+    "vehicle": "bus",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v2",
+   "visited": [],
+   "stars": 0,
+   "veh": 0,
+   "code": "DAYBFSFR8",
+   "decoded": {
+    "format": "v2",
+    "visited": [],
+    "stars": 0,
+    "vehicle": "citadine",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v3",
+   "visited": [
+    0,
+    5,
+    9,
+    36
+   ],
+   "stars": 250,
+   "veh": 7,
+   "code": "SBAELVJX2RPR",
+   "decoded": {
+    "format": "v3",
+    "visited": [
+     "paris",
+     "prague",
+     "lyon",
+     "bucarest"
+    ],
+    "stars": 250,
+    "vehicle": "poidslourd",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v3",
+   "visited": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+   ],
+   "stars": 1000,
+   "veh": 15,
+   "code": "AKU5F6H4V252",
+   "decoded": {
+    "format": "v3",
+    "visited": [
+     "paris",
+     "bruxelles",
+     "amsterdam",
+     "strasbourg",
+     "berlin",
+     "prague",
+     "vienne",
+     "zurich",
+     "milan",
+     "lyon",
+     "barcelone",
+     "madrid",
+     "londres",
+     "lisbonne",
+     "bordeaux",
+     "marseille",
+     "geneve",
+     "rome",
+     "naples",
+     "munich",
+     "francfort",
+     "hambourg",
+     "copenhague",
+     "varsovie",
+     "budapest",
+     "athenes",
+     "oslo",
+     "stockholm",
+     "dublin",
+     "edimbourg",
+     "porto",
+     "seville",
+     "nice",
+     "palerme",
+     "zagreb",
+     "belgrade",
+     "bucarest"
+    ],
+    "stars": 1000,
+    "vehicle": "porsche",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v3",
+   "visited": [],
+   "stars": 0,
+   "veh": 0,
+   "code": "QGLWLVJX6ZYU",
+   "decoded": {
+    "format": "v3",
+    "visited": [],
+    "stars": 0,
+    "vehicle": "citadine",
+    "legacy": true,
+    "doubt": false
+   }
+  },
+  {
+   "format": "v3",
+   "visited": [
+    12
+   ],
+   "stars": 70,
+   "veh": 4,
+   "code": "YENWLVJW6ZT5",
+   "decoded": {
+    "format": "v3",
+    "visited": [
+     "londres"
+    ],
+    "stars": 70,
+    "vehicle": "depanneuse",
+    "legacy": true,
+    "doubt": false
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "code": "",
+   "decoded": null
+  },
+  {
+   "code": "ABC",
+   "decoded": null
+  },
+  {
+   "code": "AAAAAA",
+   "decoded": null
+  },
+  {
+   "code": "222222",
+   "decoded": null
+  },
+  {
+   "code": "ZZZZZZ",
+   "decoded": null
+  },
+  {
+   "code": "0O1IL2",
+   "decoded": null
+  },
+  {
+   "code": "abcdefghi",
+   "decoded": null
+  },
+  {
+   "code": "222222222222",
+   "decoded": null
+  },
+  {
+   "code": "BYZWM",
+   "decoded": null
+  },
+  {
+   "code": "BYZWMWX",
+   "decoded": null
+  }
+ ]
+}
