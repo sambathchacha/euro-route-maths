@@ -378,8 +378,46 @@
     return s + '</svg>';
   }
 
-  /* Véhicule vu de profil (garage, bandeau). L'avant est à droite. viewBox 120 × 56. */
+  /* ---------- Visuels 3D réalistes des véhicules (assets/vehicules/NN_type_marque.png) ----------
+   * Profil tourné vers la droite, fond transparent. Présent : <img> (object-fit: contain, calé sur le sol) dans le garage,
+   * le bandeau, la barre des étapes et le marqueur de la carte. Absent : dessin SVG, puis bascule dès que le fichier est trouvé.
+   * Une demande par véhicule et par chargement de page ; les images déjà trouvées sont gardées par le navigateur. */
+  const vehImgState = {}, vehImgPending = {};
+  /* Adresse absolue : l'image est aussi utilisée dans le SVG de la carte. */
+  const vehHref = (v) => new URL(v.img, document.baseURI).href;
+  const vehImgReady = (v) => !!(v && v.img && vehImgState[v.id] === 'ok');
+  let vehRefreshTimer = null;
+  function probeVehImg(v) {
+    if (!v || !v.img || vehImgState[v.id] || vehImgPending[v.id]) return;
+    vehImgPending[v.id] = true;
+    const img = new Image();
+    img.onload = () => { vehImgState[v.id] = 'ok'; vehImgPending[v.id] = false; scheduleVehRefresh(); };
+    img.onerror = () => { vehImgState[v.id] = 'no'; vehImgPending[v.id] = false; };
+    img.src = vehHref(v);
+  }
+  /* Une image vient d'arriver : on redessine ce qui montre des véhicules (une seule fois pour plusieurs images). */
+  function scheduleVehRefresh() {
+    clearTimeout(vehRefreshTimer);
+    vehRefreshTimer = setTimeout(() => {
+      // Le redessin ne doit jamais voler le focus clavier : on le rend à l'élément qui l'avait (même ville ou même véhicule).
+      const prev = document.activeElement;
+      const first = prev && prev.classList && prev.classList[0];
+      const sel = prev && prev !== document.body && prev.dataset && first
+        ? (prev.dataset.city ? `.${first}[data-city="${prev.dataset.city}"]` : prev.dataset.vehicle ? `.${first}[data-vehicle="${prev.dataset.vehicle}"]` : prev.id ? '#' + prev.id : null)
+        : (prev && prev.id ? '#' + prev.id : null);
+      refreshVehicleViews();
+      if (garageOpen) renderGarage();
+      const next = sel && document.querySelector(sel);
+      if (next && document.activeElement !== next) next.focus({ preventScroll: true });
+    }, 60);
+  }
   function vehicleSide(v) {
+    if (vehImgReady(v)) return `<img class="veh-side veh-img" src="${vehHref(v)}" alt="" draggable="false" decoding="async">`;
+    probeVehImg(v);
+    return vehicleSideSVG(v);
+  }
+  /* Véhicule vu de profil (garage, bandeau). L'avant est à droite. viewBox 120 × 56. */
+  function vehicleSideSVG(v) {
     const wheels = (xs) => xs.map((x) => `<circle cx="${x}" cy="46" r="8" fill="#222"/><circle cx="${x}" cy="46" r="3.5" fill="#ccc"/>`).join('');
     const c = v.color;
     const S1 = 'stroke="#222" stroke-width="1.5"';
@@ -663,7 +701,25 @@
     const q0 = lerp(g.p0, g.c, t), r = qAt(g, t);
     return `M${f1(g.p0.x)} ${f1(g.p0.y)} Q${f1(q0.x)} ${f1(q0.y)} ${f1(r.x)} ${f1(r.y)}`;
   }
-  function carMarkup(p, angle, w) {
+  /* Marqueur en image : profil à plat sur ses roues, tourné vers la droite ; vers la gauche, on le retourne (jamais à l'envers)
+   * et on n'incline que de ±28° pour suivre la route. */
+  function markTf(p, angle) {
+    const hd = ((angle - 90 + 540) % 360) - 180;          // cap en degrés, dans ]-180, 180]
+    const left = Math.abs(hd) > 90;
+    const rel = left ? hd - Math.sign(hd) * 180 : hd;      // écart par rapport à l'horizontale, dans [-90, 90]
+    const tilt = Math.max(-28, Math.min(28, rel));
+    return `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(tilt)}) scale(${left ? -1 : 1} 1)`;
+  }
+  const carTf = (p, angle) => (vehImgReady(currentVehicle()) ? markTf(p, angle) : `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(angle)})`);
+  /* k = largeur de l'image en multiples de w : plus grande sur la carte de choix et de trajet que sur la petite carte. */
+  function carMarkup(p, angle, w, still, k) {
+    const veh = currentVehicle();
+    if (vehImgReady(veh)) {
+      const iw = w * (k || 3.4), ih = iw * 56 / 120;
+      return `<g class="map-car" transform="${markTf(p, still ? 90 : angle)}"><ellipse cx="0" cy="${f1(ih / 2 - 0.5)}" rx="${f1(iw * 0.38)}" ry="${f1(ih * 0.09)}" fill="#0000002e"/>` +
+        `<image href="${vehHref(veh)}" x="${f1(-iw / 2)}" y="${f1(-ih / 2)}" width="${f1(iw)}" height="${f1(ih)}" preserveAspectRatio="xMidYMax meet"/></g>`;
+    }
+    probeVehImg(veh);
     const hgt = w * 2.25;
     const inner = vehicleTop(currentVehicle()).replace('<svg ', `<svg x="${f1(-w / 2)}" y="${f1(-hgt / 2)}" width="${w}" height="${f1(hgt)}" `);
     return `<g class="map-car" transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(angle)})">${inner}</g>`;
@@ -700,7 +756,10 @@
     const carW = mode === 'mini' ? font * 1.2 : 30;
     // Sur la route, la voiture est tournée dans le sens du trajet : on réserve un carré autour d'elle.
     const moving = legGeom && (mode === 'travel' || mode === 'mini');
-    if (carAt) obstacles.push({ id: 'car', box: moving ? [carAt.x - carW * 1.12, carAt.y - carW * 1.12, carW * 2.25, carW * 2.25] : [carAt.x - carW / 2, carAt.y - carW * 1.12, carW, carW * 2.25] });
+    if (carAt && vehImgReady(currentVehicle())) { // marqueur en image : large et plat
+      const iw = (mode === 'mini' ? carW : moving ? 38 : 30) * (mode === 'mini' ? 1.9 : moving ? 3.4 : 2.3), ih = iw * 56 / 120;
+      obstacles.push({ id: 'car', box: [carAt.x - iw / 2, carAt.y - ih / 2 - 2, iw, ih + 4] });
+    } else if (carAt) obstacles.push({ id: 'car', box: moving ? [carAt.x - carW * 1.12, carAt.y - carW * 1.12, carW * 2.25, carW * 2.25] : [carAt.x - carW / 2, carAt.y - carW * 1.12, carW, carW * 2.25] });
     const shown = CITIES.filter((c) => mode !== 'mini' || (S.leg && (c.id === S.leg.from || c.id === S.leg.to)));
     // Ville actuelle et voisines d'abord : ce sont elles qu'il faut lire en priorité.
     const prio = (c) => (c.id === here ? 0 : near.some((n) => n.city.id === c.id) ? 1 : 2);
@@ -879,9 +938,9 @@
     // La voiture : garée en ville, ou sur l'autoroute pendant un trajet.
     if (legGeom && (mode === 'travel' || mode === 'mini')) {
       const t = opts.t || 0;
-      m += carMarkup(qAt(legGeom, t), qAngle(legGeom, t), mode === 'mini' ? miniCar : 38);
+      m += carMarkup(qAt(legGeom, t), qAngle(legGeom, t), mode === 'mini' ? miniCar : 38, false, mode === 'mini' ? 1.9 : 3.4);
     } else if (here && mode !== 'start') {
-      m += carMarkup(pt(cityById(here)), 0, 30);
+      m += carMarkup(pt(cityById(here)), 0, 30, true, 2.3);
     }
     return m + '</svg>';
   }
@@ -1265,7 +1324,7 @@
     const car = svg.querySelector('.map-car'), done = svg.querySelector('.route-done');
     const paint = (t) => {
       const p = qAt(g, t);
-      car.setAttribute('transform', `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(qAngle(g, t))})`);
+      car.setAttribute('transform', carTf(p, qAngle(g, t)));
       done.setAttribute('d', qPart(g, t));
     };
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2429,6 +2488,7 @@
     const v = currentVehicle();
     $('gb-car').innerHTML = vehicleSide(v);
     $('gb-brand').textContent = v.brand;
+    probeVehImg(v);
     probePhoto(v); // précharge l'illustration du cockpit (pas de flash du dessin au début du trajet)
     $('btn-garage').setAttribute('aria-label', mountKind() === 'car' ? `Changer de voiture, garage. Au volant : ${v.name} ${v.brand}` : `Garage. Tu voyages : ${v.name}`);
   }

@@ -75,3 +75,7 @@ Sur la carte, un seul signal animé : le halo jaune des villes où l'enfant peut
 - **Sur toutes les étapes** : route à 3 voies = cockpit complet (22 % de la route) ; station-service, péage, parking = version **compacte de 70 à 90 px en bas d'écran**, qui ne cache jamais les pièces, billets, pompes ni places de parking (l'écran réserve sa place). L'enfant voit toujours dans quel véhicule il voyage, sans élément de plus à traiter.
 - Les emblèmes sont de simples monogrammes (pas de logos de marque) ; le gyrophare est fixe, jamais clignotant.
 - **Photos de cockpit** (`assets/cockpits/`) : quand elles existent, elles remplacent le dessin sans changer la structure de l'écran. Sur la route, les 3 panneaux restent aussi grands (≥ 84 px), jamais l'un sur l'autre, un par voie du pare-brise ; sur les autres étapes seule une bande de 70 à 90 px autour du volant apparaît, sous les pièces, billets, pompes et places. Aucun élément animé en continu.
+
+## Véhicules réalistes (v16)
+- Les véhicules du garage, du bandeau, de la barre des étapes et de la carte sont des images 3D réalistes quand le fichier existe (sinon le dessin). Toujours de profil, tournés vers la droite, jamais déformés ni à l'envers : le sens de lecture reste le même pour l'enfant, et le véhicule gagne en reconnaissabilité sans ajouter d'élément à l'écran.
+- Un véhicule verrouillé reste grisé et assombri : le but à atteindre se voit, sans couleur qui attire l'œil.

@@ -657,3 +657,20 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .cockpit.photo.honk .ck-horn { animation: ck-ring .45s ease-out; }
 @keyframes ck-ring { 0% { box-shadow: 0 0 0 0 #ffffffcc; } 100% { box-shadow: 0 0 0 26px #ffffff00; } }
 @media (prefers-reduced-motion: reduce) { .road.has-photo.moving .ck-photo, .cockpit.photo.honk .ck-horn { animation: none; } }
+
+/* ---------- Visuels 3D réalistes des véhicules (assets/vehicules) ---------- */
+/* object-fit: contain : jamais déformés ; calés sur le sol (bas de la case) pour que les roues soient alignées d'une carte à l'autre. */
+img.veh-img {
+  display: block; aspect-ratio: 120 / 56; height: auto; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, .3)); -webkit-user-drag: none; user-select: none;
+}
+.gb-car .veh-img { width: 64px; height: 30px; }
+.sb-veh .veh-img { width: 64px; height: 30px; }
+.sb-veh { top: 2px; }
+.veh-card .svg-wrap { width: 100%; justify-content: center; }
+.veh-card img.veh-img { width: 100%; max-width: 150px; }
+.veh-card.locked img.veh-img { filter: grayscale(1) brightness(.5); opacity: .5; }
+.celebrate-art img.veh-img { width: 220px; }
+.garage-mount img.veh-img { width: 90px; }
+.unlock-veh img.veh-img { width: 140px; }
+@media (max-width: 700px) { .gb-car .veh-img { width: 52px; height: 24px; } }
