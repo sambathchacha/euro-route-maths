@@ -628,3 +628,34 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .ck-light i { flex: 1; display: block; height: 100%; }
 .ck-light i:first-child { background: var(--l1); border-bottom-left-radius: 8px; box-shadow: -10px 8px 26px 8px color-mix(in srgb, var(--l1) 38%, transparent); }
 .ck-light i:last-child { background: var(--l2); border-bottom-right-radius: 8px; box-shadow: 10px 8px 26px 8px color-mix(in srgb, var(--l2) 38%, transparent); }
+
+/* ---------- Illustrations de cockpit (assets/cockpits) ---------- */
+/* Route : l'image remplit la fenêtre ; les 3 panneaux restent cliquables sur les 3 voies, dans le pare-brise. */
+.road.has-photo {
+  max-width: none; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: min(38vh, 420px); min-height: 220px;
+  border-left: 0; border-right: 0; background-color: #1b1f26;
+}
+.road.has-photo::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; transform-origin: 50% 70%;
+  background: var(--ck-photo) center bottom / cover no-repeat;
+}
+.road.has-photo.moving::before { animation: ck-photo-go .9s ease-out; }
+@keyframes ck-photo-go { 40% { transform: scale(1.06); } }
+.road.has-photo .lane + .lane::before { display: none; }
+.road.has-photo .player-car { display: none; }
+.road.has-photo .lane.selected { background: #ffffff1c; box-shadow: inset 0 0 0 3px #ffb70380; }
+.road.has-photo .lane-sign {
+  position: absolute; left: 50%; top: var(--sign-top, 24%); translate: -50% 0;
+  box-shadow: 0 4px 14px #0008;
+}
+.road.has-photo .lane.selected .lane-sign { box-shadow: 0 0 0 6px #ffb70366, 0 4px 14px #0008; }
+.cockpit.photo:not(.compact) { inset: 0; height: auto; }
+/* Autres étapes : bas de l'image (≈ 15 %) en pied d'écran. */
+.cockpit.compact.photo { background: #111 var(--ck-photo) center bottom / cover no-repeat; }
+/* Klaxon : zone ronde invisible sur le volant (anneau doux au clic et au clavier). */
+.cockpit.photo .ck-horn { width: clamp(64px, 16%, 120px); height: auto; aspect-ratio: 1; }
+.cockpit.photo.compact .ck-horn { width: 64px; height: 64px; }
+.cockpit.photo .ck-horn:focus-visible { outline: 3px solid #ffb703; outline-offset: -2px; background: #ffffff22; }
+.cockpit.photo.honk .ck-horn { animation: ck-ring .45s ease-out; }
+@keyframes ck-ring { 0% { box-shadow: 0 0 0 0 #ffffffcc; } 100% { box-shadow: 0 0 0 26px #ffffff00; } }
+@media (prefers-reduced-motion: reduce) { .road.has-photo.moving::before, .cockpit.photo.honk .ck-horn { animation: none; } }

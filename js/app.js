@@ -1156,7 +1156,7 @@
     liveCockpit = null;
     const slot = $('cockpit-slot');
     slot.innerHTML = '';
-    if (S.leg.game !== 'route') { liveCockpit = buildCockpit(currentVehicle(), true); slot.append(liveCockpit.el); }
+    if (S.leg.game !== 'route') { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); }
     $('screen-game').classList.toggle('with-cockpit', S.leg.game !== 'route');
     renderLegHeader();
     renderStepBar();
@@ -1529,6 +1529,65 @@
     if (!l) return null;
     return h('div', { class: 'ck-light', 'aria-hidden': 'true', style: `--l1:${l[0]};--l2:${l[1]}` }, h('i'), h('i'));
   }
+  /* ---------- Illustrations de cockpit (assets/cockpits) ----------
+   * Si le fichier du véhicule existe : route = image en arrière-plan de la fenêtre avec les 3 panneaux sur les 3 voies ;
+   * autres étapes = bas de l'image (≈ 15 %) en pied d'écran. Sinon : dessin SVG. Au premier fichier absent, plus aucune
+   * demande jusqu'au rechargement de la page (une seule ligne d'erreur réseau au pire, aucun repli visible). */
+  const photoState = {}, photoPending = {};
+  let photoFolderEmpty = false;
+  /* Adresse absolue : une adresse relative dans une variable CSS se lirait depuis css/style.css. */
+  const photoHref = (v) => new URL(v.photo, document.baseURI).href;
+  const photoReady = (v) => !!(v && v.photo && photoState[v.id] === 'ok');
+  function probePhoto(v) {
+    if (!v || !v.photo) return Promise.resolve(false);
+    if (photoState[v.id]) return Promise.resolve(photoState[v.id] === 'ok');
+    if (photoFolderEmpty) return Promise.resolve(false);
+    if (!photoPending[v.id]) {
+      photoPending[v.id] = new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => { photoState[v.id] = 'ok'; resolve(true); };
+        img.onerror = () => { photoState[v.id] = 'no'; photoFolderEmpty = true; resolve(false); };
+        img.src = v.photo;
+      });
+    }
+    return photoPending[v.id];
+  }
+  /* Cockpit « photo » : même interface que le dessin SVG ; seul le klaxon (zone du volant) est interactif. */
+  function buildPhotoCockpit(v, compact) {
+    const hz = v.photoHorn || (compact ? [50, 56] : [50, 84]);
+    const el = h('div', { class: 'cockpit photo' + (compact ? ' compact' : ''), 'data-cockpit': 'photo', style: `--ck-photo:url("${photoHref(v)}")` },
+      h('button', { type: 'button', class: 'ck-horn ck-horn-photo', 'aria-label': 'Klaxon : ' + (v.name || 'véhicule'), style: `left:${hz[0]}%;top:${hz[1]}%`,
+        onclick: (e) => { e.stopPropagation(); Sound.honk(v); el.classList.remove('honk'); void el.offsetWidth; el.classList.add('honk'); } }));
+    let lane = 1;
+    return { el, lane: () => lane, type: 'photo', steer(l) { lane = l; }, nudge() {} };
+  }
+  /* Photo si elle est disponible (sinon SVG, puis bascule dès que le fichier est trouvé). */
+  function makeCockpit(v, compact) {
+    const ck = photoReady(v) ? buildPhotoCockpit(v, compact) : buildCockpit(v, compact);
+    if (v.photo && !photoReady(v) && !photoState[v.id]) probePhoto(v).then((ok) => { if (ok && liveCockpit === ck) rebuildCockpit(); });
+    return ck;
+  }
+  /* Habille la fenêtre de route selon le cockpit affiché (photo ou SVG). */
+  function syncRoadPhoto() {
+    const road = liveCockpit && liveCockpit.el.closest('.road');
+    if (!road) return;
+    const v = currentVehicle(), photo = liveCockpit.type === 'photo';
+    road.classList.toggle('has-photo', photo);
+    road.classList.toggle('has-cockpit', !photo);
+    if (photo) { road.style.setProperty('--ck-photo', `url("${photoHref(v)}")`); road.style.setProperty('--sign-top', (v.photoSignTop || 24) + '%'); }
+    else { road.style.removeProperty('--ck-photo'); road.style.removeProperty('--sign-top'); }
+    road.querySelectorAll('.ck-light').forEach((e) => e.remove());
+    if (!photo) { const lb = buildLightBar(v); if (lb) road.append(lb); }
+  }
+  /* Redessine le cockpit en place (changement de véhicule, ou photo qui vient d'être trouvée), en gardant la voie. */
+  function rebuildCockpit() {
+    if (!liveCockpit || !document.contains(liveCockpit.el)) return;
+    const next = makeCockpit(currentVehicle(), liveCockpit.el.classList.contains('compact'));
+    next.steer(liveCockpit.lane());
+    liveCockpit.el.replaceWith(next.el);
+    liveCockpit = next;
+    syncRoadPhoto();
+  }
   let liveCockpit = null; // le cockpit affiché (route : dans la fenêtre ; autres écrans : version compacte)
 
   /* ---------- Mini-jeu 1 : La Route à 3 Voies ---------- */
@@ -1539,7 +1598,7 @@
     else if (cur.visual && cur.visual.type === 'coins') card.append(h('div', { class: 'money-line' }, cur.visual.items.map((v) => moneyEl(v))));
     else card.append(h('div', { class: 'prompt', text: cur.prompt }));
 
-    const road = h('div', { class: 'road has-cockpit road-' + mountKind() });
+    const road = h('div', { class: 'road road-' + mountKind() });
     const signs = cur.options.map((opt, i) => {
       const b = h('button', { type: 'button', class: 'lane-sign', 'data-i': i, text: opt, 'aria-label': 'Voie ' + (i + 1) + ' : ' + opt });
       b.addEventListener('click', () => { if (lane === i) validate(); else move(i); });
@@ -1548,8 +1607,11 @@
     const laneEls = signs.map((b, i) => h('div', { class: 'lane', 'data-i': i }, b));
     laneEls.forEach((l, i) => l.addEventListener('click', (e) => { if (e.target === l) { if (lane === i) validate(); else move(i); } }));
     const car = h('div', { class: 'player-car', html: vehicleTop(currentVehicle()) });
-    liveCockpit = buildCockpit(currentVehicle());
-    road.append(...laneEls, car, liveCockpit.el, ...[buildLightBar(currentVehicle())].filter(Boolean));
+    liveCockpit = makeCockpit(currentVehicle());
+    road.append(...laneEls, car, liveCockpit.el);
+    road.classList.add(liveCockpit.type === 'photo' ? 'has-photo' : 'has-cockpit');
+    if (liveCockpit.type === 'photo') { road.style.setProperty('--ck-photo', `url("${photoHref(currentVehicle())}")`); road.style.setProperty('--sign-top', (currentVehicle().photoSignTop || 24) + '%'); }
+    else { const lb = buildLightBar(currentVehicle()); if (lb) road.append(lb); }
 
     function move(i) {
       if (locked) return;
@@ -2321,6 +2383,7 @@
     const v = currentVehicle();
     $('gb-car').innerHTML = vehicleSide(v);
     $('gb-brand').textContent = v.brand;
+    probePhoto(v); // précharge l'illustration du cockpit (pas de flash du dessin au début du trajet)
     $('btn-garage').setAttribute('aria-label', mountKind() === 'car' ? `Changer de voiture, garage. Au volant : ${v.name} ${v.brand}` : `Garage. Tu voyages : ${v.name}`);
   }
   function refreshVehicleViews() {
@@ -2332,15 +2395,7 @@
       if (car) car.innerHTML = vehicleTop(currentVehicle());
       const sv = document.querySelector('.sb-veh');
       if (sv) sv.innerHTML = vehicleSide(currentVehicle());
-      if (liveCockpit && document.contains(liveCockpit.el)) {
-        const compact = liveCockpit.el.classList.contains('compact');
-        const next = buildCockpit(currentVehicle(), compact);
-        next.steer(liveCockpit.lane());
-        liveCockpit.el.replaceWith(next.el);
-        liveCockpit = next;
-        const road = document.querySelector('.road');
-        if (road) { road.querySelectorAll('.ck-light').forEach((e) => e.remove()); const lb = buildLightBar(currentVehicle()); if (lb) road.append(lb); }
-      }
+      rebuildCockpit();
       const mini = $('leg-map');
       if (mini) mini.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });
       document.querySelectorAll('.park-car, .cell.parked').forEach((el) => { el.innerHTML = vehicleTop(currentVehicle()); });
