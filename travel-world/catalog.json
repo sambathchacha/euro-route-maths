@@ -1,0 +1,1225 @@
+{
+  "maps": {
+    "alsace": {
+      "travel": "local",
+      "cities": {
+        "sxb-centre": {
+          "name": "Strasbourg Centre",
+          "lon": 7.7509,
+          "lat": 48.5818,
+          "code": "FR"
+        },
+        "sxb-gare": {
+          "name": "Strasbourg Gare",
+          "lon": 7.7345,
+          "lat": 48.5848,
+          "code": "FR"
+        },
+        "orangerie": {
+          "name": "Parc de l’Orangerie",
+          "lon": 7.777,
+          "lat": 48.5935,
+          "code": "FR"
+        },
+        "illkirch": {
+          "name": "Illkirch",
+          "lon": 7.715,
+          "lat": 48.53,
+          "code": "FR"
+        },
+        "molsheim": {
+          "name": "Molsheim",
+          "lon": 7.492,
+          "lat": 48.542,
+          "code": "FR"
+        },
+        "obernai": {
+          "name": "Obernai",
+          "lon": 7.482,
+          "lat": 48.462,
+          "code": "FR"
+        },
+        "saverne": {
+          "name": "Saverne",
+          "lon": 7.362,
+          "lat": 48.741,
+          "code": "FR"
+        },
+        "haguenau": {
+          "name": "Haguenau",
+          "lon": 7.79,
+          "lat": 48.815,
+          "code": "FR"
+        },
+        "selestat": {
+          "name": "Sélestat",
+          "lon": 7.454,
+          "lat": 48.26,
+          "code": "FR"
+        },
+        "colmar": {
+          "name": "Colmar",
+          "lon": 7.358,
+          "lat": 48.079,
+          "code": "FR"
+        },
+        "kehl": {
+          "name": "Kehl",
+          "lon": 7.815,
+          "lat": 48.573,
+          "code": "DE"
+        }
+      },
+      "routes": [
+        {
+          "a": "sxb-centre",
+          "b": "sxb-gare",
+          "km": 1.3,
+          "road": "Rue du Maire-Kuss"
+        },
+        {
+          "a": "sxb-centre",
+          "b": "orangerie",
+          "km": 2.2,
+          "road": "Allée de la Robertsau"
+        },
+        {
+          "a": "sxb-gare",
+          "b": "orangerie",
+          "km": 3.3,
+          "road": "Boulevard Clemenceau"
+        },
+        {
+          "a": "sxb-centre",
+          "b": "illkirch",
+          "km": 7,
+          "road": "Le long du tram A"
+        },
+        {
+          "a": "sxb-gare",
+          "b": "illkirch",
+          "km": 7,
+          "road": "Berges de l’Ill"
+        },
+        {
+          "a": "sxb-gare",
+          "b": "molsheim",
+          "km": 25,
+          "road": "Piste du canal de la Bruche"
+        },
+        {
+          "a": "orangerie",
+          "b": "saverne",
+          "km": 45,
+          "road": "Canal de la Marne au Rhin"
+        },
+        {
+          "a": "orangerie",
+          "b": "haguenau",
+          "km": 30,
+          "road": "Route de Bischwiller"
+        },
+        {
+          "a": "haguenau",
+          "b": "saverne",
+          "km": 40,
+          "road": "Route du Pays de Hanau"
+        },
+        {
+          "a": "saverne",
+          "b": "molsheim",
+          "km": 30,
+          "road": "Route de Wasselonne"
+        },
+        {
+          "a": "molsheim",
+          "b": "obernai",
+          "km": 12,
+          "road": "Route des Vins d’Alsace"
+        },
+        {
+          "a": "obernai",
+          "b": "selestat",
+          "km": 27,
+          "road": "Route des Vins d’Alsace"
+        },
+        {
+          "a": "selestat",
+          "b": "colmar",
+          "km": 23,
+          "road": "Route des Vins d’Alsace"
+        },
+        {
+          "a": "colmar",
+          "b": "illkirch",
+          "km": 70,
+          "road": "Véloroute du Rhin (EV15)"
+        },
+        {
+          "a": "orangerie",
+          "b": "kehl",
+          "km": 4,
+          "road": "Passerelle des Deux Rives"
+        },
+        {
+          "a": "sxb-centre",
+          "b": "kehl",
+          "km": 4.5,
+          "road": "Pont de l’Europe (tram D)"
+        }
+      ]
+    },
+    "france": {
+      "travel": "road",
+      "cities": {
+        "strasbourg": {
+          "name": "Strasbourg",
+          "lon": 7.75,
+          "lat": 48.58,
+          "code": "FR"
+        },
+        "paris": {
+          "name": "Paris",
+          "lon": 2.35,
+          "lat": 48.86,
+          "code": "FR"
+        },
+        "lille": {
+          "name": "Lille",
+          "lon": 3.06,
+          "lat": 50.63,
+          "code": "FR"
+        },
+        "rennes": {
+          "name": "Rennes",
+          "lon": -1.68,
+          "lat": 48.11,
+          "code": "FR"
+        },
+        "nantes": {
+          "name": "Nantes",
+          "lon": -1.55,
+          "lat": 47.22,
+          "code": "FR"
+        },
+        "bordeaux": {
+          "name": "Bordeaux",
+          "lon": -0.58,
+          "lat": 44.84,
+          "code": "FR"
+        },
+        "toulouse": {
+          "name": "Toulouse",
+          "lon": 1.44,
+          "lat": 43.6,
+          "code": "FR"
+        },
+        "montpellier": {
+          "name": "Montpellier",
+          "lon": 3.88,
+          "lat": 43.61,
+          "code": "FR"
+        },
+        "marseille": {
+          "name": "Marseille",
+          "lon": 5.37,
+          "lat": 43.3,
+          "code": "FR"
+        },
+        "nice": {
+          "name": "Nice",
+          "lon": 7.26,
+          "lat": 43.7,
+          "code": "FR"
+        },
+        "lyon": {
+          "name": "Lyon",
+          "lon": 4.84,
+          "lat": 45.76,
+          "code": "FR"
+        },
+        "dijon": {
+          "name": "Dijon",
+          "lon": 5.04,
+          "lat": 47.32,
+          "code": "FR"
+        },
+        "clermont": {
+          "name": "Clermont-Ferrand",
+          "lon": 3.08,
+          "lat": 45.78,
+          "code": "FR"
+        },
+        "reims": {
+          "name": "Reims",
+          "lon": 4.03,
+          "lat": 49.26,
+          "code": "FR"
+        },
+        "metz": {
+          "name": "Metz",
+          "lon": 6.18,
+          "lat": 49.12,
+          "code": "FR"
+        },
+        "nancy": {
+          "name": "Nancy",
+          "lon": 6.18,
+          "lat": 48.69,
+          "code": "FR"
+        },
+        "besancon": {
+          "name": "Besançon",
+          "lon": 6.02,
+          "lat": 47.24,
+          "code": "FR"
+        },
+        "grenoble": {
+          "name": "Grenoble",
+          "lon": 5.72,
+          "lat": 45.19,
+          "code": "FR"
+        },
+        "annecy": {
+          "name": "Annecy",
+          "lon": 6.13,
+          "lat": 45.9,
+          "code": "FR"
+        },
+        "rouen": {
+          "name": "Rouen",
+          "lon": 1.1,
+          "lat": 49.44,
+          "code": "FR"
+        },
+        "caen": {
+          "name": "Caen",
+          "lon": -0.37,
+          "lat": 49.18,
+          "code": "FR"
+        },
+        "brest": {
+          "name": "Brest",
+          "lon": -4.49,
+          "lat": 48.39,
+          "code": "FR"
+        },
+        "orleans": {
+          "name": "Orléans",
+          "lon": 1.91,
+          "lat": 47.9,
+          "code": "FR"
+        },
+        "tours": {
+          "name": "Tours",
+          "lon": 0.69,
+          "lat": 47.39,
+          "code": "FR"
+        },
+        "limoges": {
+          "name": "Limoges",
+          "lon": 1.26,
+          "lat": 45.83,
+          "code": "FR"
+        },
+        "biarritz": {
+          "name": "Biarritz",
+          "lon": -1.56,
+          "lat": 43.48,
+          "code": "FR"
+        },
+        "perpignan": {
+          "name": "Perpignan",
+          "lon": 2.9,
+          "lat": 42.7,
+          "code": "FR"
+        },
+        "luxembourg": {
+          "name": "Luxembourg",
+          "lon": 6.13,
+          "lat": 49.61,
+          "code": "LU"
+        },
+        "kehl": {
+          "name": "Kehl",
+          "lon": 7.815,
+          "lat": 48.573,
+          "code": "DE"
+        }
+      },
+      "routes": [
+        {
+          "a": "paris",
+          "b": "lille",
+          "km": 225,
+          "road": "A1 · E19"
+        },
+        {
+          "a": "paris",
+          "b": "reims",
+          "km": 145,
+          "road": "A4 · E50"
+        },
+        {
+          "a": "reims",
+          "b": "metz",
+          "km": 190,
+          "road": "A4 · E50"
+        },
+        {
+          "a": "metz",
+          "b": "strasbourg",
+          "km": 160,
+          "road": "A4 · E25"
+        },
+        {
+          "a": "lille",
+          "b": "reims",
+          "km": 200,
+          "road": "A26 · E17"
+        },
+        {
+          "a": "luxembourg",
+          "b": "metz",
+          "km": 65,
+          "road": "A31 · E25"
+        },
+        {
+          "a": "metz",
+          "b": "nancy",
+          "km": 55,
+          "road": "A31 · E21"
+        },
+        {
+          "a": "nancy",
+          "b": "dijon",
+          "km": 215,
+          "road": "A31 · E21"
+        },
+        {
+          "a": "strasbourg",
+          "b": "besancon",
+          "km": 245,
+          "road": "A35 · A36 · E25 · E60"
+        },
+        {
+          "a": "besancon",
+          "b": "dijon",
+          "km": 95,
+          "road": "A36 · E60"
+        },
+        {
+          "a": "paris",
+          "b": "rouen",
+          "km": 135,
+          "road": "A13 · E5"
+        },
+        {
+          "a": "rouen",
+          "b": "caen",
+          "km": 130,
+          "road": "A13 · E46"
+        },
+        {
+          "a": "caen",
+          "b": "rennes",
+          "km": 185,
+          "road": "A84 · E3"
+        },
+        {
+          "a": "rennes",
+          "b": "brest",
+          "km": 245,
+          "road": "N12 · E50"
+        },
+        {
+          "a": "brest",
+          "b": "nantes",
+          "km": 300,
+          "road": "N165 · E60"
+        },
+        {
+          "a": "rennes",
+          "b": "nantes",
+          "km": 110,
+          "road": "N137 · E3"
+        },
+        {
+          "a": "nantes",
+          "b": "bordeaux",
+          "km": 345,
+          "road": "A83 · A10 · E3 · E5"
+        },
+        {
+          "a": "tours",
+          "b": "nantes",
+          "km": 210,
+          "road": "A85 · A11 · E60"
+        },
+        {
+          "a": "paris",
+          "b": "orleans",
+          "km": 130,
+          "road": "A10 · E5"
+        },
+        {
+          "a": "orleans",
+          "b": "tours",
+          "km": 115,
+          "road": "A10 · E5 · E60"
+        },
+        {
+          "a": "tours",
+          "b": "bordeaux",
+          "km": 345,
+          "road": "A10 · E5"
+        },
+        {
+          "a": "orleans",
+          "b": "clermont",
+          "km": 300,
+          "road": "A71 · E11"
+        },
+        {
+          "a": "orleans",
+          "b": "limoges",
+          "km": 270,
+          "road": "A71 · A20 · E9"
+        },
+        {
+          "a": "limoges",
+          "b": "toulouse",
+          "km": 290,
+          "road": "A20 · E9"
+        },
+        {
+          "a": "limoges",
+          "b": "clermont",
+          "km": 180,
+          "road": "A89 · E70"
+        },
+        {
+          "a": "bordeaux",
+          "b": "toulouse",
+          "km": 245,
+          "road": "A62 · E72"
+        },
+        {
+          "a": "bordeaux",
+          "b": "biarritz",
+          "km": 190,
+          "road": "A63 · E5 · E70"
+        },
+        {
+          "a": "biarritz",
+          "b": "toulouse",
+          "km": 300,
+          "road": "A64 · E80"
+        },
+        {
+          "a": "toulouse",
+          "b": "perpignan",
+          "km": 205,
+          "road": "A61 · A9 · E80 · E15"
+        },
+        {
+          "a": "montpellier",
+          "b": "perpignan",
+          "km": 155,
+          "road": "A9 · E15"
+        },
+        {
+          "a": "montpellier",
+          "b": "marseille",
+          "km": 170,
+          "road": "A9 · A54 · A7 · E80"
+        },
+        {
+          "a": "montpellier",
+          "b": "clermont",
+          "km": 330,
+          "road": "A75 · A9 · E11"
+        },
+        {
+          "a": "marseille",
+          "b": "nice",
+          "km": 200,
+          "road": "A7 · A8 · E80"
+        },
+        {
+          "a": "marseille",
+          "b": "lyon",
+          "km": 315,
+          "road": "A7 · E15"
+        },
+        {
+          "a": "nice",
+          "b": "lyon",
+          "km": 470,
+          "road": "A8 · A7 · E80 · E15"
+        },
+        {
+          "a": "lyon",
+          "b": "dijon",
+          "km": 195,
+          "road": "A6 · A31 · E15 · E21"
+        },
+        {
+          "a": "lyon",
+          "b": "clermont",
+          "km": 165,
+          "road": "A89 · E70"
+        },
+        {
+          "a": "lyon",
+          "b": "grenoble",
+          "km": 110,
+          "road": "A43 · A48 · E711"
+        },
+        {
+          "a": "grenoble",
+          "b": "annecy",
+          "km": 105,
+          "road": "A41 · E712"
+        },
+        {
+          "a": "annecy",
+          "b": "dijon",
+          "km": 270,
+          "road": "A41 · A40 · A39 · E21"
+        },
+        {
+          "a": "strasbourg",
+          "b": "kehl",
+          "km": 5,
+          "road": "B28 · E52"
+        }
+      ]
+    },
+    "europe": {
+      "travel": "road",
+      "cities": {
+        "paris": {
+          "name": "Paris",
+          "lon": 2.35,
+          "lat": 48.86,
+          "code": "FR"
+        },
+        "bruxelles": {
+          "name": "Bruxelles",
+          "lon": 4.35,
+          "lat": 50.85,
+          "code": "BE"
+        },
+        "amsterdam": {
+          "name": "Amsterdam",
+          "lon": 4.9,
+          "lat": 52.37,
+          "code": "NL"
+        },
+        "strasbourg": {
+          "name": "Strasbourg",
+          "lon": 7.75,
+          "lat": 48.58,
+          "code": "FR"
+        },
+        "berlin": {
+          "name": "Berlin",
+          "lon": 13.4,
+          "lat": 52.52,
+          "code": "DE"
+        },
+        "prague": {
+          "name": "Prague",
+          "lon": 14.42,
+          "lat": 50.08,
+          "code": "CZ"
+        },
+        "vienne": {
+          "name": "Vienne",
+          "lon": 16.37,
+          "lat": 48.21,
+          "code": "AT"
+        },
+        "zurich": {
+          "name": "Zurich",
+          "lon": 8.54,
+          "lat": 47.37,
+          "code": "CH"
+        },
+        "milan": {
+          "name": "Milan",
+          "lon": 9.19,
+          "lat": 45.46,
+          "code": "IT"
+        },
+        "lyon": {
+          "name": "Lyon",
+          "lon": 4.84,
+          "lat": 45.76,
+          "code": "FR"
+        },
+        "barcelone": {
+          "name": "Barcelone",
+          "lon": 2.17,
+          "lat": 41.39,
+          "code": "ES"
+        },
+        "madrid": {
+          "name": "Madrid",
+          "lon": -3.7,
+          "lat": 40.42,
+          "code": "ES"
+        },
+        "londres": {
+          "name": "Londres",
+          "lon": -0.13,
+          "lat": 51.51,
+          "code": "GB"
+        },
+        "lisbonne": {
+          "name": "Lisbonne",
+          "lon": -9.14,
+          "lat": 38.72,
+          "code": "PT"
+        },
+        "bordeaux": {
+          "name": "Bordeaux",
+          "lon": -0.58,
+          "lat": 44.84,
+          "code": "FR"
+        },
+        "marseille": {
+          "name": "Marseille",
+          "lon": 5.37,
+          "lat": 43.3,
+          "code": "FR"
+        },
+        "geneve": {
+          "name": "Genève",
+          "lon": 6.14,
+          "lat": 46.2,
+          "code": "CH"
+        },
+        "rome": {
+          "name": "Rome",
+          "lon": 12.5,
+          "lat": 41.9,
+          "code": "IT"
+        },
+        "naples": {
+          "name": "Naples",
+          "lon": 14.27,
+          "lat": 40.85,
+          "code": "IT"
+        },
+        "munich": {
+          "name": "Munich",
+          "lon": 11.58,
+          "lat": 48.14,
+          "code": "DE"
+        },
+        "francfort": {
+          "name": "Francfort",
+          "lon": 8.68,
+          "lat": 50.11,
+          "code": "DE"
+        },
+        "hambourg": {
+          "name": "Hambourg",
+          "lon": 9.99,
+          "lat": 53.55,
+          "code": "DE"
+        },
+        "copenhague": {
+          "name": "Copenhague",
+          "lon": 12.57,
+          "lat": 55.68,
+          "code": "DK"
+        },
+        "varsovie": {
+          "name": "Varsovie",
+          "lon": 21.01,
+          "lat": 52.23,
+          "code": "PL"
+        },
+        "budapest": {
+          "name": "Budapest",
+          "lon": 19.04,
+          "lat": 47.5,
+          "code": "HU"
+        },
+        "athenes": {
+          "name": "Athènes",
+          "lon": 23.73,
+          "lat": 37.98,
+          "code": "GR"
+        },
+        "oslo": {
+          "name": "Oslo",
+          "lon": 10.75,
+          "lat": 59.91,
+          "code": "NO"
+        },
+        "stockholm": {
+          "name": "Stockholm",
+          "lon": 18.07,
+          "lat": 59.33,
+          "code": "SE"
+        },
+        "dublin": {
+          "name": "Dublin",
+          "lon": -6.26,
+          "lat": 53.35,
+          "code": "IE"
+        },
+        "edimbourg": {
+          "name": "Édimbourg",
+          "lon": -3.19,
+          "lat": 55.95,
+          "code": "GB"
+        },
+        "porto": {
+          "name": "Porto",
+          "lon": -8.61,
+          "lat": 41.15,
+          "code": "PT"
+        },
+        "seville": {
+          "name": "Séville",
+          "lon": -5.98,
+          "lat": 37.39,
+          "code": "ES"
+        },
+        "nice": {
+          "name": "Nice",
+          "lon": 7.26,
+          "lat": 43.7,
+          "code": "FR"
+        },
+        "palerme": {
+          "name": "Palerme",
+          "lon": 13.36,
+          "lat": 38.12,
+          "code": "IT"
+        },
+        "zagreb": {
+          "name": "Zagreb",
+          "lon": 15.98,
+          "lat": 45.81,
+          "code": "HR"
+        },
+        "belgrade": {
+          "name": "Belgrade",
+          "lon": 20.46,
+          "lat": 44.79,
+          "code": "RS"
+        },
+        "bucarest": {
+          "name": "Bucarest",
+          "lon": 26.1,
+          "lat": 44.43,
+          "code": "RO"
+        },
+        "luxembourg": {
+          "name": "Luxembourg",
+          "lon": 6.13,
+          "lat": 49.61,
+          "code": "LU"
+        },
+        "kehl": {
+          "name": "Kehl",
+          "lon": 7.815,
+          "lat": 48.573,
+          "code": "DE"
+        }
+      },
+      "routes": [
+        {
+          "a": "paris",
+          "b": "bruxelles",
+          "km": 310,
+          "road": "A1 · E15 · E19"
+        },
+        {
+          "a": "bruxelles",
+          "b": "amsterdam",
+          "km": 210,
+          "road": "A12 · E19"
+        },
+        {
+          "a": "bruxelles",
+          "b": "luxembourg",
+          "km": 215,
+          "road": "A4 · A6 · E411 · E25"
+        },
+        {
+          "a": "luxembourg",
+          "b": "strasbourg",
+          "km": 225,
+          "road": "A31 · A4 · E25"
+        },
+        {
+          "a": "luxembourg",
+          "b": "francfort",
+          "km": 250,
+          "road": "A1 · A64 · E44"
+        },
+        {
+          "a": "paris",
+          "b": "lyon",
+          "km": 465,
+          "road": "A6 · E15"
+        },
+        {
+          "a": "strasbourg",
+          "b": "zurich",
+          "km": 220,
+          "road": "A35 · A3 · E25"
+        },
+        {
+          "a": "berlin",
+          "b": "prague",
+          "km": 350,
+          "road": "A13 · D8 · E55"
+        },
+        {
+          "a": "prague",
+          "b": "vienne",
+          "km": 335,
+          "road": "D1 · E50 · E461"
+        },
+        {
+          "a": "zurich",
+          "b": "milan",
+          "km": 280,
+          "road": "A2 · E35"
+        },
+        {
+          "a": "barcelone",
+          "b": "madrid",
+          "km": 620,
+          "road": "A-2 · E90"
+        },
+        {
+          "a": "paris",
+          "b": "londres",
+          "km": 460,
+          "road": "A16 · M20 · E15"
+        },
+        {
+          "a": "bruxelles",
+          "b": "londres",
+          "km": 370,
+          "road": "A10 · M20 · E40"
+        },
+        {
+          "a": "paris",
+          "b": "bordeaux",
+          "km": 585,
+          "road": "A10 · E5"
+        },
+        {
+          "a": "bordeaux",
+          "b": "madrid",
+          "km": 690,
+          "road": "A63 · A-1 · E5"
+        },
+        {
+          "a": "bordeaux",
+          "b": "lyon",
+          "km": 550,
+          "road": "A89 · E70"
+        },
+        {
+          "a": "lyon",
+          "b": "marseille",
+          "km": 315,
+          "road": "A7 · E15"
+        },
+        {
+          "a": "marseille",
+          "b": "barcelone",
+          "km": 510,
+          "road": "A9 · AP-7 · E15"
+        },
+        {
+          "a": "lyon",
+          "b": "geneve",
+          "km": 150,
+          "road": "A42 · A40 · E62"
+        },
+        {
+          "a": "geneve",
+          "b": "milan",
+          "km": 330,
+          "road": "A40 · A5 · E25"
+        },
+        {
+          "a": "geneve",
+          "b": "zurich",
+          "km": 280,
+          "road": "A1 · E62 · E25"
+        },
+        {
+          "a": "strasbourg",
+          "b": "francfort",
+          "km": 220,
+          "road": "A5 · E35"
+        },
+        {
+          "a": "strasbourg",
+          "b": "munich",
+          "km": 360,
+          "road": "A8 · E52"
+        },
+        {
+          "a": "amsterdam",
+          "b": "francfort",
+          "km": 440,
+          "road": "A12 · A3 · E35"
+        },
+        {
+          "a": "amsterdam",
+          "b": "hambourg",
+          "km": 460,
+          "road": "A1 · E22"
+        },
+        {
+          "a": "francfort",
+          "b": "hambourg",
+          "km": 490,
+          "road": "A7 · E45"
+        },
+        {
+          "a": "francfort",
+          "b": "munich",
+          "km": 390,
+          "road": "A3 · A9 · E45"
+        },
+        {
+          "a": "hambourg",
+          "b": "copenhague",
+          "km": 470,
+          "road": "A7 · E20 · E45"
+        },
+        {
+          "a": "hambourg",
+          "b": "berlin",
+          "km": 290,
+          "road": "A24 · E26"
+        },
+        {
+          "a": "berlin",
+          "b": "varsovie",
+          "km": 575,
+          "road": "A12 · A2 · E30"
+        },
+        {
+          "a": "prague",
+          "b": "varsovie",
+          "km": 630,
+          "road": "D11 · S8 · E67"
+        },
+        {
+          "a": "zurich",
+          "b": "munich",
+          "km": 310,
+          "road": "A96 · E54"
+        },
+        {
+          "a": "munich",
+          "b": "vienne",
+          "km": 435,
+          "road": "A8 · A1 · E60"
+        },
+        {
+          "a": "vienne",
+          "b": "budapest",
+          "km": 245,
+          "road": "M1 · E60"
+        },
+        {
+          "a": "varsovie",
+          "b": "budapest",
+          "km": 850,
+          "road": "S7 · M3 · E77"
+        },
+        {
+          "a": "milan",
+          "b": "rome",
+          "km": 575,
+          "road": "A1 · E35"
+        },
+        {
+          "a": "rome",
+          "b": "naples",
+          "km": 225,
+          "road": "A1 · E45"
+        },
+        {
+          "a": "lisbonne",
+          "b": "porto",
+          "km": 315,
+          "road": "A1 · E1"
+        },
+        {
+          "a": "porto",
+          "b": "madrid",
+          "km": 560,
+          "road": "A4 · A-6 · E82"
+        },
+        {
+          "a": "lisbonne",
+          "b": "seville",
+          "km": 460,
+          "road": "A2 · A-49 · E1"
+        },
+        {
+          "a": "seville",
+          "b": "madrid",
+          "km": 530,
+          "road": "A-4 · E5"
+        },
+        {
+          "a": "marseille",
+          "b": "nice",
+          "km": 200,
+          "road": "A8 · E80"
+        },
+        {
+          "a": "nice",
+          "b": "milan",
+          "km": 315,
+          "road": "A10 · A7 · E80 · E62"
+        },
+        {
+          "a": "naples",
+          "b": "palerme",
+          "km": 720,
+          "road": "A2 · A20 · E45 · E90"
+        },
+        {
+          "a": "rome",
+          "b": "palerme",
+          "km": 480,
+          "road": "A12 · E80"
+        },
+        {
+          "a": "naples",
+          "b": "athenes",
+          "km": 900,
+          "road": "A16 · A8 · E842 · E55"
+        },
+        {
+          "a": "vienne",
+          "b": "zagreb",
+          "km": 370,
+          "road": "A2 · A9 · E59"
+        },
+        {
+          "a": "budapest",
+          "b": "zagreb",
+          "km": 350,
+          "road": "M7 · A4 · E71"
+        },
+        {
+          "a": "zagreb",
+          "b": "belgrade",
+          "km": 390,
+          "road": "A3 · E70"
+        },
+        {
+          "a": "budapest",
+          "b": "belgrade",
+          "km": 380,
+          "road": "M5 · A1 · E75"
+        },
+        {
+          "a": "belgrade",
+          "b": "athenes",
+          "km": 1080,
+          "road": "A1 · E75"
+        },
+        {
+          "a": "belgrade",
+          "b": "bucarest",
+          "km": 600,
+          "road": "DN6 · E70"
+        },
+        {
+          "a": "bucarest",
+          "b": "athenes",
+          "km": 1190,
+          "road": "DN5 · A1 · E85 · E79 · E75"
+        },
+        {
+          "a": "londres",
+          "b": "edimbourg",
+          "km": 650,
+          "road": "A1 · E15"
+        },
+        {
+          "a": "londres",
+          "b": "dublin",
+          "km": 520,
+          "road": "M1 · A55 · E13 · E22"
+        },
+        {
+          "a": "dublin",
+          "b": "edimbourg",
+          "km": 400,
+          "road": "M1 · M74 · E1 · E18"
+        },
+        {
+          "a": "copenhague",
+          "b": "oslo",
+          "km": 600,
+          "road": "E20 · E6"
+        },
+        {
+          "a": "copenhague",
+          "b": "stockholm",
+          "km": 650,
+          "road": "E20 · E4"
+        },
+        {
+          "a": "oslo",
+          "b": "stockholm",
+          "km": 520,
+          "road": "E18"
+        },
+        {
+          "a": "strasbourg",
+          "b": "kehl",
+          "km": 5,
+          "road": "B28 · E52"
+        },
+        {
+          "a": "kehl",
+          "b": "munich",
+          "km": 355,
+          "road": "A5 · A8 · E52"
+        }
+      ]
+    }
+  },
+  "vehicles": [
+    "citadine",
+    "course",
+    "police",
+    "pompiers",
+    "depanneuse",
+    "bus",
+    "citerne",
+    "poidslourd",
+    "ambulance",
+    "taxi",
+    "campingcar",
+    "quatrequatre",
+    "tracteur",
+    "livraison",
+    "chasseneige",
+    "porsche"
+  ]
+}
