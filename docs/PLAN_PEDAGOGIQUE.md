@@ -171,7 +171,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 0 | 1 | Filet de tests de non-régression | Terminée | `aed411f` |
 | 1 | 1 | Moteur de progression (données, règles, mélange) sans interface | Terminée | voir journal |
 | 2 | 1 | Générateur additions / soustractions + signatures d'erreur | Terminée | voir journal |
-| 3 | 1 | Banque et générateur de problèmes | À faire | |
+| 3 | 1 | Banque et générateur de problèmes | Terminée | voir journal |
 | 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | À faire | |
 | 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | À faire | |
 | 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | À faire | |
@@ -189,6 +189,15 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 3 (terminée)
+`js/problems.js` (`ERM.Problems`, ≈ 170 lignes, non branché). `build(pos, op, numPos, rng, {recent, addPos})` et `make(sk, rng, {op, recent, today})` (opération par `Progress.pickProblemOp`).
+- Situations : 5A réunir / retirer ; 5B et plus + comparer / partie manquante ; donnée inutile (`c`) et mot-piège à partir de 5C (30 % piège, 30 % donnée inutile).
+- 28 gabarits, 2 phrases au plus, 12 mots au plus par phrase (test sur le texte final). Non-répétition des 6 derniers gabarits (`recent` tenu par l'appelant, non sauvegardé) tant que la situation offre plus de 6 gabarits ; quand la variante tirée est épuisée, repli sur toute la situation.
+- Nombres : couples de `ERM.Arith` au niveau de l'enfant dans le parcours de l'opération (60 % position courante / 40 % inférieure) ; aucun plafond lié à la compréhension. Pour les soustractions, essai (20 tirages) de nombres dont le complément reste au niveau de l'addition de l'enfant.
+- `waysOf` / `judge(p, {sig:'+'|'−'|'?', nums})` : démarches acceptées (réunir `a+b` dans les deux ordres ; retirer, comparer, partie manquante : `a−b` ou complément `b+?=a`) ; erreurs `num_unused`, `num_missing`, `order_swapped`, `keyword_trap`, `op_wrong` (hypothèses, messages prudents < 10 mots).
+- `calcOf(p, way)` : correspondance avec les fenêtres de calcul (`add`, `sub`, ou `add` + `complement`).
+Tests : `tests/problems.test.js` (13). `npm test` : 109 verts. Aucun fichier du jeu modifié.
 
 ### Phase 2 (terminée)
 `js/arith.js` (≈ 230 lignes) : 12 positions (1A-2C, 3A-4C) définies par prédicats exacts, classifieur indépendant, signatures d'erreur (hypothèses), `classify`, modèle guidé, `make`.
