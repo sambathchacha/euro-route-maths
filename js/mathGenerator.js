@@ -211,9 +211,17 @@
     }
   };
 
-  function routeQuestion(notion, cityIndex) {
-    const n = notion && GAMES.route.includes(notion) ? notion : pick(GAMES.route);
-    return route[n](levelFor(cityIndex));
+  /* o (facultatif, mélange pédagogique) : { source: 'detente' | 'legacy', tables: 0 | 1 | 2 }.
+   * Sans o, comportement d'origine. Les multiplications (tables) ne sortent d'elles-mêmes que si o.tables > 0 ;
+   * 1 = ×2 et ×5, facteurs ≤ 5 ; 2 = ×2 à ×5, facteurs ≤ 10. Un choix explicite de l'adulte (notion) est toujours respecté. */
+  const DETENTE_ROUTE = ['doubles', 'compare', 'heure'];
+  function routeQuestion(notion, cityIndex, o) {
+    let n;
+    if (notion && GAMES.route.includes(notion)) n = notion;
+    else if (o && o.source === 'detente') n = pick(DETENTE_ROUTE.concat(o.tables > 0 ? ['tables'] : []));
+    else if (o && o.source === 'legacy') n = pick(['complements', 'monnaie']);
+    else n = pick(GAMES.route);
+    return route[n](o && o.tables > 0 && n === 'tables' && !notion ? o.tables : levelFor(cityIndex));
   }
 
   /* ---------- La Station-Service : compléments ---------- */
@@ -254,8 +262,9 @@
 
   /* ---------- Le Parking Géométrique ---------- */
   const COLS = ['A', 'B', 'C', 'D', 'E'];
-  function parkingQuestion(notion, cityIndex) {
-    const mode = notion === 'tables' || notion === 'reperage' ? notion : pick(['tables', 'reperage']);
+  function parkingQuestion(notion, cityIndex, o) {
+    const mode = notion === 'tables' || notion === 'reperage' ? notion
+      : o ? (o.source === 'detente' || !(o.tables > 0) ? 'reperage' : 'tables') : pick(['tables', 'reperage']);
     if (mode === 'tables') {
       const level = levelFor(cityIndex);
       const cols = level === 1 ? pick([2, 5]) : pick([2, 3, 4, 5]);
@@ -301,14 +310,14 @@
     walk: { lane: 'le bon chemin', toll: 'Paie ton ticket de tram !', shop: 'tram', park: 'Trouve le bon chalet de Noël !', place: 'chalet', lot: 'car' },
     bike: { lane: 'la bonne piste', toll: 'Paie ton goûter à la boulangerie !', shop: 'boulangerie', park: 'Range ton vélo sur la bonne case !', place: 'bike', lot: 'bike', count: 'Compte les vélos garés !' }
   };
-  function question(game, notion, cityIndex, theme) {
+  function question(game, notion, cityIndex, theme, o) {
     const T = THEMED[theme];
     let q;
     switch (game) {
       case 'station': q = stationQuestion(cityIndex, !!T); break;
       case 'peage': q = peageQuestion(cityIndex); break;
-      case 'parking': q = parkingQuestion(notion, cityIndex); break;
-      default: q = routeQuestion(notion, cityIndex);
+      case 'parking': q = parkingQuestion(notion, cityIndex, o); break;
+      default: q = routeQuestion(notion, cityIndex, o);
     }
     if (!T) return q;
     q.consigne = q.consigne.replace('la bonne voie', T.lane);

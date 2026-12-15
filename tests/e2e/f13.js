@@ -18,7 +18,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
     Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { window.__said.push({ text: u.text, lang: u.lang, rate: u.rate }); u.onstart && u.onstart(); setTimeout(() => u.onend && u.onend(), 30); }, cancel() {}, getVoices() { return []; }, addEventListener() {} } });
   };
   const p = await mk({ width: 1100, height: 900 }, MOCK);
-  await p.evaluate(() => { ERM.App.enterFree('france'); ERM.App.state().mentorNotion = 'addsub'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'route', q: 0 }; ERM.App.startLeg(); });
+  await p.evaluate(() => { ERM.App.enterFree('france'); ERM.App.state().mentorNotion = 'doubles'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'route', q: 0 }; ERM.App.startLeg(); });
   ok(await p.textContent('.sb-label') === 'Étape 1 / 3', 'label Étape 1 / 3');
   ok((await p.$$('#step-bar .sb-veh img, #step-bar .sb-veh svg')).length === 1 && (await p.$$('#step-bar .sb-flag svg')).length === 1, 'vehicle icon + flag');
   ok((await p.textContent('.consigne')).length > 0, 'consigne');

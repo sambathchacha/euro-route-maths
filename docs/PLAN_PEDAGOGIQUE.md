@@ -174,7 +174,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 3 | 1 | Banque et générateur de problèmes | Terminée | voir journal |
 | 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | Terminée | `3efd20e` |
 | 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | Terminée | voir journal |
-| 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | À faire | |
+| 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | Terminée | voir journal |
 | 7 | 2 | Écrans des étapes 5 et 6 | À faire | |
 | 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | À faire | |
 | 9 | 3 | 18 cartes bonus et célébrations | À faire | |
@@ -189,6 +189,16 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 6 (terminée)
+Branchement du mélange (`makeQuestion`, `chooseGame` dans `js/app.js`) quand `mentorNotion === null` et que le bloc `skills` est lisible :
+- Mini-jeu du trajet : `Progress.pickGame` (poids 1 si le mini-jeu sert un parcours, 0,25 sinon : route ≈ 57 %). Source de chaque question : `Progress.pickSource` (focus prioritaire, détente ≈ 20 %, jamais 3 fois la même source, chaque source toutes les 8 questions, poids lissés) puis `noteSource`.
+  Un rappel (position précédente) toutes les 8 questions d'un parcours (`shouldRecall`, compteur = questions déjà servies).
+- Route : `add` / `sub` → saisie numérique ; `detente` → doubles, comparer, heure ; jamais d'exercice hérité. Station et péage : exercices hérités. Parking : repérage (détente) ; plus de comptage de voitures tant que les tables sont désactivées.
+- **Multiplications désactivées par défaut** (`options.tables = 0`, y compris pour les anciennes sauvegardes) : `MathGen.question(..., { source, tables })` ne tire jamais `tables` ni le comptage du parking ; `tables = 1` → ×2 et ×5, facteurs ≤ 5 ; `2` → ×2 à ×5, facteurs ≤ 10 ; comptées comme détente, jamais en maîtrise. Un choix explicite de l'adulte (notion « Tables ») reste respecté ; sans `o`, `mathGenerator.js` se comporte comme avant.
+- Autre notion du Mentor ou bloc `skills` futur : exercices d'origine, inchangés. Les problèmes ne sont pas encore servis (phase 7).
+- Correction du moteur : la détente ne sort plus trois fois de suite (test ajouté, 118 tests Node).
+- Tests : `tests/e2e/sk2.js` (600 questions : aucune multiplication, route majoritaire, détente ≈ 20 %, pas 3 fois la même source, focus, tables = 1, notion, bloc futur). Suites existantes adaptées (réponse au pavé pour les questions de parcours ; `version === 4`) : e2e2, e2e3, e2e4, pc, f13 (notion `doubles` pour garder les voies).
 
 ### Phase 5 (terminée)
 Questions de parcours à saisie numérique (`cur.kind` = `arith`, `problem` à la phase 7), dans `js/app.js` :

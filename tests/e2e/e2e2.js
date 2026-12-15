@@ -1,5 +1,5 @@
 const { chromium, devices } = require('playwright');
-const { INDEX_URL: URL } = require('./helpers');
+const { INDEX_URL: URL, typeAnswer } = require('./helpers');
 const errors = [];
 const check = (c, msg) => { if (!c) errors.push('ASSERT ' + msg); };
 
@@ -7,7 +7,8 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
   await page.waitForFunction(() => ERM.App.current() && !document.querySelector('#feedback.ok'));
   const { c, game, stars } = await page.evaluate(() => ({ c: ERM.App.current(), game: ERM.App.state().leg.game, stars: ERM.App.state().stars }));
   if (wrongFirst) {
-    if (game === 'route') {
+    if (c.kind === 'arith') await typeAnswer(page, c, true);
+    else if (game === 'route') {
       const wi = c.options.findIndex((o) => o !== c.answer);
       await page.locator('.lane-sign').nth(wi).click({ force: true });
       if (!(await page.$('#feedback.ko'))) await page.locator('.lane-sign').nth(wi).click({ force: true });
@@ -19,7 +20,8 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
     check(st.stars === stars, 'stars unchanged after error');
   }
   const tBefore = await page.getAttribute('#leg-map .map-car', 'transform');
-  if (game === 'route') {
+  if (c.kind === 'arith') await typeAnswer(page, c, false);
+  else if (game === 'route') {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
     await loc.click({ force: true }); if (!(await page.$('#feedback.ok'))) await loc.click({ force: true });
   } else if (game === 'station') {
@@ -136,7 +138,7 @@ async function trip(page, opts = {}) {
   await p2.evaluate(() => { localStorage.setItem('euroRouteMaths.v1', JSON.stringify({ cityIndex: 3, stars: 17, badges: ['paris', 'bruxelles', 'amsterdam', 'berlin'], vehicle: 'taxi', seenVehicles: ['citadine', 'taxi'], legCount: 3, leg: { game: 'route', q: 1 }, mentorNotion: null, stats: {}, tours: 0 })); });
   await p2.reload(); await p2.click('.free-card[data-map="europe"]');
   const m = await p2.evaluate(() => ERM.App.state());
-  check(m.current === 'berlin' && m.visited.length === 4 && m.stars === 17 && m.leg === null && m.version === 3, 'migration ' + JSON.stringify(m));
+  check(m.current === 'berlin' && m.visited.length === 4 && m.stars === 17 && m.leg === null && m.version === 4, 'migration ' + JSON.stringify(m));
   await p2.close();
 
   // Mobile (tactile)

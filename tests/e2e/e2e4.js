@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const { INDEX_URL: URL } = require('./helpers');
+const { INDEX_URL: URL, typeAnswer } = require('./helpers');
 const errors = [];
 const check = (c, msg) => { if (!c) errors.push('ASSERT ' + msg); else console.log('ok', msg); };
 const st = (p) => p.evaluate(() => JSON.parse(JSON.stringify(Object.assign({}, ERM.App.state(), { _w: ERM.App.world(), _map: ERM.App.mapId() }))));
@@ -8,14 +8,16 @@ async function answer(page, wrongFirst) {
   await page.waitForFunction(() => ERM.App.current() && !document.querySelector('#feedback.ok'));
   const { c, game, stars } = await page.evaluate(() => ({ c: ERM.App.current(), game: ERM.App.world().leg.game, stars: ERM.App.state().stars }));
   if (wrongFirst) {
-    if (game === 'route') await page.locator('.lane-sign').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true }).then(async () => { if (!(await page.$('#feedback.ko'))) await page.locator('.lane-sign').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true }); });
+    if (c.kind === 'arith') await typeAnswer(page, c, true);
+    else if (game === 'route') await page.locator('.lane-sign').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true }).then(async () => { if (!(await page.$('#feedback.ko'))) await page.locator('.lane-sign').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true }); });
     else if (game === 'station' || game === 'peage') await page.click('.ctrl.go');
     else if (c.mode === 'tables') await page.locator('.answer-btn').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true });
     else await page.evaluate((t) => [...document.querySelectorAll('button.cell')].find((b) => b.getAttribute('aria-label') !== 'Case ' + t).click(), c.target);
     await page.waitForSelector('#hint:not([hidden])');
     check((await page.evaluate(() => ERM.App.state().stars)) === stars, 'no star lost on error');
   }
-  if (game === 'route') {
+  if (c.kind === 'arith') await typeAnswer(page, c, false);
+  else if (game === 'route') {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
     await loc.click({ force: true }); if (!(await page.$('#feedback.ok'))) await loc.click({ force: true });
   } else if (game === 'station') {

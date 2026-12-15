@@ -1227,6 +1227,8 @@
     return S.trips;
   }
   function chooseGame() {
+    const sk = skillsNow();
+    if (sk && S.mentorNotion === null) { S.legCount++; return Progress.pickGame(sk, Progress.gameSources(ADAPTED)); } // poids 1 / 0,25 : voir progression.js
     const games = MathGen.gamesFor(S.mentorNotion);
     const g = games[S.legCount % games.length];
     S.legCount++;
@@ -1279,15 +1281,30 @@
    * (réussite seule F, réussite avec aide H, abandon). Les exercices hérités (QCM, station, péage, parking) ne comptent pas. */
   const skillsNow = () => (skillsStatus === 'future' ? null : S.skills);
   const signOf = (op) => (op === 'add' ? '+' : '−');
-  /* Choisit la question suivante. Pour l'instant : la route avec la notion « Additions et soustractions » du Mentor sert le parcours ;
-   * tout le reste reste inchangé (le mélange automatique arrive à la phase suivante). */
+  /* Mini-jeux déjà adaptés aux parcours (la station, le péage et le parking le seront à la phase 10) ; prob : les problèmes ne sont pas encore servis. */
+  const ADAPTED = {};
+  const PROB_READY = false;
+  /* Choisit la question suivante.
+   * - Notion « Additions et soustractions » du Mentor : la route sert seulement les parcours additions / soustractions.
+   * - Aucune notion (« Tout mélanger ») : mélange automatique des parcours (poids, garde-fous, détente ≈ 20 %, exercices hérités).
+   * - Autre notion : exercices d'origine, inchangés. Les multiplications ne sortent jamais d'elles-mêmes tant que options.tables vaut 0. */
   function makeQuestion() {
-    const sk = skillsNow();
-    if (sk && S.leg.game === 'route' && S.mentorNotion === 'addsub') {
-      const track = Progress.pickSource(sk, { add: true, sub: true }) || 'add';
-      return trackQuestion(track, sk);
+    const sk = skillsNow(), game = S.leg.game, theme = mountKind();
+    if (sk && game === 'route' && S.mentorNotion === 'addsub') return trackQuestion(Progress.pickSource(sk, { add: true, sub: true }) || 'add', sk);
+    if (sk && S.mentorNotion === null) {
+      const avail = Object.assign({}, Progress.gameSources(ADAPTED)[game]);
+      if (!PROB_READY) avail.prob = false;
+      const source = Progress.pickSource(sk, avail) || 'legacy';
+      Progress.noteSource(sk, source);
+      if (source === 'add' || source === 'sub') {
+        const t = sk.tracks[source], served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
+        return trackQuestion(source, sk, Progress.shouldRecall(sk, source, served));
+      }
+      const q = MathGen.question(game, null, levelIndex(), theme, { source, tables: sk.options.tables });
+      q.source = source;
+      return q;
     }
-    return MathGen.question(S.leg.game, S.mentorNotion, levelIndex(), mountKind());
+    return MathGen.question(game, S.mentorNotion, levelIndex(), theme);
   }
   function trackQuestion(track, sk, recall) {
     const t = sk.tracks[track];
@@ -3188,5 +3205,5 @@
   renderWelcome();
 
   // Exposé pour les tests automatisés.
-  ERM.App = { session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
+  ERM.App = { chooseGame, session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
 })();

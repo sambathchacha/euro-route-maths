@@ -247,7 +247,8 @@
     const a = avail || {};
     if (sk.focus) return a[sk.focus] ? sk.focus : null;
     const hist = sk.mix.hist;
-    if (a.detente && sk.detente && r() < detenteProb(hist)) return 'detente';
+    const twice = hist.length >= 2 && hist[hist.length - 1] === hist[hist.length - 2] ? hist[hist.length - 1] : '';   // jamais 3 fois de suite la même source
+    if (a.detente && sk.detente && twice !== 'd' && r() < detenteProb(hist)) return 'detente';
     let cand = TRACKS.filter((t) => a[t]);
     if (cand.length) {
       const last2 = hist.slice(-2);

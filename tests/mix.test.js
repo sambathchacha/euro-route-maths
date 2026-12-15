@@ -194,3 +194,9 @@ test('reproductible : même tirage fixé, mêmes choix', () => {
   const a = simulate(P.defaultSkills(), 500, 99, {}), b = simulate(P.defaultSkills(), 500, 99, {});
   assert.deepEqual(plain(a.out), plain(b.out));
 });
+
+test('la détente non plus ne sort jamais trois fois de suite (hors focus)', () => {
+  const sk = P.defaultSkills(); 
+  const r = seededRandom(7);
+  for (let i = 0; i < 200; i++) { sk.mix.hist = 'sdd'; assert.notEqual(P.pickSource(sk, ALL, r, TODAY), 'detente'); }
+});
