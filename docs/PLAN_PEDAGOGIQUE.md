@@ -179,7 +179,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | Terminée | voir journal |
 | 9 | 3 | 18 cartes bonus et célébrations | Terminée | voir journal |
 | 10 | 3 | Adaptation de la station, du péage et du parking | Terminée | voir journal |
-| 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | À faire | |
+| 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | Terminée (hors publication) | voir journal |
 
 ## 11. Anomalies préexistantes documentées (non corrigées)
 
@@ -189,6 +189,9 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 11 (terminée, publication non faite)
+Skill `pedagogie-ce1-tdah` (section Progression en calcul) et README mis à jour. Vérification complète : `npm test` + `node tests/e2e/run.js` (toutes les suites). **Rien n'est publié ni fusionné dans `main`** : la publication reste à décider par le commanditaire.
 
 ### Phase 10 (terminée)
 `ADAPTED = { station, peage, parking }` : les quatre mini-jeux servent désormais les parcours (poids de choix égaux). Station-service, péage et parking posent les questions de calcul et de problème avec les mêmes écrans (pavé, démarche) sous un **bandeau du mini-jeu** (⛽ / 🛂 / 🅿️) et le cockpit compact ; le parking garde en plus le repérage comme vraie détente.
