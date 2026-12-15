@@ -443,22 +443,22 @@
    * brand = marque affichée sous le véhicule (garage et bandeau du haut). sound = bruitage au choix / déblocage.
    * IMPORTANT : ajouter seulement à la fin (l'ordre sert au code de sauvegarde). */
   const VEHICLES = [
-    { id: 'citadine', name: 'Citadine', brand: 'Renault', kind: 'car', color: '#f4c20d', unlock: 0 },
-    { id: 'course', name: 'Voiture de course', brand: 'Ferrari', kind: 'race', color: '#d40000', unlock: 15 },
-    { id: 'police', name: 'Voiture de police', brand: 'Peugeot', kind: 'police', color: '#ffffff', unlock: 25, sound: 'siren' },
-    { id: 'pompiers', name: 'Camion de pompiers', brand: 'Iveco', kind: 'fire', color: '#d62828', unlock: 35, sound: 'deep' },
-    { id: 'depanneuse', name: 'Dépanneuse', brand: 'Ford', kind: 'tow', color: '#f77f00', unlock: 45, sound: 'deep' },
-    { id: 'bus', name: 'Car longue distance', brand: 'FlixBus', kind: 'coach', color: '#73d700', accent: '#ff6900', unlock: 55, sound: 'deep' },
-    { id: 'citerne', name: 'Camion-citerne', brand: 'Volvo', kind: 'tanker', color: '#1d3557', unlock: 65, sound: 'deep' },
-    { id: 'poidslourd', name: 'Super Poids Lourd', brand: 'Scania', kind: 'truck', color: '#c1121f', unlock: 75, sound: 'deep' },
-    { id: 'ambulance', name: 'Ambulance', brand: 'Citroën', kind: 'ambulance', color: '#ffffff', accent: '#2a9d8f', unlock: 85, sound: 'siren' },
-    { id: 'taxi', name: 'Taxi londonien', brand: 'Austin', kind: 'cab', color: '#1f1f1f', unlock: 95 },
-    { id: 'campingcar', name: 'Camping-car', brand: 'Volkswagen', kind: 'camper', color: '#e85d3f', accent: '#fdf6e3', unlock: 105 },
-    { id: 'quatrequatre', name: '4x4 Tout-terrain', brand: 'Land Rover', kind: 'offroad', color: '#3d6b45', unlock: 120, sound: 'deep' },
-    { id: 'tracteur', name: 'Tracteur agricole', brand: 'John Deere', kind: 'tractor', color: '#367c2b', accent: '#ffde00', unlock: 135, sound: 'deep' },
-    { id: 'livraison', name: 'Camion de livraison', brand: 'MAN', kind: 'delivery', color: '#e9ecef', accent: '#264653', unlock: 150, sound: 'deep' },
-    { id: 'chasseneige', name: 'Chasse-neige', brand: 'Unimog', kind: 'plow', color: '#ff9f1c', unlock: 165, sound: 'deep' },
-    { id: 'porsche', name: 'Super Voiture Électrique', brand: 'Porsche', kind: 'ev', color: '#5bc0eb', unlock: 180, sound: 'electric' }
+    { id: 'citadine', name: 'Citadine', brand: 'Renault', kind: 'car', color: '#f4c20d', unlock: 0, cockpit: { type: 'round', dash: '#2f3b4c', trim: '#f4c20d', rim: '#1c1c1c', hub: '#f4c20d' } },
+    { id: 'course', name: 'Voiture de course', brand: 'Ferrari', kind: 'race', color: '#d40000', unlock: 15, cockpit: { type: 'sport', variant: 'ferrari', dash: '#1b1b1f', trim: '#d40000', rim: '#2a2a2e', hub: '#d40000' } },
+    { id: 'police', name: 'Voiture de police', brand: 'Peugeot', kind: 'police', color: '#ffffff', unlock: 25, sound: 'siren', cockpit: { type: 'service', dash: '#23314a', trim: '#e9ecef', rim: '#1c1c1c', hub: '#2a6fdb', beacon: '#3b82f6' } },
+    { id: 'pompiers', name: 'Camion de pompiers', brand: 'Iveco', kind: 'fire', color: '#d62828', unlock: 35, sound: 'deep', cockpit: { type: 'service', dash: '#5a1a1a', trim: '#f5c542', rim: '#1c1c1c', hub: '#d62828', beacon: '#ff5c5c' } },
+    { id: 'depanneuse', name: 'Dépanneuse', brand: 'Ford', kind: 'tow', color: '#f77f00', unlock: 45, sound: 'deep', cockpit: { type: 'service', dash: '#3b3b3b', trim: '#f77f00', rim: '#1c1c1c', hub: '#f77f00', beacon: '#ffa534' } },
+    { id: 'bus', name: 'Car longue distance', brand: 'FlixBus', kind: 'coach', color: '#73d700', accent: '#ff6900', unlock: 55, sound: 'deep', cockpit: { type: 'truck', dash: '#2b2f36', trim: '#73d700', rim: '#1c1c1c', hub: '#ff6900' } },
+    { id: 'citerne', name: 'Camion-citerne', brand: 'Volvo', kind: 'tanker', color: '#1d3557', unlock: 65, sound: 'deep', cockpit: { type: 'truck', dash: '#1d2b45', trim: '#5aa0e6', rim: '#1c1c1c', hub: '#1d3557' } },
+    { id: 'poidslourd', name: 'Super Poids Lourd', brand: 'Scania', kind: 'truck', color: '#c1121f', unlock: 75, sound: 'deep', cockpit: { type: 'truck', dash: '#2b2b2f', trim: '#c1121f', rim: '#1c1c1c', hub: '#c1121f' } },
+    { id: 'ambulance', name: 'Ambulance', brand: 'Citroën', kind: 'ambulance', color: '#ffffff', accent: '#2a9d8f', unlock: 85, sound: 'siren', cockpit: { type: 'service', dash: '#3d4f52', trim: '#2a9d8f', rim: '#1c1c1c', hub: '#2a9d8f', beacon: '#38bdf8' } },
+    { id: 'taxi', name: 'Taxi londonien', brand: 'Austin', kind: 'cab', color: '#1f1f1f', unlock: 95, cockpit: { type: 'cab', dash: '#1f1f1f', trim: '#c9a227', rim: '#3a2e22', hub: '#c9a227' } },
+    { id: 'campingcar', name: 'Camping-car', brand: 'Volkswagen', kind: 'camper', color: '#e85d3f', accent: '#fdf6e3', unlock: 105, cockpit: { type: 'round', dash: '#d9c7a3', trim: '#e85d3f', rim: '#3b3b3b', hub: '#e85d3f', extra: 'mug' } },
+    { id: 'quatrequatre', name: '4x4 Tout-terrain', brand: 'Land Rover', kind: 'offroad', color: '#3d6b45', unlock: 120, sound: 'deep', cockpit: { type: 'offroad', dash: '#2c3a2e', trim: '#7ea06b', rim: '#1f1f1f', hub: '#3d6b45' } },
+    { id: 'tracteur', name: 'Tracteur agricole', brand: 'John Deere', kind: 'tractor', color: '#367c2b', accent: '#ffde00', unlock: 135, sound: 'deep', cockpit: { type: 'tractor', dash: '#2a2a2a', trim: '#ffde00', hood: '#367c2b', rim: '#1c1c1c', hub: '#ffde00', knob: '#ffde00' } },
+    { id: 'livraison', name: 'Camion de livraison', brand: 'MAN', kind: 'delivery', color: '#e9ecef', accent: '#264653', unlock: 150, sound: 'deep', cockpit: { type: 'truck', dash: '#37424d', trim: '#2f8f9d', rim: '#1c1c1c', hub: '#e9ecef' } },
+    { id: 'chasseneige', name: 'Chasse-neige', brand: 'Unimog', kind: 'plow', color: '#ff9f1c', unlock: 165, sound: 'deep', cockpit: { type: 'tractor', dash: '#2a2a2a', trim: '#1c1c1c', hood: '#ff9f1c', rim: '#1c1c1c', hub: '#ff9f1c', knob: '#e63946' } },
+    { id: 'porsche', name: 'Super Voiture Électrique', brand: 'Porsche', kind: 'ev', color: '#5bc0eb', unlock: 180, sound: 'electric', cockpit: { type: 'sport', variant: 'ev', dash: '#101216', trim: '#3aa9ff', rim: '#15171c', hub: '#3aa9ff' } }
   ];
 
 
@@ -797,8 +797,8 @@
 
   /* Le piéton et le vélo du Mode Histoire (pas dans le garage : ils ne comptent pas dans le code véhicule). */
   const MOUNTS = {
-    walk: { id: 'pieton', name: 'À pied', brand: 'Piéton', kind: 'walker', color: '#2b6cb0', accent: '#e63946', sound: 'steps' },
-    bike: { id: 'velo', name: 'Vélo', brand: 'Vélo', kind: 'bike', color: '#e63946', accent: '#2b6cb0', sound: 'bell' }
+    walk: { id: 'pieton', name: 'À pied', brand: 'Piéton', kind: 'walker', color: '#2b6cb0', accent: '#e63946', sound: 'steps', cockpit: { type: 'compass' } },
+    bike: { id: 'velo', name: 'Vélo', brand: 'Vélo', kind: 'bike', color: '#e63946', accent: '#2b6cb0', sound: 'bell', cockpit: { type: 'handlebar' } }
   };
 
   ERM.Data = { MAPS, MOUNTS, BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };

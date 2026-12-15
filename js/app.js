@@ -1352,6 +1352,131 @@
     if (attempts >= 2 && revealFn) revealFn();
   }
 
+  /* ---------- Vue intérieure : tableau de bord en vue subjective (route à 3 voies) ----------
+   * Bandeau bas de la fenêtre de route (≤ 22 % de sa hauteur) : volant et haut de planche de bord seulement.
+   * viewBox 400 × 80 ; le centre du volant est en (200, 50). Tout est immobile sauf la direction, qui tourne
+   * un peu selon la voie choisie. Le moyeu (ou la sonnette) est un vrai bouton : klaxon du véhicule. */
+  const ST = (c, w) => `stroke="${c}" stroke-width="${w}" stroke-linecap="round"`;
+  const ckBand = (dash, trim, top) => `<rect x="-3000" y="${top}" width="6400" height="140" fill="${dash}"/><rect x="-3000" y="${top}" width="6400" height="4" fill="${trim}"/>`;
+  /* Cadran rond simple (compteur) vu à travers le haut du volant. */
+  const ckDial = (cx, cy, r, needle) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f4f1e8" stroke="#111" stroke-width="2.5"/>` +
+    [-60, -30, 0, 30, 60].map((a) => { const t = (a - 90) * Math.PI / 180; return `<path d="M${f1(cx + Math.cos(t) * (r - 5))} ${f1(cy + Math.sin(t) * (r - 5))} L${f1(cx + Math.cos(t) * (r - 1.5))} ${f1(cy + Math.sin(t) * (r - 1.5))}" stroke="#333" stroke-width="1.5"/>`; }).join('') +
+    `<path d="M${cx} ${cy} L${f1(cx + Math.cos((needle - 90) * Math.PI / 180) * (r - 4))} ${f1(cy + Math.sin((needle - 90) * Math.PI / 180) * (r - 4))}" stroke="#d62828" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="#222"/>`;
+  /* Les parties qui tournent avec la direction (steer) et le petit coup de volant (nudge) sont imbriquées. */
+  const ckSteer = (cx, cy, inner) => `<g class="ck-steer" style="transform-origin:${cx}px ${cy}px"><g class="ck-nudge" style="transform-origin:${cx}px ${cy}px">${inner}</g></g>`;
+  const ckSpokes = (cx, cy, r, rim, w) => `<path d="M${cx - r} ${cy} H${cx + r} M${cx} ${cy} V${cy + r}" ${ST(rim, w)} fill="none"/>`;
+  const ckHub = (cx, cy, rx, ry, fill) => `<ellipse class="ck-hubshape" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="#111" stroke-width="2.5"/>`;
+
+  function cockpitParts(v) {
+    const c = v.cockpit || { type: 'round', dash: '#2f3b4c', trim: v.color || '#f4c20d', rim: '#1c1c1c', hub: v.color || '#f4c20d' };
+    const cx = 200, cy = 50;
+    let svg = '', hit = [200, 50], ang = 14, label = 'Klaxon';
+    switch (c.type) {
+      case 'compass': { // À pied : boussole de randonnée tenue à la main
+        const ccy = 44;
+        hit = [200, ccy]; ang = 22; label = 'Boussole';
+        svg += '<path d="M146 84 Q146 62 172 60 H228 Q254 62 254 84Z" fill="#f0c8a3" stroke="#b98a62" stroke-width="2"/>';
+        svg += '<ellipse cx="160" cy="62" rx="14" ry="7" fill="#f0c8a3" stroke="#b98a62" stroke-width="2"/>';
+        svg += `<circle cx="${cx}" cy="${ccy}" r="30" fill="#b08d57" stroke="#6b5430" stroke-width="2.5"/><circle cx="${cx}" cy="${ccy}" r="24.5" fill="#fffdf5" stroke="#6b5430" stroke-width="1.5"/>`;
+        svg += [0, 90, 180, 270].map((a) => { const t = (a - 90) * Math.PI / 180; return `<path d="M${f1(cx + Math.cos(t) * 19)} ${f1(ccy + Math.sin(t) * 19)} L${f1(cx + Math.cos(t) * 24)} ${f1(ccy + Math.sin(t) * 24)}" stroke="#444" stroke-width="2"/>`; }).join('');
+        svg += `<text x="${cx}" y="${ccy - 11}" text-anchor="middle" font-size="9" font-weight="bold" font-family="sans-serif" fill="#b5231c">N</text>`;
+        svg += ckSteer(cx, ccy, `<path d="M${cx} ${ccy - 19} L${cx + 5} ${ccy} L${cx - 5} ${ccy}Z" fill="#d62828"/><path d="M${cx} ${ccy + 19} L${cx + 5} ${ccy} L${cx - 5} ${ccy}Z" fill="#dfe6ee" stroke="#8b97a5" stroke-width="1"/>`);
+        svg += `<circle class="ck-hubshape" cx="${cx}" cy="${ccy}" r="3.5" fill="#444"/>`;
+        break;
+      }
+      case 'handlebar': { // Vélo : guidon, poignées en caoutchouc et sonnette
+        const color = v.color || '#e63946';
+        hit = [158, 30]; ang = 9; label = 'Sonnette';
+        svg += `<path d="M200 56 V90" ${ST(color, 11)} fill="none"/>`;
+        svg += ckSteer(200, 54, `<rect x="194" y="46" width="12" height="16" rx="3" fill="#777" stroke="#333" stroke-width="2"/>` +
+          '<path d="M86 46 Q200 22 314 46" stroke="#4a4f57" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+          [[62, 36], [292, 36]].map(([x]) => `<rect x="${x}" y="38" width="46" height="15" rx="7" fill="#1f2226" stroke="#000" stroke-width="1.5"/>` +
+            [0, 1, 2, 3].map((i) => `<path d="M${x + 8 + i * 9} 40 v11" stroke="#3b4048" stroke-width="2"/>`).join('')).join('') +
+          '<path d="M104 44 L124 56 M296 44 L276 56" stroke="#9aa0a8" stroke-width="3" stroke-linecap="round"/>' +
+          `<path class="ck-hubshape" d="M143 38 a15 13 0 0 1 30 0 z" fill="#d6dae0" stroke="#6f7680" stroke-width="2"/><circle cx="158" cy="23" r="3" fill="#9aa0a8" stroke="#6f7680" stroke-width="1.5"/><rect x="153" y="38" width="10" height="5" rx="1" fill="#6f7680"/>`);
+        break;
+      }
+      case 'truck': { // Poids lourd : grand volant quasi horizontal, planche de bord haute
+        const ccy = 56;
+        hit = [200, ccy]; ang = 7;
+        svg += `<path d="M-3000 38 H116 L148 24 H252 L284 38 H3400 V160 H-3000Z" fill="${c.dash}"/><path d="M-3000 38 H116 L148 24 H252 L284 38 H3400" fill="none" stroke="${c.trim}" stroke-width="4"/>`;
+        svg += `<circle cx="84" cy="52" r="12" fill="#0e1116" stroke="${c.trim}" stroke-width="2.5"/><path d="M84 52 L90 45" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round"/><circle cx="316" cy="52" r="12" fill="#0e1116" stroke="${c.trim}" stroke-width="2.5"/><path d="M316 52 L310 46" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round"/>`;
+        svg += `<rect x="168" y="28" width="64" height="9" rx="3" fill="#0e1116" stroke="${c.trim}" stroke-width="1.5"/><circle cx="182" cy="32.5" r="2" fill="${c.trim}"/><circle cx="192" cy="32.5" r="2" fill="${c.hub}"/>`;
+        svg += ckSteer(cx, ccy, `<ellipse cx="${cx}" cy="${ccy}" rx="82" ry="25" fill="none" stroke="${c.rim}" stroke-width="10"/><ellipse cx="${cx}" cy="${ccy}" rx="82" ry="25" fill="none" stroke="#ffffff22" stroke-width="2"/>` +
+          `<path d="M${cx - 80} ${ccy} H${cx + 80} M${cx} ${ccy} V${ccy + 24}" ${ST(c.rim, 7)} fill="none"/>` + ckHub(cx, ccy, 22, 12, c.hub));
+        break;
+      }
+      case 'sport': { // Volant sport à méplat et palettes
+        const ev = c.variant === 'ev';
+        svg += ckBand(c.dash, c.trim, 46);
+        if (ev) svg += `<rect x="148" y="14" width="104" height="26" rx="6" fill="#06101f" stroke="${c.trim}" stroke-width="2"/><path d="M158 33 H190 M158 25 H236" stroke="#5bc0eb" stroke-width="3" stroke-linecap="round"/><circle cx="224" cy="32" r="3" fill="${c.trim}"/>`;
+        else svg += `<circle cx="${cx}" cy="26" r="19" fill="#111" stroke="#888" stroke-width="2.5"/><path d="M185 36 A17 17 0 0 1 193 15" stroke="#f4d03f" stroke-width="4" fill="none"/><path d="M207 15 A17 17 0 0 1 215 36" stroke="#d40000" stroke-width="4" fill="none"/><path d="M${cx} 26 L${cx + 9} 14" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="26" r="3" fill="#ddd"/>`;
+        svg += `<rect x="139" y="26" width="8" height="30" rx="4" fill="${c.trim}"/><rect x="253" y="26" width="8" height="30" rx="4" fill="${c.trim}"/>`; // palettes
+        svg += ckSteer(cx, cy, `<path d="M152 52 A48 48 0 0 1 248 52 V96 H152 Z" fill="none" stroke="${c.rim}" stroke-width="11" stroke-linejoin="round"/>` +
+          `<rect x="193" y="2" width="14" height="9" rx="2" fill="${c.trim}"/><rect x="146" y="40" width="12" height="22" rx="5" fill="#000" opacity=".55"/><rect x="242" y="40" width="12" height="22" rx="5" fill="#000" opacity=".55"/>` +
+          `<path d="M156 52 H244 M${cx} ${cy} V92" ${ST(c.rim, 7)} fill="none"/>` + ckHub(cx, cy, 14, 14, c.hub));
+        break;
+      }
+      case 'service': { // Police, pompiers, ambulance, dépanneuse : talkie-walkie et voyant discret
+        svg += ckBand(c.dash, c.trim, 44);
+        svg += `<circle cx="86" cy="42" r="22" fill="${c.beacon}" opacity=".2"/><path d="M72 44 a14 14 0 0 1 28 0 z" fill="${c.beacon}" stroke="#111" stroke-width="2"/><rect x="68" y="44" width="36" height="5" rx="2" fill="#2b2f36"/>`;
+        svg += `<rect x="296" y="44" width="42" height="12" rx="3" fill="#15181d"/><rect x="306" y="12" width="22" height="46" rx="5" fill="#23262b" stroke="#000" stroke-width="2"/><rect x="321" y="3" width="4" height="10" rx="1.5" fill="#111"/>` +
+          [20, 25, 30].map((y) => `<path d="M311 ${y} h12" stroke="#ffffff66" stroke-width="2" stroke-linecap="round"/>`).join('') + `<circle cx="317" cy="46" r="3.5" fill="${c.beacon}"/>`;
+        svg += ckSteer(cx, cy, `<circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${c.rim}" stroke-width="9"/>${ckSpokes(cx, cy, 44, c.rim, 7)}` + ckHub(cx, cy, 14, 14, c.hub));
+        break;
+      }
+      case 'offroad': { // 4x4 : volant robuste et inclinomètre
+        svg += ckBand(c.dash, c.trim, 44);
+        svg += `<circle cx="88" cy="38" r="19" fill="#1b1f24" stroke="#9aa3ad" stroke-width="3"/><g transform="rotate(-16 88 38)"><path d="M72 38 a16 16 0 0 1 32 0 z" fill="#6bb5e6"/><path d="M72 38 a16 16 0 0 0 32 0 z" fill="#8a5a36"/><path d="M72 38 H104" stroke="#fff" stroke-width="1.5"/></g><path d="M82 46 h12 l-3 -5 h-6z" fill="#fff" stroke="#222" stroke-width="1"/>`;
+        svg += ckSteer(cx, cy, `<circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${c.rim}" stroke-width="12"/><path d="M${cx - 44} ${cy} H${cx + 44} M${cx} ${cy} V${cy + 44}" ${ST(c.rim, 10)} fill="none"/><circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="#ffffff1f" stroke-width="2"/>` + ckHub(cx, cy, 15, 15, c.hub));
+        break;
+      }
+      case 'cab': { // Taxi londonien : enseigne TAXI lumineuse
+        svg += ckBand(c.dash, c.trim, 44);
+        svg += `<rect x="280" y="12" width="80" height="40" rx="9" fill="#ffd54a" opacity=".25"/><rect x="288" y="20" width="64" height="26" rx="5" fill="#ffd54a" stroke="#a77f00" stroke-width="2"/><text x="320" y="39" text-anchor="middle" font-size="16" font-weight="bold" font-family="sans-serif" fill="#222">TAXI</text>`;
+        svg += ckSteer(cx, cy, `<circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${c.rim}" stroke-width="7"/><circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="#c9a227" stroke-width="1.5" opacity=".7"/>${ckSpokes(cx, cy, 44, c.rim, 5)}` + ckHub(cx, cy, 13, 13, c.hub));
+        break;
+      }
+      case 'tractor': { // Tracteur, chasse-neige : capot, leviers et boule de manœuvre
+        svg += ckBand(c.dash, c.trim, 46);
+        svg += `<path d="M112 46 Q112 22 138 22 H262 Q288 22 288 46Z" fill="${c.hood}" stroke="#111" stroke-width="2.5"/><path d="M128 30 H272" stroke="#ffffff55" stroke-width="3" stroke-linecap="round"/>`;
+        svg += `<path d="M78 52 L90 12" stroke="#3a3d42" stroke-width="7" stroke-linecap="round"/><circle cx="91" cy="10" r="7" fill="${c.knob}" stroke="#111" stroke-width="2"/><path d="M322 52 L310 16" stroke="#3a3d42" stroke-width="7" stroke-linecap="round"/><circle cx="309" cy="14" r="7" fill="#d62828" stroke="#111" stroke-width="2"/>`;
+        svg += ckSteer(cx, cy, `<circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${c.rim}" stroke-width="8"/>${ckSpokes(cx, cy, 44, c.rim, 7)}<path d="M${cx} ${cy - 44} V${cy}" ${ST(c.rim, 7)} fill="none"/>` +
+          `<path d="M169 21 L176 28" stroke="#444" stroke-width="4" stroke-linecap="round"/><circle cx="167" cy="19" r="7.5" fill="${c.knob}" stroke="#111" stroke-width="2"/>` + ckHub(cx, cy, 14, 14, c.hub));
+        break;
+      }
+      default: { // Voiture classique (citadine, camping-car) : volant rond et compteur simple
+        svg += ckBand(c.dash, c.trim, 44);
+        svg += ckDial(cx, 27, 16, 30);
+        if (c.extra === 'mug') svg += '<path d="M318 36 h20 v-1 a3 3 0 0 1 3 3 v6 a3 3 0 0 1 -3 3 h-1" fill="none" stroke="#999" stroke-width="2"/><rect x="298" y="30" width="22" height="16" rx="3" fill="#fff" stroke="#999" stroke-width="2"/><path d="M303 26 q-3 -5 0 -9 M310 26 q-3 -5 0 -9" stroke="#ffffffaa" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="298" y="36" width="22" height="4" fill="#e85d3f"/>';
+        svg += ckSteer(cx, cy, `<circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${c.rim}" stroke-width="9"/>${ckSpokes(cx, cy, 44, c.rim, 7)}` + ckHub(cx, cy, 14, 14, c.hub));
+      }
+    }
+    return { svg, hit, ang, label, type: c.type };
+  }
+
+  /* Construit la vue intérieure ; steer(voie 0-2) incline la direction, nudge() donne un petit coup de volant. */
+  function buildCockpit(v) {
+    const part = cockpitParts(v);
+    const el = h('div', { class: 'cockpit cockpit-' + part.type, 'data-cockpit': part.type },
+      h('div', { class: 'cockpit-in' },
+        h('div', { html: `<svg viewBox="0 0 400 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${part.svg}</svg>`, class: 'ck-art' }),
+        h('button', { type: 'button', class: 'ck-horn', 'aria-label': part.label + ' : ' + (v.name || 'véhicule'), style: `left:${(part.hit[0] / 400) * 100}%;top:${(part.hit[1] / 80) * 100}%`,
+          onclick: (e) => { e.stopPropagation(); honk(); } })));
+    const steerEl = el.querySelector('.ck-steer'), nudgeEl = el.querySelector('.ck-nudge');
+    let lane = 1;
+    function honk() {
+      Sound.honk(v);
+      el.classList.remove('honk'); void el.offsetWidth; el.classList.add('honk');
+    }
+    return {
+      el, lane: () => lane, type: part.type,
+      steer(l) { lane = l; if (steerEl) steerEl.style.transform = `rotate(${(l - 1) * part.ang}deg)`; },
+      nudge() { if (nudgeEl) { nudgeEl.classList.remove('nudge'); void nudgeEl.getBoundingClientRect(); nudgeEl.classList.add('nudge'); } }
+    };
+  }
+  let routeCockpit = null;
+
   /* ---------- Mini-jeu 1 : La Route à 3 Voies ---------- */
   function renderRoute(play) {
     let lane = 1;
@@ -1360,7 +1485,7 @@
     else if (cur.visual && cur.visual.type === 'coins') card.append(h('div', { class: 'money-line' }, cur.visual.items.map((v) => moneyEl(v))));
     else card.append(h('div', { class: 'prompt', text: cur.prompt }));
 
-    const road = h('div', { class: 'road road-' + mountKind() });
+    const road = h('div', { class: 'road has-cockpit road-' + mountKind() });
     const signs = cur.options.map((opt, i) => {
       const b = h('button', { type: 'button', class: 'lane-sign', 'data-i': i, text: opt, 'aria-label': 'Voie ' + (i + 1) + ' : ' + opt });
       b.addEventListener('click', () => { if (lane === i) validate(); else move(i); });
@@ -1369,13 +1494,15 @@
     const laneEls = signs.map((b, i) => h('div', { class: 'lane', 'data-i': i }, b));
     laneEls.forEach((l, i) => l.addEventListener('click', (e) => { if (e.target === l) { if (lane === i) validate(); else move(i); } }));
     const car = h('div', { class: 'player-car', html: vehicleTop(currentVehicle()) });
-    road.append(...laneEls, car);
+    routeCockpit = buildCockpit(currentVehicle());
+    road.append(...laneEls, car, routeCockpit.el);
 
     function move(i) {
       if (locked) return;
       lane = Math.max(0, Math.min(2, i));
       car.style.left = `calc(${lane * 33.333 + 16.666}% )`;
       laneEls.forEach((l, j) => l.classList.toggle('selected', j === lane));
+      if (routeCockpit) routeCockpit.steer(lane);
       Sound.click();
     }
     function validate() {
@@ -1384,6 +1511,7 @@
       if (chosen === cur.answer) {
         road.classList.add('moving');
         car.classList.add('drive');
+        if (routeCockpit) routeCockpit.nudge();
         let explain;
         if (cur.visual && cur.visual.type === 'clock') explain = 'Il est ' + cur.answer + '.';
         else if (cur.visual && cur.visual.type === 'coins') explain = cur.visual.items.join(' € + ') + ' € = ' + cur.answer;
@@ -2151,6 +2279,12 @@
       if (car) car.innerHTML = vehicleTop(currentVehicle());
       const sv = document.querySelector('.sb-veh');
       if (sv) sv.innerHTML = vehicleSide(currentVehicle());
+      if (routeCockpit && document.contains(routeCockpit.el)) {
+        const next = buildCockpit(currentVehicle());
+        next.steer(routeCockpit.lane());
+        routeCockpit.el.replaceWith(next.el);
+        routeCockpit = next;
+      }
       const mini = $('leg-map');
       if (mini) mini.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });
       document.querySelectorAll('.park-car, .cell.parked').forEach((el) => { el.innerHTML = vehicleTop(currentVehicle()); });

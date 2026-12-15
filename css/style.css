@@ -591,3 +591,24 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 .bilan-row.warn b { color: #b5651d; }
 .bilan-none, .bilan-err, .bilan-note { color: #6c757d; }
 .bilan-note { font-size: .85rem; margin: 2px 0 8px; }
+
+/* ---------- Vue intérieure (tableau de bord en vue subjective) ---------- */
+.cockpit { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; z-index: 4; pointer-events: none; }
+.cockpit-in { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); height: 100%; aspect-ratio: 5 / 1; }
+.ck-art, .ck-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ck-steer { transition: transform .25s ease-out; }
+.ck-nudge.nudge { animation: ck-nudge .5s ease-out; }
+@keyframes ck-nudge { 30% { transform: rotate(9deg); } 100% { transform: rotate(0); } }
+.ck-horn {
+  position: absolute; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: transparent;
+  transform: translate(-50%, -50%); cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+}
+.ck-horn:focus-visible { outline: 3px solid #ffb703; outline-offset: -2px; background: #ffffff22; }
+.cockpit.honk .ck-hubshape { animation: ck-honk .3s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes ck-honk { 40% { transform: scale(1.18); } }
+.road.has-cockpit .player-car { bottom: calc(22% + 12px); }
+.road.has-cockpit .player-car.drive { bottom: 400px; }
+@media (prefers-reduced-motion: reduce) { .ck-steer { transition: none; } .ck-nudge.nudge, .cockpit.honk .ck-hubshape { animation: none; } }
+/* La voiture vue de dessus se rétrécit un peu pour laisser la place au tableau de bord sans toucher les panneaux. */
+.road.has-cockpit .player-car { width: 50px; }
+.road.has-cockpit .player-car svg { width: 50px; height: 112px; }

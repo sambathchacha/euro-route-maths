@@ -164,6 +164,16 @@
       else if (kind === 'steps') Sound.steps();
       else Sound.engine();
     },
+    /* Klaxon, sonnette ou sirène du véhicule (clic sur le volant ou la sonnette) : sons courts et doux. */
+    honk(v) {
+      const kind = v && v.sound;
+      if (kind === 'siren') Sound.siren();
+      else if (kind === 'deep') Sound.deepHorn();
+      else if (kind === 'electric') Sound.electric();
+      else if (kind === 'bell') Sound.bell();
+      else if (kind === 'steps') Sound.steps();
+      else Sound.horn();
+    },
     click() {
       tone({ type: 'sine', freq: 660, dur: 0.06, vol: 0.2 });
     },
