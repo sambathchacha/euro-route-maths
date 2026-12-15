@@ -14,7 +14,7 @@
   const tasks = [
     ["7 + 5 =", 12, "Ajoute 3 pour faire 10, puis encore 2."],
     ["16 − 7 =", 9, "Enlève 6 pour faire 10, puis encore 1."],
-    ["3 × 5 =", 15, "Compte 5 + 5 + 5."],
+    ["8 + 7 =", 15, "Ajoute 2 pour faire 10, puis encore 5."],
   ];
   let stage,
     run = 0,

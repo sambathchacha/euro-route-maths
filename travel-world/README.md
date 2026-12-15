@@ -18,3 +18,7 @@ sh build.sh
 ```
 
 Avec le serveur local en marche, Playwright pour Python et Chromium dans /usr/bin/chromium, lancer `python3 smoke.py` puis `python3 bridge_test.py`. Ces contrôles utilisent le rendu logiciel.
+
+## Déploiement indépendant
+
+Depuis une copie à jour de feature/travel-world, vérifier les cinq fichiers publics et tester le trajet. Utiliser Git, curl et GitHub CLI (gh auth login puis gh auth setup-git avec le compte propriétaire, autorisé à créer des dépôts et gérer Pages). Depuis travel-world, lancer `sh publish.sh --check` pour contrôler la sélection puis `sh publish.sh` pour publier. La même commande sert aux mises à jour. Elle crée au besoin le dépôt public euro-route-maths-demo, y envoie les cinq fichiers et .nojekyll sans historique du jeu, active Pages sur la racine de sa branche main et compare les fichiers servis sans authentification. Aucun déploiement automatique lors des commits de développement.

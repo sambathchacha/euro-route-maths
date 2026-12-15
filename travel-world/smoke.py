@@ -44,6 +44,7 @@ with sync_playwright() as pw:
     wait('body:not(:has(dialog[open]))')
     page.click('#skip')
     wait('#quiz[open]')
+    assert page.inner_text('#question') == '8 + 7 ='
     page.keyboard.type('15')
     page.keyboard.press('Enter')
     wait('body:not(:has(dialog[open]))')
