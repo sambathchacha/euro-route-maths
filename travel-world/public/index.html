@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><link rel="icon" href="data:," /><title>
+    Strasbourg → Zurich · Euro-Route Maths
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #91bdd8;
+      font: 600 16px system-ui;
+      color: white;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+    }
+    header,
+    nav {
+      position: fixed;
+      top: 3.5vh;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header {
+      left: 3vw;
+      background: #102732db;
+      border-radius: 16px;
+      padding: 12px 19px;
+      gap: 15px;
+      box-shadow: 0 4px 20px #1233;
+    }
+    small {
+      display: block;
+      color: #ffdb91;
+      letter-spacing: 2px;
+      font-size: 10px;
+      margin-bottom: 3px;
+    }
+    nav {
+      right: 3vw;
+    }
+    button {
+      background: #102732db;
+      border: 1px solid #fff5;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      color: white;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    button:hover {
+      background: #153f52;
+    }
+    #track {
+      position: fixed;
+      bottom: 0;
+      height: 4px;
+      background: #ffd381;
+      width: 100%;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    @media (max-width: 500px) {
+      header {
+        font-size: 13px;
+        padding: 9px 12px;
+      }
+      small {
+        font-size: 8px;
+      }
+      header svg {
+        display: none;
+      }
+    }
+    dialog {
+      border: none;
+      border-radius: 20px;
+      max-width: 85vw;
+    }</style
+  ><canvas></canvas>
+  <header>
+    <svg
+      width="30"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="#ffdb91"
+      stroke-width="2.5"
+    >
+      <path d="M2 28L11 4M30 28L21 4M16 5V9M16 13V18M16 22V29" />
+    </svg>
+    <div><small>ALSACE · ROUTE DES VINS</small>Strasbourg → Zurich</div>
+  </header>
+  <nav>
+    <button id="restart" title="Recommencer" aria-label="Recommencer">↺</button
+    ><button id="pause" title="Pause (espace)" aria-label="Pause">❚❚</button>
+  </nav>
+  <div id="track"></div>
+  <dialog>
+    Le voyage nécessite WebGL 2. Essaie un navigateur récent avec l’accélération
+    graphique activée.
+  </dialog>
+  <script src="travel.js"></script>
+</html>
