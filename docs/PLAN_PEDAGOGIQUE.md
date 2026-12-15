@@ -175,7 +175,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | Terminée | `3efd20e` |
 | 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | Terminée | voir journal |
 | 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | Terminée | voir journal |
-| 7 | 2 | Écrans des étapes 5 et 6 | À faire | |
+| 7 | 2 | Écrans des étapes 5 et 6 | Terminée | voir journal |
 | 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | À faire | |
 | 9 | 3 | 18 cartes bonus et célébrations | À faire | |
 | 10 | 3 | Adaptation de la station, du péage et du parking | À faire | |
@@ -189,6 +189,22 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 7 (terminée)
+`renderProblem` (js/app.js), servi par le mélange (source `prob`, `Problems.make`, rappel 1/8, 6 derniers gabarits en mémoire) :
+- Temps 1 (étapes 5 et 6) : le texte est lu à voix haute (`questionSpeech` lit consigne + texte) ; les nombres sont des boutons (≥ 56 px, numérotés dans l'ordre de sélection), trois signes (＋, −, ＋ ? = ≥ 64 px) ; `Problems.judge` juge la démarche (plusieurs démarches acceptées, complément compris).
+  Échelle d'aides : 1ʳᵉ erreur = message prudent ; 2ᵉ = nombres utiles soulignés ; 3ᵉ = le calcul modèle. Anti double validation (`busy`, 450 ms).
+- **Étape 5 (5A-5C)** : compréhension seule, le jeu affiche lui-même `calcul = résultat`, aucune saisie. Compréhension enregistrée (F / H).
+- **Étape 6 (6A-6C)** : la compréhension est enregistrée dès la démarche correcte ; puis le pavé numérique pour le résultat (consigne « Écris le résultat ! », échelle blocs / droite / pas à pas) ; le calcul est enregistré à part (`recordCalc`, fenêtres `calc.add` / `calc.sub`, complément hors fenêtre).
+  Une difficulté de calcul ne change jamais l'enregistrement de la compréhension. Abandon pendant le calcul enregistré à part (`calcadd` / `calcsub` / `complement`).
+- Bilan de séance du Mentor : nouvelle ligne « Problèmes » (5 lignes au lieu de 4).
+- Tests : `tests/e2e/sk3.js` (tablette portrait : cibles, Valider visible, double appui, erreurs, 5A / 5C / 6A, complément, abandon, lecture) ; les suites héritées répondent aux problèmes via `typeAnswer`.
+
+#### Anticipation du raccordement avec le monde 3D (Codex, `feature/travel-world`, 0.2) — à ne pas réaliser ici
+Lecture de `travel-world/INTEGRATION.md` (branche `feature/travel-world`, non modifiée) : `TravelWorld.createTravelWorld(canvas)` est un moteur visuel synchrone (`startJourney`, `driveToCheckpoint(fraction)`, `arrive`, `skip`, `pause`, `dispose`, `snapshot`) qui n'écrit jamais dans les sauvegardes ; l'hôte attend la validation entre deux haltes et reste seul responsable des réponses et des récompenses.
+Points d'accroche déjà prêts côté jeu : les 3 haltes = les 3 questions d'un trajet (`QUESTIONS_PER_LEG`) ; une question se termine par `onCorrect` → `advance` (c'est l'équivalent de `presenterEtAttendreValidation`) ; toute la progression passe par `recordMainResult` / `recordCalc` / `finishPending`, indépendants du décor.
+À prévoir au moment du raccordement : (1) un adaptateur qui remplace le seul `setTimeout(advance, 1300)` (`pendingAdvance`) par l'attente de la promesse de `driveToCheckpoint` ; (2) un `AbortSignal` déclenché à la sortie vers le menu qui annule `pendingAdvance`, appelle `finishPending` (abandon enregistré à part) et `dispose()` ; (3) invalider tout rappel tardif quand l'enfant relance ou quitte ; (4) table de correspondance des identifiants du garage vers `city` / `sport` ; (5) repli sur le parcours SVG si WebGL 2 est absent ; (6) ne jamais laisser la minuterie d'enchaînement du jeu tourner en parallèle de l'animation ;
+(7) le pavé numérique, les problèmes et les aides sont des composants DOM indépendants du fond : ils se superposent au canvas sans changement.
 
 ### Phase 6 (terminée)
 Branchement du mélange (`makeQuestion`, `chooseGame` dans `js/app.js`) quand `mentorNotion === null` et que le bloc `skills` est lisible :

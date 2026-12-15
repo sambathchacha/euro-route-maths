@@ -7,7 +7,7 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
   await page.waitForFunction(() => ERM.App.current() && !document.querySelector('#feedback.ok'));
   const { c, game, stars } = await page.evaluate(() => ({ c: ERM.App.current(), game: ERM.App.state().leg.game, stars: ERM.App.state().stars }));
   if (wrongFirst) {
-    if (c.kind === 'arith') await typeAnswer(page, c, true);
+    if (c.kind) await typeAnswer(page, c, true);
     else if (game === 'route') {
       const wi = c.options.findIndex((o) => o !== c.answer);
       await page.locator('.lane-sign').nth(wi).click({ force: true });
@@ -20,7 +20,7 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
     check(st.stars === stars, 'stars unchanged after error');
   }
   const tBefore = await page.getAttribute('#leg-map .map-car', 'transform');
-  if (c.kind === 'arith') await typeAnswer(page, c, false);
+  if (c.kind) await typeAnswer(page, c, false);
   else if (game === 'route') {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
     await loc.click({ force: true }); if (!(await page.$('#feedback.ok'))) await loc.click({ force: true });

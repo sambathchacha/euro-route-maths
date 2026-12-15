@@ -8,7 +8,7 @@ async function answer(page, wrongFirst) {
   await page.waitForFunction(() => ERM.App.current() && !document.querySelector('#feedback.ok'));
   const { c, game, stars } = await page.evaluate(() => ({ c: ERM.App.current(), game: ERM.App.world().leg.game, stars: ERM.App.state().stars }));
   if (wrongFirst) {
-    if (c.kind === 'arith') await typeAnswer(page, c, true);
+    if (c.kind) await typeAnswer(page, c, true);
     else if (game === 'route') await page.locator('.lane-sign').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true }).then(async () => { if (!(await page.$('#feedback.ko'))) await page.locator('.lane-sign').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true }); });
     else if (game === 'station' || game === 'peage') await page.click('.ctrl.go');
     else if (c.mode === 'tables') await page.locator('.answer-btn').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true });
@@ -16,7 +16,7 @@ async function answer(page, wrongFirst) {
     await page.waitForSelector('#hint:not([hidden])');
     check((await page.evaluate(() => ERM.App.state().stars)) === stars, 'no star lost on error');
   }
-  if (c.kind === 'arith') await typeAnswer(page, c, false);
+  if (c.kind) await typeAnswer(page, c, false);
   else if (game === 'route') {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
     await loc.click({ force: true }); if (!(await page.$('#feedback.ok'))) await loc.click({ force: true });
@@ -76,7 +76,7 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   await page.keyboard.press('Enter'); // dest-btn focalisé → départ
   const first = []; for (let k = 0; k < 3; k++) first.push(await answer(page, k === 0));
   await page.waitForSelector('#arrival:not([hidden])');
-  check(first.every((x) => /chemin|bretzels|tram|chalet|voitures|signe|heure|euros|moitié|double|manque|multiplication/.test(x.c.consigne)), 'walk-themed consignes: ' + first.map((x) => x.c.consigne).join(' | '));
+  check(first.every((x) => /chemin|bretzels|tram|chalet|voitures|signe|heure|euros|moitié|double|manque|multiplication|somme|différence|calcul|nombres/.test(x.c.consigne)), 'walk-themed consignes: ' + first.map((x) => x.c.consigne).join(' | '));
   await page.keyboard.press('Enter'); // ferme l'arrivée
   const walkTour = ['sxb-centre', 'orangerie', 'sxb-centre', 'illkirch', 'sxb-centre', 'sxb-gare'];
   let celebrated = false, i = 0;

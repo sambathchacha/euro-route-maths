@@ -40,17 +40,18 @@ async function fresh(b, preload) {
   const games = {}; r.forEach((q) => { games[q.game] = (games[q.game] || 0) + 1; });
   ok(games.route > games.station && games.route > games.peage && games.route > games.parking, 'la route est servie plus souvent (hérités à 0,25) ' + JSON.stringify(games));
   ok(r.filter((q) => q.game === 'parking').every((q) => q.mode === 'reperage'), 'parking : repérage seulement');
-  ok(r.filter((q) => q.game === 'route').every((q) => q.kind === 'arith' || ['doubles', 'compare', 'heure'].includes(q.notion)), 'route : parcours ou vraie détente, jamais d’exercice hérité');
+  ok(r.filter((q) => q.game === 'route').every((q) => q.kind === 'arith' || q.kind === 'problem' || ['doubles', 'compare', 'heure'].includes(q.notion)), 'route : parcours ou vraie détente, jamais d’exercice hérité');
   ok(r.filter((q) => q.game === 'station' || q.game === 'peage').every((q) => q.source === 'legacy'), 'station et péage : exercices hérités');
   // 2. Répartition sur la route seule : détente ≈ 20 %, additions et soustractions les deux présentes, pas 3 fois de suite la même source
   r = await p.evaluate(`(${RUN})(500, 'route')`);
   const det = r.filter((q) => q.source === 'detente').length / r.length;
   ok(det > 0.12 && det < 0.28, 'détente ≈ 20 % : ' + det.toFixed(2));
   const nAdd = r.filter((q) => q.track === 'add').length, nSub = r.filter((q) => q.track === 'sub').length;
-  ok(nAdd > 100 && nSub > 100, `additions ${nAdd}, soustractions ${nSub}`);
+  const nProb = r.filter((q) => q.track === 'prob').length;
+  ok(nAdd > 90 && nSub > 90 && nProb > 90, `additions ${nAdd}, soustractions ${nSub}, problèmes ${nProb}`);
   const seq = r.map((q) => q.hist).join('');
-  ok(!/(a{3}|s{3}|d{3})/.test(seq), 'jamais trois fois la même source de suite');
-  ok(r.every((q) => q.source !== 'prob'), 'pas de problème avant la phase 7');
+  ok(!/(a{3}|s{3}|p{3}|d{3})/.test(seq), 'jamais trois fois la même source de suite');
+  ok(nProb < 0.45 * r.length, 'les problèmes ne dominent pas : ' + (nProb / r.length).toFixed(2));
   // 3. Option « tables » activée depuis le Mentor : des multiplications apparaissent (détente), niveau 1 = ×2 et ×5 facteurs ≤ 5
   await p.evaluate(() => { ERM.App.skills().options.tables = 1; });
   r = await p.evaluate(`(${RUN})(600)`);

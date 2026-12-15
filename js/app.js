@@ -1273,6 +1273,7 @@
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
     if (cur.kind === 'arith') renderArith(play);
+    else if (cur.kind === 'problem') renderProblem(play);
     else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
   }
 
@@ -1283,7 +1284,8 @@
   const signOf = (op) => (op === 'add' ? '+' : '−');
   /* Mini-jeux déjà adaptés aux parcours (la station, le péage et le parking le seront à la phase 10) ; prob : les problèmes ne sont pas encore servis. */
   const ADAPTED = {};
-  const PROB_READY = false;
+  const PROB_READY = true;
+  const recentTemplates = []; // 6 derniers gabarits de problèmes (en mémoire seulement)
   /* Choisit la question suivante.
    * - Notion « Additions et soustractions » du Mentor : la route sert seulement les parcours additions / soustractions.
    * - Aucune notion (« Tout mélanger ») : mélange automatique des parcours (poids, garde-fous, détente ≈ 20 %, exercices hérités).
@@ -1296,6 +1298,14 @@
       if (!PROB_READY) avail.prob = false;
       const source = Progress.pickSource(sk, avail) || 'legacy';
       Progress.noteSource(sk, source);
+      if (source === 'prob') {
+        const t = sk.tracks.prob, served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
+        const recall = Progress.shouldRecall(sk, 'prob', served);
+        const q = Problems.make(sk, null, { recent: recentTemplates, pos: recall ? t.pos - 1 : undefined });
+        recentTemplates.push(q.templateId); if (recentTemplates.length > 6) recentTemplates.shift();
+        q.notion = 'problemes'; q.recall = recall; q.stage = 'choose';
+        return q;
+      }
       if (source === 'add' || source === 'sub') {
         const t = sk.tracks[source], served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
         return trackQuestion(source, sk, Progress.shouldRecall(sk, source, served));
@@ -1316,14 +1326,19 @@
   /* Une question de parcours quittée après au moins une interaction : abandon, enregistré à part, sans aucune conséquence dans le jeu. */
   function finishPending() {
     const sk = skillsNow();
-    if (sk && qState && !qState.done && qState.interacted && cur && cur.track) {
-      try { Progress.recordAbandon(sk, cur.track === 'prob' ? 'prob' : cur.track); save(); } catch (e) { /* ignoré */ }
+    if (sk && qState && cur && cur.track) {
+      try {
+        if (!qState.done && qState.interacted) { Progress.recordAbandon(sk, cur.track); save(); }
+        else if (qState.done && qState.calc && qState.calc.pending && qState.calc.interacted) { // compréhension déjà enregistrée, calcul laissé en route
+          Progress.recordAbandon(sk, qState.calc.complement ? 'complement' : 'calc' + qState.calc.op); save();
+        }
+      } catch (e) { /* ignoré */ }
     }
     qState = null;
   }
   function recordMainResult() {
     const sk = skillsNow();
-    if (!sk || !qState || !cur.track) return;
+    if (!sk || !qState || !cur.track || qState.done) return;
     qState.done = true;
     Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
   }
@@ -1334,7 +1349,7 @@
     let val = '', busy = false;
     const display = h('output', { class: 'kp-display', 'aria-live': 'polite', 'aria-label': 'Ta réponse' });
     const show = () => { display.textContent = val; display.classList.toggle('empty', !val); };
-    const press = (d) => { if (busy || locked) return; if (qState) qState.interacted = true; if (val.length >= 3) return; val = val === '0' ? String(d) : val + d; show(); Sound.click(); };
+    const press = (d) => { if (busy || locked) return; if (qState) { qState.interacted = true; if (qState.calc) qState.calc.interacted = true; } if (val.length >= 3) return; val = val === '0' ? String(d) : val + d; show(); Sound.click(); };
     const back = () => { if (busy || locked) return; val = val.slice(0, -1); show(); };
     const clear = () => { val = ''; show(); };
     const submit = () => {
@@ -1374,6 +1389,115 @@
     onWrong(c ? c.message : Arith.NEUTRAL);
     kp.clear();
     setTimeout(() => { if (numericKeys === kp) kp.release(); }, 450);
+  }
+  /* ---------- Écran d'un problème (étapes 5 et 6) ----------
+   * Temps 1 : l'enfant touche les nombres utiles (dans l'ordre) puis le signe ; le jeu juge la démarche (plusieurs démarches sont acceptées).
+   * Étape 5 (compréhension seule) : le jeu affiche lui-même le calcul et son résultat, rien à saisir.
+   * Étape 6 : temps 2, l'enfant tape le résultat au pavé ; le calcul est enregistré à part (fenêtres calc.add / calc.sub). */
+  const SIGNS = { '+': ['＋', 'Ajouter'], '−': ['−', 'Enlever'], '?': ['＋ ? =', 'Compléter'] };
+  const fmtCalc = (sig, nums, res) => (sig === '+' ? `${nums[0]} + ${nums[1]}${res !== undefined ? ` = ${res}` : ''}`
+    : sig === '−' ? `${nums[0]} − ${nums[1]}${res !== undefined ? ` = ${res}` : ''}`
+      : `${nums[0]} + ${res !== undefined ? res : '?'} = ${nums[1]}`);
+  function renderProblem(play) {
+    cur.hint = { type: 'problem' };
+    let sel = [], sig = null, busy = false;
+    const chips = [];
+    const textBox = h('div', { class: 'problem-text' });
+    cur.sentences.forEach((sentence, si) => {
+      const line = h('p', { class: 'problem-line' });
+      sentence.split(/(\d+)/).forEach((part) => {
+        if (/^\d+$/.test(part)) {
+          const chip = h('button', { type: 'button', class: 'num-chip', 'data-v': part, 'aria-pressed': 'false', text: part, onclick: () => toggle(chip) });
+          chips.push(chip); line.append(chip);
+        } else if (part) line.append(document.createTextNode(part));
+      });
+      textBox.append(line);
+    });
+    const preview = h('output', { class: 'calc-preview', 'aria-live': 'polite' });
+    const opBtns = Object.keys(SIGNS).map((k) => h('button', { type: 'button', class: 'op-btn', 'data-sig': k, 'aria-label': SIGNS[k][1], 'aria-pressed': 'false', text: SIGNS[k][0], onclick: () => { if (busy || locked) return; qState.interacted = true; sig = sig === k ? null : k; refresh(); } }));
+    const okBtn = h('button', { type: 'button', class: 'ctrl go problem-go', text: '✓ Valider', onclick: validate });
+    const clearBtn = h('button', { type: 'button', class: 'ctrl', text: 'Effacer', 'aria-label': 'Tout effacer', onclick: () => { if (busy || locked) return; sel = []; sig = null; refresh(); } });
+    const card = h('div', { class: 'question-card problem-card' }, textBox);
+    const ops = h('div', { class: 'op-row' }, ...opBtns);
+    const actions = h('div', { class: 'controls' }, clearBtn, okBtn);
+    play.append(card, ops, preview, actions);
+    function toggle(chip) {
+      if (busy || locked) return;
+      qState.interacted = true;
+      const k = sel.indexOf(chip);
+      if (k >= 0) sel.splice(k, 1); else if (sel.length < 3) sel.push(chip);
+      Sound.click();
+      refresh();
+    }
+    function refresh() {
+      chips.forEach((c) => { const k = sel.indexOf(c); c.classList.toggle('sel', k >= 0); c.setAttribute('aria-pressed', k >= 0 ? 'true' : 'false'); c.dataset.rank = k >= 0 ? String(k + 1) : ''; });
+      opBtns.forEach((b) => { b.classList.toggle('sel', b.dataset.sig === sig); b.setAttribute('aria-pressed', b.dataset.sig === sig ? 'true' : 'false'); });
+      const nums = sel.map((c) => Number(c.dataset.v));
+      preview.textContent = nums.length === 0 && !sig ? '' : nums.length >= 2 && sig ? fmtCalc(sig, nums) : `${nums[0] !== undefined ? nums.join(' ') : '…'} ${sig ? SIGNS[sig][0] : ''}`.trim();
+    }
+    function validate() {
+      if (busy || locked) return;
+      const nums = sel.map((c) => Number(c.dataset.v));
+      if (nums.length < 1 || !sig) { $('feedback').className = 'feedback'; $('feedback').textContent = 'Choisis les nombres et le signe.'; return; }
+      busy = true; okBtn.disabled = true;
+      qState.interacted = true;
+      const j = Problems.judge(cur, { sig, nums });
+      if (j.ok) { chosen(j.way, nums); return; }
+      qState.errors++;
+      if (!qState.errType) qState.errType = j.type;
+      onWrong(Problems.MESSAGES[j.type] || Arith.NEUTRAL);
+      setTimeout(() => { busy = false; okBtn.disabled = false; }, 450);
+    }
+    /* Démarche correcte. */
+    function chosen(way, nums) {
+      const res = cur.result, shown = way === 'complement' ? fmtCalc('?', [Math.min(...nums), Math.max(...nums)], res) : fmtCalc(cur.main, [cur.a, cur.b], res);
+      if (cur.pos < 3) { onCorrect(shown); return; }              // étape 5 : le jeu affiche le calcul et le résultat
+      recordMainResult();                                          // la compréhension est acquise (ou aidée) : elle est enregistrée tout de suite
+      const calc = Problems.calcOf(cur, way);
+      qState.calc = { op: calc.op, complement: calc.complement, errors: 0, errType: null, interacted: false, pending: true };
+      resultStage(way);
+    }
+    function resultStage(way) {
+      attempts = 0; revealFn = null;
+      cur.hint = { type: 'blocks', a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-', result: cur.result, hops: ERM.Math && ERM.Math.hops ? ERM.Math.hops(cur.a, cur.result) : [] };
+      $('consigne').textContent = 'Écris le résultat !';
+      $('feedback').className = 'feedback'; $('feedback').textContent = '';
+      $('hint').hidden = true; $('hint').innerHTML = '';
+      play.innerHTML = '';
+      const kp = buildKeypad((typed) => {
+        if (locked) return;
+        qState.calc.interacted = true;
+        if (typed === cur.answer) { finishCalc(way); return; }
+        const c = Arith.classify(cur.op, cur.a, cur.b, Number(typed));
+        qState.calc.errors++;
+        if (!qState.calc.errType && c) qState.calc.errType = c.type;
+        onWrong(c ? c.message : Arith.NEUTRAL);
+        kp.clear();
+        setTimeout(() => { if (numericKeys === kp) kp.release(); }, 450);
+      });
+      numericKeys = kp;
+      const expr = way === 'complement' ? [`${Math.min(cur.a, cur.b)} +`, `= ${Math.max(cur.a, cur.b)}`] : [`${cur.a} ${cur.main} ${cur.b} =`, ''];
+      play.append(h('div', { class: 'question-card problem-card compact' }, (() => { const c = textBox.cloneNode(true); c.querySelectorAll('.num-chip').forEach((b) => { b.disabled = true; b.classList.remove('sel', 'hl'); }); return c; })()),
+        h('div', { class: 'question-card arith-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: expr[0] }), kp.display, expr[1] ? h('span', { text: expr[1] }) : null)),
+        kp.el);
+      revealFn = () => { if (attempts >= 3) showGuided(); };
+      cur.guided = Arith.guided(cur.op, cur.a, cur.b);
+    }
+    function finishCalc(way) {
+      const sk = skillsNow(), c = qState.calc;
+      c.pending = false;
+      if (sk) Progress.recordCalc(sk, c.op, c.errors === 0 ? 'F' : 'H', { subtype: c.complement ? 'complement' : 'direct', classIdx: cur.classIdx, errors: c.errors, err: c.errType });
+      onCorrect(way === 'complement' ? fmtCalc('?', [Math.min(cur.a, cur.b), Math.max(cur.a, cur.b)], cur.result) : fmtCalc(cur.main, [cur.a, cur.b], cur.result));
+    }
+    // Aide renforcée (2e erreur) : les nombres utiles sont soulignés ; 3e : le modèle de la démarche.
+    revealFn = () => {
+      chips.forEach((c) => c.classList.toggle('hl', Number(c.dataset.v) === cur.a || Number(c.dataset.v) === cur.b));
+      if (attempts >= 3 && !$('hint').querySelector('.guided')) {
+        const model = cur.main === '+' ? fmtCalc('+', [cur.a, cur.b]) : fmtCalc('−', [cur.a, cur.b]);
+        $('hint').append(h('div', { class: 'guided' }, h('div', { class: 'hint-title', text: '👣 Le calcul' }), h('p', { class: 'hint-text big-calc', text: model })));
+      }
+    };
+    refresh();
   }
   /* 3e erreur : le modèle pas à pas (1 à 4 petites étapes). */
   function showGuided() {
@@ -1458,6 +1582,7 @@
     else if (cur.notion === 'monnaie' && cur.price) more = `Le prix est de ${euros(cur.price)}.`;
     else if (cur.notion === 'complements' && cur.target) more = cur.basket ? `La gourde contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.` : `Le réservoir contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.`;
     else if (cur.notion === 'reperage' && cur.target) more = `Case ${cur.target[0]} ${cur.target.slice(1)}.`;
+    else if (cur.kind === 'problem') more = cur.text;
     else if (cur.prompt) more = spokenMath(cur.prompt) + '.';
     return `${cur.consigne} ${more}`.replace(/\s+/g, ' ').trim();
   }
@@ -1505,7 +1630,7 @@
   /* ---------- Bilan de la séance (Mode Mentor) ----------
    * Gardé seulement en mémoire pendant la séance (rien n'est écrit dans la sauvegarde) :
    * par grande compétence, questions menées à bout, réussites au premier essai et erreurs. */
-  const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage']];
+  const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage'], ['prob', 'Problèmes']];
   const session = { trips: 0, cats: {} };
   function sessionCat(q) {
     switch (q && q.notion) {
@@ -1513,6 +1638,7 @@
       case 'complements': return 'sub';
       case 'tables': case 'doubles': return 'mul';
       case 'monnaie': return 'money';
+      case 'problemes': return 'prob';
       default: return null; // comparer, heure, repérage : hors des quatre grandes compétences du bilan
     }
   }
@@ -2384,6 +2510,10 @@
         body.append(line(hint.op === '+' ? 'Ajoute les dizaines, puis les unités.' : 'Enlève les dizaines, puis les unités.'));
         body.append(line('Une barre = 10. Un cube = 1.'));
         if (n >= 2) body.append(h('div', { class: 'row' }, numberLine([hint.a], hint.hops)), line('Suis les bonds de la voiture !'));
+        break;
+      case 'problem':
+        if (n < 2) body.append(line('Relis. De quoi parle l’histoire ?'), line('On ajoute ou on enlève ?'));
+        else body.append(line('Les nombres utiles sont soulignés.'));
         break;
       case 'complement':
         body.append(h('div', { class: 'row' }, blocks(hint.known), h('b', { class: 'op', text: '+' }), missingBlocks(hint.known, hint.target), h('b', { class: 'op', text: '=' }), h('b', { class: 'big-num', text: hint.target })));

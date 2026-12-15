@@ -161,7 +161,7 @@
     const r = rng || Math.random, o = opts || {};
     const op = o.op || ERM.Progress.pickProblemOp(sk, r, o.today);
     // `recent` : identifiants des 6 derniers gabarits, tenus par l'appelant (non sauvegardés).
-    return build(sk.tracks.prob.pos, op, sk.tracks[op].pos, r, { recent: (o.recent || []).slice(-6), addPos: sk.tracks.add.pos });
+    return build(o.pos !== undefined ? o.pos : sk.tracks.prob.pos, op, sk.tracks[op].pos, r, { recent: (o.recent || []).slice(-6), addPos: sk.tracks.add.pos });
   }
 
   ERM.Problems = { POS_IDS, ALL_IDS: ALL.map((x) => x.id), situationsAt, hasExtras, waysOf, judge, calcOf, build, make, MESSAGES };

@@ -844,3 +844,25 @@ img.veh-img {
 .guided li { margin: 4px 0; }
 @media (max-width: 560px) { .kp-display { font-size: 2rem; } .arith-prompt { gap: 8px; font-size: 2rem; } }
 @media (prefers-reduced-motion: reduce) { .kp-display.empty::after { animation: none; } .kp-key:active { transform: none; } }
+
+/* ---------- Problèmes (étapes 5 et 6) ---------- */
+.problem-card { display: block; text-align: left; max-width: 640px; width: 100%; box-sizing: border-box; padding: 12px 18px; }
+.problem-card.compact { padding: 6px 14px; }
+.problem-line { margin: 4px 0; font-size: 1.55rem; font-weight: bold; line-height: 2.5; }
+.problem-card.compact .problem-line { font-size: 1.15rem; line-height: 1.9; }
+.num-chip {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; padding: 0 10px; margin: 0 3px;
+  font: inherit; font-size: 1.6rem; font-weight: bold; color: var(--ink); background: #fffbe6; border: 3px dashed #b58900; border-radius: 14px;
+  position: relative; touch-action: manipulation;
+}
+.problem-card.compact .num-chip { min-width: 40px; min-height: 40px; font-size: 1.1rem; border-width: 2px; }
+.num-chip.sel { background: #ffd60a; border-style: solid; border-color: var(--ink); }
+.num-chip.sel::after { content: attr(data-rank); position: absolute; top: -9px; right: -7px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: .95rem; line-height: 24px; text-align: center; }
+.num-chip.hl { text-decoration: underline 4px #2a9d8f; text-underline-offset: 6px; }
+.op-row { display: flex; justify-content: center; gap: 12px; margin: 8px 0 4px; flex-wrap: wrap; }
+.op-btn { min-width: 84px; min-height: 64px; padding: 0 14px; font-size: 1.7rem; font-weight: bold; background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 #0003; touch-action: manipulation; }
+.op-btn.sel { background: #cfe8ff; border-color: #1d5fa8; box-shadow: 0 0 0 4px #1d5fa855; }
+.calc-preview { display: block; min-height: 2.4rem; text-align: center; font-size: 1.9rem; font-weight: bold; margin: 4px 0; }
+.problem-go { min-width: 160px; }
+.big-calc { font-size: 1.8rem; font-weight: bold; }
+@media (max-width: 560px) { .problem-line { font-size: 1.3rem; } .op-btn { min-width: 72px; font-size: 1.5rem; } }
