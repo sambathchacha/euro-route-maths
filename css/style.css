@@ -818,3 +818,29 @@ img.veh-img {
 @media (max-width: 860px) and (min-width: 701px) { .toll-wrap .fuel-actions { position: static; margin-top: 12px; } }
 @media (max-width: 700px) { .toll-scene.fuel-scene { padding: 14px 8px 0; } .toll-machine, .toll-plate { width: 100%; box-sizing: border-box; } }
 @media (max-width: 700px) { .toll-scene.fuel-scene { grid-template-columns: minmax(0, 1fr); } .pl-bills { flex-wrap: wrap; } .pl-bills .money.m20 { width: 100px; } .pl-bills .money.m10 { width: 94px; } .pl-bills .money.m5 { width: 88px; } }
+
+/* ---------- Questions de parcours : pavé numérique ---------- */
+.play-typed { display: flex; flex-direction: column; align-items: center; }
+.arith-card { min-width: min(100%, 360px); }
+.arith-prompt { display: flex; align-items: center; justify-content: center; gap: 14px; white-space: nowrap; }
+.kp-display {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 4.2ch; height: 1.35em; padding: 0 12px;
+  border: 4px solid var(--ink); border-radius: 14px; background: #fffbe6; font-size: 2.6rem; font-weight: bold;
+}
+.kp-display.empty::after { content: ''; width: 3px; height: 1.1em; background: var(--ink); animation: kp-blink 1.1s steps(2, start) infinite; }
+@keyframes kp-blink { to { visibility: hidden; } }
+.keypad { width: min(100%, 340px); margin: 4px auto 0; }
+.kp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.kp-key {
+  min-height: 64px; font-size: 1.7rem; font-weight: bold; background: #fff; border: 3px solid var(--ink); border-radius: 16px;
+  box-shadow: 0 4px 0 #0003; touch-action: manipulation;
+}
+.kp-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #0003; }
+.kp-key.ok { background: var(--ok); border-color: #1f7a70; color: #fff; }
+.kp-key.back { background: #fff3e0; }
+.kp-key:disabled { opacity: .55; }
+.guided { margin-top: 8px; }
+.guided ol { margin: 6px 0 0; padding-left: 1.6em; font-size: 1.3rem; font-weight: bold; }
+.guided li { margin: 4px 0; }
+@media (max-width: 560px) { .kp-display { font-size: 2rem; } .arith-prompt { gap: 8px; font-size: 2rem; } }
+@media (prefers-reduced-motion: reduce) { .kp-display.empty::after { animation: none; } .kp-key:active { transform: none; } }

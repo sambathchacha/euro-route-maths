@@ -7,6 +7,8 @@
   const MathGen = ERM.Math;
   const Sound = ERM.Sound;
   const Progress = ERM.Progress;
+  const Arith = ERM.Arith;
+  const Problems = ERM.Problems;
 
   const QUESTIONS_PER_LEG = 3;
   const STARS_PER_CITY = 2;
@@ -1215,6 +1217,8 @@
   let attempts = 0;
   let locked = false;
   let revealFn = null; // aide renforcée propre au mini-jeu (2e erreur)
+  let qState = null;   // suivi pédagogique de la question courante (parcours add / sub / prob), null pour les exercices hérités
+  let numericKeys = null; // pavé numérique de la question courante (clavier physique)
 
   /* Difficulté : chapitre 1 = niveau facile, chapitre 2 = niveaux 1 et 2, ensuite selon les trajets faits. */
   function levelIndex() {
@@ -1239,10 +1243,13 @@
   }
 
   function nextQuestion() {
+    finishPending();
     attempts = 0;
     locked = false;
     revealFn = null;
-    cur = MathGen.question(S.leg.game, S.mentorNotion, levelIndex(), mountKind());
+    numericKeys = null;
+    cur = makeQuestion();
+    qState = cur.track ? { errors: 0, errType: null, interacted: false, done: false } : null;
     $('feedback').textContent = '';
     $('feedback').className = 'feedback';
     $('hint').hidden = true;
@@ -1254,15 +1261,110 @@
     slot.innerHTML = '';
     slot.classList.toggle('fullbleed', S.leg.game === 'station' || S.leg.game === 'peage');
     stationKeys = null;
-    if (S.leg.game !== 'route') { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); } }
-    $('screen-game').classList.toggle('with-cockpit', S.leg.game !== 'route');
+    const onRoad = S.leg.game === 'route' && !cur.kind; // les questions à saisie numérique n'ont pas de voies
+    if (!onRoad) { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); } }
+    $('screen-game').classList.toggle('with-cockpit', !onRoad);
     renderLegHeader();
     renderStepBar();
     $('consigne').textContent = cur.consigne;
     const play = $('play');
     play.innerHTML = '';
-    play.className = 'play play-' + S.leg.game;
-    ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
+    play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
+    if (cur.kind === 'arith') renderArith(play);
+    else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
+  }
+
+  /* ================= Parcours additions / soustractions / problèmes =================
+   * Les questions de parcours (kind 'arith' ou 'problem') se répondent au pavé numérique ; chaque question est enregistrée dans `skills`
+   * (réussite seule F, réussite avec aide H, abandon). Les exercices hérités (QCM, station, péage, parking) ne comptent pas. */
+  const skillsNow = () => (skillsStatus === 'future' ? null : S.skills);
+  const signOf = (op) => (op === 'add' ? '+' : '−');
+  /* Choisit la question suivante. Pour l'instant : la route avec la notion « Additions et soustractions » du Mentor sert le parcours ;
+   * tout le reste reste inchangé (le mélange automatique arrive à la phase suivante). */
+  function makeQuestion() {
+    const sk = skillsNow();
+    if (sk && S.leg.game === 'route' && S.mentorNotion === 'addsub') {
+      const track = Progress.pickSource(sk, { add: true, sub: true }) || 'add';
+      return trackQuestion(track, sk);
+    }
+    return MathGen.question(S.leg.game, S.mentorNotion, levelIndex(), mountKind());
+  }
+  function trackQuestion(track, sk, recall) {
+    const t = sk.tracks[track];
+    const q = Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos);
+    q.notion = 'addsub';
+    q.recall = !!(recall && t.pos > 0);
+    return q;
+  }
+  /* Une question de parcours quittée après au moins une interaction : abandon, enregistré à part, sans aucune conséquence dans le jeu. */
+  function finishPending() {
+    const sk = skillsNow();
+    if (sk && qState && !qState.done && qState.interacted && cur && cur.track) {
+      try { Progress.recordAbandon(sk, cur.track === 'prob' ? 'prob' : cur.track); save(); } catch (e) { /* ignoré */ }
+    }
+    qState = null;
+  }
+  function recordMainResult() {
+    const sk = skillsNow();
+    if (!sk || !qState || !cur.track) return;
+    qState.done = true;
+    Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
+  }
+
+  /* ---------- Pavé numérique ----------
+   * 3 chiffres au plus ; un seul envoi à la fois (`busy`) : un double appui sur Valider ne compte jamais deux erreurs. */
+  function buildKeypad(onSubmit) {
+    let val = '', busy = false;
+    const display = h('output', { class: 'kp-display', 'aria-live': 'polite', 'aria-label': 'Ta réponse' });
+    const show = () => { display.textContent = val; display.classList.toggle('empty', !val); };
+    const press = (d) => { if (busy || locked) return; if (qState) qState.interacted = true; if (val.length >= 3) return; val = val === '0' ? String(d) : val + d; show(); Sound.click(); };
+    const back = () => { if (busy || locked) return; val = val.slice(0, -1); show(); };
+    const clear = () => { val = ''; show(); };
+    const submit = () => {
+      if (busy || locked || !val) return;
+      busy = true; setBusy();
+      onSubmit(val);
+    };
+    const setBusy = () => keys.forEach((b) => { b.disabled = busy; });
+    const release = () => { busy = false; setBusy(); };
+    const mk = (label, cls, fn, aria) => h('button', { type: 'button', class: 'kp-key ' + cls, text: label, 'aria-label': aria, onclick: fn });
+    const keys = [];
+    const add = (b) => { keys.push(b); return b; };
+    const grid = h('div', { class: 'kp-grid' },
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => add(mk(String(d), 'num', () => press(d)))),
+      add(mk('⌫', 'back', back, 'Effacer le dernier chiffre')), add(mk('0', 'num', () => press(0))), add(mk('✓', 'ok', submit, 'Valider')));
+    show();
+    return { el: h('div', { class: 'keypad' }, grid), display, press, back, submit, clear, release, get value() { return val; } };
+  }
+
+  /* ---------- Écran d'une opération à calculer ---------- */
+  function renderArith(play) {
+    const kp = buildKeypad(checkArith);
+    numericKeys = kp;
+    const card = h('div', { class: 'question-card arith-card' },
+      h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display));
+    play.append(card, kp.el);
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+  }
+  function checkArith(typed) {
+    if (locked) return;
+    const kp = numericKeys;
+    qState.interacted = true;
+    if (typed === cur.answer) { onCorrect(`${cur.a} ${signOf(cur.op)} ${cur.b} = ${cur.answer}`); return; }
+    const c = Arith.classify(cur.op, cur.a, cur.b, Number(typed));
+    qState.errors++;
+    if (!qState.errType && c) qState.errType = c.type;
+    onWrong(c ? c.message : Arith.NEUTRAL);
+    kp.clear();
+    setTimeout(() => { if (numericKeys === kp) kp.release(); }, 450);
+  }
+  /* 3e erreur : le modèle pas à pas (1 à 4 petites étapes). */
+  function showGuided() {
+    const box = $('hint');
+    if (!cur.guided || box.querySelector('.guided')) return;
+    box.hidden = false;
+    box.append(h('div', { class: 'guided' }, h('div', { class: 'hint-title', text: '👣 Pas à pas' }), h('ol', null, cur.guided.map((st) => h('li', { text: st })))));
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function renderLegHeader() {
@@ -1412,6 +1514,7 @@
   function onCorrect(explain) {
     if (locked) return;
     locked = true;
+    recordMainResult();
     Sound.success();
     if (liveCockpit) liveCockpit.nudge();
     S.stars++;
@@ -3057,6 +3160,13 @@
       return;
     }
     if (arrivalOpen) { if (e.key === 'Escape') closeArrival(); return; }
+    if (currentScreen === 'game' && S.leg && numericKeys && cur && cur.kind && !locked) {
+      const onBtn = e.target && e.target.tagName === 'BUTTON';
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); numericKeys.press(Number(e.key)); }
+      else if (e.key === 'Backspace') { e.preventDefault(); numericKeys.back(); }
+      else if (e.key === 'Enter' && !onBtn) { e.preventDefault(); numericKeys.submit(); }
+      return;
+    }
     if (currentScreen === 'game' && S.leg && S.leg.game === 'station' && stationKeys && !locked) {
       const onBtn = e.target && e.target.tagName === 'BUTTON';
       if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); stationKeys.plus(); }

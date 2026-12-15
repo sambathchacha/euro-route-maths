@@ -172,8 +172,8 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 1 | 1 | Moteur de progression (données, règles, mélange) sans interface | Terminée | voir journal |
 | 2 | 1 | Générateur additions / soustractions + signatures d'erreur | Terminée | voir journal |
 | 3 | 1 | Banque et générateur de problèmes | Terminée | voir journal |
-| 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | À faire | |
-| 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | À faire | |
+| 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | Terminée | `3efd20e` |
+| 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | Terminée | voir journal |
 | 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | À faire | |
 | 7 | 2 | Écrans des étapes 5 et 6 | À faire | |
 | 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | À faire | |
@@ -189,6 +189,15 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 5 (terminée)
+Questions de parcours à saisie numérique (`cur.kind` = `arith`, `problem` à la phase 7), dans `js/app.js` :
+- `buildKeypad` : pavé 3×4 (touches 64 px, 3 chiffres au plus, ⌫, ✓), clavier physique (chiffres, Retour arrière, Entrée). **Un seul envoi à la fois** (`busy`) : le double appui sur ✓ ne compte jamais deux erreurs ; touches désactivées 450 ms après une erreur.
+- `renderArith`, `checkArith` : reconnaissance d'erreur par `Arith.classify` (message prudent < 10 mots, `Presque ! Regarde l’aide.` si ambigu). Échelle d'aides : 1ʳᵉ erreur = message + blocs ; 2ᵉ = + droite graduée ; 3ᵉ = + modèle pas à pas (`cur.guided`). Aucune étoile perdue, aucun retour en arrière.
+- Enregistrement : `recordMainResult` à la réussite (F au premier essai, H sinon, avec nombre d'erreurs et première hypothèse d'erreur) ; abandon (`finishPending`) quand on quitte une question après au moins une saisie : enregistré à part, jamais dans la fenêtre.
+- Entrée provisoire : la route avec la notion « Additions et soustractions » du Mentor sert le parcours (au niveau de l'enfant) ; le reste est inchangé jusqu'à la phase 6. La notion `addsub` n'est donc **pas** convertie en `null` : elle garde un sens (parcours additions/soustractions seulement).
+- La lecture vocale existante est conservée (`questionSpeech` lit la consigne puis `3 plus 4 égale combien`).
+- Test : `tests/e2e/sk1.js` (tablette portrait 768 × 1024 : touches ≥ 56 px, pavé visible, pas de défilement horizontal, double appui, échelle d'aides, F/H, abandon, clavier). `npm test` 117 verts.
 
 ### Phase 4 (terminée)
 Premier changement des fichiers du jeu, sans effet visible : `index.html` charge `progression.js`, `arith.js`, `problems.js` (avant `app.js`) ; `js/app.js` : version 4, `defaults()` avec `skills`,
