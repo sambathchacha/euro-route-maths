@@ -210,7 +210,18 @@
   const svgEl = (markup) => h('span', { class: 'svg-wrap', html: markup });
 
   let currentScreen = 'home';
+  function endLegView() {
+    clearTimeout(pendingAdvance);
+    clearTimeout(moveSound);
+    deferredAdvance = false;
+    ERM.Travel?.stop();
+    finishPending();
+    locked = true;
+    cur = numericKeys = routeKeys = null;
+  }
+
   function show(name) {
+    if (name === 'home' || name === 'welcome') endLegView();
     document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + name; });
     currentScreen = name;
     Sound.stopSpeak();
@@ -1237,11 +1248,26 @@
 
   function startLeg() {
     if (!S.leg) return renderMap();
-    clearTimeout(pendingAdvance);
+    endLegView();
     if (S.leg.q >= QUESTIONS_PER_LEG) return arrive();
     Sound.go(mountKind());
-    show('game');
-    nextQuestion();
+    presentLeg();
+  }
+
+  function presentLeg() {
+    const leg = S.leg;
+    const checkpoint = () => {
+      if (leg !== S.leg) return;
+      if (leg.q >= QUESTIONS_PER_LEG) return arrive();
+      show('game');
+      nextQuestion();
+    };
+    if (mountKind() !== 'car' || !ERM.Travel?.available()) return checkpoint();
+    finishPending();
+    cur = numericKeys = routeKeys = null;
+    $('travel-title').textContent = cityById(leg.from).name + ' → ' + cityById(leg.to).name;
+    show('drive');
+    ERM.Travel.drive({ map: mapId(), from: leg.from, to: leg.to }, S.vehicle, leg.q, QUESTIONS_PER_LEG, checkpoint);
   }
 
   function nextQuestion() {
@@ -1290,6 +1316,21 @@
    * - Notion « Additions et soustractions » du Mentor : la route sert seulement les parcours additions / soustractions.
    * - Aucune notion (« Tout mélanger ») : mélange automatique des parcours (poids, garde-fous, détente ≈ 20 %, exercices hérités).
    * - Autre notion : exercices d'origine, inchangés. Les multiplications ne sortent jamais d'elles-mêmes tant que options.tables vaut 0. */
+  // Mémoire de séance indépendante du décor. Ne jamais retirer la source ni le palier.
+  const recentQuestions = [];
+  function varied(generate) {
+    let q, key, oldest = Infinity;
+    for (let i = 0; i < 24; i++) {
+      const item = generate();
+      const id = JSON.stringify([item.prompt, item.visual, item.answer, item.price, item.known, item.target, item.rows, item.cols]);
+      const age = recentQuestions.lastIndexOf(id);
+      if (age < oldest) { oldest = age; q = item; key = id; }
+      if (age < 0) break;
+    }
+    recentQuestions.push(key);
+    if (recentQuestions.length > 6) recentQuestions.shift();
+    return q;
+  }
   function makeQuestion() {
     const sk = skillsNow(), game = S.leg.game, theme = mountKind();
     if (sk && game === 'route' && S.mentorNotion === 'addsub') return trackQuestion(Progress.pickSource(sk, { add: true, sub: true }) || 'add', sk);
@@ -1310,15 +1351,15 @@
         const t = sk.tracks[source], served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
         return trackQuestion(source, sk, Progress.shouldRecall(sk, source, served));
       }
-      const q = MathGen.question(game, null, levelIndex(), theme, { source, tables: sk.options.tables });
+      const q = varied(() => MathGen.question(game, null, levelIndex(), theme, { source, tables: sk.options.tables }));
       q.source = source;
       return q;
     }
-    return MathGen.question(game, S.mentorNotion, levelIndex(), theme);
+    return varied(() => MathGen.question(game, S.mentorNotion, levelIndex(), theme));
   }
   function trackQuestion(track, sk, recall) {
     const t = sk.tracks[track];
-    const q = Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos);
+    const q = varied(() => Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos));
     q.notion = 'addsub';
     q.recall = !!(recall && t.pos > 0);
     return q;
@@ -1452,7 +1493,8 @@
     function chosen(way, nums) {
       const res = cur.result, shown = way === 'complement' ? fmtCalc('?', [Math.min(...nums), Math.max(...nums)], res) : fmtCalc(cur.main, [cur.a, cur.b], res);
       if (cur.pos < 3) { onCorrect(shown); return; }              // étape 5 : le jeu affiche le calcul et le résultat
-      recordMainResult();                                          // la compréhension est acquise (ou aidée) : elle est enregistrée tout de suite
+      recordMainResult();
+      save(); // La compréhension est acquise, le résultat reste à valider.
       const calc = Problems.calcOf(cur, way);
       qState.calc = { op: calc.op, complement: calc.complement, errors: 0, errType: null, interacted: false, pending: true };
       resultStage(way);
@@ -1663,7 +1705,6 @@
     S.stars++;
     stat(cur.notion, true);
     sessionRecord(cur, 'ok', attempts === 0);
-    save();
     updateStars(true);
     const fb = $('feedback');
     fb.className = 'feedback ok';
@@ -1675,17 +1716,22 @@
     save();
     animateLegCar(fromQ / QUESTIONS_PER_LEG, S.leg.q / QUESTIONS_PER_LEG);
     advanceStepBar();
-    setTimeout(() => Sound.move(mountKind()), 280);
+    moveSound = setTimeout(() => Sound.move(mountKind()), 280);
     clearTimeout(pendingAdvance);
     pendingAdvance = setTimeout(advance, 1300);
   }
 
-  let pendingAdvance = null;
+  let pendingAdvance = null, moveSound = null, deferredAdvance = false;
   function advance() {
     pendingAdvance = null;
     if (currentScreen !== 'game' || !S.leg) return; // l'enfant a quitté l'écran : on reprendra plus tard
-    if (S.leg.q >= QUESTIONS_PER_LEG) arrive();
-    else nextQuestion();
+    if (mentorOpen || garageOpen) { deferredAdvance = true; return; }
+    presentLeg();
+  }
+  function resumeLegView() {
+    if (mentorOpen || garageOpen) return;
+    if (currentScreen === 'drive') ERM.Travel.resume(S.vehicle);
+    if (deferredAdvance) { deferredAdvance = false; advance(); }
   }
 
   /* Erreur : aucune étoile perdue, la voiture ne recule pas. Aide visuelle automatique. */
@@ -2915,6 +2961,7 @@
   function openGarage() {
     newlyUnlocked();
     save();
+    ERM.Travel?.pause();
     garageOpen = true;
     garageReturnFocus = document.activeElement;
     $('garage').hidden = false;
@@ -2926,6 +2973,7 @@
     if (!garageOpen) return;
     garageOpen = false;
     $('garage').hidden = true;
+    resumeLegView();
     if (garageReturnFocus && garageReturnFocus.focus && document.contains(garageReturnFocus)) garageReturnFocus.focus();
   }
   function renderGarage() {
@@ -3123,6 +3171,7 @@
   }
   /* Le code remplace la progression de cet appareil (les statistiques du Mentor et le son sont gardés). */
   function applyCode(d) {
+    endLegView();
     S.stars = d.stars;
     S.vehicle = d.vehicle;
     S.seenVehicles = VEHICLES.filter((v) => v.unlock <= d.stars).map((v) => v.id);
@@ -3184,6 +3233,7 @@
   let mentorOpen = false;
   let mentorUnlocked = false;
   function openMentor() {
+    ERM.Travel?.pause();
     mentorOpen = true;
     $('mentor').hidden = false;
     renderMentor();
@@ -3191,6 +3241,7 @@
   function closeMentor() {
     mentorOpen = false;
     $('mentor').hidden = true;
+    resumeLegView();
   }
   function renderMentor() {
     const body = $('mentor-body');
@@ -3241,6 +3292,7 @@
         }
         const muted = Sound.isMuted();
         sessionReset();
+        endLegView();
         S = bindWorld(defaults()); skillsStatus = 'absent'; useMap(mapId()); save(); Sound.setMuted(muted); updateStars(); refreshTopVehicle(); closeMentor(); renderWelcome();
       } }),
       saveCodeSection());
@@ -3269,7 +3321,7 @@
     // Si l'étape en cours n'est pas compatible, on change de mini-jeu sans perdre la progression.
     if (S.leg && !MathGen.gamesFor(key).includes(S.leg.game)) {
       S.leg.game = MathGen.gamesFor(key)[0];
-      if (currentScreen === 'game') nextQuestion();
+      if (currentScreen === 'game' && !locked) nextQuestion();
     }
     save();
   }

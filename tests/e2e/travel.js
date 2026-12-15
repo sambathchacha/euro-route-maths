@@ -1,0 +1,101 @@
+'use strict';
+// Serve the repository over HTTP, then run node tests/e2e/travel.js
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { typeAnswer } = require('./helpers');
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'] });
+  try {
+    const p = await b.newPage({ viewport: { width: 640, height: 480 } });
+    const errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    p.on('console', m => { if (/INVALID_OPERATION/.test(m.text())) errors.push(m.text()); });
+    await p.route(/wikipedia\.org/, r => r.fulfill({ json: {} }));
+    await p.goto(process.env.TEST_URL || 'http://localhost:3000/');
+    const click = selector => p.locator(selector).first().click();
+    const skip = () => p.evaluate(() => document.getElementById('travel-skip').click());
+    const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('euroRouteMaths.v1')));
+    const drive = () => p.waitForSelector('#screen-drive');
+    const europe = () => click('.free-card[data-map="europe"]');
+    await p.evaluate(() => { ERM.App.skills().focus = 'add'; });
+    await europe();
+    await click('.city-btn[data-city="strasbourg"]');
+    await click('.dest-btn[data-city="zurich"]');
+    await drive();
+    assert(await p.evaluate(() => !!document.querySelector('#travel-canvas').getContext('webgl2')));
+    await click('#btn-garage');
+    await click('#garage-close');
+    console.log('Départ 3D et garage');
+    const prompts = new Set();
+    for (let i = 0; i < 3; i++) {
+      await drive();
+      await skip();
+      await p.waitForSelector('.keypad');
+      const q = await p.evaluate(() => ERM.App.current());
+      assert.equal(q.track, 'add');
+      assert(!prompts.has(q.prompt));
+      prompts.add(q.prompt);
+      if (!i) {
+        await typeAnswer(p, q, true);
+        await p.waitForTimeout(600);
+        assert.equal((await saved()).stars, 0);
+        assert(await p.isVisible('#screen-game'));
+      }
+      await typeAnswer(p, q);
+      await p.keyboard.press('Enter');
+      const s = await saved();
+      assert.equal(s.stars, i + 1);
+      assert.equal(s.worlds.free.europe.leg.q, i + 1);
+      assert.deepEqual(s.skills.tracks.add.win, ['H','F','F'].slice(0,i + 1));
+      if (!i) {
+        await p.reload();
+        await europe();
+        await click('#btn-continue');
+      }
+      console.log('Étape', i+1, q.prompt);
+    }
+    await drive();
+    await skip();
+    await p.waitForSelector('#arrival-title');
+    const s = await saved();
+    assert.equal(s.stars, 5);
+    assert.equal(s.trips, 1);
+    assert.equal(s.worlds.free.europe.current, 'zurich');
+    assert.equal(s.worlds.free.europe.leg, null);
+    await p.reload();
+    await europe();
+    await p.evaluate(() => {
+      const sk = ERM.App.skills();
+      sk.focus = 'prob';
+      sk.tracks.prob.pos = 3;
+    });
+    await click('.dest-btn[data-city="strasbourg"]');
+    await drive();
+    await skip();
+    await p.waitForSelector('.problem-go');
+    const problem = await p.evaluate(() => ERM.App.current());
+    assert.equal(problem.pos, 3);
+    // Soumettre seulement la démarche, sans saisir le résultat.
+    await typeAnswer(p, { ...problem, pos: 0 });
+    await p.waitForSelector('.keypad');
+    await p.waitForTimeout(1500);
+    assert(await p.isVisible('#screen-game'));
+    assert.equal((await saved()).worlds.free.europe.leg.q, 0);
+    assert.deepEqual((await saved()).skills.tracks.prob.win, ['F']);
+    await typeAnswer(p, { ...problem, kind: 'arith' });
+    await drive();
+    await click('#btn-welcome');
+    await p.evaluate(() => { ERM.App.skills().focus = 'add'; });
+    await click('.free-card[data-map="france"]');
+    await click('.city-btn[data-city="nice"]');
+    await click('.dest-btn[data-city="marseille"]');
+    await drive();
+    assert.match(await p.textContent('#travel-title'), /Nice.*Marseille/);
+    await p.evaluate(() => document.querySelector('#travel-canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    await p.waitForSelector('.keypad');
+    assert.equal((await saved()).stars, 6);
+    assert.equal((await saved()).worlds.free.europe.leg.q, 1);
+    assert.deepEqual(errors, []);
+    console.log('Arrivée, changement de carte, perte de contexte OK');
+  } finally { await b.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });
