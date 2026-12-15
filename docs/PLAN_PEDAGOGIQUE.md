@@ -145,6 +145,14 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 - Mélange : `pickGame` (poids 1 / 0,25), `pickSource` (priorité absolue au `focus`, puis détente, garde-fous, poids lissés), `pickProblemOp` (plancher 30 %), `gameSources(adapted)` décrit ce que chaque
   mini-jeu sert (à passer à `adapted` mini-jeu par mini-jeu en phase 10). La probabilité de détente est le « retard » sur 20 % des 50 dernières questions, plafonné à 60 %.
 - Le plancher de 30 % du choix de l'opération des problèmes n'est presque jamais atteint (le rapport maximal des poids est 2,5) : c'est une garantie de sécurité.
+**Phase 2 (générateur, `js/arith.js`, `ERM.Arith`).**
+- Fichier séparé de `mathGenerator.js` (inchangé : les références de la phase 0 restent valables jusqu'à l'intégration en phase 5). Non encore chargé par `index.html`.
+- Chaque position = liste de formes (id, part, prédicat) ; le tirage est uniforme dans l'ensemble des couples (a, b) ∈ [0, 100]² qui vérifient la forme choisie (`pairs`). Un **plafond** `fits()` est écrit séparément
+  (traits calculés par `features()`), et les tests énumèrent les 10 201 couples : aucun couple hors plafond n'est généré, tout couple généré respecte le plafond.
+- Choix de détail par rapport au tableau §3 : 1B plafonné à 50 (20 + 30 accepté) ; 3A exclut a = 10 et a = 20 (ils exigeraient un échange) ; l'échange sur un zéro des unités (ex. 40 − 6, 60 − 25) est accepté en 4B/4C comme échange simple.
+- Question : `{ kind:'arith', track, pos, posId, op, a, b, result, answer, form, classIdx (0 ≤ 20, 1 ≤ 50, 2 ≤ 99), prompt, consigne, signatures[{type,value}], guided[], hint }`.
+  `hint` réutilise le type `blocks` (dizaines et cubes, droite graduée) déjà géré par l'interface ; `guided` = modèle en 1 à 4 petites étapes pour la 3ᵉ erreur.
+- `classify(op, a, b, typé)` : réponse juste → `null` ; une seule hypothèse → `{type, message}` ; plusieurs → `ambigu` (message neutre) ; aucune → `other`. Messages avec réserve (« ? » ou « peut-être »), moins de 10 mots.
 - **Écart avec le plan v4** : avec 20 % de détente et le poids 0,25, la part de questions de parcours avant la phase 10 est d'environ **43 %** (add 13,6 / sub 13,8 / prob 13,2 / détente 19,7 / hérités 39,7) et non 55 % :
   l'arithmétique ne permet pas 55 % (route ≈ 57 % des questions, dont une partie en détente). Après adaptation des mini-jeux : parcours ≈ 81 %, détente ≈ 19 %. Si 43 % est jugé trop bas, le levier est le poids 0,25 (validé par le commanditaire).
 
@@ -162,7 +170,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 |---|---|---|---|---|
 | 0 | 1 | Filet de tests de non-régression | Terminée | `aed411f` |
 | 1 | 1 | Moteur de progression (données, règles, mélange) sans interface | Terminée | voir journal |
-| 2 | 1 | Générateur additions / soustractions + signatures d'erreur | À faire | |
+| 2 | 1 | Générateur additions / soustractions + signatures d'erreur | Terminée | voir journal |
 | 3 | 1 | Banque et générateur de problèmes | À faire | |
 | 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | À faire | |
 | 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | À faire | |
@@ -181,6 +189,11 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 2 (terminée)
+`js/arith.js` (≈ 230 lignes) : 12 positions (1A-2C, 3A-4C) définies par prédicats exacts, classifieur indépendant, signatures d'erreur (hypothèses), `classify`, modèle guidé, `make`.
+Tests : `tests/arith.test.js` (17) dont deux énumérations exhaustives sur 10 201 couples, vérification des erreurs typiques par des algorithmes de colonnes écrits séparément, exemples du plan
+(234, 63, 55, 515, 213, 43, 47, 40, 81), parts des formes, absence de soustraction ou d'addition trop complexe trop tôt. `npm test` : 96 tests verts. Aucun fichier du jeu modifié.
 
 ### Phase 1 (terminée)
 `js/progression.js` (≈ 400 lignes, aucune dépendance, aucun accès au DOM) : création, enregistrement (parcours, calcul, compléments, abandons, rappel), validation 8/10, validation du calcul par opération,
