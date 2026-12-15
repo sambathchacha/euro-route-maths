@@ -1,28 +1,20 @@
-# Strasbourg → Zurich · Traversée de l’Alsace
+# Strasbourg → Zurich · Prototype 0.2
 
-Prototype autonome des phases 1 et 2. Séquence de campagne stylisée d’environ 80 secondes à cadence normale. Le tracé illustratif ne reproduit pas l’itinéraire routier réel jusqu’à Zurich.
+Démo indépendante de voyage éducatif. Depuis travel-world, lancer
+`python3 -m http.server 3000 --directory public --bind 127.0.0.1`
+puis ouvrir http://127.0.0.1:3000/ dans un navigateur WebGL 2. Le dossier public contient toutes les ressources.
 
-## Essayer
+Trois arrêts de calcul, puis une dernière portion de six secondes. Utiliser Espace pour suspendre et reprendre, ↺ pour recommencer, ou le bouton en bas à droite pour passer la conduite. À l’arrêt, utiliser le pavé à l’écran ou le clavier avec Entrée et Retour arrière. Aucun enregistrement.
 
-Depuis ce dossier, lancer `python3 -m http.server 3000 --directory public --bind 127.0.0.1` et ouvrir http://127.0.0.1:3000/ dans un navigateur WebGL 2. Le dossier public contient tout ce qui est nécessaire, sans requête vers un service externe.
+Le paysage évoque l’Alsace. La distance est simulée et l’arrivée à Zurich est symbolique. Les arbres utilisent des plans croisés et le relief lointain un panorama procédural. Les deux variantes du véhicule partagent la même carrosserie.
 
-La conduite est automatique. Espace ou le bouton de droite suspend et reprend le trajet. La flèche circulaire repart du début. La barre inférieure indique l’avancement de la démo.
+## Développement
 
-## Sources
-
-La scène, la voiture, les textures et les décors sont générés dans main.js. Les secteurs statiques sont regroupés par matériau, puis masqués hors de la zone utile. Les arbres utilisent des plans croisés texturés. Le relief lointain est un panorama procédural. La résolution interne diminue si les images prennent durablement plus de 40 ms.
-
-Aucune lecture ou écriture de sauvegarde. Aucun chargement du jeu principal. Pas de trafic, de son, de météo ou d’exercices dans ce jalon.
-
-## Reconstruire et contrôler
-
-Avec Node.js et npm, depuis travel-world/
+Voir [INTEGRATION.md](INTEGRATION.md). Le moteur est dans main.js et les exercices remplaçables sont dans public/demo.js. Le fichier public/travel.js est généré et inclut Three.js sous licence MIT.
 
 ```sh
 npm install --no-save --no-package-lock three@0.180.0 esbuild@0.28.2
 sh build.sh
 ```
 
-Le fichier public/travel.js inclut Three.js sous licence MIT (voir public/THREE-LICENSE.txt). esbuild sert uniquement à la compilation.
-
-Avec le serveur local en marche, Playwright pour Python et Chromium installé dans /usr/bin/chromium, lancer `python3 smoke.py` pour contrôler les commandes et le redimensionnement. Le rendu logiciel de ce test ne mesure pas les performances sur tablette.
+Avec le serveur local en marche, Playwright pour Python et Chromium dans /usr/bin/chromium, lancer `python3 smoke.py` puis `python3 bridge_test.py`. Ces contrôles utilisent le rendu logiciel.

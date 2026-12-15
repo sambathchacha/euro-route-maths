@@ -1,0 +1,227 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: white;
+  background: #9bbbd0;
+  font: 600 16px system-ui;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+}
+header,
+footer {
+  position: fixed;
+  left: 3vw;
+  right: 3vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  top: 3vh;
+}
+footer {
+  bottom: 4vh;
+}
+.panel,
+button {
+  background: #102b3ced;
+  color: white;
+  border: 1px solid #fff4;
+  box-shadow: 0 4px 16px #13273e25;
+  border-radius: 18px;
+}
+.panel,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel {
+  padding: 10px 16px;
+}
+.gps {
+  padding-left: 10px;
+}
+small {
+  display: block;
+  font: bold 11px system-ui;
+  letter-spacing: 1.6px;
+  color: #ffda8b;
+}
+#km {
+  font-size: 23px;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  min-height: 48px;
+  padding: 0 18px;
+  touch-action: manipulation;
+}
+button:hover {
+  filter: brightness(1.13);
+}
+button:active {
+  transform: scale(0.97);
+}
+nav button {
+  width: 48px;
+  border-radius: 50%;
+  font-size: 20px;
+  padding: 0;
+}
+meter {
+  width: 95px;
+  height: 20px;
+}
+meter::-webkit-meter-optimum-value {
+  background: #1aa880;
+}
+#track {
+  position: fixed;
+  bottom: 0;
+  height: 5px;
+  width: 100%;
+  background: #ffcb6d;
+  transform-origin: left;
+}
+dialog {
+  background: #fffaf0;
+  color: #153646;
+  border: 0;
+  border-radius: 28px;
+  width: min(410px, 94vw);
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 16px 70px #001c3380;
+}
+dialog[open] {
+  animation: enter 0.32s ease-out;
+}
+dialog::backdrop {
+  background: #082335a6;
+  animation: fade 0.35s;
+}
+dialog small {
+  color: #1b756c;
+  font-size: 14px;
+}
+.sum {
+  font-size: clamp(34px, 10vw, 50px);
+  font-weight: 800;
+  margin: 12px auto;
+}
+output {
+  display: inline-block;
+  background: #ffdea0;
+  min-width: 1.45em;
+  border-radius: 14px;
+}
+#message {
+  font-size: 18px;
+  min-height: 2.7em;
+}
+#keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+#keys button {
+  background: white;
+  color: #163649;
+  border: 2px solid #d5e0dc;
+  font-size: 27px;
+  font-weight: 750;
+  min-height: clamp(49px, 9vh, 70px);
+  box-shadow: 0 3px #d5e0dc;
+  padding: 0;
+}
+#keys button:last-child,
+#again {
+  background: #087567;
+  color: white;
+  border-color: #087567;
+}
+#keys button:last-child {
+  font-size: 18px;
+}
+.flag {
+  font-size: 64px;
+  animation: bounce 0.6s alternate 3;
+}
+#finish h1 {
+  font-size: 28px;
+  margin: 6px;
+}
+@keyframes enter {
+  from {
+    transform: translateY(15px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bounce {
+  to {
+    transform: translateY(-9px) rotate(7deg);
+  }
+}
+@media (max-width: 550px) {
+  .gps svg {
+    width: 36px;
+  }
+  .gps small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  nav {
+    gap: 4px;
+  }
+  nav button {
+    width: 42px;
+    min-height: 42px;
+  }
+  #km {
+    font-size: 18px;
+  }
+  meter {
+    width: 49px;
+  }
+  .panel {
+    padding: 8px;
+  }
+  #skip {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+}
+@media (max-height: 520px) and (min-width: 530px) {
+  #quiz[open] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(700px, 96vw);
+    align-items: center;
+    padding: 14px;
+    gap: 6px;
+  }
+  #keys {
+    grid-area: 1/2/4/3;
+  }
+  .sum {
+    font-size: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
