@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   />
-  <title>Strasbourg → Zurich · Euro-Route Maths</title>
+  <title>Voyages 3D · Euro-Route Maths</title>
   <link rel="icon" href="data:," /><link rel="stylesheet" href="demo.css" />
   <canvas aria-label="Route d’Alsace en 3D"></canvas>
   <header>
@@ -25,9 +25,12 @@
           stroke-width="2"
         />
       </svg>
-      <div><small>STRASBOURG → ZURICH</small><b id="km"></b></div>
+      <div>
+        <small id="cities"></small><b id="km"></b><span id="region"></span>
+      </div>
     </div>
     <nav>
+      <button id="choose" aria-label="Choisir un trajet">Trajets</button>
       <button id="restart" title="Recommencer" aria-label="Recommencer">
         ↺</button
       ><button id="pause" aria-label="Pause">❚❚</button>
@@ -51,6 +54,27 @@
     <button id="skip">Passer la conduite ⏭</button>
   </footer>
   <div id="track"></div>
+  <dialog id="picker" aria-labelledby="pickerTitle">
+    <small>EURO-ROUTE MATHS</small>
+    <h2 id="pickerTitle">Choisis ton voyage</h2>
+    <label
+      >Carte<select id="map">
+        <option value="europe">Europe</option>
+        <option value="france">France</option>
+        <option value="alsace" disabled>
+          Alsace · à pied et à vélo, à venir
+        </option>
+      </select></label
+    >
+    <div class="pair">
+      <label>Départ<select id="from"></select></label
+      ><button aria-label="Inverser le trajet" id="flip">⇄</button
+      ><label>Arrivée<select id="to"></select></label>
+    </div>
+    <p id="info"></p>
+    <div id="examples"></div>
+    <button id="go">Partir</button> <button id="cancel">Retour</button>
+  </dialog>
   <dialog id="quiz" aria-labelledby="step">
     <small id="step"></small>
     <div class="sum">
@@ -58,12 +82,14 @@
     </div>
     <div id="message" aria-live="polite"></div>
     <div id="keys"></div>
+    <button class="change">Changer de trajet</button>
   </dialog>
   <dialog id="finish">
     <div class="flag">🇨🇭</div>
     <h1>Bienvenue à Zurich !</h1>
     <p>Bravo, tu as terminé le voyage !</p>
-    <button id="again">Refaire le voyage</button>
+    <button id="again">Refaire le voyage</button
+    ><button class="change">Changer de trajet</button>
   </dialog>
   <dialog id="error">
     La démo nécessite WebGL 2. Vérifie l’accélération graphique de ton

@@ -21,8 +21,93 @@
     input = "",
     locked = true,
     hudFrame;
+
+  const { maps, plan } = TravelWorld;
+  let selected = plan();
+  const picker = $("picker"),
+    map = $("map"),
+    from = $("from"),
+    to = $("to");
+  function options(el, ids, selectedId) {
+    const cities = maps[map.value].cities;
+    el.replaceChildren(
+      ...ids
+        .sort((a, b) => cities[a].name.localeCompare(cities[b].name, "fr"))
+        .map((id) => new Option(cities[id].name, id)),
+    );
+    if (ids.includes(selectedId)) el.value = selectedId;
+  }
+  function choice() {
+    return { map: map.value, from: from.value, to: to.value };
+  }
+  function describe() {
+    const r = plan(choice());
+    $("info").textContent =
+      r.km +
+      " km · " +
+      r.road +
+      " — " +
+      [...new Set(r.parts.map((p) => p.name))].join(", ");
+  }
+  function destinations(id) {
+    const ids = maps[map.value].routes.flatMap((r) =>
+      r.a === from.value ? [r.b] : r.b === from.value ? [r.a] : [],
+    );
+    options(to, ids, id);
+    describe();
+  }
+  function select(m, a, b) {
+    map.value = m;
+    options(from, Object.keys(maps[m].cities), a);
+    destinations(b);
+  }
+  map.onchange = () => select(map.value);
+  from.onchange = () => destinations();
+  to.onchange = describe;
+  $("flip").onclick = () => select(map.value, to.value, from.value);
+  for (const [m, a, b] of [
+    ["france", "marseille", "nice"],
+    ["europe", "zurich", "milan"],
+    ["france", "paris", "orleans"],
+    ["europe", "oslo", "stockholm"],
+    ["europe", "strasbourg", "zurich"],
+  ]) {
+    const btn = document.createElement("button"),
+      r = plan({ map: m, from: a, to: b });
+    btn.textContent = r.a.name + " → " + r.b.name;
+    btn.onclick = () => select(m, a, b);
+    $("examples").append(btn);
+  }
+  let wasDriving = false;
+  function choose() {
+    wasDriving = world.snapshot().state === "driving";
+    if (wasDriving) {
+      world.pause();
+      hud();
+    }
+    select(selected.map, selected.from, selected.to);
+    picker.showModal();
+  }
+  $("choose").onclick = choose;
+  document.querySelectorAll(".change").forEach((b) => (b.onclick = choose));
+  $("cancel").onclick = () => picker.close();
+  picker.onclose = () => {
+    if (wasDriving) {
+      world.resume();
+      hud();
+    }
+    wasDriving = false;
+  };
+  $("go").onclick = () => {
+    wasDriving = false;
+    selected = plan(choice());
+    picker.close();
+    start();
+  };
   function hud() {
-    const { state, progress, turn, remainingKm, fuel } = world.snapshot();
+    const { state, progress, turn, landscape, remainingKm, fuel } =
+      world.snapshot();
+    $("region").textContent = landscape;
     $("km").textContent = remainingKm + " km";
     $("track").style.transform = "scaleX(" + progress + ")";
     document.querySelector("meter").value = fuel;
@@ -45,12 +130,20 @@
     locked = true;
     finish.close();
     quiz.close();
-    world.startJourney(220);
+    world.startJourney(selected);
+    $("cities").textContent = selected.a.name + " → " + selected.b.name;
+    document.title = $("cities").textContent + " · Euro-Route Maths";
+    finish.querySelector("h1").textContent =
+      "Bienvenue à " + selected.b.name + " !";
+    finish.querySelector(".flag").textContent = Array.from(
+      selected.b.code,
+      (c) => String.fromCodePoint(c.charCodeAt(0) + 127397),
+    ).join("");
     drive(run);
   }
   async function drive(id) {
     skip.textContent =
-      stage === tasks.length ? "Aller à Zurich ⏭" : "Passer la conduite ⏭";
+      stage === tasks.length ? "Terminer le trajet ⏭" : "Passer la conduite ⏭";
     const leg = world.driveToCheckpoint(
       (stage + 1) / (tasks.length + 1),
       stage === tasks.length ? 6 : 10,
@@ -75,6 +168,7 @@
     $("answer").textContent = "?";
     locked = false;
     $("message").textContent = "Trouve le résultat.";
+    quiz.querySelector(".change").disabled = false;
     quiz.showModal();
   }
   async function press(key) {
@@ -91,6 +185,7 @@
       } else {
         locked = true;
         $("message").textContent = "Bravo ! On repart.";
+        quiz.querySelector(".change").disabled = true;
         const id = run;
         await new Promise((resolve) => setTimeout(resolve, 1100));
         if (id !== run) return;
@@ -122,6 +217,7 @@
   skip.onclick = () => world.skip();
   $("restart").onclick = $("again").onclick = start;
   addEventListener("keydown", (e) => {
+    if (picker.open || e.target.matches(".change")) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (quiz.open) {
       const key = { Enter: "OK", Backspace: "⌫" }[e.key] || e.key;

@@ -1,10 +1,17 @@
-# Travel World 0.2 — contrat d’intégration
+# Travel World 0.3 — contrat d’intégration
 
 ## Chargement
 
 Charger uniquement `public/travel.js` comme script classique. Il contient Three.js et expose la fabrique synchrone `TravelWorld.createTravelWorld(canvas)`. Avec un bundler, on peut aussi importer `createTravelWorld` depuis `main.js`. Aucun démarrage automatique dans le moteur. Réserver un canvas par instance, avec une largeur et une hauteur CSS explicites. Le moteur adapte son tampon au conteneur via ResizeObserver. WebGL 2 requis. Si la création échoue, garder le parcours SVG du jeu principal.
 
-Le fichier `public/demo.js` est un exemple d’hôte autonome. Il gère les questions fictives, les réponses, les indices, les boutons, le GPS et la célébration. Ne pas le charger dans Euro-Route Maths. Aucun accès aux sauvegardes. Les noms de villes, le nombre de haltes et le déroulé appartiennent à l’hôte. En 0.2, le décor reste le même tronçon alsacien pour toutes les distances.
+Le fichier `public/demo.js` est un exemple d’hôte autonome. Il gère les questions fictives, les réponses, les indices, les boutons, le GPS et la célébration. Ne pas le charger dans Euro-Route Maths. Aucun accès aux sauvegardes. Les noms de villes, le nombre de haltes et le déroulé appartiennent à l’hôte. Le moteur reçoit les identifiants géographiques et consulte son catalogue embarqué. Aucun import du jeu principal à l’exécution.
+
+## Choisir une route
+
+- `TravelWorld.maps` expose les cartes alsace, france et europe. Chaque carte contient travel, cities (index par identifiant) et routes (a, b, km, road). Filtrer par travel === "road" et proposer les deux sens.
+- `TravelWorld.plan({map,from,to})` donne les villes a (départ) et b (arrivée), km, road, seed et les 15 portions parts. Chaque portion indique son paysage name, sa zone et son code pays indicatif. Une liaison absente ou locale lève RangeError avant tout changement de trajet.
+- `monde.startJourney({map:"france",from:"nice",to:"marseille"})` réinitialise le décor et les distances. Le format numérique historique utilise Strasbourg–Zurich et la distance fournie. Un départ remplace le trajet précédent et conserve le véhicule. Ignorer les promesses annulées et invalider les rappels de l’ancien exercice.
+- `TravelWorld.vehicles` contient les identifiants de garage pris en charge. La sélection et les droits de déblocage restent chez l’hôte.
 
 ## Exemple d’adaptateur à écrire côté hôte
 
@@ -15,7 +22,7 @@ async function voyage(canvas, presenterEtAttendreValidation, signal) {
   const quitter = () => monde.dispose();
   signal.addEventListener("abort", quitter, { once: true });
   try {
-    monde.startJourney(220);
+    monde.startJourney({map:"europe", from:"zurich", to:"milan"});
     monde.setVehicle("city");
     for (const fraction of [0.25, 0.5, 0.75]) {
       if (await monde.driveToCheckpoint(fraction) !== "completed" || signal.aborted) return;
@@ -44,7 +51,7 @@ Le callback de l’hôte doit gérer les erreurs et réessais en interne, se ter
 | `pause()` | Suspend le mouvement ou la caméra d’arrivée. La promesse reste en attente. Sans animation, aucun effet. |
 | `resume()` | Reprend une animation suspendue. Après une halte terminée, appeler **driveToCheckpoint** avec une nouvelle cible. |
 | `skip()` | Termine immédiatement l’animation active, même en pause. Résout sa promesse avec `completed`. Aucun effet à l’arrêt. |
-| `setVehicle(id)` | Change à chaud la variante du modèle. `city` est rouge, `sport` est bleue avec aileron. Prévoir une correspondance des identifiants du garage côté hôte. |
+| `setVehicle(id)` | Change à chaud la variante du modèle. `city` est rouge, `sport` est bleue avec aileron. Les 16 identifiants du garage sont acceptés. course et porsche utilisent sport, les autres utilisent city en attendant les modèles dédiés. |
 | `arrive(seconds = 1.35)` | Après un arrêt à 1, anime la caméra autour de la voiture puis passe à `arrived`. Renvoie une promesse. Aucun écran de récompense dans le moteur. |
 | `snapshot()` | Copie synchrone de l’état, sans effet de bord. |
 | `dispose()` | Terminal et répétable. Annule les animations, détache les observateurs et libère géométries, matériaux, textures et renderer. L’hôte retire ses propres écouteurs et son canvas puis abandonne la référence à l’instance. |
@@ -57,11 +64,13 @@ Lire snapshot pendant l’animation avec requestAnimationFrame et une dernière 
 
 | Champ | Sens |
 |---|---|
+| map, from, to | Identifiants de la carte, du départ et de l’arrivée |
+| landscape | Nom français du décor courant |
 | state | idle, ready, driving, paused, stopped, arriving, arrived ou disposed |
 | progress | Fraction visuelle de 0 à 1, indépendante des acquis |
 | remainingKm | Distance restante arrondie au kilomètre supérieur |
 | fuel | Pourcentage illustratif de 100 à 32, sans panne |
 | turn | Variation du cap en radians à 38 unités de scène, positive à gauche |
-| vehicle | city ou sport |
+| vehicle | Identifiant demandé par l’hôte |
 
 Les animations ne bouclent pas pendant un exercice. Un redimensionnement ou un changement de véhicule peut redessiner une image fixe. Pour éviter une double consommation de ressources, quitter le moteur lors du retour au menu.

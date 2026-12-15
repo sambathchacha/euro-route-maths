@@ -1,3 +1,5 @@
+import { maps, vehicles, plan } from "./regions.mjs";
+export { maps, vehicles, plan };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export function createTravelWorld(canvas) {
@@ -103,13 +105,39 @@ export function createTravelWorld(canvas) {
   sky.material.fog = false;
   sky.material.depthWrite = false;
   sky.renderOrder = -2;
-  const X = (s) => 28 * sin(s / 85) + 11 * sin(s / 48),
-    Y = (s) => 3.9 * cos(s / 81) + 1.4 * sin(s / 44);
+
+  let journey = plan(),
+    phase = (journey.seed % 628) / 100;
+  const part = (i) => journey.parts[Math.max(0, Math.min(14, i))];
+  function relief(s) {
+    const t = s / 100 - 0.5,
+      i = Math.floor(t),
+      u = t - i;
+    return (
+      part(i).height +
+      (part(i + 1).height - part(i).height) * u * u * (3 - 2 * u)
+    );
+  }
+  const X = (s) => 27 * sin(s / 85 + phase) + 10 * sin(s / 48 - phase);
+  const Y = (s) => (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
-  const ground = (s, u) =>
-    Y(s) +
-    Math.max(0, abs(u) - 6) *
-      (0.073 + 0.088 * sin(s / 59 + u / 53) + 0.045 * cos(u / 15));
+  function ground(s, u) {
+    const hill = relief(s);
+    if (u * journey.side >= 9) {
+      const i = Math.floor(s / 100);
+      const coast = (j) => part(j).kind === "coast";
+      if (coast(i) || (s % 100 === 0 && coast(i - 1))) return Y(s) - 0.55;
+    }
+    return (
+      Y(s) +
+      Math.max(0, abs(u) - 6) *
+        hill *
+        (0.081 +
+          0.075 * sin(s / 59 + u / 53 + phase) +
+          0.045 * cos(u / 15) +
+          (hill > 1.3 ? 0.105 * (hill - 1.3) : 0))
+    );
+  }
   function grain(c, w, h, n) {
     for (let i = 0; i < n; i++) {
       c.fillStyle = rnd() > 0.5 ? "#ffffff20" : "#00000026";
@@ -309,12 +337,37 @@ export function createTravelWorld(canvas) {
       }),
     ),
   );
-  function house(p, x, y, z, church) {
+  function house(p, x, y, z, church, style) {
     let q = new T.Group();
     p.add(q);
     q.position.set(x, y, z);
     q.rotation.y = rnd() * 0.6 - 0.3;
-    box(q, walls[Math.floor(rnd() * 4)], 0, 2.75, 0, 7, 6.5, 9);
+    const warm = ["sud", "balkans"].includes(style.zone);
+    if (style.kind === "urban") {
+      const floors = 2 + Math.floor(rnd() * 5);
+      for (let j = 0; j < floors; j++)
+        box(
+          q,
+          facades[(floors + (warm ? 0 : 1)) % 3],
+          0,
+          2 + j * 4,
+          0,
+          10,
+          4.05,
+          10,
+        );
+      box(q, slate, 0, 4 * floors + 0.2, 0, 10.5, 0.4, 10.5);
+      box(q, cream, 2, 4 * floors + 1, 0, 3, 1.5, 2);
+      return;
+    }
+    if (style.zone !== "rhin") {
+      box(q, warm ? facades[0] : facades[1], 0, 2.4, 0, 7, 7.2, 9);
+      if (warm) {
+        box(q, tile, 0, 6, 0, 7.8, 0.4, 9.7);
+        box(q, cream, 1, 6.6, 0, 2, 1.2, 3);
+        return;
+      }
+    } else box(q, walls[Math.floor(rnd() * 4)], 0, 2.75, 0, 7, 6.5, 9);
     const gable = new T.Shape();
     gable.moveTo(-3.5, 6);
     gable.lineTo(0, 10);
@@ -328,7 +381,16 @@ export function createTravelWorld(canvas) {
       -4.5,
     );
     for (let d of [-1, 1]) {
-      box(q, tile, d * 1.95, 7.85, 0, 6, 0.28, 10).rotation.z = -d * 0.85;
+      box(
+        q,
+        style.zone === "ouest" || style.zone === "nord" ? slate : tile,
+        d * 1.95,
+        7.85,
+        0,
+        6,
+        0.28,
+        10,
+      ).rotation.z = -d * 0.85;
       box(q, beam, d * 1.3, 7, 4.52, 0.17, 2.1, 0.12);
     }
     box(q, beam, 0, 7.9, 4.53, 0.22, 4, 0.1);
@@ -361,15 +423,180 @@ export function createTravelWorld(canvas) {
     }
   }
   const length = 1500;
-  for (let s = -100; s < 2000; s += 100) {
+
+  const slate = lit(0x465161);
+  const facades = ["#f5c087", "#ebdfce", "#a0b7bc"].map((col) =>
+    lit(
+      0xffffff,
+      tex(256, 128, (c) => {
+        c.fillStyle = col;
+        c.fillRect(0, 0, 256, 128);
+        for (let x = 14; x < 256; x += 61) {
+          c.fillStyle = "#fffbec";
+          c.fillRect(x, 18, 38, 77);
+          c.fillStyle = "#394e5b";
+          c.fillRect(x + 4, 22, 30, 67);
+          c.fillStyle = "#b8d0d5";
+          c.fillRect(x + 6, 25, 25, 25);
+          c.fillStyle = "#634f44";
+          c.fillRect(x - 4, 94, 46, 6);
+        }
+      }),
+    ),
+  );
+  const pine = basic(
+    0xffffff,
+    tex(256, 512, (c) => {
+      c.fillStyle = "#594432";
+      c.fillRect(122, 156, 12, 356);
+      for (let j = 450; j >= 12; j -= 7) {
+        const w = j * 0.24;
+        for (let d of [-1, 1]) {
+          c.fillStyle = ["#203f38", "#2d5342", "#356148", "#4b754b"][
+            Math.floor(rnd() * 4)
+          ];
+          c.beginPath();
+          c.moveTo(128, j - 64);
+          for (let i = 12; i >= 0; i--)
+            c.lineTo(128 + (d * i * w) / 12, j - 30 + i * 3 + rnd() * 14);
+          c.fill();
+        }
+      }
+    }),
+  );
+  pine.alphaTest = 0.45;
+  const water = basic(
+    0xffffff,
+    tex(256, 256, (c) => {
+      c.fillStyle = "#409eaf";
+      c.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 460; i++) {
+        c.fillStyle = i % 2 ? "#ffffff36" : "#133f5c22";
+        c.fillRect(rnd() * 256, rnd() * 256, rnd() * 26, 1);
+      }
+    }),
+  );
+  const sand = basic(0xe4c786);
+  const pavement = basic(0xa6a198);
+  const rock = basic(0xffffff);
+  // Separate bands of shaded rock and snow, continuous across sector edges.
+  function ridge(start, d) {
+    const coords = [],
+      colors = [],
+      indices = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = start + 5 * i;
+      const h = relief(t);
+      const jagged =
+        sin(t / 32 + d + phase) * 21 + sin(t / 11) * 6 + sin(t * 3) * 2;
+      const peak = 35 + Math.max(0, h - 1) * (73 + jagged);
+      const snow = Math.max(0, peak - 105);
+      const bands = [
+        [115, -18, 0x617b73],
+        [166, peak * 0.58, 0x637886],
+        [195, peak - snow * 0.88, 0x9caab5],
+        [202, peak - snow * 0.8, 0xe3e7ed],
+        [209, peak, 0xfffcf4],
+      ];
+      bands.forEach(([u, y, col], j) => {
+        const color = new T.Color(col).multiplyScalar(
+          0.88 + 0.12 * sin(t / 10 + j),
+        );
+        coords.push(X(t) * 0.18 + u * d, y, -t);
+        colors.push(color.r, color.g, color.b);
+        const k = 5 * i + j;
+        if (i && j) indices.push(k - 6, k - 5, k, k - 6, k, k - 1);
+      });
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(coords, 3));
+    g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    g.setAttribute(
+      "uv",
+      new T.Float32BufferAttribute(
+        new Float32Array((coords.length / 3) * 2),
+        2,
+      ),
+    );
+    g.setIndex(indices);
+    rock.vertexColors = true;
+    mesh(g, rock, sector);
+  }
+  const signs = new Set();
+  function sign(p, t, style) {
+    const surface = basic(
+      0xffffff,
+      tex(512, 192, (c) => {
+        c.fillStyle = "white";
+        c.fillRect(0, 0, 512, 192);
+        c.fillStyle = ["CH", "IT", "PT", "SE"].includes(style.code)
+          ? "#00664b"
+          : "#124998";
+        c.fillRect(6, 6, 500, 180);
+        c.fillStyle = "white";
+        c.textAlign = "center";
+        c.font = "bold 54px sans-serif";
+        c.fillText("↑  " + journey.b.name, 256, 83, 468);
+        c.font = "bold 35px sans-serif";
+        c.fillStyle = "#ffe697";
+        c.fillText(
+          style.code +
+            "   " +
+            (journey.road || "") +
+            "   " +
+            Math.ceil(journey.km * (1 - t / length)) +
+            " km",
+          256,
+          150,
+          470,
+        );
+      }),
+    );
+    signs.add(surface);
+    const x = X(t) + 7,
+      y = ground(t, 7);
+    for (let d of [-1, 1])
+      box(p, white, x + d * 1.35, y + 1.35, -t, 0.09, 2.8, 0.1);
+    mesh(
+      new T.PlaneGeometry(4.5, 1.69),
+      surface,
+      p,
+      x,
+      y + 2.7,
+      -t,
+    ).rotation.y = yaw(t);
+  }
+  function clearSectors() {
+    for (const [p] of sectors) {
+      scene.remove(p);
+      p.traverse((o) => o.geometry?.dispose());
+    }
+    sectors.length = 0;
+    for (const m of signs) {
+      m.map.dispose();
+      m.dispose();
+    }
+    signs.clear();
+  }
+  function generate(s) {
+    const style = part(s / 100),
+      kind = style.kind;
+    seed = ((journey.seed + s * 337 + 50001) % 2147483646) + 1;
     const p = new T.Group();
     scene.add(p);
     sectors.push([p, s]);
     sector = new T.Group();
     p.add(sector);
     shadows = [];
+    if (s >= 0 && s < length && s % 300 === 0) sign(p, s + 42, style);
     for (let d of [-1, 1]) {
-      for (let i = 0; i < 100; i++) {
+      if (
+        kind === "mountain" ||
+        part(s / 100 + 1).kind === "mountain" ||
+        part(s / 100 - 1).kind === "mountain"
+      )
+        ridge(s, d);
+      for (let i = 0; kind !== "urban" && i < 100; i++) {
         let t = s + i,
           u = d * (5.1 + 1.6 * abs(sin(t * 374.37)));
         mesh(
@@ -387,15 +614,19 @@ export function createTravelWorld(canvas) {
         box(p, white, x, Y(t) + 0.46, -t, 0.14, 0.95, 0.15);
         box(p, black, x, Y(t) + 0.78, -t, 0.15, 0.23, 0.16);
       }
-      const village = s % 300 === 100 && d === (s % 600 === 100 ? 1 : -1);
+      if (kind === "coast" && d === journey.side) continue;
+      const village =
+        kind === "urban" ||
+        kind === "village" ||
+        (kind === "coast" && s % 300 === 100);
       if (village)
         for (let i = 0; i < 15; i++) {
-          let t = s + (i % 5) * 18,
+          let t = s + 8 + (i % 5) * 18,
             u = d * (19 + Math.floor(i / 5) * 17 + rnd() * 3);
           shadows.push([t - 1, u + 2, 9]);
-          house(p, X(t) + u, ground(t, u), -t, i === 8);
+          house(p, X(t) + u, ground(t, u), -t, i === 8, style);
         }
-      if (!village && (s / 100 + d) % 3 === 0) {
+      if (kind === "vines" && d === (s % 200 ? 1 : -1)) {
         for (let row = 0; row < 12; row++)
           for (let j = 0; j < 25; j++) {
             const t = s + row * 8 + 4,
@@ -411,18 +642,30 @@ export function createTravelWorld(canvas) {
             vine.rotation.z = atan(ground(t, u + 0.5) - ground(t, u - 0.5));
           }
       }
-      for (let i = 0; i < 39; i++) {
+      for (let i = 0; i < style.trees; i++) {
         let t = s + rnd() * 100,
-          u = d * (i < 4 && !village ? 7 + rnd() * 5 : 16 + rnd() * 124),
+          u =
+            d *
+            (i < (kind === "forest" ? 17 : 3) && !village
+              ? 7 + rnd() * 5
+              : 16 + rnd() * 124),
           x = X(t) + u,
           y = ground(t, u),
           h = 5 + rnd() * 8;
         if (village && abs(u) < 64) continue;
+        if (d === 1 && s % 300 === 0 && abs(t - s - 42) < 11 && abs(u) < 13)
+          continue;
+        if (kind === "vines" && abs(u) < 50) continue;
+        const evergreen =
+          kind === "mountain" ||
+          style.zone === "nord" ||
+          (kind === "forest" && i % 3);
+        const slim = style.zone === "sud" && i % 2;
         shadows.push([t - 1, u + 2, h * 0.45]);
         for (let a of [0, 1.57])
           mesh(
-            new T.PlaneGeometry(h * 0.75, h),
-            foliage,
+            new T.PlaneGeometry(h * (slim ? 0.22 : evergreen ? 0.57 : 0.75), h),
+            evergreen ? pine : foliage,
             p,
             x,
             y + h * 0.47,
@@ -433,14 +676,21 @@ export function createTravelWorld(canvas) {
     strip(s, s + 100, -4, 4, road, 12);
     for (let d of [-1, 1]) {
       strip(s, s + 100, d * 4, d * 4.5, gravel, 10);
-      strip(s, s + 100, d * 4.5, d * 9, grass, 5);
+      strip(s, s + 100, d * 4.5, d * 9, kind === "urban" ? pavement : grass, 5);
+      if (kind === "coast" && d === journey.side) {
+        strip(s, s + 100, d * 9, d * 14, sand, 12);
+        strip(s, s + 100, d * 14, d * 330, water, 16, 14);
+        continue;
+      }
       for (let a of [9, 49, 89, 129, 169])
         strip(
           s,
           s + 100,
           d * a,
           d * (a + 40),
-          fields[Math.floor(rnd() * 6)],
+          kind === "urban" && a === 9
+            ? pavement
+            : fields[style.fields[Math.floor(rnd() * style.fields.length)]],
           14,
           3,
         );
@@ -768,7 +1018,24 @@ export function createTravelWorld(canvas) {
       -s - cos(b) * 9,
     );
     sky.position.copy(camera.position);
-    for (let [p, t] of sectors) p.visible = t + 100 > s - 16 && t < s + 390;
+    sky.scale.y = Math.max(0.85, 0.61 + relief(s) * 0.47);
+    // Build visible sectors on demand. A journey contains at most 21 sectors.
+    for (let t = Math.floor((s - 16) / 100) * 100; t < s + 390; t += 100)
+      if (!sectors.some(([, start]) => start === t)) generate(t);
+    for (let i = sectors.length - 1; i >= 0; i--) {
+      const [p, t] = sectors[i];
+      if (t + 100 <= s - 16 || t >= s + 390) {
+        scene.remove(p);
+        p.traverse((o) => {
+          o.geometry?.dispose();
+          if (signs.delete(o.material)) {
+            o.material.map.dispose();
+            o.material.dispose();
+          }
+        });
+        sectors.splice(i, 1);
+      }
+    }
 
     renderer.render(scene, camera);
   }
@@ -785,6 +1052,10 @@ export function createTravelWorld(canvas) {
     const progress = s / length;
     return {
       state,
+      map: journey.map,
+      from: journey.from,
+      to: journey.to,
+      landscape: part(Math.floor(s / 100)).name,
       progress,
       vehicle,
       remainingKm: Math.ceil(km * (1 - progress)),
@@ -857,9 +1128,10 @@ export function createTravelWorld(canvas) {
   }
   function setVehicle(id) {
     ensure();
-    if (!["city", "sport"].includes(id)) throw RangeError("vehicle");
+    if (!["city", "sport", ...vehicles].includes(id))
+      throw RangeError("vehicle");
     vehicle = id;
-    spoiler.visible = id === "sport";
+    spoiler.visible = ["sport", "course", "porsche"].includes(id);
     red.color.setHex(spoiler.visible ? 0x1354bb : 0xc7131a);
     draw();
   }
@@ -867,10 +1139,15 @@ export function createTravelWorld(canvas) {
     snapshot,
     startJourney(distanceKm = 220) {
       ensure();
+      const next = typeof distanceKm === "object" ? plan(distanceKm) : plan();
+      if (typeof distanceKm === "object") distanceKm = next.km;
       if (!Number.isFinite(distanceKm) || distanceKm <= 0)
         throw RangeError("distanceKm");
       stop("ready");
-      km = distanceKm;
+      if (next.seed !== journey.seed || km !== distanceKm) clearSectors();
+      journey = next;
+      journey.km = km = distanceKm;
+      phase = (next.seed % 628) / 100;
       s = arrival = 0;
       led.color.setHex(0xff4432);
       refresh();
