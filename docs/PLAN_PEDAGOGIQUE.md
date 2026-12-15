@@ -1,0 +1,176 @@
+# Plan pédagogique d'Euro-Route Maths : version 4 (définitive)
+
+> Document de référence et de suivi. **À relire en premier après un compactage de contexte.**
+> Dernière mise à jour : voir le tableau d'avancement (§10). Langue de travail avec le commanditaire : français.
+
+## 1. Contexte et règles de travail
+
+Public : enfant de CE1 (7-8 ans) en difficulté en additions, soustractions et compréhension des problèmes.
+Objectif : faire évoluer le jeu avec une progression pédagogique en six étapes, **sans toucher à la progression géographique**
+(étoiles, véhicules, chapitres, cartes, Mode Histoire : indépendants de la maîtrise mathématique, aucune pénalité).
+
+Règles imposées par le commanditaire :
+- Travailler sur la branche `claude/progression-pedagogique-dev` (développement). La branche de publication est
+  `claude/sharp-brahmagupta-1nmg1a` (artefact publié) : **ne rien y pousser**.
+- **Ne rien publier, ne rien fusionner dans `main`.**
+- Codex développe en parallèle le monde immersif 3D dans `travel-world/` (branche `feature/travel-world`) : **ne pas toucher à ce chantier.**
+- Un commit par phase ; mettre à jour ce document après chaque phase.
+- Éviter les vérifications redondantes ; documenter (§11) les anomalies préexistantes non bloquantes plutôt que les corriger.
+- Ne pas négliger les tests essentiels.
+- Regroupement en blocs : **Bloc 1** phases 0-4 (fondations) ; **Bloc 2** phases 5-7 (apprentissage et interfaces) ;
+  **Bloc 3** phases 8-10 (Mentor, récompenses, mini-jeux) ; **Bloc 4** phase 11 (finalisation).
+  Autorisation donnée d'enchaîner les phases 1 à 4 sans validation intermédiaire ; arrêt et bilan global à la fin de la phase 4.
+- Règles du jeu à toujours respecter (skills `.claude/skills/pedagogie-ce1-tdah` et `game-feel-vehicules`) : pas de chronomètre, erreur = aide
+  (jamais d'étoile retirée ni de recul), consignes de moins de 10 mots, cibles ≥ 56 px, `prefers-reduced-motion`, tutoiement.
+
+## 2. Décisions validées
+
+**Organisation.** Trois parcours indépendants : additions (étapes 1-2), soustractions (3-4), problèmes (5-6). Chacun a sa position, ses scores, ses erreurs.
+Chaque étape a 3 paliers (A ≤ 20, B ≤ 50, C ≤ 99) : 6 positions par parcours.
+
+**Maîtrise.** Une position est validée avec **8 réussites au premier essai sur les 10 dernières questions** de la position (fenêtre de 10 obligatoirement pleine).
+Les réussites après aide sont enregistrées à part (jamais comptées). Une question abandonnée n'entre jamais dans la fenêtre.
+
+**Problèmes.** Parcours ouvert dès le début, sans seuil. Étape 5 = compréhension seule : choix des nombres et de la démarche, puis le jeu **affiche** le calcul et son résultat
+(aucune saisie). Étape 6 : saisie du résultat. Deux maîtrises indépendantes : **compréhension** (bonne démarche et bons nombres) et **calcul** (résultat juste) ; une
+difficulté de calcul ne bloque jamais la compréhension. « Résolution complète maîtrisée » = compréhension 6C **et** calcul additions 6C **et** calcul soustractions 6C (tous gagnés, pas débloqués par l'adulte).
+Plusieurs démarches correctes sont acceptées (ex. quantité manquante : soustraction ou complément `a + ? = c`).
+Les nombres des problèmes suivent le niveau de l'enfant dans le parcours de l'opération (60 % position courante, 40 % inférieure) ; **aucun plafond lié au palier de compréhension**.
+Un problème exigeant une retenue ne sort que si l'addition est ≥ 2A ; avec échange que si la soustraction est ≥ 4A.
+
+**Calcul en problème.** Deux fenêtres indépendantes `calc.add` et `calc.sub` (paliers A, B, C selon la classe des nombres). Les compléments à l'addition forment un sous-type
+distinct (`complement`) rattaché à `calc.add` mais **n'entrent pas dans la fenêtre de validation** (ils n'évaluent pas la retenue).
+
+**Saisie numérique** (pavé à l'écran + clavier, 3 chiffres max) pour les étapes 1 à 4 et 6 ; choix de l'opération à l'étape 5.
+
+**Mini-jeux conservés** : route, station, péage, parking fournissent le contexte. Catégories de questions : *parcours* (comptent dans la maîtrise), *détente véritable*
+(heure, repérage, comparer, doubles et moitiés ; ~20 % des questions, hors maîtrise), *exercices hérités non adaptés* (compléments de la station, monnaie du péage et de la route,
+comptage du parking ; ne comptent ni en maîtrise ni en détente). **Multiplications (tables ×2 à ×5) : facultatives, désactivées par défaut, y compris pour les sauvegardes existantes ;
+activables dans le Mentor** (`options.tables` = 0 / 1 : ×2 et ×5 facteurs ≤ 5 / 2 : ×2 à ×5 facteurs ≤ 10), comptées comme détente, jamais en maîtrise.
+
+**Mélange automatique** des parcours par question, avec garde-fous (jamais 3 fois de suite la même source ; chaque source au moins une fois toutes les 8 questions de parcours).
+Poids : `taux = (F+2)/(n+4)` (n = taille réelle de la fenêtre), `manque = 1−taux`, `couverture = (10−n)/10`, `ancienneté = min(1, jours/7)`,
+`poids = 1 + 0,5·manque + 0,5·couverture + 0,5·ancienneté`. Poids des mini-jeux qui n'ont que des exercices hérités : **0,25** (route ≈ 57 % avant la phase 10).
+Choix de l'opération d'un problème : même formule sur `calc.add`/`calc.sub`, **plancher 30 %** par opération.
+**Le parcours imposé par le Mentor (`focus`) est prioritaire sur toutes les contraintes du mélange** (répétition, passage garanti, détente, hérités) ;
+restent actifs le rappel d'une question sur huit et, dans les problèmes, le plancher de 30 %.
+
+**Rappel** : une question sur huit d'un parcours vient de la position précédente ; comptée dans `stat`, pas dans la fenêtre.
+**Abandons** : enregistrés séparément (`ab`), seulement après au moins une interaction ; jamais dans la fenêtre ; aucune pénalité dans le jeu ; ils nuancent la lecture dans le Mentor
+(« 8/10 · 3 abandons », « à confirmer ») et déclenchent au plus une suggestion.
+**Signatures d'erreur = hypothèses**, jamais des diagnostics : stockées `h_…`, messages formulés avec réserve (« peut-être… ? »), valeur ambiguë → `ambigu`, aucune décision automatique.
+**Aucun retour en arrière automatique** ; une difficulté persistante déclenche seulement une suggestion à l'adulte (Mentor) : débloquer, revenir, figer, remettre à zéro.
+**Récompenses** : 18 cartes postales bonus (une par position validée) et petites célébrations ; jamais bloquantes.
+**Sauvegarde** : progression pédagogique **locale** (bloc `skills`), code de transfert à 6 caractères **inchangé**.
+**Bloc `skills` d'une version future inconnue** : jamais écrasé, conservé octet pour octet, lecture désactivée.
+
+## 3. Positions : prédicats exacts (générateur)
+
+Notation : a = 10·ta + ua, b = 10·tb + ub ; résultat ≥ 1 ; « pas de retenue » : ua+ub ≤ 9 et ta+tb ≤ 9 ; « pas d'échange » : ua ≥ ub et ta ≥ tb.
+
+| Pos. | Formes (part) | Contraintes |
+|---|---|---|
+| 1A | a,b ∈ 1..9 somme ≤ 9 (50 %) ; a ∈ 10..18 + b ∈ 1..9 (50 %) | ua+b ≤ 9 ; résultat ≤ 19 |
+| 1B | dizaines rondes + dizaines rondes (25 %) ; ronde + unité (25 %) ; a ∈ 21..48 (ua ≥ 1) + unité (50 %) | pas de retenue ; résultat ≤ 50 ; jamais deux nombres non ronds à deux chiffres |
+| 1C | deux chiffres + unité, résultat 50..99 (40 %) ; deux chiffres + deux chiffres non rond (40 %) ; + dizaine ronde (20 %) | pas de retenue ; ≤ 99 |
+| 2A | a,b ∈ 2..9 somme 11..18 (80 %) ; a ∈ 11..19 + b avec somme = 20 (20 %) | retenue des unités obligatoire |
+| 2B | a ∈ 11..48 (ua ≥ 1) + b ∈ 2..9 | ua+b ≥ 10 ; ≤ 50 |
+| 2C | deux chiffres + b ∈ 2..9 (40 %) ; deux chiffres + deux chiffres (60 %) | ua+ub ≥ 10 ; ta+tb+1 ≤ 9 ; ≤ 99 |
+| 3A | a ∈ 2..9 − b < a (60 %) ; a ∈ 11..19 − b ≤ ua (30 %) ; a ∈ 11..19 − 10 (10 %) | jamais d'échange |
+| 3B | ronde − ronde (30 %) ; a ∈ 11..50 − unité ≤ ua (40 %) ; a ∈ 21..50 non rond − dizaine ronde (30 %) | pas d'échange ; ≤ 50 |
+| 3C | deux chiffres − deux chiffres non rond (60 %) ; a ∈ 51..99 − dizaine ronde (20 %) ; a ∈ 51..99 − unité ≤ ua (20 %) | pas d'échange ; ≤ 99 |
+| 4A | a ∈ 11..20 − b ∈ 2..9 | ua < b (échange obligatoire) |
+| 4B | a ∈ 21..50 − b ∈ 2..9 | ua < b ; jamais de b à deux chiffres |
+| 4C | a ∈ 21..99 − b à deux chiffres non rond (75 %) ; a ∈ 51..99 − b ∈ 2..9 (25 %) | ua < ub ; (ta−1) ≥ tb : un seul échange ; ≤ 99 |
+
+Le générateur tire dans l'ensemble des couples valides (filtre par prédicat). Un classifieur indépendant calcule les traits (retenue/échange des unités et des dizaines, taille) ;
+les tests énumèrent tous les couples de 0 à 100.
+
+Erreurs typiques (hypothèses) — additions : `concat` (234), `wrong_place` (63), `carry_forgot` (55), `carry_block` (515), `off1`, `op_inverse` ;
+soustractions : `op_inverse` (81), `swap_col` (43), `tens_not_reduced` (47), `one_digit`, `stop_at_ten`, `off1` ; problèmes : `op_wrong`, `num_unused`, `num_missing`, `order_swapped`, `keyword_trap`.
+
+Problèmes — situations : 5A réunir, retirer ; 5B + comparer, partie manquante ; 5C et 6A-6C + donnée inutile, mots-pièges.
+Démarches acceptées : réunir `a+b` ; retirer `a−b` ou `b+?=a` ; comparer `grand−petit` ou `petit+?=grand` ; partie manquante `total−partie` ou `partie+?=total`.
+Gabarits : 2 phrases au plus, 12 mots maximum par phrase, thème voyage.
+
+## 4. Structure des données (bloc `skills`, état version 4)
+
+```
+skills: {
+  v: 1, focus: null /* "add"|"sub"|"prob" */, detente: true, options: { tables: 0 },
+  tracks: {
+    add:  { pos: 0, win: [], ok: [0,0,0,0,0,0], stat: [{n,f,h,e,ab}×6], err: {}, last: "" },
+    sub:  { même structure },
+    prob: { pos: 0, win: [], ok: [0×6], stat: [...×6], err: {}, last: "",          // COMPRÉHENSION
+            calc: { add: { pos: 0, win: [], ok: [0,0,0], stat: [{n,f,h,e,ab}×3], err: {}, complement: {n,f,h,e,ab}, low: 0, last: "" },
+                    sub: { pos: 0, win: [], ok: [0,0,0], stat: [...×3], err: {}, low: 0, last: "" } } }
+  },
+  days: { "AAAA-MM-JJ": { add:[f,h,e,ab], sub:[...], comp:[...], cadd:[...], csub:[...], x:{ "cat:h_type": n } } },   // 30 jours
+  mix: { hist: "" /* 50 derniers codes a s p d l */ },
+  legacy: { n: 0, by: {} }, rewards: [ "add:0", ... ], log: [ { d, t, from, to, by } ]  // 20 actions du Mentor
+}
+```
+Fenêtres : `"F"` (réussi seul) ou `"H"` (réussi avec aide), 10 au plus. `ok` : 0 non validé, 1 gagné, 2 débloqué par l'adulte.
+Rien dans ce bloc n'est lu par les étoiles, véhicules, chapitres, cartes ni le code de transfert, et inversement.
+
+## 5. Sauvegardes et versions
+
+| Situation | Comportement |
+|---|---|
+| Pas de `skills` (v1, v2, v3) | Bloc initial ajouté (version d'état 4) ; le reste est conservé ; `mentorNotion = "addsub"` devient `null` ; tables désactivées |
+| `skills.v` supporté | Lu puis assaini champ par champ ; copie brute dans `euroRouteMaths.skillsBackup` si une réparation a lieu |
+| `skills.v` **supérieur** | Bloc ni lu, ni modifié, ni supprimé : conservé à l'identique, progression pédagogique désactivée, message dans le Mentor |
+| `version` d'état supérieure à 4 | Numéro non ramené à 4 ; champs inconnus conservés |
+| « Effacer toute la progression » | Efface aussi `skills` (avertissement explicite si un bloc futur existe) |
+
+## 6. Tests (voir `tests/README.md`)
+
+`npm test` (Node ≥ 20, sans dépendance) ; `npm run test:e2e` (Playwright, facultatif) ; `npm run test:capture` régénère les références **uniquement** pour un changement voulu.
+Le jeu est chargé dans un contexte `vm` isolé (`tests/helpers/load-game.js`) : **comparer avec `plain(...)`** (objets d'un autre contexte) et fixer l'aléatoire (`seededRandom`).
+
+## 7. Fichiers
+
+Nouveaux : `js/progression.js` (moteur, mélange, suggestions, assainissement), `js/arith.js` (générateur additions/soustractions par prédicats ; ajouté au plan initial pour garder `mathGenerator.js`
+inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `docs/PLAN_PEDAGOGIQUE.md`. Modifiés plus tard : `js/app.js`, `css/style.css`, `index.html`, `js/europeData.js` (18 cartes bonus), `js/mathGenerator.js`, skills, README.
+
+## 8. Décisions techniques de mise en œuvre (prises pendant le développement)
+
+*(complété phase par phase)*
+
+## 9. Reprise après compactage — marche à suivre
+
+1. `git checkout claude/progression-pedagogique-dev` ; `git log --oneline | head` ; lire §10 (état d'avancement) puis le journal de la dernière phase.
+2. `npm test` doit être vert avant toute modification. Les suites navigateur : `node tests/e2e/run.js <nom>` (Playwright requis ; plus de 13 minutes en entier : ne lancer que les suites concernées).
+3. Ne pas toucher à `travel-world/` (Codex), ne pas pousser sur `claude/sharp-brahmagupta-1nmg1a`, ne rien publier, ne rien fusionner dans `main`.
+4. Un commit par phase, message en français avec les lignes `Co-Authored-By` et `Claude-Session` ; mettre à jour ce document avant de committer.
+5. Les mémoires du projet (outil mémoire) contiennent un pointeur vers ce document.
+
+## 10. État d'avancement
+
+| Phase | Bloc | Contenu | État | Commit |
+|---|---|---|---|---|
+| 0 | 1 | Filet de tests de non-régression | Terminée | `aed411f` |
+| 1 | 1 | Moteur de progression (données, règles, mélange) sans interface | À faire | |
+| 2 | 1 | Générateur additions / soustractions + signatures d'erreur | À faire | |
+| 3 | 1 | Banque et générateur de problèmes | À faire | |
+| 4 | 1 | Sauvegarde, assainissement, migration, bloc futur | À faire | |
+| 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | À faire | |
+| 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | À faire | |
+| 7 | 2 | Écrans des étapes 5 et 6 | À faire | |
+| 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | À faire | |
+| 9 | 3 | 18 cartes bonus et célébrations | À faire | |
+| 10 | 3 | Adaptation de la station, du péage et du parking | À faire | |
+| 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | À faire | |
+
+## 11. Anomalies préexistantes documentées (non corrigées)
+
+1. Station et péage : la bande de cockpit est fixe sur toute la largeur ; sur tablette en portrait le bas du plateau passe dessous tant qu'on ne défile pas (la page réserve la place).
+2. Un double toucher rapide sur une voie déjà sélectionnée valide deux fois la même réponse (deux erreurs comptées si elle est fausse) — à traiter avec le pavé numérique (phase 5).
+3. Le générateur propose le billet de 20 € à partir d'un tarif de 8 € (comportement actuel, protégé par les références).
+4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
+
+## 12. Journal des phases
+
+### Phase 0 (terminée) — `aed411f`
+Tests Node (34/34) : codes de transfert (210 états + 11 anciens codes + invalides), générateurs (bornes CE1, 864 questions de référence), état et sauvegarde (v1/v2/v3, données abîmées,
+champs inconnus conservés). 14 parcours Playwright portés dans `tests/e2e` (19 suites, toutes vertes après correction de trois tests périmés ou instables). Aucun fichier du jeu modifié.
