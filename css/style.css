@@ -880,3 +880,10 @@ img.veh-img {
 .skill-btn.danger { color: var(--red); border-color: var(--red); } .skill-btn.sel { background: #cfe8ff; border-color: #1d5fa8; }
 .skill-done { font-weight: bold; color: #1f7a70; }
 .skill-sug { padding-left: 1.2em; } .skill-sug li { margin: 4px 0; }
+
+/* ---------- Cartes bonus ---------- */
+.bonus-toast { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 8px auto; padding: 8px 14px; max-width: 640px; background: #fff8dc; border: 3px solid #ffd60a; border-radius: var(--radius); font-weight: bold; font-size: 1.15rem; animation: fadein .4s ease-out; }
+.bonus-ico { font-size: 2rem; }
+.bonus-pic { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #cfe8ff, #fff3c4); min-height: 150px; }
+.bonus-big { font-size: 5rem; }
+@media (prefers-reduced-motion: reduce) { .bonus-toast { animation: none; } }

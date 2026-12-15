@@ -3,7 +3,7 @@
  * erreur = aide sans pénalité) et .claude/skills/game-feel-vehicules (signalétique, sons). */
 (function () {
   'use strict';
-  const { MAPS, MOUNTS, BORDER_NAMES, EU, VEHICLES, FLAGS, SPEED } = ERM.Data;
+  const { BONUS, MAPS, MOUNTS, BORDER_NAMES, EU, VEHICLES, FLAGS, SPEED } = ERM.Data;
   const MathGen = ERM.Math;
   const Sound = ERM.Sound;
   const Progress = ERM.Progress;
@@ -1340,7 +1340,27 @@
     const sk = skillsNow();
     if (!sk || !qState || !cur.track || qState.done) return;
     qState.done = true;
-    Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
+    const res = Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
+    if (res.validated) qState.reward = `${res.validated.track}:${res.validated.pos}`;
+  }
+
+  /* ---------- Cartes bonus : une par étape réussie (jamais bloquant, ≤ 1 s d'animation, un seul bouton facultatif) ---------- */
+  const bonusOf = (id) => BONUS.find((b) => b.id === id);
+  function showBonusToast(id) {
+    const b = bonusOf(id);
+    if (!b) return;
+    const old = document.querySelector('.bonus-toast'); if (old) old.remove();
+    const t = h('div', { class: 'bonus-toast', role: 'status' }, h('span', { class: 'bonus-ico', 'aria-hidden': 'true', text: b.icon }),
+      h('span', { text: `Étape réussie ! Nouvelle carte : ${b.title}` }),
+      h('button', { type: 'button', class: 'skill-btn', text: 'Voir', onclick: () => { t.remove(); openAlbum(null, id); } }));
+    $('feedback').after(t);
+    Sound.fanfare();
+  }
+  function bonusCardEl(b, earned) {
+    return h('figure', { class: 'postcard bonus-card', 'data-bonus': b.id },
+      h('div', { class: 'pc-picture bonus-pic', 'aria-hidden': 'true' }, h('span', { class: 'bonus-big', text: earned ? b.icon : '❔' })),
+      h('figcaption', { class: 'pc-text' }, h('p', { class: 'pc-monument', text: earned ? `🎁 ${b.title}` : '🎁 Carte à gagner' }),
+        h('p', { class: 'pc-fact', text: earned ? b.text : 'Réussis une étape pour la découvrir.' }), earned ? listenButton(() => `${b.title}. ${b.text}`) : null));
   }
 
   /* ---------- Pavé numérique ----------
@@ -1669,6 +1689,7 @@
     fb.className = 'feedback ok';
     fb.textContent = 'Bravo ! ' + (explain || '');
     $('hint').hidden = true;
+    if (qState && qState.reward) showBonusToast(qState.reward);
     // La progression est enregistrée tout de suite : quitter l'écran ne fait jamais reculer la voiture.
     const fromQ = S.leg.q;
     S.leg.q++;
@@ -2809,10 +2830,11 @@
 
   /* Album : revoir les cartes postales des lieux déjà explorés de la carte active (◀ ▶, flèches du clavier). */
   let albumOpen = false, albumIds = [], albumIdx = 0, albumReturnFocus = null;
-  function openAlbum(id) {
-    albumIds = S.visited.filter((v) => cityById(v));
+  const earnedBonus = () => { const sk = skillsNow(); return sk ? BONUS.filter((b) => sk.rewards.includes(b.id)).map((b) => 'bonus:' + b.id) : []; };
+  function openAlbum(id, bonusId) {
+    albumIds = S.visited.filter((v) => cityById(v)).concat(earnedBonus());
     if (!albumIds.length) return;
-    albumIdx = Math.max(0, albumIds.indexOf(id));
+    albumIdx = Math.max(0, albumIds.indexOf(bonusId ? 'bonus:' + bonusId : id));
     albumReturnFocus = document.activeElement;
     albumOpen = true;
     $('album').hidden = false;
@@ -2822,13 +2844,15 @@
   }
   function renderAlbum() {
     Sound.stopSpeak();
-    const city = cityById(albumIds[albumIdx]);
+    const isBonus = String(albumIds[albumIdx]).startsWith('bonus:');
+    const city = isBonus ? null : cityById(albumIds[albumIdx]);
+    const bonus = isBonus ? bonusOf(albumIds[albumIdx].slice(6)) : null;
     const body = $('album-body');
     body.innerHTML = '';
     const many = albumIds.length > 1;
     body.append(
-      h('h2', { id: 'album-title', text: `📮 ${city.name}` }),
-      postcardEl(city),
+      h('h2', { id: 'album-title', text: isBonus ? `🎁 Carte bonus ${earnedBonus().indexOf(albumIds[albumIdx]) + 1} / ${BONUS.length}` : `📮 ${city.name}` }),
+      isBonus ? bonusCardEl(bonus, true) : postcardEl(city),
       h('div', { class: 'album-nav' },
         h('button', { type: 'button', class: 'ctrl album-prev', 'aria-label': 'Carte postale précédente', disabled: !many, onclick: () => stepAlbum(-1) }, '◀'),
         h('span', { class: 'album-pos', text: `${albumIdx + 1} / ${albumIds.length}` }),

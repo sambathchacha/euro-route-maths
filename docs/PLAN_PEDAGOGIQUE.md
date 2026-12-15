@@ -177,7 +177,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | Terminée | voir journal |
 | 7 | 2 | Écrans des étapes 5 et 6 | Terminée | voir journal |
 | 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | Terminée | voir journal |
-| 9 | 3 | 18 cartes bonus et célébrations | À faire | |
+| 9 | 3 | 18 cartes bonus et célébrations | Terminée | voir journal |
 | 10 | 3 | Adaptation de la station, du péage et du parking | À faire | |
 | 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | À faire | |
 
@@ -189,6 +189,12 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 9 (terminée)
+- `ERM.Data.BONUS` (js/europeData.js) : 18 cartes (add 0-5, sub 0-5, prob 0-5), id = clé de `skills.rewards`, faits courts et vrais.
+- À la validation d'une étape (`recordMain` → `validated`), petite fête non bloquante sous le message (`showBonusToast` : icône, « Nouvelle carte », bouton Voir, fanfare, pas d'animation avec `prefers-reduced-motion`) ; le jeu continue.
+- Album : les cartes gagnées suivent les cartes postales des villes (même navigation ◀ ▶, lecture vocale) ; `openAlbum(id, bonusId)`.
+- Tests : `tests/e2e/sk5.js` ; test Node sur les 18 cartes. `npm test` 119 verts ; pc vert.
 
 ### Phase 8 (terminée)
 Section « 🧭 Progression en calcul » du Mentor (`skillsSection` dans `js/app.js`, styles `.skill-*`), au-dessus du choix de notion :

@@ -164,3 +164,12 @@ test('mini-jeux filtrés par notion (filtre du Mentor)', () => {
   assert.deepEqual(plain(M.gamesFor('tables')), ['route', 'parking']);
   assert.deepEqual(plain(M.gamesFor('addsub')), ['route']);
 });
+
+test('18 cartes bonus : une par étape de parcours, identifiants = clés de skills.rewards, textes courts', () => {
+  const D = loadGame({ scripts: ['js/europeData.js'] }).ERM.Data;
+  assert.equal(D.BONUS.length, 18);
+  const ids = new Set(D.BONUS.map((b) => b.id));
+  assert.equal(ids.size, 18);
+  ['add', 'sub', 'prob'].forEach((t) => { for (let p = 0; p < 6; p++) assert.ok(ids.has(`${t}:${p}`), `${t}:${p}`); });
+  D.BONUS.forEach((b) => { assert.ok(b.text.split(/(?<=[.!?])\s+/).length <= 2); assert.ok(b.text.split(/\s+/).length <= 16, b.text); assert.ok(b.icon && b.title); });
+});
