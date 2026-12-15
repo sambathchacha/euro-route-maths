@@ -887,3 +887,7 @@ img.veh-img {
 .bonus-pic { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #cfe8ff, #fff3c4); min-height: 150px; }
 .bonus-big { font-size: 5rem; }
 @media (prefers-reduced-motion: reduce) { .bonus-toast { animation: none; } }
+
+/* ---------- Bandeau du mini-jeu (questions de parcours posées à la station, au péage, sur le parking) ---------- */
+.game-banner { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 auto 8px; padding: 4px 16px; border-radius: 99px; background: #e8f1fb; border: 2px solid #1d5fa8; font-weight: bold; font-size: 1.1rem; color: #1d5fa8; }
+.game-banner span:first-child { font-size: 1.5rem; }

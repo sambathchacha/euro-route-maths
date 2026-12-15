@@ -1272,6 +1272,7 @@
     const play = $('play');
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
+    if (cur.kind) play.append(gameBanner());
     if (cur.kind === 'arith') renderArith(play);
     else if (cur.kind === 'problem') renderProblem(play);
     else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
@@ -1283,7 +1284,7 @@
   const skillsNow = () => (skillsStatus === 'future' ? null : S.skills);
   const signOf = (op) => (op === 'add' ? '+' : '−');
   /* Mini-jeux déjà adaptés aux parcours (la station, le péage et le parking le seront à la phase 10) ; prob : les problèmes ne sont pas encore servis. */
-  const ADAPTED = {};
+  const ADAPTED = { station: true, peage: true, parking: true };
   const PROB_READY = true;
   const recentTemplates = []; // 6 derniers gabarits de problèmes (en mémoire seulement)
   /* Choisit la question suivante.
@@ -1361,6 +1362,13 @@
       h('div', { class: 'pc-picture bonus-pic', 'aria-hidden': 'true' }, h('span', { class: 'bonus-big', text: earned ? b.icon : '❔' })),
       h('figcaption', { class: 'pc-text' }, h('p', { class: 'pc-monument', text: earned ? `🎁 ${b.title}` : '🎁 Carte à gagner' }),
         h('p', { class: 'pc-fact', text: earned ? b.text : 'Réussis une étape pour la découvrir.' }), earned ? listenButton(() => `${b.title}. ${b.text}`) : null));
+  }
+
+  /* Bandeau du mini-jeu dans lequel la question de parcours est posée (la route n'en a pas : c'est l'écran par défaut). */
+  const BANNERS = { station: ['⛽', 'À la station-service'], peage: ['🛂', 'Au péage'], parking: ['🅿️', 'Sur le parking'] };
+  function gameBanner() {
+    const b = S.leg && BANNERS[S.leg.game];
+    return b ? h('div', { class: 'game-banner', 'aria-hidden': 'true' }, h('span', { text: b[0] }), h('span', { text: b[1] })) : null;
   }
 
   /* ---------- Pavé numérique ----------
@@ -1484,6 +1492,7 @@
       $('feedback').className = 'feedback'; $('feedback').textContent = '';
       $('hint').hidden = true; $('hint').innerHTML = '';
       play.innerHTML = '';
+      const gb = gameBanner(); if (gb) play.append(gb);
       const kp = buildKeypad((typed) => {
         if (locked) return;
         qState.calc.interacted = true;

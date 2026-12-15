@@ -178,7 +178,7 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 7 | 2 | Écrans des étapes 5 et 6 | Terminée | voir journal |
 | 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | Terminée | voir journal |
 | 9 | 3 | 18 cartes bonus et célébrations | Terminée | voir journal |
-| 10 | 3 | Adaptation de la station, du péage et du parking | À faire | |
+| 10 | 3 | Adaptation de la station, du péage et du parking | Terminée | voir journal |
 | 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | À faire | |
 
 ## 11. Anomalies préexistantes documentées (non corrigées)
@@ -189,6 +189,12 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 10 (terminée)
+`ADAPTED = { station, peage, parking }` : les quatre mini-jeux servent désormais les parcours (poids de choix égaux). Station-service, péage et parking posent les questions de calcul et de problème avec les mêmes écrans (pavé, démarche) sous un **bandeau du mini-jeu** (⛽ / 🛂 / 🅿️) et le cockpit compact ; le parking garde en plus le repérage comme vraie détente.
+Mesure : parcours ≈ 81 %, détente ≈ 19 % des questions. Les exercices d'origine (compléments de la station, monnaie du péage, comptage du parking) ne sortent plus du mélange mais restent accessibles par la notion choisie dans le Mentor (suites fs2, fs3, pg2, pg3 inchangées).
+Limite assumée : l'adaptation est un habillage (même saisie dans les quatre lieux) ; refaire les mécaniques propres (pompe, pièces, case de parking) pour les calculs reste une amélioration possible, non requise par le plan.
+Tests : `sk2` mis à jour (quatre mini-jeux, parcours ≥ 72 %, focus) ; ph3, e2e3, fs2, pg2, sk1, sk3, sk5 verts.
 
 ### Phase 9 (terminée)
 - `ERM.Data.BONUS` (js/europeData.js) : 18 cartes (add 0-5, sub 0-5, prob 0-5), id = clé de `skills.rewards`, faits courts et vrais.
