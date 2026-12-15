@@ -1749,7 +1749,7 @@
       h('button', { type: 'button', class: 'ctrl go', onclick: validate, text: MOUNT_TXT[mountKind()].ok }),
       h('button', { type: 'button', class: 'ctrl', 'aria-label': 'Voie de droite', onclick: () => move(lane + 1), text: '▶' }));
     play.append(card, road, controls);
-    if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); }
+    if (liveCockpit.type === 'photo') { const ck = liveCockpit; ck.layout(); ck.watch(); requestAnimationFrame(() => ck.layout()); } // 2e passage : mesures finales des panneaux
     move(1);
     routeKeys = { move: (d) => move(lane + d), validate };
   }
