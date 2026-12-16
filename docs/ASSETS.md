@@ -21,3 +21,29 @@ Inventaire du jeu intégré à `4bbc0dc`. Les fichiers du jeu sont servis locale
 Chargement à la demande par GLTFLoader. Conserver les véhicules procéduraux de repli, les autres silhouettes dont l’autocar de coach.js, la marche et le vélo. Joindre la [licence MIT Three.js](../travel-world/public/THREE-LICENSE.txt) et les crédits à l’export.
 
 Les preuves de droits des lots Gemini et des illustrations historiques ne sont pas toutes archivées dans le dépôt. Compléter la provenance avant redistribution supplémentaire. Pour chaque nouvel actif, consigner auteur, source, licence et transformations, vérifier le poids et son inclusion dans [l’export](../travel-world/export-demo.py). Ne jamais y joindre une sauvegarde, une capture de profil ou un dossier de travail.
+
+## Inventaire Google Drive — 17 décembre 2026
+
+Source : [Euro-Route Maths - Assets V5](https://drive.google.com/drive/folders/1D0ve8FLLfT3ULUzlooOJY9-9_vFkLb9_). Relevé en lecture seule des métadonnées des sept dossiers, comparé à la documentation du gel a55a7ff (jeu intégré 4bbc0dc). 75 fichiers, dont 7 noms répétés (68 noms distincts), deux dossiers vides. Aucun téléchargement, déplacement ou effacement. Le statut ci-dessous est documentaire, pas une vérification exhaustive des références dans le code ni de la version publiée.
+
+| Dossier Drive | Fichiers | Statut |
+|---|---:|---|
+| [01_Environnements](https://drive.google.com/drive/folders/1vSv9fjgnRD2M0tviiaWVmz5-f-Vj8nMC) | 6 | Station, péage, parking intégrés ; aire de repos, tunnel et routes montagne/côte : intégration des images non confirmée. |
+| [02_Elements_Interactifs](https://drive.google.com/drive/folders/1i9AAQtxH0OFzU-Z-4A5KwqHm0w1pPMyU) | 6 | Borne et monnaie extraites en six WebP ; pompe (2 variantes), réservoir et barrière : intégration des images non confirmée. |
+| [03_Textures_3D](https://drive.google.com/drive/folders/1QXSvG4XdUvJeBsSnR4e4Ieh0yk_TB7A0) | 39 | 33 noms distincts ; intégration non documentée. Ne pas régénérer le lot sans besoin validé. |
+| [04_Vegetation_Decors_3D](https://drive.google.com/drive/folders/1wNtBG6R87bOkXdwpwe9eSd0KmrfPSTcS) | 0 | Vide ; ne signifie pas que le jeu est dépourvu de végétation. |
+| [05_Panoramas_Europeens](https://drive.google.com/drive/folders/1KKOVikp-JxSl1JvY1bv0CVbvd91mz4yp) | 0 | Vide ; ne signifie pas que le jeu est dépourvu de panoramas de repli. |
+| [06_Accueil](https://drive.google.com/drive/folders/1Gx2Int1FcCq4JftT7AW5T-FSjoRkBZEh) | 4 | Les quatre JPG ont leurs équivalents WebP intégrés, voir tableau initial. |
+| [07_Cartes_Postales](https://drive.google.com/drive/folders/1mRKPMY_TIegBDmHCR4Rs0bpqoiPO8STE) | 20 | Intégration Gemini non confirmée ; distinguer des 23 WebP Wikimedia documentés ci-dessus. |
+
+Cartes postales Gemini présentes (préfixe `carte_postale_`, extension `.jpg`) : strasbourg, metz, reims, paris, lyon, marseille, londres, rome, oslo, stockholm, lille, rennes, nantes, bordeaux, toulouse, montpellier, nice, dijon, clermont-ferrand, nancy. Collection incomplète ; établir les besoins à partir du catalogue des destinations avant toute génération supplémentaire.
+
+### Variantes et ressources manquantes
+
+- Deux exemplaires de chacun des noms suivants : `elem_01_pompe_carburant.png`, `tex_01_asphalte.jpg`, `tex_02_herbe.jpg`, `tex_03_terre.jpg`, `tex_04_champs_agricoles.jpg`, `tex_05_facades_batiments.jpg`, `tex_06_paves_trottoirs.jpg`. Les tailles diffèrent dans chaque paire : ne pas considérer ces fichiers comme des copies binaires identiques.
+- Variantes thématiques sous des noms différents : asphalte urbain/autoroutier, herbe sèche, gravier, chemin forestier, blé, vignoble, roche montagneuse, façades alsaciennes. Comparaison visuelle et sélection nécessaires avant tout nettoyage.
+- `elem_05_places_parking_numerotees.png` absent du dossier ; sprites de végétation et panoramas absents de leurs dossiers respectifs. Ces absences ne constituent pas des bugs du jeu ni une autorisation de production.
+
+### Règles de reprise
+
+GitHub reste la référence pour les ressources effectivement intégrées ; Drive conserve les sources graphiques. Pour une mission validée, sélectionner les variantes utiles, vérifier provenance/licence, qualité et transparence, optimiser les images, documenter leur correspondance source → actif local et vérifier l'export. Ne supprimer aucune variante sans autorisation. Ne pas lancer de génération en masse ni d'audit redondant.
