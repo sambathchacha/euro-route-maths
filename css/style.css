@@ -950,3 +950,10 @@ img.veh-img {
 /* Mentor : cibles tactiles confortables sur tablette */
 #mentor button{min-height:48px}
 #mentor .link-btn{padding:10px 14px}
+
+/* Tablette en paysage (peu de hauteur) : on gagne de la place pour que le bouton Valider reste visible. */
+@media (orientation: landscape) and (max-height: 820px) {
+  .step-bar { margin-top: 0; margin-bottom: 0; }
+  .ask-row { margin: 4px 0; }
+  .kp-key { min-height: 56px; }
+}

@@ -302,3 +302,9 @@ Branche `claude/progression-pedagogique-dev`, un commit par étape. Reprise : li
 - Mentor : tableau « 7 derniers jours » (`Progress.weekSummary`, réussites du premier coup / terminées par compétence, coloré) et « Erreurs les plus fréquentes (30 jours) » (`Progress.topErrors`, seuil 2, toujours « hypothèse »). Cibles tactiles ≥ 48 px dans le Mentor. Test Node de concordance jours ↔ statistiques ; e2e `sc3` (portrait + paysage, capture vérifiée).
 - Fiabilité des stats : compteurs par jour et par parcours alimentés au même point (`countStat`/`countDay`), vérifiés égaux.
 - Reste : vérifs tablette paysage/portrait des écrans route et problèmes, test sauvegardes v3→v4 déjà couverts par state.test.js.
+
+### Mission 4 — qualité tablette
+- Captures portrait 768×1024 et paysage 1024×768 (route, problème, péage, parking, station, Mentor) : aucun débordement horizontal ; Mentor à cibles ≥ 48 px.
+- Bug corrigé : le texte « null » s'affichait au-dessus des problèmes sur la route (bannière absente ajoutée telle quelle).
+- Paysage : la page défile d'environ 100 px sur les écrans typés (Valider à faire défiler sur la scène station) — marges resserrées via media query ; amélioration possible : scène station en 2 colonnes.
+- Vérifié : `npm test` 121 verts ; suites sk1–sk5, sc1–sc3, f13, fs2/fs3, pg2/pg3 OK. Rien publié, rien fusionné, `travel-world/` non touché.

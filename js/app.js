@@ -1272,7 +1272,7 @@
     const play = $('play');
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
-    if (cur.kind === 'problem') play.append(gameBanner());
+    if (cur.kind === 'problem') { const gb = gameBanner(); if (gb) play.append(gb); }
     if (cur.kind === 'arith') ({ station: renderTankSum, peage: renderTollSum, parking: renderParkSum })[S.leg.game] ? ({ station: renderTankSum, peage: renderTollSum, parking: renderParkSum })[S.leg.game](play) : renderArith(play);
     else if (cur.kind === 'problem') renderProblem(play);
     else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
