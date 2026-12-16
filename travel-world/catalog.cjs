@@ -2,7 +2,7 @@
 const fs = require("node:fs"),
   vm = require("node:vm");
 const maps = {},
-  vehicles = new Set();
+  vehicles = new Set(), colors = {};
 for (const path of process.argv.slice(2)) {
   const window = {};
   vm.runInNewContext(
@@ -11,7 +11,7 @@ for (const path of process.argv.slice(2)) {
     { timeout: 2000 },
   );
   const { MAPS, VEHICLES } = window.ERM.Data;
-  for (const { id } of VEHICLES) vehicles.add(id);
+  for (const { id, color } of VEHICLES) { vehicles.add(id); colors[id] = color; }
   for (const [id, m] of Object.entries(MAPS)) {
     const dst = (maps[id] ??= { travel: m.travel, cities: {}, routes: [] });
     for (const { id, name, lon, lat, code } of m.cities)
@@ -29,5 +29,5 @@ for (const path of process.argv.slice(2)) {
 if (!maps.alsace || !maps.france || !maps.europe) throw Error("Missing map");
 fs.writeFileSync(
   "catalog.json",
-  JSON.stringify({ maps, vehicles: [...vehicles] }, null, 2) + "\n",
+  JSON.stringify({ maps, vehicles: [...vehicles], colors }, null, 2) + "\n",
 );

@@ -113,3 +113,11 @@
   .immersive .gb-label { display: none; }
   .immersive .garage-btn::before { content: '🚗'; font-size: 1.2rem; }
 }
+/* Le garage et le compteur d’étapes utilisent la même vignette équipée. */
+.immersive .garage-btn::before, .immersive .gb-brand, .immersive .gb-label { display: none; }
+.immersive .garage-btn .gb-veh { display: flex; }
+.immersive .gb-car svg { width: clamp(42px, 5vw, 68px); height: 32px; }
+@media (min-width: 1150px) {
+  .immersive .garage-btn .gb-label { display: flex; }
+}
+.at-stop .bonus-toast { position: sticky; bottom: 0; z-index: 4; }

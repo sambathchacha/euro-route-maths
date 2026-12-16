@@ -1268,7 +1268,7 @@
     cur = numericKeys = routeKeys = null;
     $('travel-title').textContent = cityById(leg.from).name + ' → ' + cityById(leg.to).name;
     show('drive');
-    ERM.Travel.drive({ map: mapId(), from: leg.from, to: leg.to }, S.vehicle, leg.q, QUESTIONS_PER_LEG, checkpoint);
+    ERM.Travel.drive({ map: mapId(), from: leg.from, to: leg.to, game: leg.game }, currentVehicle(), leg.q, QUESTIONS_PER_LEG, checkpoint);
   }
 
   function nextQuestion() {
@@ -1762,7 +1762,7 @@
   }
   function resumeLegView() {
     if (mentorOpen || garageOpen || albumOpen) return;
-    if (currentScreen === 'drive') ERM.Travel.resume(S.vehicle);
+    if (currentScreen === 'drive' || currentScreen === 'game') ERM.Travel?.resume(currentVehicle());
     if (deferredAdvance) { deferredAdvance = false; advance(); }
   }
 

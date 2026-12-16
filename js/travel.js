@@ -50,7 +50,7 @@
         }
       }
       const w = s.world;
-      w.setVehicle(vehicle);
+      w.setVehicle(vehicle.id || vehicle, vehicle.color);
       const motion = w.driveToCheckpoint((q + 1) / (total + 1));
       window.ERM.TravelUI?.track(w, signal);
       await motion;
@@ -66,6 +66,6 @@
     available: () => !!(window.TravelWorld && window.WebGL2RenderingContext && !session?.disabled),
     drive, stop,
     pause: () => command(w => w.pause()),
-    resume: vehicle => command(w => { w.setVehicle(vehicle); w.resume(); })
+    resume: vehicle => command(w => { w.setVehicle(vehicle.id || vehicle, vehicle.color); w.resume(); })
   };
 })();

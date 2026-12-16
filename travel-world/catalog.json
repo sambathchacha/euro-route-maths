@@ -96,6 +96,18 @@
           "road": "Le long du tram A"
         },
         {
+          "a": "orangerie",
+          "b": "kehl",
+          "km": 4,
+          "road": "Passerelle des Deux Rives"
+        },
+        {
+          "a": "sxb-centre",
+          "b": "kehl",
+          "km": 4.5,
+          "road": "Pont de l’Europe (tram D)"
+        },
+        {
           "a": "sxb-gare",
           "b": "illkirch",
           "km": 7,
@@ -154,18 +166,6 @@
           "b": "illkirch",
           "km": 70,
           "road": "Véloroute du Rhin (EV15)"
-        },
-        {
-          "a": "orangerie",
-          "b": "kehl",
-          "km": 4,
-          "road": "Passerelle des Deux Rives"
-        },
-        {
-          "a": "sxb-centre",
-          "b": "kehl",
-          "km": 4.5,
-          "road": "Pont de l’Europe (tram D)"
         }
       ]
     },
@@ -371,6 +371,12 @@
           "b": "strasbourg",
           "km": 160,
           "road": "A4 · E25"
+        },
+        {
+          "a": "strasbourg",
+          "b": "kehl",
+          "km": 5,
+          "road": "B28 · E52"
         },
         {
           "a": "lille",
@@ -587,12 +593,6 @@
           "b": "dijon",
           "km": 270,
           "road": "A41 · A40 · A39 · E21"
-        },
-        {
-          "a": "strasbourg",
-          "b": "kehl",
-          "km": 5,
-          "road": "B28 · E52"
         }
       ]
     },
@@ -969,9 +969,15 @@
         },
         {
           "a": "strasbourg",
+          "b": "kehl",
+          "km": 5,
+          "road": "B28 · E52"
+        },
+        {
+          "a": "kehl",
           "b": "munich",
-          "km": 360,
-          "road": "A8 · E52"
+          "km": 355,
+          "road": "A5 · A8 · E52"
         },
         {
           "a": "amsterdam",
@@ -1188,18 +1194,6 @@
           "b": "stockholm",
           "km": 520,
           "road": "E18"
-        },
-        {
-          "a": "strasbourg",
-          "b": "kehl",
-          "km": 5,
-          "road": "B28 · E52"
-        },
-        {
-          "a": "kehl",
-          "b": "munich",
-          "km": 355,
-          "road": "A5 · A8 · E52"
         }
       ]
     }
@@ -1221,5 +1215,23 @@
     "livraison",
     "chasseneige",
     "porsche"
-  ]
+  ],
+  "colors": {
+    "citadine": "#f4c20d",
+    "course": "#d40000",
+    "police": "#ffffff",
+    "pompiers": "#d62828",
+    "depanneuse": "#f77f00",
+    "bus": "#73d700",
+    "citerne": "#1d3557",
+    "poidslourd": "#c1121f",
+    "ambulance": "#ffffff",
+    "taxi": "#1f1f1f",
+    "campingcar": "#e85d3f",
+    "quatrequatre": "#3d6b45",
+    "tracteur": "#367c2b",
+    "livraison": "#e9ecef",
+    "chasseneige": "#ff9f1c",
+    "porsche": "#5bc0eb"
+  }
 }

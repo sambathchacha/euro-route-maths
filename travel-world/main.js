@@ -1,3 +1,5 @@
+import { coachwork } from "./fleet.js";
+import catalog from "./catalog.json" with {type:"json"};
 import { maps, vehicles, plan } from "./regions.mjs";
 export { maps, vehicles, plan };
 import * as T from "three";
@@ -701,7 +703,7 @@ export function createTravelWorld(canvas) {
   const car = new T.Group();
   scene.add(car);
   const red = new T.MeshPhongMaterial({
-    color: 0xc7131a,
+    color: catalog.colors.citadine,
     specular: 0xffe6cc,
     shininess: 34,
     side: T.DoubleSide,
@@ -993,6 +995,8 @@ export function createTravelWorld(canvas) {
     box(spoiler, trim, x, 1.125, 2.02, 0.054, 0.17, 0.13);
   car.add(spoiler);
   spoiler.visible = false;
+  const variants = new Map();
+  let active;
   function draw() {
     const yawNow = yaw(s),
       slope = (Y(s + 2) - Y(s - 2)) / 4;
@@ -1004,17 +1008,18 @@ export function createTravelWorld(canvas) {
       "YXZ",
     );
     for (let w of wheels) w.rotation.x = -s / 0.35;
-    const dist = aspect < 1 ? 8.2 : 6.95,
+    const heavy = active?.long;
+    const dist = (aspect < 1 ? 8.2 : 6.95) + (heavy ? active.half + 1.45 : 0),
       a = yaw(s - 4) + arrival * 0.47;
     camera.position.set(
       car.position.x + sin(a) * dist,
-      Y(s - dist * cos(a)) + 3.05 + arrival * 0.75,
+      Y(s - dist * cos(a)) + (heavy ? 4.65 : 3.05) + arrival * 0.75,
       -s + cos(a) * dist,
     );
     const b = yaw(s + 3);
     camera.lookAt(
       car.position.x - sin(b) * 9,
-      Y(s + 9) - 0.45,
+      Y(s + 9) + (heavy ? 1.12 : -0.45),
       -s - cos(b) * 9,
     );
     sky.position.copy(camera.position);
@@ -1058,6 +1063,7 @@ export function createTravelWorld(canvas) {
       landscape: part(Math.floor(s / 100)).name,
       progress,
       vehicle,
+      color: "#" + red.color.getHexString(),
       remainingKm: Math.ceil(km * (1 - progress)),
       fuel: Math.round(100 - 68 * progress),
       turn: yaw(s + 38) - yaw(s),
@@ -1126,13 +1132,27 @@ export function createTravelWorld(canvas) {
       frame = requestAnimationFrame(tick);
     });
   }
-  function setVehicle(id) {
+  function setVehicle(id, color) {
     ensure();
-    if (!["city", "sport", ...vehicles].includes(id))
-      throw RangeError("vehicle");
+    if (!["city", "sport", ...vehicles].includes(id)) throw RangeError("vehicle");
+    const model = id === "city" ? "citadine" : id === "sport" ? "course" : id;
+    const paint = color || catalog.colors[model];
+    if (active && vehicle === id && "#" + red.color.getHexString() === paint) return;
+    if (active) active.root.visible = false;
     vehicle = id;
-    spoiler.visible = ["sport", "course", "porsche"].includes(id);
-    red.color.setHex(spoiler.visible ? 0x1354bb : 0xc7131a);
+    red.color.set(paint);
+    if (!variants.has(model)) {
+      const item = coachwork(model, {paint:red,glass,black,chrome,led,plate,shade,mesh,batch,basic,tex});
+      variants.set(model,item);
+      car.add(item.root);
+    }
+    active=variants.get(model);
+    active.root.visible=true;
+    body.visible=!active.long;
+    for(const w of wheels) w.visible=body.visible;
+    spoiler.visible=model==="course";
+    car.scale.set(...(model==="course" ? [1.06,.81,1.08] :
+      model==="porsche" ? [1.03,.86,1.03] : model==="quatrequatre" ? [1.04,1.12,1.04] : [1,1,1]));
     draw();
   }
   return {
