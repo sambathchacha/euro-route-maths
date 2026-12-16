@@ -1,0 +1,45 @@
+# État vérifié le 16 décembre 2026 UTC
+
+[Reprise](../AGENTS.md) · [Architecture et commandes](PROJECT.md) · [Écarts et conflits](BUGS.md) · [Suite](ROADMAP.md)
+
+**Développement suspendu.** Dernier code intégré `4bbc0dc625df7a99be820f0c54318925e17a1d4e`. Le commit documentaire qui suit sert de référence de reprise sur `feature/integration-3d-pedagogie`. Aucun déploiement pendant cet audit.
+
+## Ce qui est en ligne
+
+| Cible | Preuve |
+|---|---|
+| [Démo publique](https://sambathchacha.github.io/euro-route-maths-demo/) | Source `ea0505a7205f74b2eae6a1806a4dfdee728f844d`, répertoire `v-ea0505a/`. [Commit Pages a75c1d07d45ce1b4220e57d6fc21d3df59497ce6](https://github.com/sambathchacha/euro-route-maths-demo/commit/a75c1d07d45ce1b4220e57d6fc21d3df59497ce6) et [exécution réussie](https://github.com/sambathchacha/euro-route-maths-demo/actions/runs/49821777702). |
+| [Site officiel](https://sambathchacha.github.io/euro-route-maths/) | Déploiement `158bdb25e2d91af2f53fc6362e3a97e5d53ec1a7`, index conforme à main. Lecture seule. |
+
+Contrôle HTTP anonyme de la démo avec et sans `?v=ea0505a`. Index conforme au dépôt de démo et 96 fichiers versionnés sur 96 identiques octet par octet à l’export de la source. Pour reproduire, exécuter `python3 travel-world/export-demo.py /tmp/erm-audit-ea0505a --ref ea0505a` dans un répertoire cible neuf, puis comparer chaque chemin relatif à sa réponse HTTP. Cela vérifie les fichiers servis, pas les caches déjà présents sur les appareils.
+
+## Fonctions
+
+| Domaine | Intégré dans la démo sauf mention contraire |
+|---|---|
+| Accueil et modes | Accueil V5, quatre chapitres, Libre, Créatif séparé, trois territoires, garage et 16 véhicules dont l’autocar. Trois modèles GLB seulement. |
+| Cartes | Atlas interactif pour choisir la route. **Branche uniquement** pour son utilisation commune pendant le trajet, le retour garage et les reprises. L’ancienne miniature peut encore apparaître en ligne. |
+| Voyage | Conduite 3D automatique, HUD, passage accéléré, repli sans WebGL 2, marche et vélo. Consommation, station, péage, parking. |
+| Apprentissage | [Plan V4](PLAN_PEDAGOGIQUE.md) phases 0 à 10 et compléments jusqu’à la section 16. Aides, manipulation, lecture, Mentor, bilans et séances. Les sections 17 à 19 de Claude restent hors intégration. |
+| Persistance et arrivée | Profils locaux, reprise, étoiles, album et anecdotes. Les photos hors catalogue local restent tributaires du réseau. Voir [ressources](ASSETS.md). |
+
+## Six branches distantes relevées avant clôture
+
+Les deux nombres comptent les commits propres à la source publiée puis propres à la branche, via `git rev-list --left-right --count ea0505a...origin/<branche>`. Le raccordement cartographique et cet audit s’ajoutent ensuite à la seule branche d’intégration.
+
+| Branche | Pointe | Écarts |
+|---|---|---|
+| feature/integration-3d-pedagogie | ea0505a | 0 / 0 |
+| claude/car-flixbus-3d | ea0505a | 0 / 0 |
+| claude/progression-pedagogique-dev | f828544 | 32 / 4 |
+| claude/sharp-brahmagupta-1nmg1a | 0dfd96b | 55 / 0 |
+| feature/travel-world | 40e3302 | 59 / 0 |
+| main | 158bdb2 | 64 / 0 |
+
+## Validation du code de clôture
+
+- Node 24.22.3, tests unitaires **134/134**. Contrôle des routes réussi sur 3 cartes, 117 liaisons dont 16 locales, 202 sens automobiles, 8 paysages et 16 véhicules.
+- Chromium et Playwright sur serveur local. Atlas **21/21**, parcours cartographiques **9/9** avec états préparés et certaines arrivées accélérées. Stockholm → Oslo en Libre couvre exercice, zoom, pincement, déplacement, garage, rechargement et arrivée. Captures inspectées aux formats ordinateur, téléphone et tablette émulés.
+- Suites `creative.js`, `fuel.js` et `travel.js` réussies. Couverture ciblée du cloisonnement, ravitaillement, double validation, repli, garage, trois étapes et perte de contexte. Après un délai dépassé en parallèle, la conduite a réussi seule.
+- Bundle reconstruit à l’identique avec le catalogue suivi, Three.js 0.180.0 et esbuild 0.28.2. Export local de contrôle réussi.
+- Limites du contrôle — pas de batterie E2E exhaustive, de matériel mobile physique, de validation des quatre commits séparés ou de test public de la nouvelle miniature.
