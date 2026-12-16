@@ -22,6 +22,15 @@ Ne générer **que** ces notions. Toute autre notion (division posée, fractions
 
 Le Mode Mentor (adulte) peut restreindre la génération à une seule de ces clés.
 
+### Progression en calcul (additions, soustractions, problèmes)
+Détail et décisions : `docs/PLAN_PEDAGOGIQUE.md` (à lire avant de toucher à `js/progression.js`, `js/arith.js`, `js/problems.js` ou au mélange de `js/app.js`).
+- Trois parcours **indépendants** (additions 1A-2C, soustractions 3A-4C, problèmes 5A-6C), chacun de 3 paliers (≤ 20, ≤ 50, ≤ 99). Une position est validée par **8 réussites au premier essai sur les 10 dernières** ; réussites avec aide et abandons sont enregistrés à part, jamais comptés ; aucun retour en arrière automatique (suggestions à l'adulte seulement).
+- Questions de parcours : **pavé numérique** (étapes 1 à 4 et 6) ; étape 5 = compréhension seule (le jeu affiche le calcul). Générateur par prédicats exacts : jamais de retenue avant 2A, d'échange avant 4A.
+- Erreurs : signatures = **hypothèses** (message prudent, jamais « tu as oublié la retenue »). Aides progressives : blocs, droite graduée, pas à pas. Un seul envoi à la fois (pas de double validation).
+- Mélange automatique (parcours ≈ 80 %, détente ≈ 20 %, jamais 3 fois la même source) ; le parcours imposé par le Mentor est prioritaire.
+- **Multiplications (tables) : désactivées par défaut**, activables dans le Mentor, jamais comptées dans la maîtrise.
+- Bloc `skills` d'une version future : conservé tel quel, jamais lu ni écrasé.
+
 ## 2. Ergonomie TDAH (non négociable)
 
 - **Étapes ultra-courtes** : 3 questions maximum entre deux villes. Jamais plus.

@@ -38,10 +38,12 @@ async function fresh(b, preload) {
   let r = await p.evaluate(`(${RUN})(600)`);
   ok(r.every((q) => !q.mul), 'aucune multiplication en 600 questions (tables = 0) : ' + r.filter((q) => q.mul).length);
   const games = {}; r.forEach((q) => { games[q.game] = (games[q.game] || 0) + 1; });
-  ok(games.route > games.station && games.route > games.peage && games.route > games.parking, 'la route est servie plus souvent (hérités à 0,25) ' + JSON.stringify(games));
-  ok(r.filter((q) => q.game === 'parking').every((q) => q.mode === 'reperage'), 'parking : repérage seulement');
+  ok(['route', 'station', 'peage', 'parking'].every((g) => games[g] > 90), 'les quatre mini-jeux servent des parcours (poids égaux) ' + JSON.stringify(games));
+  ok(r.filter((q) => q.game === 'parking' && !q.kind).every((q) => q.mode === 'reperage'), 'parking : repérage seulement (détente)');
   ok(r.filter((q) => q.game === 'route').every((q) => q.kind === 'arith' || q.kind === 'problem' || ['doubles', 'compare', 'heure'].includes(q.notion)), 'route : parcours ou vraie détente, jamais d’exercice hérité');
-  ok(r.filter((q) => q.game === 'station' || q.game === 'peage').every((q) => q.source === 'legacy'), 'station et péage : exercices hérités');
+  ok(r.filter((q) => q.game === 'station' || q.game === 'peage').every((q) => q.kind), 'station et péage : questions de parcours uniquement');
+  const part = r.filter((q) => q.kind).length / r.length;
+  ok(part > 0.72, 'parcours ≈ 80 % des questions : ' + part.toFixed(2));
   // 2. Répartition sur la route seule : détente ≈ 20 %, additions et soustractions les deux présentes, pas 3 fois de suite la même source
   r = await p.evaluate(`(${RUN})(500, 'route')`);
   const det = r.filter((q) => q.source === 'detente').length / r.length;
@@ -62,7 +64,7 @@ async function fresh(b, preload) {
   // 4. Le focus du Mentor est prioritaire
   await p.evaluate(() => { const sk = ERM.App.skills(); sk.options.tables = 0; sk.focus = 'sub'; });
   r = await p.evaluate(`(${RUN})(120)`);
-  ok(r.every((q) => q.game === 'route' && q.track === 'sub'), 'focus soustractions : seulement des soustractions sur la route');
+  ok(r.every((q) => q.track === 'sub'), 'focus soustractions : seulement des soustractions, dans tous les mini-jeux');
   await p.evaluate(() => { ERM.App.skills().focus = null; });
   // 5. Notion choisie par l'adulte : comportement d'origine, bloc futur : exercices d'origine
   await p.evaluate(() => { ERM.App.state().mentorNotion = 'compare'; });

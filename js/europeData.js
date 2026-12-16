@@ -810,5 +810,27 @@
     bike: { id: 'velo', name: 'Vélo', brand: 'Vélo', kind: 'bike', color: '#e63946', accent: '#2b6cb0', sound: 'bell', cockpit: { type: 'handlebar' } }
   };
 
-  ERM.Data = { MAPS, MOUNTS, BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };
+  /* 18 cartes postales bonus : une par étape de calcul réussie (additions 1A-2C, soustractions 3A-4C, problèmes 5A-6C).
+   * id = « parcours:position » (même clé que skills.rewards). Faits simples, vrais, 2 phrases au plus. */
+  const BONUS = [
+    ['add', 0, '🚄', 'Le TGV', 'Le TGV relie Paris à Strasbourg en moins de deux heures.'],
+    ['add', 1, '🌉', 'Le pont de Kehl', 'Une passerelle pour piétons et vélos relie Strasbourg à Kehl, en Allemagne.'],
+    ['add', 2, '🚇', 'Sous la mer', 'Un tunnel passe sous la mer entre la France et l’Angleterre.'],
+    ['add', 3, '⛰️', 'Sous la montagne', 'Un long tunnel traverse le Mont-Blanc, entre la France et l’Italie.'],
+    ['add', 4, '🌁', 'Le pont de l’Øresund', 'Ce pont et ce tunnel relient le Danemark à la Suède.'],
+    ['add', 5, '🚢', 'Le ferry', 'Un ferry transporte des voitures, des camions et des voyageurs sur la mer.'],
+    ['sub', 0, '🚲', 'Les vélos d’Amsterdam', 'À Amsterdam, il y a presque autant de vélos que d’habitants.'],
+    ['sub', 1, '🚌', 'Le bus rouge', 'À Londres, des bus rouges ont deux étages.'],
+    ['sub', 2, '🚡', 'Le téléphérique', 'En montagne, un téléphérique monte jusqu’aux nuages.'],
+    ['sub', 3, '🛣️', 'L’autoroute allemande', 'En Allemagne, certains tronçons d’autoroute n’ont pas de limite de vitesse.'],
+    ['sub', 4, '🚂', 'L’Orient-Express', 'Ce train célèbre traversait l’Europe jusqu’à Istanbul.'],
+    ['sub', 5, '🛶', 'Venise', 'À Venise, on se déplace en bateau, pas en voiture.'],
+    ['prob', 0, '🧭', 'La boussole', 'Une boussole montre toujours le nord.'],
+    ['prob', 1, '🚦', 'Le feu tricolore', 'Au rouge, on s’arrête. Au vert, on peut rouler.'],
+    ['prob', 2, '⛽', 'La station', 'Avant un grand voyage, on remplit le réservoir.'],
+    ['prob', 3, '🛂', 'La frontière', 'Dans l’espace Schengen, on passe souvent la frontière sans arrêt.'],
+    ['prob', 4, '🏁', 'Étape par étape', 'Un grand voyage se fait étape par étape.'],
+    ['prob', 5, '🏆', 'Grand voyageur', 'Tu sais lire un problème, choisir le calcul et trouver le résultat !']
+  ].map(([track, pos, icon, title, text]) => ({ id: `${track}:${pos}`, track, pos, icon, title, text }));
+  ERM.Data = { BONUS, MAPS, MOUNTS, BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };
 })();

@@ -3,7 +3,7 @@
  * erreur = aide sans pénalité) et .claude/skills/game-feel-vehicules (signalétique, sons). */
 (function () {
   'use strict';
-  const { MAPS, MOUNTS, BORDER_NAMES, EU, VEHICLES, FLAGS, SPEED } = ERM.Data;
+  const { BONUS, MAPS, MOUNTS, BORDER_NAMES, EU, VEHICLES, FLAGS, SPEED } = ERM.Data;
   const MathGen = ERM.Math;
   const Sound = ERM.Sound;
   const Progress = ERM.Progress;
@@ -1272,6 +1272,7 @@
   }
 
   function nextQuestion() {
+    document.querySelector('.bonus-toast')?.remove();
     finishPending();
     attempts = 0;
     locked = false;
@@ -1299,6 +1300,7 @@
     const play = $('play');
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
+    if (cur.kind) { const banner = gameBanner(); if (banner) play.append(banner); }
     if (cur.kind === 'arith') renderArith(play);
     else if (cur.kind === 'problem') renderProblem(play);
     else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
@@ -1310,7 +1312,7 @@
   const skillsNow = () => (skillsStatus === 'future' ? null : S.skills);
   const signOf = (op) => (op === 'add' ? '+' : '−');
   /* Mini-jeux déjà adaptés aux parcours (la station, le péage et le parking le seront à la phase 10) ; prob : les problèmes ne sont pas encore servis. */
-  const ADAPTED = {};
+  const ADAPTED = { station: true, peage: true, parking: true };
   const PROB_READY = true;
   const recentTemplates = []; // 6 derniers gabarits de problèmes (en mémoire seulement)
   /* Choisit la question suivante.
@@ -1382,7 +1384,34 @@
     const sk = skillsNow();
     if (!sk || !qState || !cur.track || qState.done) return;
     qState.done = true;
-    Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
+    const res = Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
+    if (res.validated) qState.reward = `${res.validated.track}:${res.validated.pos}`;
+  }
+
+  /* ---------- Cartes bonus : une par étape réussie (jamais bloquant, ≤ 1 s d'animation, un seul bouton facultatif) ---------- */
+  const bonusOf = (id) => BONUS.find((b) => b.id === id);
+  function showBonusToast(id) {
+    const b = bonusOf(id);
+    if (!b) return;
+    const old = document.querySelector('.bonus-toast'); if (old) old.remove();
+    const t = h('div', { class: 'bonus-toast', role: 'status' }, h('span', { class: 'bonus-ico', 'aria-hidden': 'true', text: b.icon }),
+      h('span', { text: `Étape réussie ! Nouvelle carte : ${b.title}` }),
+      h('button', { type: 'button', class: 'skill-btn', text: 'Voir', onclick: () => { t.remove(); openAlbum(null, id); } }));
+    $('feedback').after(t);
+    Sound.fanfare();
+  }
+  function bonusCardEl(b, earned) {
+    return h('figure', { class: 'postcard bonus-card', 'data-bonus': b.id },
+      h('div', { class: 'pc-picture bonus-pic', 'aria-hidden': 'true' }, h('span', { class: 'bonus-big', text: earned ? b.icon : '❔' })),
+      h('figcaption', { class: 'pc-text' }, h('p', { class: 'pc-monument', text: earned ? `🎁 ${b.title}` : '🎁 Carte à gagner' }),
+        h('p', { class: 'pc-fact', text: earned ? b.text : 'Réussis une étape pour la découvrir.' }), earned ? listenButton(() => `${b.title}. ${b.text}`) : null));
+  }
+
+  /* Bandeau du mini-jeu dans lequel la question de parcours est posée (la route n'en a pas : c'est l'écran par défaut). */
+  const BANNERS = { station: ['⛽', 'À la station-service'], peage: ['🛂', 'Au péage'], parking: ['🅿️', 'Sur le parking'] };
+  function gameBanner() {
+    const b = S.leg && BANNERS[S.leg.game];
+    return b ? h('div', { class: 'game-banner', 'aria-hidden': 'true' }, h('span', { text: b[0] }), h('span', { text: b[1] })) : null;
   }
 
   /* ---------- Pavé numérique ----------
@@ -1507,6 +1536,7 @@
       $('feedback').className = 'feedback'; $('feedback').textContent = '';
       $('hint').hidden = true; $('hint').innerHTML = '';
       play.innerHTML = '';
+      const gb = gameBanner(); if (gb) play.append(gb);
       const kp = buildKeypad((typed) => {
         if (locked) return;
         qState.calc.interacted = true;
@@ -1711,6 +1741,7 @@
     fb.className = 'feedback ok';
     fb.textContent = 'Bravo ! ' + (explain || '');
     $('hint').hidden = true;
+    if (qState && qState.reward) showBonusToast(qState.reward);
     // La progression est enregistrée tout de suite : quitter l'écran ne fait jamais reculer la voiture.
     const fromQ = S.leg.q;
     S.leg.q++;
@@ -1726,11 +1757,11 @@
   function advance() {
     pendingAdvance = null;
     if (currentScreen !== 'game' || !S.leg) return; // l'enfant a quitté l'écran : on reprendra plus tard
-    if (mentorOpen || garageOpen) { deferredAdvance = true; return; }
+    if (mentorOpen || garageOpen || albumOpen) { deferredAdvance = true; return; }
     presentLeg();
   }
   function resumeLegView() {
-    if (mentorOpen || garageOpen) return;
+    if (mentorOpen || garageOpen || albumOpen) return;
     if (currentScreen === 'drive') ERM.Travel.resume(S.vehicle);
     if (deferredAdvance) { deferredAdvance = false; advance(); }
   }
@@ -2856,10 +2887,11 @@
 
   /* Album : revoir les cartes postales des lieux déjà explorés de la carte active (◀ ▶, flèches du clavier). */
   let albumOpen = false, albumIds = [], albumIdx = 0, albumReturnFocus = null;
-  function openAlbum(id) {
-    albumIds = S.visited.filter((v) => cityById(v));
+  const earnedBonus = () => { const sk = skillsNow(); return sk ? BONUS.filter((b) => sk.rewards.includes(b.id)).map((b) => 'bonus:' + b.id) : []; };
+  function openAlbum(id, bonusId) {
+    albumIds = S.visited.filter((v) => cityById(v)).concat(earnedBonus());
     if (!albumIds.length) return;
-    albumIdx = Math.max(0, albumIds.indexOf(id));
+    albumIdx = Math.max(0, albumIds.indexOf(bonusId ? 'bonus:' + bonusId : id));
     albumReturnFocus = document.activeElement;
     albumOpen = true;
     $('album').hidden = false;
@@ -2869,13 +2901,15 @@
   }
   function renderAlbum() {
     Sound.stopSpeak();
-    const city = cityById(albumIds[albumIdx]);
+    const isBonus = String(albumIds[albumIdx]).startsWith('bonus:');
+    const city = isBonus ? null : cityById(albumIds[albumIdx]);
+    const bonus = isBonus ? bonusOf(albumIds[albumIdx].slice(6)) : null;
     const body = $('album-body');
     body.innerHTML = '';
     const many = albumIds.length > 1;
     body.append(
-      h('h2', { id: 'album-title', text: `📮 ${city.name}` }),
-      postcardEl(city),
+      h('h2', { id: 'album-title', text: isBonus ? `🎁 Carte bonus ${earnedBonus().indexOf(albumIds[albumIdx]) + 1} / ${BONUS.length}` : `📮 ${city.name}` }),
+      isBonus ? bonusCardEl(bonus, true) : postcardEl(city),
       h('div', { class: 'album-nav' },
         h('button', { type: 'button', class: 'ctrl album-prev', 'aria-label': 'Carte postale précédente', disabled: !many, onclick: () => stepAlbum(-1) }, '◀'),
         h('span', { class: 'album-pos', text: `${albumIdx + 1} / ${albumIds.length}` }),
@@ -2893,6 +2927,7 @@
   function closeAlbum() {
     if (!albumOpen) return;
     albumOpen = false;
+    resumeLegView();
     Sound.stopSpeak();
     $('album').hidden = true;
     if (albumReturnFocus && albumReturnFocus.focus && document.contains(albumReturnFocus)) albumReturnFocus.focus();
@@ -3276,6 +3311,7 @@
     });
     const table = h('table', { class: 'stats' }, h('thead', null, h('tr', null, h('th', { text: 'Notion' }), h('th', { text: '✓' }), h('th', { text: 'Aides' }))), h('tbody', null, rows));
     body.append(
+      skillsSection(),
       h('h3', { text: 'Notion à travailler' }), list,
       bilanSection(),
       h('h3', { text: 'Suivi' }),
@@ -3297,6 +3333,68 @@
         S = bindWorld(defaults()); skillsStatus = 'absent'; useMap(mapId()); save(); Sound.setMuted(muted); updateStars(); refreshTopVehicle(); closeMentor(); renderWelcome();
       } }),
       saveCodeSection());
+  }
+  /* 🧭 Progression pédagogique (Mentor) : vue par parcours, déblocage, retour, remise à zéro, parcours imposé, détente, tables, suggestions.
+   * Aucune action automatique : tout changement est décidé ici par l'adulte, en deux touchers, et noté dans le journal. */
+  const TRACK_TITLE = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes (compréhension)' };
+  function skillsSection() {
+    const box = h('div', { class: 'skills-box' }, h('h3', { text: '🧭 Progression en calcul' }));
+    const sk = skillsNow();
+    if (!sk) {
+      box.append(h('p', { class: 'mentor-info', text: 'La progression de calcul de cet appareil a été enregistrée par une version plus récente du jeu : elle est conservée telle quelle mais pas utilisée (les exercices d’origine sont proposés).' }));
+      return box;
+    }
+    const redo = () => { save(); const y = $('mentor-body').scrollTop; renderMentor(); $('mentor-body').scrollTop = y; };
+    /* Bouton en deux temps : le premier toucher demande confirmation. */
+    const act = (label, sure, fn, cls) => h('button', { type: 'button', class: 'skill-btn ' + (cls || ''), text: label, onclick: (e) => {
+      const b = e.currentTarget;
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = sure; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = label; } }, 4000); return; }
+      fn(); redo();
+    } });
+    const steps = (labels, t, calc, key) => h('div', { class: 'skill-steps' }, labels.map((lab, i) => {
+      const ok = t.ok[i], cur = i === t.pos;
+      const mark = ok === 1 ? '✓' : ok === 2 ? '⏩' : cur ? '●' : '';
+      const conf = !calc && ok === 1 && Progress.needsConfirm(sk, key, i);
+      return h('span', { class: 'skill-step' + (cur ? ' cur' : '') + (ok ? ' done' : ''), title: ok === 2 ? 'débloqué par l’adulte' : conf ? 'à confirmer' : '', text: `${lab} ${mark}` });
+    }));
+    const winText = (t, st) => {
+      const F = t.win.filter((x) => x === 'F').length, H = t.win.length - F, ab = st.ab;
+      return `${F} réussites seules sur ${t.win.length} (il en faut 8 sur 10)` + (H ? ` · ${H} avec aide` : '') + (ab ? ` · ${ab} abandon${ab > 1 ? 's' : ''}` : '');
+    };
+    Progress.TRACKS.forEach((k) => {
+      const t = sk.tracks[k], labs = Progress.LABELS[k];
+      const row = h('div', { class: 'skill-row' + (sk.focus === k ? ' focus' : '') },
+        h('b', { text: `${TRACK_TITLE[k]} : étape ${labs[t.pos]}` }), steps(labs, t, false, k),
+        h('p', { class: 'skill-info', text: winText(t, t.stat[t.pos]) + (labs.some((_, i) => Progress.needsConfirm(sk, k, i)) ? ' · à confirmer (beaucoup d’abandons)' : '') }),
+        h('div', { class: 'skill-actions' },
+          t.pos < 5 ? act('Débloquer la suite', 'Sûr ? Toucher encore', () => Progress.unlock(sk, k, t.pos + 1)) : null,
+          t.pos > 0 ? act('Revenir en arrière', 'Sûr ? Toucher encore', () => Progress.revert(sk, k, t.pos - 1)) : null,
+          act(sk.focus === k ? 'Arrêter de se concentrer' : 'Se concentrer ici', 'Sûr ? Toucher encore', () => Progress.setFocus(sk, sk.focus === k ? null : k)),
+          act('Remettre à zéro', 'Sûr ? Tout effacer pour ce parcours', () => Progress.resetTrack(sk, k), 'danger')));
+      box.append(row);
+      if (k === 'prob') ['add', 'sub'].forEach((op) => {
+        const c = t.calc[op];
+        box.append(h('div', { class: 'skill-row sub' },
+          h('b', { text: `Calcul dans les problèmes, ${op === 'add' ? 'additions' : 'soustractions'} : palier ${Progress.LABELS.calc[c.pos]}` }), steps(Progress.LABELS.calc, c, true),
+          h('p', { class: 'skill-info', text: winText(c, c.stat[c.pos]) }),
+          h('div', { class: 'skill-actions' },
+            c.pos < 2 ? act('Débloquer la suite', 'Sûr ? Toucher encore', () => Progress.unlockCalc(sk, op, c.pos + 1)) : null,
+            c.pos > 0 ? act('Revenir en arrière', 'Sûr ? Toucher encore', () => Progress.revertCalc(sk, op, c.pos - 1)) : null)));
+      });
+    });
+    if (Progress.isComplete(sk)) box.append(h('p', { class: 'skill-done', text: '🏆 Résolution complète de problèmes maîtrisée.' }));
+    // Réglages
+    const tablesLabels = ['Désactivées', '×2 et ×5 (petits nombres)', '×2 à ×5'];
+    const opts = h('div', { class: 'skill-opts' },
+      h('label', { class: 'notion-item' }, h('input', { type: 'checkbox', id: 'skill-detente', checked: sk.detente, onchange: (e) => { Progress.setDetente(sk, e.target.checked); save(); } }), h('span', { text: 'Questions de détente (heure, repérage, comparer, doubles…)' })),
+      h('p', { class: 'skill-info', text: 'Multiplications (tables) : facultatives, jamais comptées dans la maîtrise.' }),
+      h('div', { class: 'skill-actions' }, tablesLabels.map((lab, i) => h('button', { type: 'button', class: 'skill-btn' + (sk.options.tables === i ? ' sel' : ''), 'aria-pressed': sk.options.tables === i ? 'true' : 'false', text: lab, onclick: () => { Progress.setTables(sk, i); redo(); } }))));
+    box.append(opts);
+    // Suggestions (jamais appliquées seules)
+    const sug = Progress.suggestions(sk);
+    box.append(h('h4', { text: 'Suggestions' }), sug.length ? h('ul', { class: 'skill-sug' }, sug.map((x) => h('li', { text: x.text }))) : h('p', { class: 'skill-info', text: 'Rien à signaler pour le moment.' }));
+    if (sk.log.length) box.append(h('details', { class: 'skill-log' }, h('summary', { text: 'Dernières décisions' }), h('ul', null, sk.log.slice(-8).reverse().map((e) => h('li', { text: `${e.d} · ${e.t} : ${e.from} → ${e.to}` })))));
+    return box;
   }
   /* 📊 Bilan de la séance : réussites au premier essai / questions menées à bout, par grande compétence. */
   function bilanSection() {

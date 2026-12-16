@@ -176,10 +176,10 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 | 5 | 2 | Pavé numérique, route, reconnaissance d'erreurs, échelle d'aides | Terminée | voir journal |
 | 6 | 2 | Branchement du mélange, pondération des mini-jeux, détente | Terminée | voir journal |
 | 7 | 2 | Écrans des étapes 5 et 6 | Terminée | voir journal |
-| 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | À faire | |
-| 9 | 3 | 18 cartes bonus et célébrations | À faire | |
-| 10 | 3 | Adaptation de la station, du péage et du parking | À faire | |
-| 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | À faire | |
+| 8 | 3 | Mode Mentor (vue, déblocage, retour, suggestions, tables, focus) | Terminée | voir journal |
+| 9 | 3 | 18 cartes bonus et célébrations | Terminée | voir journal |
+| 10 | 3 | Adaptation de la station, du péage et du parking | Terminée | voir journal |
+| 11 | 4 | Skills, README, vérification complète ; publication à la demande du commanditaire | Terminée (hors publication) | voir journal |
 
 ## 11. Anomalies préexistantes documentées (non corrigées)
 
@@ -189,6 +189,30 @@ inchangé jusqu'à l'intégration), `js/problems.js` (problèmes), `tests/*`, `d
 4. Les tests de navigateur sont longs (environ 13 minutes) : exécuter seulement les suites concernées.
 
 ## 12. Journal des phases
+
+### Phase 11 (terminée, publication non faite)
+Skill `pedagogie-ce1-tdah` (section Progression en calcul) et README mis à jour. Vérification complète : `npm test` + `node tests/e2e/run.js` (toutes les suites). **Rien n'est publié ni fusionné dans `main`** : la publication reste à décider par le commanditaire.
+
+### Phase 10 (terminée)
+`ADAPTED = { station, peage, parking }` : les quatre mini-jeux servent désormais les parcours (poids de choix égaux). Station-service, péage et parking posent les questions de calcul et de problème avec les mêmes écrans (pavé, démarche) sous un **bandeau du mini-jeu** (⛽ / 🛂 / 🅿️) et le cockpit compact ; le parking garde en plus le repérage comme vraie détente.
+Mesure : parcours ≈ 81 %, détente ≈ 19 % des questions. Les exercices d'origine (compléments de la station, monnaie du péage, comptage du parking) ne sortent plus du mélange mais restent accessibles par la notion choisie dans le Mentor (suites fs2, fs3, pg2, pg3 inchangées).
+Limite assumée : l'adaptation est un habillage (même saisie dans les quatre lieux) ; refaire les mécaniques propres (pompe, pièces, case de parking) pour les calculs reste une amélioration possible, non requise par le plan.
+Tests : `sk2` mis à jour (quatre mini-jeux, parcours ≥ 72 %, focus) ; ph3, e2e3, fs2, pg2, sk1, sk3, sk5 verts.
+
+### Phase 9 (terminée)
+- `ERM.Data.BONUS` (js/europeData.js) : 18 cartes (add 0-5, sub 0-5, prob 0-5), id = clé de `skills.rewards`, faits courts et vrais.
+- À la validation d'une étape (`recordMain` → `validated`), petite fête non bloquante sous le message (`showBonusToast` : icône, « Nouvelle carte », bouton Voir, fanfare, pas d'animation avec `prefers-reduced-motion`) ; le jeu continue.
+- Album : les cartes gagnées suivent les cartes postales des villes (même navigation ◀ ▶, lecture vocale) ; `openAlbum(id, bonusId)`.
+- Tests : `tests/e2e/sk5.js` ; test Node sur les 18 cartes. `npm test` 119 verts ; pc vert.
+
+### Phase 8 (terminée)
+Section « 🧭 Progression en calcul » du Mentor (`skillsSection` dans `js/app.js`, styles `.skill-*`), au-dessus du choix de notion :
+- Vue par parcours (additions, soustractions, problèmes) : étape courante, 6 étapes (✓ gagnée, ⏩ débloquée par l'adulte, ● courante), fenêtre (« X réussites seules sur n (il en faut 8 sur 10) », aides, abandons, « à confirmer »), et les deux calculs de problèmes (paliers A-C). « Résolution complète maîtrisée » signalée.
+- Actions en **deux touchers** (confirmation qui expire en 4 s), notées au journal (20 dernières) : débloquer la suite, revenir en arrière (acquis conservés), se concentrer sur un parcours (`focus`), remettre à zéro (cartes bonus acquises conservées).
+- Réglages : détente (case), multiplications Désactivées / ×2 et ×5 / ×2 à ×5. Suggestions affichées, jamais appliquées seules.
+- Bloc `skills` futur : message explicatif, aucune commande. La notion « Additions et soustractions » garde son sens de la phase 5.
+- Test : `tests/e2e/sk4.js` (tablette portrait). `npm test` 118 verts ; f13 vert.
+- **Reprise** : phase 9 (18 cartes bonus, `rewards` déjà alimenté par `recordMain`) puis 10 (station, péage, parking) ; aucune des deux commencée.
 
 ### Phase 7 (terminée)
 `renderProblem` (js/app.js), servi par le mélange (source `prob`, `Problems.make`, rappel 1/8, 6 derniers gabarits en mémoire) :
