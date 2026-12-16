@@ -3730,14 +3730,27 @@
   /* ================= Mode Mentor (adulte) ================= */
   let mentorOpen = false;
   let mentorUnlocked = false;
+  // Le clavier mobile peut réduire la zone visible sans modifier la page.
+  function fitMentor() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const style = $('mentor').style;
+    style.setProperty('--mentor-top', viewport.offsetTop + 'px');
+    style.setProperty('--mentor-height', viewport.height + 'px');
+  }
   function openMentor() {
     ERM.Travel?.pause();
     mentorOpen = true;
+    fitMentor();
+    window.visualViewport?.addEventListener('resize', fitMentor);
+    window.visualViewport?.addEventListener('scroll', fitMentor);
     $('mentor').hidden = false;
     renderMentor();
   }
   function closeMentor() {
     mentorOpen = false;
+    window.visualViewport?.removeEventListener('resize', fitMentor);
+    window.visualViewport?.removeEventListener('scroll', fitMentor);
     $('mentor').hidden = true;
     resumeLegView();
   }
@@ -3746,14 +3759,14 @@
     body.innerHTML = '';
     if (!mentorUnlocked) {
       const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
-      const input = h('input', { type: 'number', inputmode: 'numeric', id: 'mentor-gate', 'aria-label': 'Réponse' });
-      const err = h('p', { class: 'mentor-err' });
+      const input = h('input', { type: 'number', inputmode: 'numeric', id: 'mentor-gate', 'aria-label': 'Réponse', 'aria-describedby': 'mentor-instruction' });
+      const err = h('p', { class: 'mentor-err', role: 'alert' });
       const check = () => {
         if (Number(input.value) === a * b) { mentorUnlocked = true; renderMentor(); }
         else { err.textContent = 'Réponse incorrecte.'; input.value = ''; input.focus(); }
       };
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
-      body.append(h('p', { text: `Accès réservé à l’adulte : combien font ${a} × ${b} ?` }),
+      body.append(h('p', { id: 'mentor-instruction', text: `Accès adulte. Combien font ${a} × ${b} ?` }),
         h('div', { class: 'gate' }, input, h('button', { type: 'button', class: 'ctrl go', text: 'Entrer', onclick: check })), err);
       setTimeout(() => input.focus(), 50);
       return;

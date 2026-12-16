@@ -400,12 +400,21 @@ main { max-width: 900px; margin: 0 auto; padding: 14px; }
 
 /* ---------- Mentor ---------- */
 .modal { position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
-.modal-box { background: #fff; border-radius: var(--radius); padding: 18px 22px; width: min(560px, 100%); max-height: 90vh; overflow: auto; font-size: 1rem; }
+.modal-box { color: var(--ink); background: #fff; border-radius: var(--radius); padding: 18px 22px; width: min(560px, 100%); max-height: 90vh; overflow: auto; font-size: 1rem; }
 .modal-box h2 { margin-top: 0; }
 .modal-box h3 { margin: 14px 0 6px; }
 .gate { display: flex; gap: 10px; }
 .gate input { font-size: 1.3rem; width: 120px; padding: 8px; border: 2px solid var(--ink); border-radius: 10px; }
-.mentor-err { color: var(--red); }
+#mentor { top: var(--mentor-top, 0px); bottom: auto; height: 100%; height: var(--mentor-height, 100dvh); }
+#mentor .modal-box { max-height: 100%; overscroll-behavior: contain; }
+#mentor input { color: var(--ink); background-color: white; caret-color: var(--ink); }
+#mentor .gate { flex-wrap: wrap; }
+#mentor .gate button { background: #17685f; }
+.mentor-err { color: #aa1023; font-weight: bold; }
+.mentor-err:empty { margin: 0; }
+#mentor .modal-box:has(#mentor-gate) { padding: 14px; }
+#mentor:has(#mentor-gate) :is(h2,p:not(:empty)) { margin: 0 0 10px; }
+#mentor:has(#mentor-gate) .mentor-err:not(:empty) { margin: 8px 0 0; }
 .notion-list { display: flex; flex-direction: column; gap: 4px; }
 .notion-item { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
 .notion-item:hover { background: #f1f3f5; }
@@ -1133,3 +1142,10 @@ body:has(#play .stage) #feedback:not(:empty){position:fixed;left:50%;transform:t
 
 .st-left .st-read{width:100%;max-width:330px}
 .pk-gap{grid-column:1/-1;text-align:center;color:#fff;font-size:1.4rem;line-height:1;opacity:.85}
+
+/* Sur téléphone en paysage, garder Fermer accessible au-dessus du clavier. */
+@media (min-width: 440px) {
+  #mentor .modal-box:has(#mentor-gate) { position: relative; }
+  #mentor:has(#mentor-gate) #mentor-title { padding-right: 110px; min-height: 42px; }
+  #mentor:has(#mentor-gate) #mentor-close { position: absolute; top: 8px; right: 12px; margin: 0; }
+}
