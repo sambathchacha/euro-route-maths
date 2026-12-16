@@ -227,6 +227,7 @@
   }
 
   function show(name) {
+    document.body.classList.toggle('atlas', name === 'home');
     document.body.classList.toggle('lobby',name === 'welcome');
     if (currentScreen === 'welcome' && name !== 'welcome') ERM.Menus?.stop();
     if (name === 'home' || name === 'welcome') endLegView();
@@ -897,7 +898,7 @@
       miniCar = Math.round(Math.max(46, w / 16));
     }
     // Petit écran : la carte de choix se cadre sur la ville actuelle et ses voisines (tout reste lisible).
-    if (mode === 'choose' && near.length && window.matchMedia && window.matchMedia('(max-width: 700px)').matches) {
+    if (mode === 'choose' && near.length && window.matchMedia && window.matchMedia('(max-width: 700px), (max-height: 520px)').matches) {
       const ps = [pt(cityById(here))].concat(near.map((n) => pt(n.city)));
       const xs = ps.map((q) => q.x), ys = ps.map((q) => q.y);
       const padX = 190, padY = 80;
@@ -921,6 +922,10 @@
     // Carte de France : la France, aux côtes détaillées, par-dessus ses voisins grisés.
     (MAP.overlay || []).forEach((c) => { m += `<polygon class="country main-country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
     if (MAP.coast) m += `<g class="coast">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
+    if (mode !== 'mini') {
+      const clip = MAP.clip ? 'clip-path="url(#' + clipId + ')"' : '';
+      m += `<image class="terrain" href="${ERM.Atlas.background(MAP.id)}" width="${VB_W}" height="${VB_H}" preserveAspectRatio="none" ${clip}/>`;
+    }
     // Décor calme (Alsace) : massif des Vosges, Rhin et Ill ; puis les noms des mers, pays et reliefs.
     const D = MAP.decor || {};
     (D.hills || []).forEach((hl) => { m += `<polygon class="hills" points="${pts(hl.points)}" fill="${hl.fill}"/>`; });
@@ -941,7 +946,7 @@
     near.forEach(({ route }) => {
       const g = routeGeom(route, here);
       m += `<path d="${qPath(g)}" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>`;
-      m += `<path class="route-lit" d="${qPath(g)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"${dash(route, 14)}/>`;
+      m += `<path data-target="${route.a===here?route.b:route.a}" class="route-lit" d="${qPath(g)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"${dash(route, 14)}/>`;
     });
     // Placement sans chevauchement des noms de villes et des coches. Pas de cartouches sur la carte :
     // les numéros d'autoroute sont sur les grands panneaux bleus sous la carte (anti-distraction).
@@ -961,7 +966,7 @@
       const locked = !allowed(c.id);
       const dim = locked || (mode === 'choose' && !nearIds.has(c.id) && !isHere) || (mode === 'mini' && !onLeg);
       const selectable = (mode === 'start' && !locked) || (mode === 'choose' && nearIds.has(c.id)) || (mode === 'travel' && S.leg && c.id === S.leg.to);
-      let g = `<g opacity="${locked ? 0.35 : dim ? 0.45 : 1}">`;
+      let g = `<g class="town ${locked ? 'locked' : selectable ? 'reachable' : isHere ? 'origin' : 'distant'}${visited ? ' visited' : ''}" data-id="${c.id}" opacity="${locked ? 0.35 : dim ? 0.45 : 1}">`;
       // Ville de départ : anneau bleu fixe (le halo jaune pulsant est réservé aux voisines accessibles).
       const isStart = mode !== 'start' && c.id === (S.leg ? S.leg.from : here);
       if (isStart) g += `<circle class="start-ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="25" fill="none" stroke="#0055a4" stroke-width="6"/>`;
@@ -970,6 +975,7 @@
         const ck = layout.checks[c.id]; // la coche reste visible à côté de la voiture garée
         g += `<g transform="translate(${f1(ck.x)} ${f1(ck.y)}) scale(.82)"><circle r="13" fill="#2a9d8f" stroke="#fff" stroke-width="3"/><path d="M-6 0 l4 5 l8 -10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
       }
+      if (locked && mode !== 'mini') g += `<path class="padlock" transform="translate(${f1(p.x)} ${f1(p.y)})" d="M-5 0v-4a5 5 0 0 1 10 0v4M-7 0h14v8h-14Z"/>`;
       const lab = layout.labels[c.id];
       if (lab) {
         g += `<text class="city-label" data-city="${c.id}" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${lab.font}" font-weight="bold" text-anchor="${lab.anchor}" font-family="Trebuchet MS, Arial, sans-serif" fill="#1d3557" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round">${c.name}</text>`;
@@ -1056,6 +1062,7 @@
   function renderMap() {
     if (S.mode === 'story') ensureStoryPosition();
     const map = $('map'), panel = $('map-panel'), consigne = $('map-consigne');
+    let preview;
     panel.innerHTML = '';
     const counter = $('explored');
     counter.textContent = (MAP.travel === 'local' ? '📍 ' : '🗺️ ') + exploredText();
@@ -1081,7 +1088,7 @@
       const here = cityById(S.current);
       consigne.textContent = MAP.travel === 'local' ? 'Choisis ta prochaine étape !' : 'Choisis ta prochaine ville !';
       map.innerHTML = mapSVG({ mode: 'choose' });
-      bindCityButtons(map, chooseDestination);
+      bindCityButtons(map, id => preview(id));
       map.querySelectorAll('.pc-btn').forEach((el) => {
         el.addEventListener('click', () => openAlbum(el.dataset.city));
         el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlbum(el.dataset.city); } });
@@ -1103,6 +1110,14 @@
     }
     show('home');
     refreshTopVehicle();
+    const options = S.leg ? [{city:cityById(S.leg.to), route:routeBetween(S.leg.from,S.leg.to)}]
+      : S.current ? neighbors(S.current) : CITIES.filter(c=>allowed(c.id)).map(city=>({city}));
+    preview = ERM.Atlas.mount({
+      h, map, panel, options, origin:S.current && cityById(S.current),
+      resume:!!S.leg, fuel:mountKind()==='car' ? Math.round(S.fuel) : null,
+      transport:mountKind(), distText, routeName, pickStart, chooseDestination, startLeg
+    });
+
   }
 
   function pickStart(id) {

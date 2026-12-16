@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/travel.css">
   <link rel="stylesheet" href="css/menus.css">
+  <link rel="stylesheet" href="css/atlas.css">
 </head>
 <body>
   <header class="topbar">
@@ -43,10 +44,15 @@
 
     <!-- Carte interactive (Alsace, France ou Europe) -->
     <section class="screen" id="screen-home" hidden>
+      <div class="atlas-heading">
       <p class="map-title" id="map-title"></p>
       <p class="consigne" id="map-consigne"></p>
       <p class="explored" id="explored" aria-live="polite"></p>
-      <div class="map-wrap" id="map"></div>
+      </div>
+      <div class="atlas-field">
+        <div class="map-wrap" id="map"></div>
+        <div id="atlas-tools" aria-label="Affichage de la carte"></div>
+      </div>
       <div class="map-panel" id="map-panel"></div>
     </section>
 
@@ -125,6 +131,7 @@
   <script src="js/travel-ui.js"></script>
   <script src="js/travel.js"></script>
   <script src="js/menus.js"></script>
+  <script src="js/atlas.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
