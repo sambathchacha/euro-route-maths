@@ -1421,7 +1421,7 @@
     numericKeys = kp;
     const card = h('div', { class: 'question-card arith-card' },
       h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display));
-    play.append(card, kp.el);
+    play.append(card, kp.el, h('div', { class: 'manip-row' }, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-' }), null)));
     revealFn = () => { if (attempts >= 3) showGuided(); };
   }
   function checkArith(typed) {
@@ -1466,7 +1466,7 @@
     const card = h('div', { class: 'question-card problem-card' }, textBox);
     const ops = h('div', { class: 'op-row' }, ...opBtns);
     const actions = h('div', { class: 'controls' }, clearBtn, okBtn);
-    play.append(card, ops, preview, actions);
+    play.append(card, ops, preview, actions, h('div', { class: 'manip-row' }, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }), iconFor(cur.text))));
     function toggle(chip) {
       if (busy || locked) return;
       qState.interacted = true;
@@ -1650,12 +1650,33 @@
   }
 
   /* 3e erreur : le modèle pas à pas (1 à 4 petites étapes). */
+  /* Pas à pas : chaque petit calcul est complété par l'enfant, un seul à la fois. Une erreur ne coûte rien (on réessaie). */
   function showGuided() {
     const box = $('hint');
     if (!cur.guided || box.querySelector('.guided')) return;
     box.hidden = false;
-    box.append(h('div', { class: 'guided' }, h('div', { class: 'hint-title', text: '👣 Pas à pas' }), h('ol', null, cur.guided.map((st) => h('li', { text: st })))));
+    const list = h('ol', { class: 'guided-list' });
+    const items = cur.guided.map((st, i) => {
+      const m = /^(.*= )(-?\d+)$/.exec(st);
+      const li = h('li', { class: 'guided-step' + (i === 0 ? ' open' : '') });
+      if (!m) { li.textContent = st; return { li, done: true }; }
+      const input = h('input', { class: 'guided-in', type: 'text', inputmode: 'numeric', maxlength: String(m[2].length), 'aria-label': 'Résultat de ' + m[1], autocomplete: 'off', disabled: i !== 0 });
+      const state = { li, input, ans: m[2], done: false };
+      li.append(h('span', { text: m[1] }), input, h('span', { class: 'guided-ok', 'aria-hidden': 'true' }));
+      input.addEventListener('input', () => {
+        if (input.value.length < m[2].length) { li.classList.remove('bad'); return; }
+        if (input.value === m[2]) {
+          state.done = true; input.disabled = true; li.classList.remove('bad'); li.classList.add('ok'); li.querySelector('.guided-ok').textContent = ' ✓'; Sound.success && Sound.success();
+          const nxt = items[i + 1];
+          if (nxt && nxt.input) { nxt.input.disabled = false; nxt.li.classList.add('open'); nxt.input.focus(); }
+        } else { li.classList.add('bad'); input.value = ''; Sound.soft(); }
+      });
+      return state;
+    });
+    items.forEach((it) => list.append(it.li));
+    box.append(h('div', { class: 'guided' }, h('div', { class: 'hint-title', text: '👣 Pas à pas : complète chaque étape' }), list));
     if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const first = items[0] && items[0].input; if (first && !first.disabled) setTimeout(() => first.focus(), 60);
   }
 
   function renderLegHeader() {
@@ -2687,29 +2708,76 @@
   const line = (t) => h('p', { class: 'hint-text', text: t });
 
   /* Planche dizaines / unités à manipuler : addition = on pose des barres et des cubes ; soustraction = on touche pour enlever. */
-  function tensBoard(hint) {
+  function tensBoard(hint, opts) {
+    const o = opts || {};
     const add = hint.op === '+';
     const sg = add ? 1 : -1;
+    const objects = !!o.icon && Math.max(hint.a, hint.a + hint.b) <= 30;   // petits nombres : de vrais objets plutôt que des cubes
     let v = hint.a;
     const wrap = h('div', { class: 'tb' });
     const area = h('div', { class: 'tb-area', 'aria-live': 'polite' });
     const total = h('b', { class: 'tb-total' });
+    const msg = h('p', { class: 'tb-msg', 'aria-live': 'polite' });
     const ctl = h('div', { class: 'tb-ctl' });
     const draw = () => {
       area.innerHTML = '';
-      const tens = Math.floor(v / 10), units = v % 10;
-      for (let i = 0; i < tens; i++) area.append(tenBar());
-      const us = h('span', { class: 'units' });
-      for (let i = 0; i < units; i++) us.append(h('span', { class: 'cube' }));
-      if (units) area.append(us);
+      if (objects) { for (let i = 0; i < v; i++) area.append(h('span', { class: 'tb-obj', 'aria-hidden': 'true', text: o.icon })); }
+      else {
+        const tens = Math.floor(v / 10), units = v % 10;
+        for (let i = 0; i < tens; i++) area.append(tenBar());
+        const us = h('span', { class: 'units' });
+        for (let i = 0; i < units; i++) us.append(h('span', { class: 'cube' }));
+        if (units) area.append(us);
+      }
       total.textContent = String(v);
       ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => { const nv = v + sg * Number(bt.dataset.d); bt.disabled = nv < 0 || nv > 100; });
     };
-    [[10, 'dizaine'], [1, 'unité']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ 1 ' : '− 1 ') + t, onclick: () => { v += sg * d; draw(); } })));
-    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; draw(); } }), total);
-    wrap.append(area, ctl);
+    const step = (d) => {
+      const before = v; v += sg * d;
+      msg.textContent = '';
+      if (!objects && d === 1 && add && before % 10 === 9) msg.textContent = '10 cubes = 1 barre ! Ils se regroupent.';
+      if (!objects && d === 1 && !add && before % 10 === 0) msg.textContent = 'Plus de cube : on ouvre une barre, elle donne 10 cubes.';
+      draw();
+    };
+    [[10, 'dizaine'], [1, o.icon ? o.word || 'unité' : 'unité']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ ' : '− ') + (d === 10 ? '10' : '1') + (d === 10 ? '' : ' ' + t), onclick: () => step(d) })));
+    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; msg.textContent = ''; draw(); } }), total);
+    wrap.append(area, ctl, msg);
     draw();
     return wrap;
+  }
+  /* L'objet de l'histoire (pour le matériel à manipuler), d'après le texte ; neutre sinon. */
+  const ICONS = [[/voiture|auto|parking|place/i, '🚗'], [/camion/i, '🚚'], [/billet|ticket/i, '🎫'], [/euro|pièce|monnaie|caisse/i, '🪙'], [/litre| L\b|essence|gazole|plein|réservoir/i, '⛽'], [/voyageur|passager|bus|train|car /i, '🧍'], [/photo/i, '📷'], [/bille/i, '🔴'], [/autocollant/i, '⭐'], [/coquillage/i, '🐚'], [/carte/i, '💌'], [/bretzel|sandwich|gâteau/i, '🥨'], [/km|kilom/i, '📍']];
+  const iconFor = (text) => { const f = ICONS.find(([re]) => re.test(text || '')); return f ? f[1] : '🔵'; };
+  /* Aide adaptée à la NATURE probable de l'erreur (toujours formulée comme une piste, jamais comme un verdict). */
+  const ERR_AID = {
+    concat: 'Les nombres ne se mettent pas côte à côte : ajoute les quantités.',
+    wrong_place: 'Les dizaines vont avec les dizaines, les unités avec les unités.',
+    carry_forgot: 'Quand tu atteins 10 cubes, ils forment une barre de plus. Regarde.',
+    carry_block: 'Quand tu atteins 10 cubes, ils forment une barre de plus. Regarde.',
+    off1: 'Compte les cubes un par un, doucement.',
+    op_inverse: 'À la fin, y en a-t-il plus ou moins qu’au début ?',
+    swap_col: 'Quand il manque des cubes, on ouvre une barre : elle donne 10 cubes.',
+    tens_not_reduced: 'Si tu ouvres une barre, il reste une barre de moins. Regarde.',
+    one_digit: 'Enlève toute la quantité, les barres et les cubes.',
+    stop_at_ten: 'Il reste peut-être encore des cubes à enlever après la barre.',
+    op_wrong: 'Joue l’histoire avec les objets : tu en ajoutes ou tu en enlèves ?',
+    num_unused: 'Tous les nombres sont-ils utiles pour la question ?',
+    num_missing: 'Il manque peut-être un nombre : relis la question.',
+    order_swapped: 'Pour enlever, on part du grand nombre.',
+    keyword_trap: 'Attention : un mot peut tromper. Relis toute l’histoire et joue-la.'
+  };
+  const aidFor = () => (qState && qState.errType && ERR_AID[qState.errType]) || '';
+  /* « Je manipule » : le matériel s'ouvre sans compter comme une erreur ni une aide. */
+  function manipButton(getHint, icon) {
+    return h('button', { type: 'button', class: 'ctrl manip-btn', id: 'manip-btn', 'aria-expanded': 'false', text: '🧱 Je manipule', onclick: (e) => {
+      const box = $('hint'), btn = e.currentTarget;
+      if (qState) qState.interacted = true;
+      if (btn.getAttribute('aria-expanded') === 'true') { box.hidden = true; box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); return; }
+      const hi = getHint();
+      box.innerHTML = ''; box.hidden = false; box.classList.add('manip');
+      box.append(h('div', { class: 'hint-title', text: '🧱 Je manipule' }), h('div', { class: 'hint-body' }, line(`Au départ : ${hi.a}.`), tensBoard(hi, { icon })));
+      btn.setAttribute('aria-expanded', 'true');
+    } });
   }
 
   function renderHint(hint, n) {
@@ -2723,12 +2791,15 @@
         body.append(h('div', { class: 'row' }, blocks(hint.a), h('b', { class: 'op', text: hint.op === '+' ? '+' : '−' }), blocks(hint.b)));
         body.append(line(hint.op === '+' ? 'Ajoute les dizaines, puis les unités.' : 'Enlève les dizaines, puis les unités.'));
         body.append(line('Une barre = 10. Un cube = 1.'));
+        if (aidFor()) body.append(line(aidFor()));
         if (n >= 1 && hint.a <= 100) body.append(tensBoard(hint));
         if (n >= 2) body.append(h('div', { class: 'row' }, numberLine([hint.a], hint.hops)), line('Suis les bonds de la voiture !'));
         break;
       case 'problem':
+        if (aidFor()) body.append(line(aidFor()));
         if (n < 2) body.append(line('Relis. De quoi parle l’histoire ?'), line('On ajoute ou on enlève ?'));
         else body.append(line('Les nombres utiles sont soulignés.'));
+        if (cur && cur.a !== undefined && cur.b !== undefined && cur.a <= 100) body.append(tensBoard({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }, { icon: iconFor(cur.text) }));
         break;
       case 'complement':
         body.append(h('div', { class: 'row' }, blocks(hint.known), h('b', { class: 'op', text: '+' }), missingBlocks(hint.known, hint.target), h('b', { class: 'op', text: '=' }), h('b', { class: 'big-num', text: hint.target })));
@@ -3656,6 +3727,7 @@
       return;
     }
     if (arrivalOpen) { if (e.key === 'Escape') closeArrival(); return; }
+    if (e.target && e.target.tagName === 'INPUT' && e.target.classList.contains('guided-in')) return;   // saisie du pas à pas : ne pas écrire aussi dans le pavé
     if (currentScreen === 'game' && S.leg && numericKeys && cur && cur.kind && !locked) {
       const onBtn = e.target && e.target.tagName === 'BUTTON';
       if (/^[0-9]$/.test(e.key)) { e.preventDefault(); numericKeys.press(Number(e.key)); }
