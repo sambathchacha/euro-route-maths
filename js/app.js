@@ -1319,7 +1319,8 @@
   }
   function trackQuestion(track, sk, recall) {
     const t = sk.tracks[track];
-    const q = Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos);
+    const q = Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos, null, recentPairs);
+    recentPairs.push(`${q.op}:${q.a},${q.b}`); if (recentPairs.length > 10) recentPairs.shift();
     q.notion = 'addsub';
     q.recall = !!(recall && t.pos > 0);
     return q;
@@ -1797,6 +1798,7 @@
     return lastPraise;
   }
 
+  const recentPairs = [];
   function onCorrect(explain) {
     if (locked) return;
     locked = true;

@@ -184,3 +184,13 @@ test('tirage fixé : questions reproductibles', () => {
   assert.throws(() => A.make('mul', 1), /position inconnue/);
   assert.throws(() => A.make('add', 6), /position inconnue/);
 });
+
+test('anti-répétition : pas de couple déjà vu quand il reste du choix', () => {
+  const rng = seededRandom(7);
+  const recent = [];
+  for (let i = 0; i < 30; i++) {
+    const q = A.make('add', 2, rng, recent);
+    assert.ok(!recent.includes(`add:${q.a},${q.b}`), `couple répété ${q.a}+${q.b}`);
+    recent.push(`add:${q.a},${q.b}`); if (recent.length > 6) recent.shift();
+  }
+});
