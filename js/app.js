@@ -3425,6 +3425,23 @@
   /* 🧭 Progression pédagogique (Mentor) : vue par parcours, déblocage, retour, remise à zéro, parcours imposé, détente, tables, suggestions.
    * Aucune action automatique : tout changement est décidé ici par l'adulte, en deux touchers, et noté dans le journal. */
   const TRACK_TITLE = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes (compréhension)' };
+  /* Semaine en un coup d'œil : par jour, réussites du premier coup / questions terminées, par compétence. */
+  function weekTable(sk) {
+    const cols = [['add', 'Additions'], ['sub', 'Soustr.'], ['comp', 'Problèmes'], ['cadd', 'Calc. +'], ['csub', 'Calc. −']];
+    const days = Progress.weekSummary(sk);
+    const tbl = h('table', { class: 'week-table' },
+      h('thead', null, h('tr', null, h('th', { text: 'Jour' }), cols.map((c) => h('th', { text: c[1] })))),
+      h('tbody', null, days.map((d) => h('tr', { class: d.played ? '' : 'off' },
+        h('th', { text: d.date.slice(8) + '/' + d.date.slice(5, 7) }),
+        cols.map((c) => { const v = d.cats[c[0]], n = v.F + v.H; return h('td', { class: n ? (v.F === n ? 'good' : v.F * 2 < n ? 'warn' : '') : 'none', text: n ? `${v.F}/${n}` : '–' }); })))));
+    return h('div', { class: 'week-box' }, h('h4', { text: '7 derniers jours' }), h('div', { class: 'week-scroll' }, tbl),
+      h('p', { class: 'skill-info', text: 'Réussites du premier coup / questions terminées.' }));
+  }
+  function topErrorsBlock(sk) {
+    const top = Progress.topErrors(sk, null, 3);
+    return h('div', { class: 'week-box' }, h('h4', { text: 'Erreurs les plus fréquentes (30 jours)' }),
+      top.length ? h('ul', { class: 'skill-sug' }, top.map((x) => h('li', { text: `${x.where} : ${x.label}, ${x.n} fois (hypothèse)` }))) : h('p', { class: 'skill-info', text: 'Pas d’erreur récurrente repérée.' }));
+  }
   function skillsSection() {
     const box = h('div', { class: 'skills-box' }, h('h3', { text: '🧭 Progression en calcul' }));
     const sk = skillsNow();
@@ -3470,6 +3487,7 @@
             c.pos > 0 ? act('Revenir en arrière', 'Sûr ? Toucher encore', () => Progress.revertCalc(sk, op, c.pos - 1)) : null)));
       });
     });
+    box.append(weekTable(sk), topErrorsBlock(sk));
     if (Progress.isComplete(sk)) box.append(h('p', { class: 'skill-done', text: '🏆 Résolution complète de problèmes maîtrisée.' }));
     // Réglages
     const tablesLabels = ['Désactivées', '×2 et ×5 (petits nombres)', '×2 à ×5'];

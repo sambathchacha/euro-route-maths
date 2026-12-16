@@ -31,6 +31,8 @@
   function dayNumber(s) { const m = DATE_RE.test(s) ? s.split('-').map(Number) : null; return m ? Math.floor(Date.UTC(m[0], m[1] - 1, m[2]) / 86400000) : null; }
   function daysBetween(a, b) { const x = dayNumber(a), y = dayNumber(b); return x === null || y === null ? null : y - x; }
 
+  function addDays(s, n) { const m = s.split('-').map(Number); const d = new Date(m[0], m[1] - 1, m[2] + n); return todayStr(d); }
+
   /* ---------- Création ---------- */
   const zeroStat = () => ({ n: 0, f: 0, h: 0, e: 0, ab: 0 });
   const stats = (k) => Array.from({ length: k }, zeroStat);
@@ -332,6 +334,25 @@
     return out;
   }
 
+  /* Les 7 derniers jours (du plus ancien au plus récent) : par catégorie, réussites seules F, avec aide H, erreurs e, abandons ab. Lecture seule. */
+  function weekSummary(sk, today) {
+    const now = today || todayStr(), out = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = addDays(now, -i), e = sk.days[d];
+      const cats = {};
+      ['add', 'sub', 'comp', 'cadd', 'csub'].forEach((c) => { const v = e ? e[c] : [0, 0, 0, 0]; cats[c] = { F: v[0], H: v[1], e: v[2], ab: v[3] }; });
+      out.push({ date: d, cats, played: !!e && Object.keys(cats).some((c) => cats[c].F + cats[c].H + cats[c].ab > 0) });
+    }
+    return out;
+  }
+  /* Erreurs les plus fréquentes sur 30 jours (hypothèses, seuil bas 2 : plus sensible que les suggestions). */
+  function topErrors(sk, today, max) {
+    const now = today || todayStr(), total = {};
+    Object.keys(sk.days).forEach((d) => { const k = daysBetween(d, now); if (k !== null && k >= 0 && k < 30) Object.keys(sk.days[d].x).forEach((x) => { total[x] = (total[x] || 0) + sk.days[d].x[x]; }); });
+    return Object.keys(total).filter((k) => total[k] >= 2).sort((a, b) => total[b] - total[a]).slice(0, max || 3)
+      .map((k) => { const [cat, type] = k.split(':'); return { cat, type, label: ERR_LABEL[type] || type, where: CAT_NAME[cat] || cat, n: total[k] }; });
+  }
+
   /* ---------- Lecture sûre d'un bloc enregistré ---------- */
   const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   const nat = (x, max) => (Number.isFinite(x) ? Math.max(0, Math.min(max, Math.floor(x))) : 0);
@@ -406,6 +427,7 @@
   }
 
   ERM.Progress = {
+    weekSummary, topErrors,
     WINDOW, THRESHOLD, SUPPORTED_V, TRACKS, LABELS,
     todayStr, daysBetween, defaultSkills, sanitize, inspect,
     recordMain, recordCalc, recordAbandon, isComplete, needsConfirm,

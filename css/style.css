@@ -937,3 +937,16 @@ img.veh-img {
 .tb-btn:disabled{opacity:.4}
 .tb-reset{background:#6c757d}
 .tb-total{font-size:2rem;min-width:56px;text-align:center;color:#1d3557}
+
+/* Mentor : semaine */
+.week-box{margin:10px 0}
+.week-scroll{overflow-x:auto}
+.week-table{border-collapse:collapse;width:100%;font-size:.95rem}
+.week-table th,.week-table td{padding:6px 8px;border-bottom:1px solid #e3e3e3;text-align:center;white-space:nowrap}
+.week-table td.good{background:#e3f6ec;color:#1b6b3a;font-weight:700}
+.week-table td.warn{background:#fdeaea;color:#a02020;font-weight:700}
+.week-table td.none{color:#aaa}
+.week-table tr.off th{color:#aaa}
+/* Mentor : cibles tactiles confortables sur tablette */
+#mentor button{min-height:48px}
+#mentor .link-btn{padding:10px 14px}

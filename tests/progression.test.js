@@ -270,3 +270,20 @@ test('suggestions : erreur répétée 5 fois en 30 jours (prudente), parcours in
   const lag = fresh(); P.unlock(lag, 'prob', 5); lag.tracks.prob.ok[5] = 1;
   assert.ok(P.suggestions(lag, D(1)).some((x) => x.id === 'calc:lag'));
 });
+
+test('fiabilité : les compteurs par jour concordent avec les statistiques, semaine et erreurs fréquentes', () => {
+  const sk = fresh();
+  const today = '2026-03-10';
+  for (let i = 0; i < 6; i++) P.recordMain(sk, 'add', i % 3 === 0 ? 'H' : 'F', { errors: i % 3 === 0 ? 2 : 0, err: i % 3 === 0 ? 'carry_forgot' : null, date: today });
+  P.recordAbandon(sk, 'add', { date: today });
+  const w = P.weekSummary(sk, today);
+  assert.equal(w.length, 7);
+  const last = w[6];
+  const st = sk.tracks.add.stat[0];
+  assert.equal(last.date, today);
+  assert.equal(last.cats.add.F, st.f); assert.equal(last.cats.add.H, st.h);
+  assert.equal(last.cats.add.e, st.e); assert.equal(last.cats.add.ab, st.ab);
+  assert.equal(w[0].played, false);
+  const top = P.topErrors(sk, today, 3);
+  assert.equal(top.length, 1); assert.equal(top[0].n, 2); assert.equal(top[0].type, 'h_carry_forgot');
+});

@@ -296,3 +296,9 @@ Branche `claude/progression-pedagogique-dev`, un commit par étape. Reprise : li
 - Aide `blocks` (add/sub, nombres ≤ 100) : planche dizaines/unités (`tensBoard`) dès la 1ʳᵉ erreur — boutons ±1 dizaine / ±1 unité (≥ 56 px), ↺, total affiché. Test `sc2`.
 - Félicitations variées (`praise`), sans répétition consécutive, texte distinct si réussite après erreur.
 - Reste : `Arith.explain`, anti-répétition des couples, Mentor (lisibilité/stats), passes tablette portrait/paysage.
+
+### Mission 3 — Mentor (étape 1) et anti-répétition
+- `Arith.make(track,pos,rng,recent)` : évite les couples déjà vus (10 derniers, `recentPairs` dans app.js) ; test Node.
+- Mentor : tableau « 7 derniers jours » (`Progress.weekSummary`, réussites du premier coup / terminées par compétence, coloré) et « Erreurs les plus fréquentes (30 jours) » (`Progress.topErrors`, seuil 2, toujours « hypothèse »). Cibles tactiles ≥ 48 px dans le Mentor. Test Node de concordance jours ↔ statistiques ; e2e `sc3` (portrait + paysage, capture vérifiée).
+- Fiabilité des stats : compteurs par jour et par parcours alimentés au même point (`countStat`/`countDay`), vérifiés égaux.
+- Reste : vérifs tablette paysage/portrait des écrans route et problèmes, test sauvegardes v3→v4 déjà couverts par state.test.js.

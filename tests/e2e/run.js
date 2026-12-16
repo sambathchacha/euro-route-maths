@@ -10,7 +10,8 @@ const path = require('path');
 
 const SUITES = [
   ['e2e2', 'parcours complet, mentor, mobile'], ['sk1', 'parcours : pavé numérique, erreurs, aides, abandon'], ['sk2', 'parcours : mélange, détente, tables désactivées'], ['sk3', 'problèmes : étapes 5 et 6'], ['sk4', 'Mentor : progression en calcul'], ['sk5', 'cartes bonus et album'], ['sc1', 'scènes : station, péage, parking (portrait et paysage)'],
-  ['sc2', 'aide : planche dizaines/unités, félicitations'], ['e2e3', 'véhicules, aides, saisie'], ['e2e4', 'modes Histoire et Libre, clavier'],
+  ['sc2', 'aide : planche dizaines/unités, félicitations'],
+  ['sc3', 'Mentor : semaine, erreurs, tablette'], ['e2e3', 'véhicules, aides, saisie'], ['e2e4', 'modes Histoire et Libre, clavier'],
   ['pc', 'cartes postales et album'], ['f13', 'barre des étapes, voix, bilan de séance'], ['fs2', 'station-service : fonctionnement'],
   ['fs3', 'station-service : 16 véhicules × 5 écrans'], ['pg2', 'péage : fonctionnement'], ['pg3', 'péage : 16 véhicules × 5 écrans'],
   ['v1', 'visuels des véhicules : garage, bandeau'], ['v2', 'visuels des véhicules : carte, barre des étapes'], ['ph3', 'cockpits photo : 16 véhicules × 4 écrans'],
