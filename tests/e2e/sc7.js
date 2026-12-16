@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     ok(/station\.webp/.test(await bg('.stage-station')), vn + ' station : décor chargé');
     ok(await p.$('.st-pump-svg') !== null && await p.$('.mt-tank') !== null, vn + ' station : pompe et réservoir');
     const h0 = await p.evaluate(() => document.querySelector('.mt-glass').getBoundingClientRect().height);
-    ok(h0 >= 220, vn + ' station : grand réservoir (' + Math.round(h0) + ' px)');
+    ok(h0 >= 190, vn + ' station : grand réservoir (' + Math.round(h0) + ' px)');
     await p.click('.mt-keys .plus >> nth=0');
     const read = await p.textContent('.st-read');
     ok(read.includes(`${c.a} L`) && read.includes('+1 L') && read.includes(`${c.a + 1} L`), vn + ' station : litres au départ / ajoutés / maintenant');

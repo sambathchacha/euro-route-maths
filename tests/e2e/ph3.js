@@ -18,6 +18,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
         await p.waitForTimeout(game === 'route' ? 250 : 120);
         const r = await p.evaluate(() => {
           const ck = document.querySelector('.cockpit'); const img = document.querySelector('.ck-photo');
+          if (ck && !ck.getBoundingClientRect().width && matchMedia('(orientation:landscape) and (max-height:860px)').matches) return { hidden: true };
           if (!ck || ck.dataset.cockpit !== 'photo' || !img) return { kind: ck && ck.dataset.cockpit };
           const box = ck.classList.contains('compact') ? ck : document.querySelector('.road');
           const b = box.getBoundingClientRect(), i = img.getBoundingClientRect(), h = ck.querySelector('.ck-horn').getBoundingClientRect();
@@ -30,6 +31,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
         });
         n++;
         const tag = `${name} ${id}/${game}`;
+        if (r.hidden) continue; /* cockpit masqué volontairement en paysage compact des scènes (ergonomie V5) */
         if (!ok(r.kind === 'photo', tag + ' kind=' + r.kind)) continue;
         ok(r.loaded, tag + ' image loaded'); ok(r.covers, tag + ' photo covers its box'); ok(r.horn.inside && r.horn.w >= 56, tag + ' horn inside box (' + r.horn.w + ')');
         if (r.compact) { ok(r.boxH >= 69 && r.boxH <= 91, tag + ' compact height ' + r.boxH); if (game === 'parking') ok(!r.contentOverlap, tag + ' no overlap'); /* station et péage : bande fixe pleine largeur, le contenu défile derrière */ }

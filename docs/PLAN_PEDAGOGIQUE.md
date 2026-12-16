@@ -326,3 +326,15 @@ Branche `claude/progression-pedagogique-dev`, un commit par étape. Reprise : li
 **Scènes** (`js/app.js`, `.stage-*` dans le CSS) : station (pompe SVG à afficheur, grand réservoir qui se remplit avec animation, litres au départ / ajoutés / maintenant en direct), péage (borne découpée, tableau lumineux de tarif / somme versée, pièces et billets réels posés sur le plateau, paiement animé, barrière qui s'ouvre, feu vert), parking (décor, places numérotées, véhicule équipé ; une question sur deux : mode « arrivées / départs » avec voitures qui entrent et sortent par animation). Les classes `.mt-*`, `.tp-*`, `.pk-*`, `.scene-go` sont conservées. `prefers-reduced-motion` respecté.
 **Compatibilité Codex** : `ERM.App.onRefuel(fn)`, `setCreative`, `isCreative` inchangés (aucune modification d'interface).
 **Autonomie** : une réussite avec « Je manipule » n'est plus comptée comme réussite autonome pour la fenêtre de validation (comptée « avec aide », sans erreur ni pénalité visible) ; le champ facultatif `stat.m` du bloc `skills` compte ces usages (absent par défaut, ignoré par les anciennes lectures). Le bilan du Mentor distingue : réussis seul (sans matériel), avec manipulation, avec aide/erreurs (dont pas à pas guidé).
+
+## 16. Ergonomie des scènes (V5, étape 2)
+
+**Règle d'autonomie précisée.** La manipulation obligatoire d'une scène (pompe d'essai, pièces posées au péage, voiture déplacée au parking) est une *interaction normale* : elle n'est jamais comptée comme une aide. Seules les aides *facultatives* qui facilitent la résolution mathématique (« Je manipule », indices, pas à pas guidé) sont distinguées de la réussite autonome (résultat « H », sans pénalité, compteur optionnel `m`).
+
+**Changements d'ergonomie**
+- Paysage (tablette) : plus de défilement vertical dans les scènes ; en-tête de trajet et barre d'étapes compacts, consigne repliée (bouton d'écoute conservé), cockpit masqué, retour affiché en bulle fixe.
+- Boutons et touches des scènes ≥ 56 px.
+- Consigne en deux lignes courtes, nombres mis en évidence (`.qn`) ; parking : seules les rangées de départ et d'arrivée sont affichées, mode « arrivées » avec colonne latérale.
+- Réussite : confettis + tampon ✓ (`celebrate()`), voiture qui franchit la barrière au péage ; désactivés avec `prefers-reduced-motion`.
+
+**Test** : `tests/e2e/sc8.js` — 3 jeux × addition/soustraction × 6 niveaux + arrivées du parking, en paysage et en portrait : consignes ≤ 10 mots par phrase, boutons ≥ 56 px, aucun défilement, animation de réussite, bonne réponse reconnue.
