@@ -322,3 +322,26 @@ test('matériel à manipuler : champ facultatif conservé, jamais obligatoire', 
   assert.equal(back.skills.tracks.add.stat[0].m, 1);
   assert.equal(fresh().tracks.add.stat[0].m, undefined);   // la forme d'origine ne change pas
 });
+
+test('séance préparée : types, mini-jeux, objectif (champs facultatifs, anciennes séances inchangées)', () => {
+  const base = plain(P.cleanPlan({ minutes: 10, skills: ['add'] }));
+  assert.ok(!('types' in base) && !('games' in base) && !('obj' in base));
+  const p = plain(P.cleanPlan({ minutes: 20, skills: ['add', 'sub'], types: ['trous', 'zzz', 'calcul'], games: ['parking', 'x'], obj: 'revoir' }));
+  assert.deepEqual(p.types, ['calcul', 'trous']); assert.deepEqual(p.games, ['parking']); assert.equal(p.obj, 'revoir');
+  assert.ok(!('games' in plain(P.cleanPlan({ minutes: 10, skills: ['add'], games: P.PLAN_GAMES }))), 'tous les jeux = aucune restriction');
+  const avail = { add: true, sub: true, prob: true, detente: true };
+  const only = P.planSources({ minutes: 10, skills: ['add', 'sub'], types: ['trous', 'droite'] }, avail);
+  assert.deepEqual(plain(only.mask), { add: false, sub: false, prob: false, detente: true }); assert.deepEqual(plain(only.formats), ['hole', 'line']);
+  const mixed = P.planSources({ minutes: 10, skills: ['add', 'sub'], types: ['calcul', 'trous'] }, avail);
+  assert.deepEqual(plain(mixed.mask), { add: true, sub: true, prob: false, detente: true });
+  assert.equal(P.planSources({ minutes: 10, skills: ['add'] }, avail).formats, null);
+  assert.deepEqual(plain(P.planGames({ minutes: 10, skills: ['add'], games: ['station'] }, { route: 1, station: 2, peage: 3 })), { station: 2 });
+  assert.deepEqual(plain(P.planGames({ minutes: 10, skills: ['add'], games: ['parking'] }, { route: 1 })), { route: 1 });
+});
+
+test('progrès de l’enfant : étapes gagnées et persévérance seulement', () => {
+  const sk = P.defaultSkills(); sk.tracks.add.ok[0] = 1; sk.tracks.add.ok[1] = 2; sk.tracks.add.pos = 2; sk.tracks.sub.stat[0].h = 3;
+  const c = plain(P.childProgress(sk));
+  assert.equal(c.tracks[0].done, 2); assert.equal(c.tracks[0].steps[2].current, true); assert.equal(c.tracks[1].done, 0); assert.equal(c.persevered, 3);
+  assert.deepEqual(plain(P.cleanPlan({ minutes: 10, skills: ['add'] })).hasOwnProperty('x'), false);
+});

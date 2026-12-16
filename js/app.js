@@ -9,6 +9,7 @@
   const Progress = ERM.Progress;
   const Arith = ERM.Arith;
   const Problems = ERM.Problems;
+  const Formats = ERM.Formats;
 
   const QUESTIONS_PER_LEG = 3;
   const STARS_PER_CITY = 2;
@@ -1079,6 +1080,7 @@
       const nCards = S.visited.filter((v) => cityById(v)).length;
       panel.append(h('button', { type: 'button', class: 'album-btn', id: 'btn-album', onclick: () => openAlbum(S.current) },
         `📮 Mes cartes postales (${nCards})`));
+      panel.append(h('button', { type: 'button', class: 'album-btn progress-btn', id: 'btn-progress', onclick: openProgress }, '🌟 Mes progrès'));
       if (S.mode === 'free') {
         panel.append(h('button', { type: 'button', class: 'change-start', text: '📍 Changer de point de départ', onclick: () => { S.current = null; save(); Sound.click(); renderMap(); } }));
       }
@@ -1230,7 +1232,7 @@
   }
   function chooseGame() {
     const sk = skillsNow();
-    if (sk && S.mentorNotion === null) { S.legCount++; return Progress.pickGame(sk, Progress.gameSources(ADAPTED)); } // poids 1 / 0,25 : voir progression.js
+    if (sk && S.mentorNotion === null) { S.legCount++; return Progress.pickGame(sk, Progress.planGames(S.plan, Progress.gameSources(ADAPTED))); } // poids 1 / 0,25 : voir progression.js
     const games = MathGen.gamesFor(S.mentorNotion);
     const g = games[S.legCount % games.length];
     S.legCount++;
@@ -1274,10 +1276,13 @@
     const play = $('play');
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
-    if (cur.kind === 'problem') { const gb = gameBanner(); if (gb) play.append(gb); }
+    if (cur.kind === 'problem' || cur.kind === 'fmt') { const gb = gameBanner(); if (gb) play.append(gb); }
     if (cur.kind === 'arith') ({ station: renderTankSum, peage: renderTollSum, parking: renderParkSum })[S.leg.game] ? ({ station: renderTankSum, peage: renderTollSum, parking: renderParkSum })[S.leg.game](play) : renderArith(play);
     else if (cur.kind === 'problem') renderProblem(play);
+    else if (cur.kind === 'fmt') renderFmt(play);
     else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
+    play.classList.toggle('compact-land', !!play.querySelector(':scope > .fmt-card, :scope > .arith-card'));
+    play.classList.toggle('has-choice', !!play.querySelector('.fmt-choice')); play.classList.toggle('has-line', !!play.querySelector('.fmt-linewrap'));
   }
 
   /* ================= Parcours additions / soustractions / problèmes =================
@@ -1311,10 +1316,14 @@
     const sk = skillsNow(), game = S.leg.game, theme = mountKind();
     if (sk && game === 'route' && S.mentorNotion === 'addsub') return trackQuestion(Progress.pickSource(sk, { add: true, sub: true }) || 'add', sk);
     if (sk && S.mentorNotion === null) {
-      const avail = Progress.planMask(S.plan, Object.assign({}, Progress.gameSources(ADAPTED)[game]));
+      const ps = Progress.planSources(S.plan, Object.assign({}, Progress.gameSources(ADAPTED)[game]));
+      const avail = ps.mask;
       if (!PROB_READY) avail.prob = false;
-      const source = Progress.pickSource(sk, avail) || 'legacy';
+      const source = Progress.pickSource(ps.formats && !sk.detente ? Object.assign({}, sk, { detente: true }) : sk, avail) || 'legacy';
       if (!creative) Progress.noteSource(sk, source);
+      // Exercices variés : tous les « détente » d'une séance qui les demande ; sinon environ un « détente » sur deux.
+      if (source === 'detente' && (ps.formats || Math.random() < 0.5)) return fmtQuestion(ps.formats, game);
+      if (ps.formats && (source === 'add' || source === 'sub') && Math.random() < 0.35) return fmtQuestion(ps.formats, game);
       if (source === 'prob') {
         const t = sk.tracks.prob, served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
         const recall = Progress.shouldRecall(sk, 'prob', served);
@@ -1335,6 +1344,7 @@
   }
   function trackQuestion(track, sk, recall) {
     const t = sk.tracks[track];
+    if (!recall && S.plan && S.plan.obj === 'revoir' && t.pos > 0 && Math.random() < 0.35) recall = true;   // objectif « revoir » : plus de rappels (hors fenêtre)
     const q = Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos, null, recentPairs);
     recentPairs.push(`${q.op}:${q.a},${q.b}`); if (recentPairs.length > 10) recentPairs.shift();
     q.notion = 'addsub';
@@ -1421,7 +1431,9 @@
     numericKeys = kp;
     const card = h('div', { class: 'question-card arith-card' },
       h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display));
-    play.append(card, kp.el, h('div', { class: 'manip-row' }, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-' }), null)));
+    const mb = manipButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-' }), null);
+    if (S.plan && S.plan.obj === 'decouvrir') mb.classList.add('invite');   // objectif « découvrir » : le matériel est mis en avant (jamais ouvert d'office)
+    play.append(card, kp.el, h('div', { class: 'manip-row' }, mb, lineButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-' }))));
     revealFn = () => { if (attempts >= 3) showGuided(); };
   }
   function checkArith(typed) {
@@ -1436,6 +1448,148 @@
     kp.clear();
     setTimeout(() => { if (numericKeys === kp) kp.release(); }, 450);
   }
+  /* ---------- Exercices variés (détente) : trous, suite, décomposition, comparaison, droite numérique, problèmes du voyage ----------
+   * Module pur : js/formats.js. Ces exercices ne passent jamais par les fenêtres de maîtrise (qState est null) ; ils comptent dans le bilan
+   * de séance (catégorie « Exercices variés ») et peuvent être choisis un par un par le Mentor (séance préparée). */
+  const recentFmt = [];
+  function fmtQuestion(kinds, game) {
+    const sk = skillsNow(), addPos = sk ? sk.tracks.add.pos : 0, subPos = sk ? sk.tracks.sub.pos : 0;
+    const extra = { game, visited: (S.visited || []).length, total: MAP && MAP.cities ? MAP.cities.length : 0 };
+    try { const r = S.leg && routeBetween(S.leg.from, S.leg.to), c = S.leg && cityById(S.leg.to); if (r) extra.km = r.km; if (c) extra.to = c.name; } catch (e) { /* contexte facultatif */ }
+    const kind = Formats.pickKind(kinds, recentFmt);
+    recentFmt.push(kind); if (recentFmt.length > 4) recentFmt.shift();
+    return Formats.make(kind, Formats.levelFor(addPos, subPos), Formats.contextFor(addPos, subPos, extra));
+  }
+  /* Une icône par objet (≤ 24) : addition = deux groupes ; soustraction = ceux qui partent sont barrés. */
+  function fmtIcons(q) {
+    if (!q.icon || q.a === undefined || q.b === undefined) return null;
+    const isAdd = q.hint && q.hint.op === '+', total = isAdd ? q.a + q.b : q.a;
+    if (!q.hint || !['+', '-'].includes(q.hint.op) || total > 30) return null;
+    const row = h('div', { class: 'fmt-icons', 'aria-hidden': 'true' });
+    for (let i = 0; i < total; i++) row.append(h('span', { class: 'fmt-ico' + (isAdd ? (i >= q.a ? ' b' : '') : (i >= q.a - q.b ? ' gone' : '')), text: q.icon }));
+    return row;
+  }
+  /* Phrase avec le trou remplacé par l'affichage du pavé : « 27 + [ ] = 35 ». */
+  function holePrompt(q, display) {
+    const parts = q.prompt.split('?'), p = h('div', { class: 'prompt arith-prompt fmt-prompt' });
+    if (parts.length === 2) p.append(h('span', { text: parts[0] }), display, h('span', { text: parts[1] }));
+    else p.append(h('span', { text: q.prompt + ' = ' }), display);
+    return p;
+  }
+  function renderFmt(play) {
+    const q = cur, card = h('div', { class: 'question-card fmt-card fmt-' + q.fmt });
+    if (q.answerType === 'choice') return renderFmtChoice(play, card);
+    if (q.answerType === 'line') return renderFmtLine(play, card);
+    const kp = buildKeypad(checkFmt);
+    numericKeys = kp;
+    if (q.text) { const p = h('p', { class: 'fmt-story' }); p.append(withNumbers(q.text)); card.append(p); const ic = fmtIcons(q); if (ic) card.append(ic); }
+    if (q.visual && q.visual.type === 'blocks') card.append(h('div', { class: 'row fmt-blocks' }, blocks(q.visual.n, { label: '' })));
+    if (q.fmt === 'missing') {
+      const row = h('div', { class: 'fmt-seq', role: 'img', 'aria-label': q.speech });
+      q.seq.forEach((v) => row.append(v === null ? h('span', { class: 'fmt-cell hole' }, kp.display) : h('span', { class: 'fmt-cell', text: String(v) })));
+      card.append(row);
+    } else if (q.fmt === 'trip') card.append(h('div', { class: 'prompt arith-prompt fmt-prompt' }, h('span', { text: 'Réponse :' }), kp.display));
+    else card.append(holePrompt(q, kp.display));
+    const row = h('div', { class: 'manip-row' });
+    if (q.a !== undefined && q.hint && ['+', '-'].includes(q.hint.op)) {
+      row.append(manipButton(() => ({ a: q.a, b: q.b, op: q.hint.op }), q.icon || null), lineButton(() => ({ a: q.a, b: q.b, op: q.hint.op })));
+    }
+    play.append(card, kp.el, row);
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+  }
+  const fmtDone = (q) => (q.text ? `${q.text} ${q.answer}.` : String(q.prompt).replace('?', q.answer));
+  function checkFmt(typed) {
+    if (locked) return;
+    const kp = numericKeys;
+    if (typed === cur.answer) { onCorrect(fmtDone(cur)); return; }
+    onWrong(fmtWrong());
+    kp.clear();
+    setTimeout(() => { if (numericKeys === kp) kp.release(); }, 450);
+  }
+  /* Comparaison : deux grosses cartes à toucher (quantités en icônes, nombres ou calculs). */
+  function renderFmtChoice(play, card) {
+    const q = cur, btns = [];
+    const row = h('div', { class: 'fmt-choice' });
+    q.options.forEach((o) => {
+      const b = h('button', { type: 'button', class: 'fmt-pick', 'data-id': o.id, 'aria-label': (o.qty ? `${o.qty} objets` : o.label) },
+        o.qty ? h('span', { class: 'fmt-pick-ico' }, ...Array.from({ length: o.qty }, () => h('span', { text: o.icon }))) : null,
+        h('b', { class: 'fmt-pick-num', text: o.label }));
+      b.addEventListener('click', () => {
+        if (locked) return;
+        if (o.id === q.answer) { b.classList.add('right'); onCorrect(`${q.options[0].label} et ${q.options[1].label} : c’est ${o.label}.`); }
+        else { b.classList.add('tried', 'shake'); setTimeout(() => b.classList.remove('shake'), 400); onWrong(fmtWrong()); }
+      });
+      btns.push(b); row.append(b);
+    });
+    revealFn = () => { if (attempts >= 3) showFmtShow(); };
+    play.append(row);
+    function showFmtShow() { const w = btns.find((b) => b.dataset.id === q.answer); if (w) w.classList.add('pulse'); }
+  }
+  /* Droite numérique interactive : la voiture avance trait par trait jusqu'au nombre demandé. */
+  function renderFmtLine(play, card) {
+    const q = cur, { lo, hi, step, target } = q.line, n = Math.round((hi - lo) / step);
+    let p = lo;
+    const W = 640, X0 = 40, X1 = W - 40, Y = 70, x = (v) => X0 + ((v - lo) / (hi - lo)) * (X1 - X0);
+    let svg = `<svg class="fmt-numline" viewBox="0 0 ${W} 110" role="img" aria-label="Droite numérique de ${lo} à ${hi}"><line x1="${X0 - 14}" y1="${Y}" x2="${X1 + 14}" y2="${Y}" stroke="#4a4e57" stroke-width="7" stroke-linecap="round"/>`;
+    for (let i = 0; i <= n; i++) {
+      const v = lo + i * step, big = step === 1 ? (v % 5 === 0 || i === 0 || i === n) : true;
+      svg += `<line class="tk${v === target ? ' target' : ''}" data-v="${v}" x1="${x(v).toFixed(1)}" y1="${Y - (big ? 16 : 9)}" x2="${x(v).toFixed(1)}" y2="${Y + (big ? 16 : 9)}" stroke="#1d3557" stroke-width="${big ? 4 : 2}"/>`;
+      if ((step === 1 && (i === 0 || i === n || v % 5 === 0)) || step === 10) if (v !== target) svg += `<text x="${x(v).toFixed(1)}" y="${Y + 40}" font-size="20" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#1d3557">${v}</text>`;
+    }
+    svg += '</svg>';
+    const car = h('span', { class: 'fmt-linecar', 'aria-hidden': 'true', text: '🚗' }), val = h('output', { class: 'fmt-lineval', 'aria-live': 'polite' });
+    const track = h('div', { class: 'fmt-linewrap' }, svgEl(svg), car);
+    const paint = () => { car.style.left = ((x(p) / W) * 100).toFixed(2) + '%'; val.textContent = String(p); };
+    const move = (d) => { if (locked) return; p = Math.max(lo, Math.min(hi, p + d * step)); paint(); Sound.click(); };
+    const ctl = h('div', { class: 'controls fmt-linectl' },
+      h('button', { type: 'button', class: 'ctrl', 'aria-label': 'Reculer', text: '◀', onclick: () => move(-1) }), val,
+      h('button', { type: 'button', class: 'ctrl', 'aria-label': 'Avancer', text: '▶', onclick: () => move(1) }),
+      h('button', { type: 'button', class: 'ctrl go', text: 'Valider ✓', onclick: () => {
+        if (locked) return;
+        if (p === target) { onCorrect(`Tu es sur ${target}.`); return; }
+        onWrong(p < target ? 'Un peu plus loin ?' : 'Un peu en arrière ?');
+      } }));
+    revealFn = () => { if (attempts >= 3) { const tk = track.querySelector('.tk.target'); if (tk) tk.classList.add('pulse'); } };
+    play.append(card, track, ctl);
+    card.append(h('b', { class: 'qn fmt-target', text: String(target) }));
+    paint();
+  }
+  /* « 📏 Droite » : bonds interactifs sur la droite numérique à partir du départ (matériel facultatif, compté comme « Je manipule »). */
+  function interactiveLine(hint) {
+    const add = hint.op === '+', sg = add ? 1 : -1;
+    let v = hint.a;
+    const wrap = h('div', { class: 'il' }), area = h('div', { class: 'il-area' }), total = h('b', { class: 'tb-total' }), ctl = h('div', { class: 'tb-ctl' });
+    const draw = () => {
+      area.innerHTML = '';
+      area.append(numberLine([hint.a, v], v === hint.a ? [] : [{ from: hint.a, to: v }]));
+      total.textContent = String(v);
+      ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => { const nv = v + sg * Number(bt.dataset.d); bt.disabled = nv < 0 || nv > 100; });
+    };
+    [[10, '10'], [1, '1']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ ' : '− ') + t, onclick: () => { v += sg * d; draw(); } })));
+    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; draw(); } }), total);
+    wrap.append(area, ctl); draw();
+    return wrap;
+  }
+  function lineButton(getHint) {
+    return h('button', { type: 'button', class: 'ctrl manip-btn line-btn', 'aria-expanded': 'false', text: '📏 Droite', onclick: (e) => {
+      const box = $('hint'), btn = e.currentTarget;
+      if (qState) { qState.interacted = true; qState.manip = true; }
+      if (btn.getAttribute('aria-expanded') === 'true') { box.hidden = true; box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); return; }
+      const hi = getHint();
+      box.innerHTML = ''; box.hidden = false; box.classList.add('manip');
+      box.append(h('div', { class: 'hint-title', text: '📏 Droite numérique' }), h('div', { class: 'hint-body' }, line(`On part de ${hi.a}. Touche pour avancer par bonds.`), interactiveLine(hi)));
+      btn.setAttribute('aria-expanded', 'true');
+    } });
+  }
+  /* Messages d'encouragement variés après une erreur : bienveillants, jamais de verdict. */
+  const ENCOURAGE = ['Presque ! Regarde l’aide.', 'Pas encore, mais tu y es presque.', 'On réessaie, doucement.', 'Bien essayé ! Regarde le dessin.', 'Tu peux y arriver, prends ton temps.', 'Essaie encore, l’aide est là.'];
+  let lastEncourage = '';
+  function fmtWrong() {
+    const list = ENCOURAGE.filter((x) => x !== lastEncourage);
+    lastEncourage = list[Math.floor(Math.random() * list.length)];
+    return lastEncourage;
+  }
+
   /* ---------- Écran d'un problème (étapes 5 et 6) ----------
    * Temps 1 : l'enfant touche les nombres utiles (dans l'ordre) puis le signe ; le jeu juge la démarche (plusieurs démarches sont acceptées).
    * Étape 5 (compréhension seule) : le jeu affiche lui-même le calcul et son résultat, rien à saisir.
@@ -1587,7 +1741,7 @@
   };
   /* Réussite : étoiles et étincelles qui jaillissent du décor, petit tampon ✓ ; rien de bloquant (≤ 1,2 s), immobile si le mouvement est réduit. */
   function celebrate(extra) {
-    const st = document.querySelector('#play .stage');
+    const st = document.querySelector('#play .stage') || document.querySelector('#play');
     if (!st) return;
     st.classList.add('win');
     if (extra) st.classList.add(extra);
@@ -1890,6 +2044,7 @@
     else if (cur.notion === 'complements' && cur.target) more = cur.basket ? `La gourde contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.` : `Le réservoir contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.`;
     else if (cur.notion === 'reperage' && cur.target) more = `Case ${cur.target[0]} ${cur.target.slice(1)}.`;
     else if (cur.kind === 'problem') more = cur.text;
+    else if (cur.kind === 'fmt') more = cur.speech || cur.text || cur.prompt;
     else if (cur.sceneText) more = cur.sceneText;
     else if (cur.prompt) more = spokenMath(cur.prompt) + '.';
     return `${cur.consigne} ${more}`.replace(/\s+/g, ' ').trim();
@@ -1939,8 +2094,8 @@
   /* ---------- Bilan de la séance (Mode Mentor) ----------
    * Gardé seulement en mémoire pendant la séance (rien n'est écrit dans la sauvegarde) :
    * par grande compétence, questions menées à bout, réussites au premier essai et erreurs. */
-  const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage'], ['prob', 'Problèmes']];
-  const session = { trips: 0, cats: {}, t0: 0, t1: 0, ex: 0, first: 0, manip: 0, guided: 0, ab: 0, errs: {}, worked: {}, validated: [] };
+  const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage'], ['prob', 'Problèmes'], ['fmt', 'Exercices variés']];
+  const session = { trips: 0, cats: {}, t0: 0, t1: 0, ex: 0, first: 0, manip: 0, guided: 0, ab: 0, errs: {}, worked: {}, validated: [], fmts: {} };
   /* Séance « pédagogique » (bilan détaillé du Mentor) : exercices menés à bout, réussites seules / avec aide, abandons, erreurs probables, compétences travaillées et validées. */
   function sessionNote(q, firstTry) {
     if (creative || !q) return;
@@ -1954,14 +2109,16 @@
     if (guided) session.guided++;                             // pas à pas guidé affiché
     const key = q.track || (q.kind === 'problem' ? 'prob' : null);
     if (key) { const w = (session.worked[key] = session.worked[key] || { done: 0, first: 0 }); w.done++; if (firstTry && !manip) w.first++; }
+    if (q.kind === 'fmt') { const f = (session.fmts[q.fmt] = session.fmts[q.fmt] || { done: 0, first: 0 }); f.done++; if (firstTry) f.first++; }
     if (qState && qState.errType) session.errs[qState.errType] = (session.errs[qState.errType] || 0) + 1;
     if (S.plan) { S.plan.done = Math.min(999, (S.plan.done || 0) + 1); }
   }
   function sessionSummary() {
-    return { ex: session.ex, first: session.first, manip: session.manip, guided: session.guided, ab: session.ab, errs: session.errs, worked: session.worked, validated: session.validated,
+    return { ex: session.ex, first: session.first, manip: session.manip, guided: session.guided, ab: session.ab, errs: session.errs, worked: session.worked, validated: session.validated, fmts: session.fmts,
       minutes: session.t0 ? Math.max(1, Math.round((session.t1 - session.t0) / 60000)) : 0 };
   }
   function sessionCat(q) {
+    if (q && q.kind === 'fmt') return 'fmt';
     switch (q && q.notion) {
       case 'addsub': return q.hint && q.hint.op === '+' ? 'add' : 'sub';
       case 'complements': return 'sub';
@@ -1982,7 +2139,7 @@
   function sessionReset() {
     session.trips = 0;
     session.cats = {};
-    Object.assign(session, { t0: 0, t1: 0, ex: 0, first: 0, manip: 0, guided: 0, ab: 0, errs: {}, worked: {}, validated: [] });
+    Object.assign(session, { t0: 0, t1: 0, ex: 0, first: 0, manip: 0, guided: 0, ab: 0, errs: {}, worked: {}, validated: [], fmts: {} });
   }
 
   /* Félicitations variées (jamais deux fois de suite la même) ; plus chaleureuses quand l'enfant a su persévérer. */
@@ -2001,6 +2158,7 @@
     locked = true;
     recordMainResult();
     Sound.success();
+    if (cur.kind && !document.querySelector('#play .win-layer')) celebrate();
     if (liveCockpit) liveCockpit.nudge();
     S.stars++;
     stat(cur.notion, true);
@@ -2013,7 +2171,11 @@
     fb.className = 'feedback ok';
     fb.textContent = praise(attempts === 0) + ' ' + (explain || '');
     $('hint').hidden = true;
-    if (qState && qState.reward) showBonusToast(qState.reward);
+    if (qState && qState.reward) {
+      showBonusToast(qState.reward);
+      celebrate('mastered');
+      fb.textContent = `🏅 Compétence maîtrisée${session.validated.length ? ' : ' + session.validated[session.validated.length - 1] : ''} ! ${fb.textContent}`;
+    }
     if (S.plan && !creative && !S.plan.notified && S.plan.done >= S.plan.target) {
       S.plan.notified = true; save();
       fb.textContent += ' 🎉 Belle séance ! Tu peux continuer ou t’arrêter.';
@@ -2047,7 +2209,7 @@
     save();
     const fb = $('feedback');
     fb.className = 'feedback ko';
-    fb.textContent = msg || 'Presque ! Regarde l’aide.';
+    fb.textContent = !msg || msg === Arith.NEUTRAL ? fmtWrong() : msg;
     renderHint(cur.hint, attempts);
     if (attempts >= 2 && revealFn) revealFn();
   }
@@ -2946,6 +3108,16 @@
         body.append(line('Compte les cubes en pointillés.'));
         if (n >= 2) body.append(h('div', { class: 'row' }, numberLine([hint.known, hint.target], hint.hops)), line('Additionne les bonds.'));
         break;
+      case 'seq':
+        body.append(line(`On ${hint.down ? 'recule' : 'avance'} de ${hint.step} à chaque fois.`));
+        body.append(h('div', { class: 'row' }, numberLine([hint.prev], [{ from: hint.prev, to: hint.result }])), line(`${hint.prev} ${hint.down ? '−' : '+'} ${hint.step} = ?`));
+        break;
+      case 'decomp':
+        body.append(h('div', { class: 'row' }, blocks(hint.n)), line(`${Math.floor(hint.n / 10)} barre${hint.n >= 20 ? 's' : ''} = ${Math.floor(hint.n / 10) * 10}`), line(`${hint.n % 10} cube${hint.n % 10 > 1 ? 's' : ''} = ${hint.n % 10}`));
+        break;
+      case 'linepos':
+        body.append(line(`Le premier trait est ${hint.lo}, le dernier ${hint.hi}.`), line(hint.step === 1 ? 'Compte les traits, un par un.' : 'Chaque trait fait 10 de plus.'));
+        break;
       case 'double':
         body.append(h('div', { class: 'row' }, dots(hint.n, 'a'), h('b', { class: 'op', text: '+' }), dots(hint.n, 'b')));
         body.append(line(`Le double de ${hint.n}, c’est ${hint.n} + ${hint.n}.`));
@@ -3295,6 +3467,24 @@
     return s + '</svg>';
   }
   /* Fête de déblocage d'un chapitre (vélo, première voiture, passeport) : ≤ 1 s d'animation, un seul bouton. */
+  /* ---------- « Mes progrès » : vue de l'enfant (étapes gagnées, persévérance), sans pourcentage ni fenêtre de maîtrise ---------- */
+  function openProgress() {
+    const sk = skillsNow();
+    let m = document.getElementById('progress');
+    if (!m) { m = h('div', { class: 'modal', id: 'progress', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'progress-title', hidden: true }); document.body.append(m); }
+    const box = h('div', { class: 'modal-box progress-box' }, h('h2', { id: 'progress-title', text: '🌟 Mes progrès' }));
+    if (!sk) box.append(h('p', { class: 'progress-note', text: 'Continue ton voyage !' }));
+    else {
+      const cp = Progress.childProgress(sk), TITLES = { add: '➕', sub: '➖', prob: '📖' };
+      cp.tracks.forEach((t) => box.append(h('div', { class: 'pg-row' }, h('b', { class: 'pg-name', text: `${TITLES[t.track]} ${t.name}` }),
+        h('span', { class: 'pg-steps', role: 'img', 'aria-label': `${t.done} étape${t.done > 1 ? 's' : ''} réussie${t.done > 1 ? 's' : ''} sur ${t.steps.length}` },
+          ...t.steps.map((st) => h('span', { class: 'pg-step' + (st.done ? ' done' : st.current ? ' now' : ''), text: st.done ? '★' : st.current ? '🚗' : '○' }))))));
+      box.append(h('p', { class: 'progress-note', text: cp.persevered ? `💪 Tu as continué et réussi après une aide : ${cp.persevered} fois. Bravo pour ta persévérance !` : 'Chaque essai te fait progresser.' }));
+    }
+    box.append(h('button', { type: 'button', class: 'big-btn', id: 'progress-close', text: '✓ Continuer', onclick: () => { m.hidden = true; } }));
+    m.innerHTML = ''; m.append(box); m.hidden = false;
+    const c = document.getElementById('progress-close'); if (c) c.focus();
+  }
   function openCelebration(n, city) {
     const c = CHAPTERS[n];
     S.chapter = Math.max(S.chapter, n);
@@ -3758,6 +3948,9 @@
   }
   /* 🗓️ Préparer une séance : durée indicative (jamais de chronomètre pour l'enfant) et compétences à travailler. */
   const PLAN_LABELS = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes', detente: 'Détente' };
+  const PLAN_OBJ_L = { decouvrir: 'Découvrir (matériel en avant)', consolider: 'S’entraîner', revoir: 'Revoir (plus de rappels)' };
+  const PLAN_TYPE_L = { calcul: 'Calculs directs', trous: 'Calculs à trous', manquant: 'Nombre manquant', decomp: 'Décomposition', comparer: 'Comparer des quantités', droite: 'Droite numérique', voyage: 'Problèmes du voyage', probleme: 'Problèmes (parcours)' };
+  const PLAN_GAME_L = { route: 'Route', station: 'Station-service', peage: 'Péage', parking: 'Parking' };
   function planSection() {
     const sk = skillsNow();
     const box = h('section', { class: 'plan-box', id: 'plan-box' }, h('h3', { text: '🗓️ Préparer une séance' }));
@@ -3765,25 +3958,34 @@
     const plan = Progress.cleanPlan(S.plan);
     if (plan && plan.done <= plan.target * 3) {
       const pct = Math.min(100, Math.round(100 * plan.done / plan.target));
-      box.append(h('p', { class: 'mentor-info', id: 'plan-state', text: `Séance en cours : ${plan.minutes} min environ · ${plan.skills.map((k) => PLAN_LABELS[k]).join(', ')}` }),
+      box.append(h('p', { class: 'mentor-info', id: 'plan-state', text: `Séance en cours : ${plan.minutes} min environ · ${plan.skills.map((k) => PLAN_LABELS[k]).join(', ')}${plan.obj ? ' · ' + PLAN_OBJ_L[plan.obj].split(' (')[0] : ''}${plan.types ? ' · ' + plan.types.map((k) => PLAN_TYPE_L[k]).join(', ') : ''}${plan.games ? ' · ' + plan.games.map((k) => PLAN_GAME_L[k]).join(', ') : ''}` }),
         h('div', { class: 'plan-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(plan.target), 'aria-valuenow': String(Math.min(plan.done, plan.target)) }, h('span', { style: `width:${pct}%` })),
         h('p', { class: 'skill-info', text: `${plan.done} exercice${plan.done > 1 ? 's' : ''} sur environ ${plan.target}. Durée indicative : l’enfant ne voit aucun chronomètre.` + (plan.done >= plan.target ? ' Objectif atteint 🎉' : '') }),
         h('button', { type: 'button', class: 'skill-btn', id: 'plan-stop', text: 'Terminer cette séance', onclick: () => { S.plan = null; save(); renderMentor(); } }));
       return box;
     }
-    let minutes = 15; const picked = { add: true, sub: true, prob: true, detente: false };
+    let minutes = 15, obj = 'consolider'; const picked = { add: true, sub: true, prob: true, detente: false };
+    const types = {}, games = {};
+    const typesBox = h('div', { class: 'plan-skills', id: 'plan-types' }), gamesBox = h('div', { class: 'plan-skills', id: 'plan-games' }), objBox = h('div', { class: 'skill-actions', id: 'plan-obj' });
     const durs = h('div', { class: 'skill-actions' }), skills = h('div', { class: 'plan-skills' });
     const paint = () => {
       durs.innerHTML = ''; skills.innerHTML = '';
       Progress.PLAN_MINUTES.forEach((m) => durs.append(h('button', { type: 'button', class: 'skill-btn' + (m === minutes ? ' sel' : ''), 'data-min': m, 'aria-pressed': String(m === minutes), text: `${m} min`, onclick: () => { minutes = m; paint(); } })));
+      objBox.innerHTML = ''; typesBox.innerHTML = ''; gamesBox.innerHTML = '';
+      Object.keys(PLAN_OBJ_L).forEach((k) => objBox.append(h('button', { type: 'button', class: 'skill-btn' + (k === obj ? ' sel' : ''), 'data-obj': k, 'aria-pressed': String(k === obj), text: PLAN_OBJ_L[k], onclick: () => { obj = k; paint(); } })));
+      Progress.PLAN_TYPES.forEach((k) => typesBox.append(h('label', { class: 'notion-item' }, h('input', { type: 'checkbox', 'data-type': k, checked: !!types[k], onchange: (e) => { types[k] = e.target.checked; } }), h('span', { text: PLAN_TYPE_L[k] }))));
+      Progress.PLAN_GAMES.forEach((k) => gamesBox.append(h('label', { class: 'notion-item' }, h('input', { type: 'checkbox', 'data-game': k, checked: !!games[k], onchange: (e) => { games[k] = e.target.checked; } }), h('span', { text: PLAN_GAME_L[k] }))));
       Progress.PLAN_SKILLS.forEach((k) => skills.append(h('label', { class: 'notion-item' }, h('input', { type: 'checkbox', 'data-skill': k, checked: picked[k], onchange: (e) => { picked[k] = e.target.checked; go.disabled = !Progress.PLAN_SKILLS.some((x) => picked[x]); } }), h('span', { text: PLAN_LABELS[k] }))));
     };
     const go = h('button', { type: 'button', class: 'skill-btn go', id: 'plan-go', text: 'Lancer la séance', onclick: () => {
-      S.plan = Progress.cleanPlan({ minutes, skills: Progress.PLAN_SKILLS.filter((k) => picked[k]), done: 0, at: Progress.todayStr() });
+      S.plan = Progress.cleanPlan({ minutes, skills: Progress.PLAN_SKILLS.filter((k) => picked[k]), types: Progress.PLAN_TYPES.filter((k) => types[k]), games: Progress.PLAN_GAMES.filter((k) => games[k]), obj, done: 0, at: Progress.todayStr() });
       sessionReset(); save(); renderMentor();
     } });
     paint();
-    box.append(h('p', { class: 'skill-info', text: 'Choisis une durée indicative et les compétences à travailler : seules ces compétences seront proposées (la concentration imposée plus haut reste prioritaire).' }), durs, skills, go);
+    box.append(h('p', { class: 'skill-info', text: 'Choisis une durée indicative et les compétences à travailler : seules ces compétences seront proposées (la concentration imposée plus haut reste prioritaire).' }), durs, skills,
+      h('h4', { text: 'Objectif' }), objBox,
+      h('h4', { text: 'Types d’exercices (facultatif : aucun coché = tout)' }), typesBox,
+      h('h4', { text: 'Mini-jeux privilégiés (facultatif : aucun coché = tous)' }), gamesBox, go);
     return box;
   }
   /* Détail de la séance : durée, exercices, autonomie, difficultés, compétences, suggestions. */
@@ -3796,7 +3998,9 @@
       h('li', { text: `Exercices terminés : ${sm.ex}` }),
       h('li', { text: `Réussis seul (sans matériel) : ${sm.first} · avec manipulation : ${sm.manip} · avec aide ou erreurs : ${Math.max(0, sm.ex - sm.first - sm.manip)}${sm.guided ? ` (dont pas à pas guidé : ${sm.guided})` : ''}${sm.ab ? ` · laissés en route : ${sm.ab}` : ''}` }),
       h('li', { text: 'Compétences travaillées : ' + (Object.keys(sm.worked).map((k) => `${PLAN_LABELS[k]} (${sm.worked[k].first}/${sm.worked[k].done})`).join(', ') || '—') }),
+      h('li', { text: 'Exercices variés : ' + (Object.keys(sm.fmts || {}).map((k) => `${Formats.KINDS[k] || k} (${sm.fmts[k].first}/${sm.fmts[k].done})`).join(', ') || '—') }),
       h('li', { text: 'Compétences validées : ' + (sm.validated.length ? sm.validated.join(' ; ') : 'aucune étape validée aujourd’hui') })));
+    if (sk) { const rv = Progress.sessionReview(sk, sm); box.append(h('p', { class: 'skill-info', id: 'review-line', text: `Réussites : ${rv.strong.join(', ') || 'pas encore assez d’exercices pour conclure'}. À retravailler : ${rv.weak.join(', ') || 'rien de particulier'}.` })); }
     const errs = Object.keys(sm.errs).filter((k) => sm.errs[k] >= 2).sort((a, b) => sm.errs[b] - sm.errs[a]);
     box.append(h('p', { class: 'skill-info', text: errs.length ? 'Difficultés qui reviennent (hypothèses) : ' + errs.map((k) => `${ERR_FR(k)} (${sm.errs[k]} fois)`).join(' ; ') : 'Pas de difficulté récurrente repérée (il faut au moins 2 fois la même erreur).' }));
     if (sk) box.append(h('h4', { text: 'Pistes pour la prochaine séance' }), h('ul', { class: 'skill-sug' }, Progress.sessionAdvice(sk, sm).map((t) => h('li', { text: t }))));

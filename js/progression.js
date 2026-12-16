@@ -357,13 +357,58 @@
   /* ---------- Séance préparée par l'adulte (durée indicative, jamais de chronomètre pour l'enfant) ---------- */
   const PLAN_MINUTES = [10, 15, 20, 30];
   const PLAN_SKILLS = ['add', 'sub', 'prob', 'detente'];
+  /* Choix facultatifs du Mentor (champs absents = aucune restriction, anciennes séances inchangées) :
+   * types d'exercices, mini-jeux privilégiés, objectif pédagogique. */
+  const PLAN_TYPES = ['calcul', 'trous', 'manquant', 'decomp', 'comparer', 'droite', 'voyage', 'probleme'];
+  const TYPE_FORMAT = { trous: 'hole', manquant: 'missing', decomp: 'decomp', comparer: 'compare', droite: 'line', voyage: 'trip' };
+  const PLAN_GAMES = ['route', 'station', 'peage', 'parking'];
+  const PLAN_OBJ = ['decouvrir', 'consolider', 'revoir'];
   const planTarget = (minutes) => Math.round(minutes * 0.8);       // environ 1 min 15 par exercice : 8, 12, 16, 24
   /* Lecture sûre d'une séance enregistrée ; null si rien d'exploitable. */
   function cleanPlan(p) {
     if (!isObj(p) || !PLAN_MINUTES.includes(p.minutes)) return null;
     const skills = Array.isArray(p.skills) ? PLAN_SKILLS.filter((k) => p.skills.includes(k)) : [];
     if (!skills.length) return null;
-    return { minutes: p.minutes, skills, target: planTarget(p.minutes), done: nat(p.done, 999), notified: !!p.notified, at: DATE_RE.test(p.at) ? p.at : '' };
+    const out = { minutes: p.minutes, skills, target: planTarget(p.minutes), done: nat(p.done, 999), notified: !!p.notified, at: DATE_RE.test(p.at) ? p.at : '' };
+    const types = Array.isArray(p.types) ? PLAN_TYPES.filter((k) => p.types.includes(k)) : [];
+    const games = Array.isArray(p.games) ? PLAN_GAMES.filter((k) => p.games.includes(k)) : [];
+    if (types.length) out.types = types;
+    if (games.length && games.length < PLAN_GAMES.length) out.games = games;
+    if (PLAN_OBJ.includes(p.obj) && p.obj !== 'consolider') out.obj = p.obj;
+    return out;
+  }
+  /* Sources et formats d'une séance préparée : { mask, formats } ; formats = liste de formats autorisés (null = comportement habituel).
+   * Les formats choisis par le Mentor sont servis sous la source « detente » (hors fenêtres de maîtrise). */
+  function planSources(plan, avail) {
+    const base = planMask(plan, avail), p = cleanPlan(plan);
+    if (!p || !p.types) return { mask: base, formats: null };
+    const formats = p.types.map((k) => TYPE_FORMAT[k]).filter(Boolean), has = (k) => p.types.includes(k);
+    const mask = Object.assign({}, base);
+    if ('add' in mask) mask.add = !!base.add && has('calcul');
+    if ('sub' in mask) mask.sub = !!base.sub && has('calcul');
+    if ('prob' in mask) mask.prob = !!base.prob && has('probleme');
+    mask.detente = formats.length > 0;   // les formats variés se servent dans tous les mini-jeux (hors fenêtres de maîtrise)
+    if (!Object.keys(mask).some((k) => mask[k] && k !== 'legacy')) return { mask: base, formats: null };
+    return { mask, formats: formats.length ? formats : null };
+  }
+  /* Mini-jeux privilégiés : sous-ensemble des sources du jeu ; repli sur toutes si rien ne reste. */
+  function planGames(plan, sources) {
+    const p = cleanPlan(plan);
+    if (!p || !p.games) return sources;
+    const out = {};
+    Object.keys(sources).filter((g) => p.games.includes(g)).forEach((g) => { out[g] = sources[g]; });
+    return Object.keys(out).length ? out : sources;
+  }
+  /* Vue des progrès pour l'ENFANT : seulement les étapes gagnées (jamais de pourcentage ni de fenêtre) et la persévérance
+   * (réussites après une aide). Aucune incidence sur les critères de maîtrise. */
+  function childProgress(sk) {
+    const names = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes' };
+    const tracks = TRACKS.map((track) => {
+      const t = sk.tracks[track], steps = LABELS[track].map((label, i) => ({ label, done: t.ok[i] > 0, current: i === t.pos && !(t.ok[i] > 0) }));
+      return { track, name: names[track], steps, done: steps.filter((x) => x.done).length };
+    });
+    const persevered = TRACKS.reduce((n, track) => n + sk.tracks[track].stat.reduce((m, x) => m + (x.h || 0), 0), 0);
+    return { tracks, persevered };
   }
   /* Sources autorisées pendant une séance préparée : l'adulte choisit parmi additions, soustractions, problèmes, détente. */
   function planMask(plan, avail) {
@@ -372,6 +417,22 @@
     const out = {};
     Object.keys(avail).forEach((k) => { out[k] = !!avail[k] && p.skills.includes(k); });
     return Object.keys(out).some((k) => out[k] && k !== 'legacy') ? out : avail;
+  }
+  /* Bilan lisible de la séance : { strong, weak } (compétences et formats). « Réussi » = au moins 3 faits et tout du premier coup sans matériel ;
+   * « à retravailler » = au moins 3 faits et moins de la moitié réussis seuls. Lecture indicative, jamais un verdict. */
+  const FMT_NAME = { hole: 'les calculs à trous', missing: 'le nombre manquant', decomp: 'la décomposition', compare: 'la comparaison', line: 'la droite numérique', trip: 'les problèmes du voyage' };
+  function sessionReview(sk, summary) {
+    const sm = summary || {}, strong = [], weak = [], worked = sm.worked || {};
+    TRACKS.forEach((track) => {
+      const w = worked[track]; if (!w || w.done < 3) return;
+      const name = TRACK_NAME[track];
+      if (w.first === w.done) strong.push(name); else if (w.first / w.done < 0.5) weak.push(name);
+    });
+    Object.keys(sm.fmts || {}).forEach((k) => {
+      const f = sm.fmts[k]; if (!f || f.done < 3) return;
+      if (f.first === f.done) strong.push(FMT_NAME[k] || k); else if (f.first / f.done < 0.5) weak.push(FMT_NAME[k] || k);
+    });
+    return { strong, weak };
   }
   /* Pistes pour la prochaine séance, d'après le bilan de la séance (summary) et la progression. Toujours des hypothèses, jamais appliquées seules.
    * summary = { ex, first, ab, errs: {type: n}, worked: {add|sub|prob: {done, first}}, validated: [texte] } */
@@ -391,6 +452,7 @@
       const idle = sk.tracks[track].last ? daysBetween(sk.tracks[track].last, now) : null;
       if (idle === null || idle >= 3) out.push(`Pas travaillé aujourd’hui : ${TRACK_NAME[track]}${idle === null ? '' : ` (depuis ${idle} jours)`}. À remettre au programme.`);
     });
+    Object.keys(sm.fmts || {}).forEach((k) => { const f = sm.fmts[k]; if (f && f.done >= 3 && f.first / f.done < 0.5) out.push(`Reprendre ${FMT_NAME[k] || k} : moins de la moitié réussie seul.`); });
     if (sm.ab >= 2) out.push('Plusieurs exercices laissés en route : prévoir une séance plus courte ou plus facile.');
     if (!out.length) out.push('Séance équilibrée : poursuivre avec le même programme.');
     return out;
@@ -471,7 +533,7 @@
 
   ERM.Progress = {
     errLabel: (k) => ERR_LABEL[errKey(k)] || k,
-    weekSummary, topErrors, PLAN_MINUTES, PLAN_SKILLS, planTarget, cleanPlan, planMask, sessionAdvice,
+    weekSummary, topErrors, PLAN_MINUTES, PLAN_SKILLS, PLAN_TYPES, PLAN_GAMES, PLAN_OBJ, TYPE_FORMAT, planTarget, cleanPlan, planMask, planSources, planGames, childProgress, sessionAdvice, sessionReview,
     WINDOW, THRESHOLD, SUPPORTED_V, TRACKS, LABELS,
     todayStr, daysBetween, defaultSkills, sanitize, inspect,
     recordMain, recordCalc, recordAbandon, isComplete, needsConfirm,

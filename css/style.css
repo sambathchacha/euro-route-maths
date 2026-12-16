@@ -1086,24 +1086,24 @@ img.veh-img {
 @keyframes drive{to{transform:translateX(900px)}}
 @media (prefers-reduced-motion:reduce){.confetti{animation:none;opacity:0}.win-stamp{animation:none;opacity:.95}.stage.win .mt-glass,.stage.win .st-pump-svg,.stage.win .pk-car{animation:none}.ps-car{animation:none;display:none}}
 /* Compte rendu : pastille flottante, toujours visible sans faire défiler */
-body:has(#play .stage) #feedback{min-height:0;margin:0}
-body:has(#play .stage) #feedback:empty{display:none}
-body:has(#play .stage) #feedback:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:40;background:#fffffff2;border:3px solid currentColor;border-radius:999px;padding:6px 20px;font-size:1.25rem;box-shadow:0 4px 14px #0004;max-width:92vw;text-align:center}
+body:has(#play .stage, #play.compact-land) #feedback{min-height:0;margin:0}
+body:has(#play .stage, #play.compact-land) #feedback:empty{display:none}
+body:has(#play .stage, #play.compact-land) #feedback:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:40;background:#fffffff2;border:3px solid currentColor;border-radius:999px;padding:6px 20px;font-size:1.25rem;box-shadow:0 4px 14px #0004;max-width:92vw;text-align:center}
 /* Paysage : on enlève le décor autour de la scène, tout tient dans l'écran */
 @media (orientation:landscape) and (max-height:860px){
-  body:has(#play .stage) #leg-header{flex-wrap:nowrap;justify-content:center;gap:16px;height:56px;overflow:hidden}
-  body:has(#play .stage) #leg-header > :not(.leg-map):not(.markers){display:none}
-  body:has(#play .stage) #leg-header .leg-map{width:140px;height:54px;overflow:hidden;flex:none}
-  body:has(#play .stage) #leg-header .markers{transform:scale(.7);transform-origin:left center;margin:0}
-  body:has(#play .stage) .step-bar{display:flex;align-items:center;gap:12px;margin:4px auto 0;padding:0 12px;max-width:760px}
-  body:has(#play .stage) .step-bar .sb-label{margin:0;font-size:1.05rem;white-space:nowrap}
-  body:has(#play .stage) .step-bar .sb-line{flex:1}
-  body:has(#play .stage) #screen-game{position:relative;padding-bottom:0;min-height:0}
+  body:has(#play .stage, #play.compact-land) #leg-header{flex-wrap:nowrap;justify-content:center;gap:16px;height:56px;overflow:hidden}
+  body:has(#play .stage, #play.compact-land) #leg-header > :not(.leg-map):not(.markers){display:none}
+  body:has(#play .stage, #play.compact-land) #leg-header .leg-map{width:140px;height:54px;overflow:hidden;flex:none}
+  body:has(#play .stage, #play.compact-land) #leg-header .markers{transform:scale(.7);transform-origin:left center;margin:0}
+  body:has(#play .stage, #play.compact-land) .step-bar{display:flex;align-items:center;gap:12px;margin:4px auto 0;padding:0 12px;max-width:760px}
+  body:has(#play .stage, #play.compact-land) .step-bar .sb-label{margin:0;font-size:1.05rem;white-space:nowrap}
+  body:has(#play .stage, #play.compact-land) .step-bar .sb-line{flex:1}
+  body:has(#play .stage, #play.compact-land) #screen-game{position:relative;padding-bottom:0;min-height:0}
   body:has(#play .stage) .ask-row{position:absolute;top:4px;right:12px;margin:0;z-index:5}
   body:has(#play .stage) .ask-row .consigne{display:none}
-  body:has(#play .stage) .listen-btn{min-height:56px}
-  body:has(#play .stage) .cockpit-slot{display:none}
-  body:has(#play .stage) #feedback:not(:empty){bottom:10px}
+  body:has(#play .stage, #play.compact-land) .listen-btn{min-height:56px}
+  body:has(#play .stage, #play.compact-land) .cockpit-slot{display:none}
+  body:has(#play .stage, #play.compact-land) #feedback:not(:empty){bottom:10px}
   .stage{padding:8px;gap:6px}
   .stage .scene-text{padding:2px 12px}
   .stage .scene-text p{font-size:1.2rem}
@@ -1133,3 +1133,73 @@ body:has(#play .stage) #feedback:not(:empty){position:fixed;left:50%;transform:t
 
 .st-left .st-read{width:100%;max-width:330px}
 .pk-gap{grid-column:1/-1;text-align:center;color:#fff;font-size:1.4rem;line-height:1;opacity:.85}
+
+/* ===== Exercices variés (formats.js), droite interactive, progrès de l'enfant ===== */
+.play-typed{position:relative}
+.fmt-card{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.fmt-story{font-size:1.35rem;line-height:1.35;margin:0;font-weight:700;color:#1d3557}
+.fmt-story .qn{font-size:1.8rem;color:#c1121f;background:#fff3b0;border-radius:8px;padding:0 6px;margin:0 2px}
+.fmt-icons{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:560px}
+.fmt-ico{font-size:1.6rem;line-height:1}
+.fmt-ico.b{filter:hue-rotate(120deg) saturate(1.4)}
+.fmt-ico.gone{opacity:.28;filter:grayscale(1);text-decoration:line-through}
+.fmt-prompt{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;font-size:2rem}
+.fmt-seq{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fmt-cell{min-width:64px;min-height:64px;padding:6px 10px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;background:#fff;border:3px solid #1d3557;border-radius:12px;color:#1d3557}
+.fmt-cell.hole{background:#fff3b0;border-style:dashed}
+.fmt-cell.hole .kp-display{min-width:56px;min-height:48px;font-size:1.8rem;border:0;background:transparent}
+.fmt-blocks .block-num small{display:none}
+.fmt-choice{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.fmt-pick{min-width:170px;min-height:120px;max-width:300px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:inherit;color:#1d3557;background:#fff;border:4px solid #1d3557;border-radius:16px;cursor:pointer}
+.fmt-pick-num{font-size:2.4rem}
+.fmt-pick-ico{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:1.3rem;line-height:1.1}
+.fmt-pick.right{background:#d8f3dc;border-color:#2a9d8f}
+.fmt-pick.tried{border-color:#e76f51;background:#fff0ea}
+.fmt-pick.pulse{animation:fmtpulse .9s ease-in-out infinite}
+@keyframes fmtpulse{50%{transform:scale(1.06);box-shadow:0 0 0 8px #ffd60a88}}
+.fmt-linewrap{position:relative;max-width:680px;width:min(100%,680px);align-self:center;margin:6px auto 0}
+.fmt-target{font-size:2.6rem;color:#c1121f;background:#fff3b0;border-radius:12px;padding:0 16px}
+.fmt-numline{width:100%;height:auto;display:block}
+.fmt-numline .tk.target.pulse{stroke:#e63946;stroke-width:8;animation:fmtpulse .9s ease-in-out infinite}
+.fmt-linecar{position:absolute;top:2px;font-size:2.4rem;transform:translateX(-50%);transition:left .18s ease-out;pointer-events:none}
+.fmt-linectl{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px}
+.fmt-linectl .ctrl{min-height:56px;min-width:56px}
+.fmt-lineval{min-width:64px;text-align:center;font-size:2rem;font-weight:800;color:#1d3557}
+.manip-btn.invite{animation:fmtpulse 1.4s ease-in-out 3}
+.il-area .numline{max-width:100%}
+.il .tb-ctl{margin-top:6px}
+.manip-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.manip-row .ctrl{min-height:56px;min-width:56px}
+.stage.win.mastered .win-stamp,#play.mastered .win-stamp{background:#f4a300}
+.progress-box{max-width:520px;text-align:center}
+.pg-row{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:10px 0;flex-wrap:wrap}
+.pg-name{font-size:1.2rem;color:#1d3557}
+.pg-steps{display:flex;gap:6px}
+.pg-step{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:#eef2f6;color:#9aa5b1;border:3px solid #cfd8e3}
+.pg-step.done{background:#ffd60a;color:#b35400;border-color:#f4a300}
+.pg-step.now{background:#fff;border-color:#2a9d8f;color:#2a9d8f}
+.progress-note{font-size:1.1rem;color:#1d3557}
+.progress-btn{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.fmt-pick.pulse,.fmt-numline .tk.target.pulse,.manip-btn.invite{animation:none}.fmt-linecar{transition:none}}
+@media (max-width:520px){.fmt-pick{min-width:140px}.fmt-prompt{font-size:1.6rem}.fmt-cell{min-width:56px;min-height:56px;font-size:1.6rem}}
+
+/* Paysage : les exercices à pavé (calcul, formats variés) tiennent sans défilement : consigne sur une ligne, carte à gauche, pavé à droite. */
+@media (orientation:landscape) and (max-height:860px){
+  body:has(#play.compact-land) .ask-row{margin:2px 0;display:flex;align-items:center;justify-content:center;gap:12px}
+  body:has(#play.compact-land) .ask-row .consigne{margin:0;font-size:1.25rem}
+  #play.compact-land{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:6px 16px;align-items:start;justify-items:center;padding:0 10px}
+  #play.compact-land > .game-banner{grid-column:1 / -1;grid-row:1;margin:0;transform:scale(.85)}
+  #play.compact-land > .keypad{grid-column:2;grid-row:2 / span 3;margin:0;width:100%}
+  #play.compact-land > .question-card{grid-column:1;grid-row:2;width:100%}
+  #play.compact-land > .manip-row{grid-column:1;grid-row:3;width:100%}
+  #play.compact-land.has-choice,#play.compact-land.has-line{display:flex}
+  #play.compact-land .kp-key{min-height:56px;font-size:1.5rem}
+  #play.compact-land .kp-grid{gap:8px}
+  #play.compact-land .fmt-ico{font-size:1.25rem}
+  #play.compact-land .fmt-pick{min-height:96px}
+  #play.compact-land .fmt-story{font-size:1.2rem}
+  #play.compact-land .fmt-prompt{font-size:1.7rem}
+  #play.compact-land .kp-display{font-size:2rem}
+}
+.fmt-linewrap .svg-wrap{display:block;width:100%}
+.fmt-choice{align-self:center;grid-column:1 / -1}

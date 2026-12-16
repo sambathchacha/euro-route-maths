@@ -15,6 +15,11 @@ async function typeAnswer(page, c, wrong) {
     if (wrong || c.pos < 3) return;
     await page.waitForSelector('.keypad');                     // étape 6 : taper le résultat
   }
+  if (c.kind === 'fmt' && c.answerType === 'choice') { await page.click(`.fmt-pick[data-id="${wrong ? c.options.find((o) => o.id !== c.answer).id : c.answer}"]`); return; }   // exercice varié : comparaison
+  if (c.kind === 'fmt' && c.answerType === 'line') {                                                                                                                       // exercice varié : droite numérique
+    if (!wrong) for (let i = 0; i < 40; i++) { const v = Number(await page.textContent('.fmt-lineval')); if (v === c.line.target) break; await page.click(v < c.line.target ? '[aria-label="Avancer"]' : '[aria-label="Reculer"]'); }
+    await page.click('.fmt-linectl .go'); return;
+  }
   const text = String(wrong ? Number(c.answer) + 3 : c.answer);
   if (await page.$('.tp-src')) {                               // péage : pièces et billets
     let n = Number(text); for (const v of [10, 5, 2, 1]) while (n >= v) { await page.click(`.tp-src[aria-label="Prendre ${v} euros"]`); n -= v; }
