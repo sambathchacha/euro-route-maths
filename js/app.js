@@ -1616,7 +1616,7 @@
   function answerScene(n, retry) {
     if (locked) return false;
     qState.interacted = true;
-    if (String(n) === cur.answer) { onCorrect(`${cur.a} ${signOf(cur.op)} ${cur.b} = ${cur.answer}`); return true; }
+    if (String(n) === cur.answer) { celebrate(); onCorrect(`${cur.a} ${signOf(cur.op)} ${cur.b} = ${cur.answer}`); return true; }
     const c = Arith.classify(cur.op, cur.a, cur.b, Number(n));
     qState.errors++;
     if (!qState.errType && c) qState.errType = c.type;
@@ -1633,12 +1633,27 @@
   /* ================= Mini-jeux immersifs (décors et éléments : assets/scenes, assets/elements) ================= */
   /* Décor : image en fond du `.stage` ; si elle manque, le dégradé du CSS prend le relais (jamais de blocage). */
   const stageEl = (game, ...kids) => h('div', { class: `stage stage-${game}` }, ...kids);
+  /* Consigne en deux courtes lignes ; les nombres ressortent en gros pour qu'on voie tout de suite les quantités. */
+  const withNumbers = (t) => { const f = document.createDocumentFragment(); t.split(/(\d+)/).forEach((x) => { if (/^\d+$/.test(x)) f.append(h('b', { class: 'qn', text: x })); else if (x) f.append(document.createTextNode(x)); }); return f; };
   const sceneBanner = (game, override) => {
-    const t = override || SCENES[game][cur.op](cur.a, cur.b).join(' ');
-    cur.sceneText = t;
-    const [l1, l2] = override ? [t, ''] : SCENES[game][cur.op](cur.a, cur.b);
-    return h('div', { class: 'scene-text' }, h('p', { text: l1 }), l2 ? h('p', { class: 'scene-q', text: l2 }) : null);
+    const [l1, l2] = override || SCENES[game][cur.op](cur.a, cur.b);
+    cur.sceneText = `${l1} ${l2}`;
+    const p1 = h('p'), p2 = h('p', { class: 'scene-q' });
+    p1.append(withNumbers(l1)); p2.append(withNumbers(l2));
+    return h('div', { class: 'scene-text' }, p1, p2);
   };
+  /* Réussite : étoiles et étincelles qui jaillissent du décor, petit tampon ✓ ; rien de bloquant (≤ 1,2 s), immobile si le mouvement est réduit. */
+  function celebrate(extra) {
+    const st = document.querySelector('#play .stage');
+    if (!st) return;
+    st.classList.add('win');
+    if (extra) st.classList.add(extra);
+    const layer = h('div', { class: 'win-layer', 'aria-hidden': 'true' });
+    for (let i = 0; i < 18; i++) layer.append(h('span', { class: 'confetti', style: `--x:${Math.round((Math.random() - 0.5) * 520)}px;--y:${Math.round(120 + Math.random() * 160)}px;--d:${Math.round(Math.random() * 250)}ms;--r:${Math.round(Math.random() * 360)}deg`, text: ['⭐', '✨', '🎉', '🌟'][i % 4] }));
+    layer.append(h('div', { class: 'win-stamp', text: '✓' }));
+    st.append(layer);
+    setTimeout(() => layer.remove(), 1500);
+  }
   /* Pièces et billets : images découpées (assets/elements) ; élément dynamique si l'image manque. */
   const MONEY_FILE = { 1: 'piece1', 2: 'piece2', 5: 'billet5', 10: 'billet10', 20: 'billet20' };
   function moneyImg(v) {
@@ -1707,8 +1722,8 @@
     const keys = [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].map(([d, t]) => h('button', { type: 'button', class: 'ctrl pk' + (d > 0 ? ' plus' : ' minus'), text: t, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => pump(d) }));
     const stage = stageEl('station', sceneBanner('station'),
       h('div', { class: 'st-grid' },
-        h('div', { class: 'st-left' }, h('div', { class: 'st-row' }, pumpEl, tank), h('div', { class: 'mt-keys' }, keys), lvl),
-        h('div', { class: 'st-side' }, read, h('div', { class: 'arith-card question-card st-answer' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el)));
+        h('div', { class: 'st-left' }, h('div', { class: 'st-row' }, pumpEl, tank), h('div', { class: 'mt-keys' }, keys), lvl, read),
+        h('div', { class: 'st-side' }, h('div', { class: 'arith-card question-card st-answer' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el)));
     play.append(stage);
     revealFn = () => { if (attempts >= 3) showGuided(); };
     refresh(false);
@@ -1738,7 +1753,8 @@
       if (busy || locked) return;
       busy = true; ok.disabled = true;
       if (answerScene(total(), () => { busy = false; ok.disabled = false; })) {
-        stage.classList.add('paid');                        // paiement + barrière qui s'ouvre
+        stage.classList.add('paid');                        // paiement + barrière qui s'ouvre + la voiture passe
+        stage.querySelector('.ps-grid').append(h('div', { class: 'ps-car', html: vehicleSide(currentVehicle()) }));
         led.innerHTML = ''; led.append(h('p', { class: 'last' }, h('b', { text: add ? 'Merci ! Bonne route 🚗' : 'Monnaie rendue. Bonne route 🚗' })));
       } else { tray.length = 0; refresh(); }
     });
@@ -1762,15 +1778,20 @@
     const cols = window.innerWidth < 560 ? 5 : 10, lo = Math.min(cur.a, cur.result), hi = Math.max(cur.a, cur.result);
     let r0 = Math.floor((lo - 1) / cols), r1 = Math.floor((hi - 1) / cols);
     if (r1 - r0 < 1) { if (r0 > 0) r0--; else r1++; }
+    // Jamais plus de deux rangées : celle de départ et celle d'arrivée (un « ⋮ » marque les rangées sautées), pour que tout tienne à l'écran.
+    const rows = r1 - r0 > 1 ? [r0, r1] : [r0, r1];
     let at = cur.a, busy = false;
     const grid = h('div', { class: 'pk-grid', style: `--cols:${cols}`, role: 'group', 'aria-label': 'Places du parking' });
     const cells = new Map();
-    for (let r = r0; r <= r1; r++) for (let c = 1; c <= cols; c++) {
-      const v = r * cols + c;
-      if (v > 100) continue;
-      const b = h('button', { type: 'button', class: 'pk-spot', 'data-v': v, 'aria-label': `Place ${v}`, onclick: () => go(v) }, h('span', { class: 'pk-num', text: v }));
-      cells.set(v, b); grid.append(b);
-    }
+    rows.forEach((r, ri) => {
+      if (ri === 1 && r - rows[0] > 1) grid.append(h('div', { class: 'pk-gap', 'aria-hidden': 'true', text: '⋮' }));
+      for (let c = 1; c <= cols; c++) {
+        const v = r * cols + c;
+        if (v > 100) continue;
+        const b = h('button', { type: 'button', class: 'pk-spot', 'data-v': v, 'aria-label': `Place ${v}`, onclick: () => go(v) }, h('span', { class: 'pk-num', text: v }));
+        cells.set(v, b); grid.append(b);
+      }
+    });
     const carHtml = () => vehicleTop(currentVehicle());
     const mark = (anim) => cells.forEach((b, v) => { b.classList.toggle('has-car', v === at); b.classList.toggle('start', v === cur.a && v !== at); let car = b.querySelector('.pk-car'); if (v === at) { if (!car) b.append(h('span', { class: 'pk-car' + (anim ? ' arrive' : ''), html: carHtml() })); } else if (car) car.remove(); });
     const go = (v) => { if (busy || locked) return; qState.interacted = true; if (v === at) return; at = v; Sound.move(mountKind()); mark(true); };
@@ -1812,10 +1833,12 @@
     const kp = buildKeypad((typed) => { busy = true; if (!answerScene(typed, () => { busy = false; kp.clear(); kp.release(); })) kp.clear(); });
     numericKeys = kp;
     const movement = add ? (cur.b === 1 ? 'arrive' : 'arrivent') : (cur.b === 1 ? 'part' : 'partent');
-    const override = `Le parking a ${cur.a} voiture${cur.a > 1 ? 's' : ''}. ${cur.b} ${movement}. ${add ? 'Combien de voitures en tout ?' : 'Combien en reste-t-il ?'}`;
-    play.append(stageEl('parking', sceneBanner('parking', override),
+    const override = [`Le parking a ${cur.a} voiture${cur.a > 1 ? "s" : ""}. ${cur.b} ${movement}.`, add ? "Combien de voitures en tout ?" : "Combien en reste-t-il ?"]; 
+    const st = stageEl('parking', sceneBanner('parking', override),
       h('div', { class: 'pk-lot' }, grid, h('div', { class: 'pk-controls' }, inB, outB, count)),
-      h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el));
+      h('div', { class: 'pk-side' }, h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el));
+    st.classList.add('count-mode');
+    play.append(st);
     revealFn = () => { if (attempts >= 3) showGuided(); };
   }
 

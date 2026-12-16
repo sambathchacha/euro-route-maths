@@ -1063,3 +1063,73 @@ img.veh-img {
 .pk-car svg{height:100%;width:auto;max-width:100%}
 .pk-num{text-shadow:0 1px 2px #000a}
 @media (orientation:landscape) and (max-height:820px){.stage-station .mt-glass{height:230px}.st-pump{width:130px}}
+
+/* ===== Ergonomie des scènes : consignes, boutons 56 px, réussite, paysage sans défilement ===== */
+.stage .scene-text p{font-size:1.35rem;line-height:1.25}
+.stage .scene-text .qn{font-size:1.7rem;color:#c1121f;background:#fff3b0;border-radius:8px;padding:0 6px;margin:0 2px}
+.stage button,.stage .kp-key,.stage .ctrl{min-height:56px;min-width:56px}
+.stage .kp-key{min-height:56px}
+.win-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:12}
+.confetti{position:absolute;left:50%;top:55%;font-size:1.7rem;animation:conf 1.1s ease-out var(--d) forwards;opacity:0}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.6)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) * -1)) rotate(var(--r)) scale(1.2)}}
+.win-stamp{position:absolute;left:50%;top:42%;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:#2a9d8f;color:#fff;font-size:4.2rem;font-weight:900;display:flex;align-items:center;justify-content:center;border:6px solid #fff;box-shadow:0 6px 18px #0006;animation:stamp 1.2s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes stamp{0%{transform:scale(0);opacity:0}25%{transform:scale(1.25);opacity:1}45%{transform:scale(1)}85%{opacity:1}100%{transform:scale(1);opacity:0}}
+.stage.win .mt-glass{animation:glow 1s ease-out}
+@keyframes glow{40%{box-shadow:0 0 0 8px #ffd60a,0 0 34px 12px #ffd60acc}}
+.stage.win .st-pump-svg{animation:hop .6s ease-out}
+.stage.win .pk-spot.has-car .pk-car,.stage.win .pk-bay .pk-car:last-child{animation:hop .6s ease-out}
+.stage.win .pk-spot.has-car{background:#2a9d8fcc}
+@keyframes hop{30%{transform:translateY(-14px) scale(1.12)}}
+.ps-car{position:absolute;left:-10%;bottom:6%;width:150px;z-index:6;animation:drive 1.4s ease-in .5s forwards;pointer-events:none}
+.ps-car svg{width:100%;height:auto;display:block}
+.ps-grid{position:relative}
+@keyframes drive{to{transform:translateX(900px)}}
+@media (prefers-reduced-motion:reduce){.confetti{animation:none;opacity:0}.win-stamp{animation:none;opacity:.95}.stage.win .mt-glass,.stage.win .st-pump-svg,.stage.win .pk-car{animation:none}.ps-car{animation:none;display:none}}
+/* Compte rendu : pastille flottante, toujours visible sans faire défiler */
+body:has(#play .stage) #feedback{min-height:0;margin:0}
+body:has(#play .stage) #feedback:empty{display:none}
+body:has(#play .stage) #feedback:not(:empty){position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:40;background:#fffffff2;border:3px solid currentColor;border-radius:999px;padding:6px 20px;font-size:1.25rem;box-shadow:0 4px 14px #0004;max-width:92vw;text-align:center}
+/* Paysage : on enlève le décor autour de la scène, tout tient dans l'écran */
+@media (orientation:landscape) and (max-height:860px){
+  body:has(#play .stage) #leg-header{flex-wrap:nowrap;justify-content:center;gap:16px;height:56px;overflow:hidden}
+  body:has(#play .stage) #leg-header > :not(.leg-map):not(.markers){display:none}
+  body:has(#play .stage) #leg-header .leg-map{width:140px;height:54px;overflow:hidden;flex:none}
+  body:has(#play .stage) #leg-header .markers{transform:scale(.7);transform-origin:left center;margin:0}
+  body:has(#play .stage) .step-bar{display:flex;align-items:center;gap:12px;margin:4px auto 0;padding:0 12px;max-width:760px}
+  body:has(#play .stage) .step-bar .sb-label{margin:0;font-size:1.05rem;white-space:nowrap}
+  body:has(#play .stage) .step-bar .sb-line{flex:1}
+  body:has(#play .stage) #screen-game{position:relative;padding-bottom:0;min-height:0}
+  body:has(#play .stage) .ask-row{position:absolute;top:4px;right:12px;margin:0;z-index:5}
+  body:has(#play .stage) .ask-row .consigne{display:none}
+  body:has(#play .stage) .listen-btn{min-height:56px}
+  body:has(#play .stage) .cockpit-slot{display:none}
+  body:has(#play .stage) #feedback:not(:empty){bottom:10px}
+  .stage{padding:8px;gap:6px}
+  .stage .scene-text{padding:2px 12px}
+  .stage .scene-text p{font-size:1.2rem}
+  .stage .scene-text .qn{font-size:1.45rem}
+  .stage-station .mt-glass{height:200px}
+  .st-pump{width:110px}
+  .st-grid{flex-wrap:nowrap;gap:10px;align-items:flex-start}
+  .st-left{flex:none}
+  .st-side{flex:1 1 auto;max-width:none;gap:6px}
+  .st-read p{margin:0;font-size:1rem}
+  .st-read .mt-now{font-size:1.5rem}
+  .stage .arith-card{padding:2px 8px}
+  .stage .kp-display{min-height:48px;font-size:2rem}
+  .stage .keypad{gap:6px}
+  .stage-peage .tp-machine{padding:6px;flex:1 1 380px}
+  .ps-borne{width:100px}.ps-barrier{width:170px}
+  .tp-zone{min-height:60px;margin-top:4px}
+  .ps-led{margin-bottom:4px;padding:3px 12px}
+  .ps-led p{margin:0}
+  .stage-parking .pk-lot{max-width:none}
+  .stage-parking .pk-spot,.pk-bay{min-height:58px}
+  .stage-parking.count-mode{display:grid;grid-template-columns:1fr 330px;grid-template-areas:"banner banner" "lot side";align-items:start;gap:8px 10px}
+  .count-mode .scene-text{grid-area:banner;justify-self:center}.count-mode .pk-lot{grid-area:lot}.count-mode .pk-side{grid-area:side}
+}
+
+.pk-side{display:flex;flex-direction:column;gap:8px;align-items:center}
+
+.st-left .st-read{width:100%;max-width:330px}
+.pk-gap{grid-column:1/-1;text-align:center;color:#fff;font-size:1.4rem;line-height:1;opacity:.85}
