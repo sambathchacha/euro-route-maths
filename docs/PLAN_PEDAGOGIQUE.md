@@ -419,3 +419,25 @@ Nouveaux champs **facultatifs** et indépendants : `S.disc`, `S.notes`, `plan.di
 
 ### 19.8 Pour Codex
 Rien à brancher. Si l'hôte 3D veut ces aides : `ERM.Problems.simpler(problem)`, `ERM.Problems.lookOf(problem)`, `ERM.Sound.speakable(texte)` sont des fonctions pures. L'événement `refuel` reste identique, avec `firstTry` désormais exact pour les questions de station (une question de station n'a pas de phase de compréhension : aucun changement de valeur en pratique).
+
+## 20. Clôture : commits pédagogiques non intégrés (gel du 17 décembre)
+Consignes générales, responsabilités et conflits : `AGENTS.md`, `docs/STATUS.md`, `docs/BUGS.md` de `feature/integration-3d-pedagogie` (`a55a7ff`). Cette section ne décrit que la branche `claude/progression-pedagogique-dev`, en avance de quatre commits sur l'intégration. Rien n'est fusionné ni publié.
+
+| Commit | Contenu | Détail |
+|---|---|---|
+| `a17899f` | Exercices variés (nombre manquant, suite, décomposition, comparaison, droite numérique, problèmes du voyage), séances préparées détaillées, « Mes progrès ». Nouveau `js/formats.js`. | §17 |
+| `1144998` | Station-service refondue : réservoir central, gros boutons ; audit péage/parking sur smartphone et tablette. | §18 |
+| `29ac40d` | Restaure `m-start.png`, modifié par les tests. Sans effet sur le jeu. | — |
+| `f828544` | Audit des générateurs, « Que cherche-t-on ? », exemple plus simple, découverte facultative, observations et activités hors jeu du Mentor. | §19 |
+
+**Tests à la pointe `f828544`** : `npm test` 147/147 ; batterie e2e complète 34/34 (`e2e3` relancé seul après un échec sans message dû à des tests Playwright concurrents). Nouvelles suites : `tests/formats.test.js`, `tests/audit.test.js`, `tests/pedago2.test.js`, e2e `sc9`, `pd1`. Après fusion, tout relancer : ces résultats ne valent que pour cette branche.
+
+**Précautions de fusion** (à faire après dégel, par revue des deux historiques, jamais en prenant un fichier entier d'un côté) :
+- **`js/formats.js`** : chargé par `index.html` (après `arith.js`, avant `problems.js`) et par `tests/helpers/load-game.js`. Le charger dans le même ordre que `fuel.js` côté intégration ; l'ajouter à la liste explicite de `travel-world/export-demo.py`, sinon la démo exportée casse.
+- **Double ravitaillement** : le réservoir de `1144998` (affichage station, `emitRefuel` → événement `refuel` avec `seq`, `litres`, `firstTry`, `creative`) et celui de `b4b8ff7` (`ERM.Fuel`, plan et `receiver` branché sur `ERM.App.onRefuel`) sont concurrents. Garder une seule validation et un seul crédit de litres par question ; vérifier capacité, `seq`, validation répétée et restauration du réservoir normal après Créatif.
+- **`js/app.js`** (6 blocs prévus), `css/style.css`, `tests/e2e/helpers.js` : garder les deux parcours ; `skillsRec()` doit rester nul en Créatif et pendant la découverte.
+- **`js/soundEngine.js`** : `speakable()` change la lecture des énoncés (unités, signes) ; vérifier le texte d'arrivée (`f13`) et les répliques de l'hôte 3D.
+- Nouveaux champs facultatifs de sauvegarde : `S.disc`, `S.notes`, `plan.disc` ; vérifier ancien format, code de transfert et Créatif dans des profils jetables.
+- Tests e2e : attendre environ 700 ms après une mauvaise réponse (la scène relance à 450 ms) ; restaurer les `*.png` suivis après chaque batterie.
+
+**Missions inachevées** : intégration et publication de ces quatre commits ; essai réel de la découverte et des aides avec l'enfant ; écoute de `speakable()` sur la tablette réelle (voix du navigateur) ; activités hors jeu et notes du Mentor non relues par un adulte. Le car FlixBus (`ea0505a`) est déjà intégré et publié par ailleurs, hors de cette branche.
