@@ -1787,6 +1787,16 @@
     session.cats = {};
   }
 
+  /* Félicitations variées (jamais deux fois de suite la même) ; plus chaleureuses quand l'enfant a su persévérer. */
+  const PRAISE_FIRST = ['Bravo !', 'Super !', 'Génial !', 'Excellent !', 'Tu es en forme !', 'Du premier coup !', 'Parfait !'];
+  const PRAISE_RETRY = ['Bravo, tu as réussi !', 'Tu as persévéré, bravo !', 'Bien joué, tu as trouvé !', 'Voilà, tu l’as !'];
+  let lastPraise = '';
+  function praise(first) {
+    const list = (first ? PRAISE_FIRST : PRAISE_RETRY).filter((x) => x !== lastPraise);
+    lastPraise = list[Math.floor(Math.random() * list.length)];
+    return lastPraise;
+  }
+
   function onCorrect(explain) {
     if (locked) return;
     locked = true;
@@ -1800,7 +1810,7 @@
     updateStars(true);
     const fb = $('feedback');
     fb.className = 'feedback ok';
-    fb.textContent = 'Bravo ! ' + (explain || '');
+    fb.textContent = praise(attempts === 0) + ' ' + (explain || '');
     $('hint').hidden = true;
     if (qState && qState.reward) showBonusToast(qState.reward);
     // La progression est enregistrée tout de suite : quitter l'écran ne fait jamais reculer la voiture.
@@ -2632,6 +2642,32 @@
   }
   const line = (t) => h('p', { class: 'hint-text', text: t });
 
+  /* Planche dizaines / unités à manipuler : addition = on pose des barres et des cubes ; soustraction = on touche pour enlever. */
+  function tensBoard(hint) {
+    const add = hint.op === '+';
+    const sg = add ? 1 : -1;
+    let v = hint.a;
+    const wrap = h('div', { class: 'tb' });
+    const area = h('div', { class: 'tb-area', 'aria-live': 'polite' });
+    const total = h('b', { class: 'tb-total' });
+    const ctl = h('div', { class: 'tb-ctl' });
+    const draw = () => {
+      area.innerHTML = '';
+      const tens = Math.floor(v / 10), units = v % 10;
+      for (let i = 0; i < tens; i++) area.append(tenBar());
+      const us = h('span', { class: 'units' });
+      for (let i = 0; i < units; i++) us.append(h('span', { class: 'cube' }));
+      if (units) area.append(us);
+      total.textContent = String(v);
+      ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => { const nv = v + sg * Number(bt.dataset.d); bt.disabled = nv < 0 || nv > 100; });
+    };
+    [[10, 'dizaine'], [1, 'unité']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ 1 ' : '− 1 ') + t, onclick: () => { v += sg * d; draw(); } })));
+    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; draw(); } }), total);
+    wrap.append(area, ctl);
+    draw();
+    return wrap;
+  }
+
   function renderHint(hint, n) {
     const box = $('hint');
     box.innerHTML = '';
@@ -2643,6 +2679,7 @@
         body.append(h('div', { class: 'row' }, blocks(hint.a), h('b', { class: 'op', text: hint.op === '+' ? '+' : '−' }), blocks(hint.b)));
         body.append(line(hint.op === '+' ? 'Ajoute les dizaines, puis les unités.' : 'Enlève les dizaines, puis les unités.'));
         body.append(line('Une barre = 10. Un cube = 1.'));
+        if (n >= 1 && hint.a <= 100) body.append(tensBoard(hint));
         if (n >= 2) body.append(h('div', { class: 'row' }, numberLine([hint.a], hint.hops)), line('Suis les bonds de la voiture !'));
         break;
       case 'problem':

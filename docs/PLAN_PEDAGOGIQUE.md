@@ -291,3 +291,8 @@ Branche `claude/progression-pedagogique-dev`, un commit par étape. Reprise : li
 ### Mission 2 — étape 1 : énoncés diversifiés
 - `js/problems.js` : ~30 gabarits en plus (dont des gabarits « décor » `g: station|peage|parking`, choisis ~60 % du temps selon le jeu en cours) ; prénoms des gabarits remplacés au hasard (cohérents dans tout l'énoncé). Phrases ≤ 12 mots (test).
 - Reste à faire : planche dizaines/unités interactive dans l'aide, explications d'erreur (`Arith.explain`), félicitations variées, anti-répétition des couples, Mentor (lisibilité, fiabilité des stats), vérifs tablette portrait/paysage.
+
+### Mission 2 — étape 2 : planche manipulable + félicitations
+- Aide `blocks` (add/sub, nombres ≤ 100) : planche dizaines/unités (`tensBoard`) dès la 1ʳᵉ erreur — boutons ±1 dizaine / ±1 unité (≥ 56 px), ↺, total affiché. Test `sc2`.
+- Félicitations variées (`praise`), sans répétition consécutive, texte distinct si réussite après erreur.
+- Reste : `Arith.explain`, anti-répétition des couples, Mentor (lisibilité/stats), passes tablette portrait/paysage.
