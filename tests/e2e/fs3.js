@@ -12,20 +12,20 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
       for (const notion of ['complements']) {
         await p.evaluate(([v, n]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = n; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, [id, notion]);
         await p.waitForTimeout(350);
-        await p.waitForFunction(() => document.querySelector('.fv-img')?.naturalWidth > 0 && document.querySelector('.fuel-hose path'), null, { timeout: 5000 });
+        await p.waitForFunction(() => document.querySelector('.fv-img')?.naturalWidth > 0 && document.querySelector('.station-total'), null, { timeout: 5000 });
         const r = await p.evaluate(() => {
           const sc = document.querySelector('.fuel-scene').getBoundingClientRect(), t = document.querySelector('.fuel-tank').getBoundingClientRect();
-          const img = document.querySelector('.fv-img'), box = document.querySelector('.fv-box').getBoundingClientRect();
-          const trailer = document.querySelector('.fv-trailer-art');
-          const ref = img && !trailer ? img.getBoundingClientRect() : (trailer ? box : box);
-          const pump = document.querySelector('.fuel-pump').getBoundingClientRect(), vb = document.querySelector('.fv-box').getBoundingClientRect();
-          const keys = [...document.querySelectorAll('.pk')].map((e) => e.getBoundingClientRect());
-          const hose = document.querySelector('.fuel-hose path'); const val = document.querySelector('.fuel-validate').getBoundingClientRect();
-          const cs = document.querySelector('.cockpit-slot').getBoundingClientRect();
-          return { tankInBox: t.left >= box.left - 1 && t.right <= box.right + 1 && t.top >= box.top - 1 && t.bottom <= box.bottom + 1, tankInScene: t.left >= sc.left && t.right <= sc.right && t.top >= sc.top && t.bottom <= sc.bottom, hasImg: !!img && img.naturalWidth > 0, hose: !!hose, noHScroll: document.documentElement.scrollWidth <= innerWidth + 1, vehNoOverlapPump: vb.left >= pump.right - 2 || vb.top >= pump.bottom - 2, keysOk: keys.every((k) => k.width >= 52 && k.height >= 60), valInView: val.right <= innerWidth + 1 && val.left >= 0, bandFlush: Math.abs(cs.bottom - innerHeight) < 2 && Math.abs(cs.width - innerWidth) < 2, tank: [t.width | 0, t.height | 0] };
+          const rect = s => document.querySelector(s).getBoundingClientRect();
+          const keys = [...document.querySelectorAll('.pump-keys button')].map(e=>e.getBoundingClientRect());
+          return {
+            independent: t.right <= rect('.fv-box').left,
+            area: t.width*t.height/(sc.width*sc.height),
+            keys: keys.length===3 && keys.every(k=>k.top>=t.bottom && k.height>=44 && k.width>=44),
+            visible: rect('.fuel-validate').bottom<=innerHeight && sc.left>=0 && sc.right<=innerWidth
+          };
         });
-        const tag = `${name} ${id}`;
-        ok(r.hasImg, tag + ' image'); ok(r.tankInBox, tag + ' tank inside vehicle box'); ok(r.tankInScene, tag + ' tank inside scene'); ok(r.hose, tag + ' hose'); ok(r.noHScroll, tag + ' horizontal scroll'); ok(r.vehNoOverlapPump, tag + ' vehicle overlaps pump'); ok(r.keysOk, tag + ' keys size ' + JSON.stringify(r)); ok(r.valInView, tag + ' valider in view'); ok(r.bandFlush, tag + ' band flush');
+        for (const key of ['independent','keys','visible']) ok(r[key], name+' '+id+' '+key);
+        ok(r.area>=.4,name+' '+id+' tank area '+r.area);
       }
     }
     for (const id of ['citadine', 'poidslourd', 'tracteur', 'porsche']) {

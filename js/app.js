@@ -2491,8 +2491,7 @@
           h('div', { class: 'ft-gap', hidden: true, style: `bottom:${pct(known)};height:${((target - known) / scaleMax) * 100}%` }, h('span', { text: '' })),
           ...ticks.map((v) => h('div', { class: 'ft-tick', style: `bottom:${pct(v)}` }, h('span', { text: fmtL(v) }))),
           h('div', { class: 'ft-target', style: `bottom:${pct(target)}` },
-            h('span', { class: 'ft-target-lbl' }, `Cible : ${target} L `, h('i', { class: 'ft-pin', 'aria-hidden': 'true' }))),
-          h('div', { class: 'ft-mark', style: `bottom:${pct(known)}` }, h('span', { text: fmtL(known) })))));
+            h('span', { class: 'ft-target-lbl', text: `Objectif ${target} L` })))));
     const q = (s) => root.querySelector(s);
     const add = q('.ft-add'), over = q('.ft-over'), gap = q('.ft-gap');
     return {
@@ -2510,26 +2509,19 @@
       done() { root.classList.add('is-done'); }
     };
   }
-  /* Ensemble « véhicule + citerne » : image réaliste (ou dessin SVG de repli), citerne calée dans la carrosserie. */
-  function buildFuelVehicle(veh, local, tank) {
-    const rect = (r) => `left:${r[0] * 100}%;top:${r[1] * 100}%;width:${(r[2] - r[0]) * 100}%;height:${(r[3] - r[1]) * 100}%`;
+  function buildFuelVehicle(veh, local) {
     let box;
     if (local) { // à pied / à vélo : la monture et, à côté, la gourde
       box = h('div', { class: 'fv-box fv-local', style: '--ratio:2.3' }, h('div', { class: 'fv-mount' }, svgEl(vehicleSide(veh))));
-      tank.el.classList.add('bottle');
-      tank.el.style.cssText = rect([0.58, 0.04, 0.94, 0.9]);
     } else if (veh.fuel && veh.fuel.trailer) { // tracteur : citerne remorquée à gauche
       box = h('div', { class: 'fv-box fv-trailer', style: `--ratio:${veh.fuel.ratio || 2.7}` },
         h('div', { class: 'fv-trailer-art', html: trailerSVG() }),
         vehImgReady(veh) ? h('img', { class: 'fv-img fv-tractor', src: vehHref(veh), alt: '', draggable: 'false' }) : h('div', { class: 'fv-tractor' }, svgEl(vehicleSide(veh))));
-      tank.el.style.cssText = rect(veh.fuel.tank);
     } else {
       const dims = vehImgReady(veh) ? vehImgDims[veh.id] : null;
       box = h('div', { class: 'fv-box', style: `--ratio:${dims ? (dims.w / dims.h).toFixed(3) : 2.14}` },
         dims ? h('img', { class: 'fv-img', src: vehHref(veh), alt: '', draggable: 'false' }) : h('div', { class: 'fv-svg' }, svgEl(vehicleSide(veh))));
-      tank.el.style.cssText = rect((veh.fuel && veh.fuel.tank) || [0.3, 0.2, 0.75, 0.62]);
     }
-    box.append(tank.el);
     return box;
   }
   /* Petite remorque-citerne verte tirée par le tracteur (viewBox 300 × 190). */
@@ -2550,15 +2542,15 @@
     const target = cur.target, known = cur.known;
     const scaleMax = cur.capacity || (target <= 20 ? 20 : target);
     const tickStep = scaleMax <= 20 ? 5 : 20;
-    const minusStep = target === 100 ? 5 : 1;
-    let added = initial, lastDelta = 0;
+    const minusStep = 1;
+    let added = initial;
 
     const tank = buildFuelTank(known, target, scaleMax, tickStep, local);
-    const vbox = buildFuelVehicle(veh, local, tank);
-    const ajoute = h('b', { text: '+0 L' }), pompe = h('b', { text: '0 L' });
+    const vbox = buildFuelVehicle(veh, local);
+    const total = h('output', { class: 'station-total', 'aria-live': 'polite' });
     const refresh = () => {
-      ajoute.textContent = `${lastDelta < 0 ? '−' : '+'}${Math.abs(lastDelta)} L`;
-      pompe.textContent = fmtL(added);
+      total.textContent = fmtL(known + added);
+      total.classList.toggle('excess', known + added > target);
       tank.set(added);
       if (cur.refill) {
         const preview = Math.min(100, (known + added) * 100 / cur.capacity);
@@ -2571,58 +2563,27 @@
       if (locked) return;
       const next = Math.max(0, Math.min(target, added + delta));
       if (next === added) { Sound.soft(); return; }
-      lastDelta = next - added;
       added = next;
       Sound.pump(delta > 0, Math.abs(delta) >= 5);
       refresh();
     };
     const key = (cls, delta, label, aria) => h('button', { type: 'button', class: 'ctrl pk ' + cls, 'aria-label': aria, onclick: () => press(delta), text: label });
-    const keys = [key('minus', -minusStep, `−${minusStep} L`, `Enlever ${minusStep} litre${minusStep > 1 ? 's' : ''}`),
-      ...cur.steps.map((st, i) => key(i === cur.steps.length - 1 && cur.steps.length > 1 ? 'five' : 'plus', st, `+${st} L`, `Ajouter ${st} litre${st > 1 ? 's' : ''}`))];
-    const outlet = h('i', { class: 'pump-outlet', 'aria-hidden': 'true' });
-    const pump = h('div', { class: 'fuel-pump' + (electric ? ' is-ev' : ''), role: 'group', 'aria-label': electric ? 'Borne de recharge' : 'Borne de pompe' },
-      h('div', { class: 'pump-body' },
-        h('div', { class: 'pump-logo', 'aria-hidden': 'true', text: electric ? '⚡' : local ? '💧' : '⛽' }),
-        h('div', { class: 'pump-bezel' },
-          h('div', { class: 'pump-screen' },
-            h('div', { class: 'ps-row' }, h('span', { text: 'Ajouté :' }), ajoute),
-            h('div', { class: 'ps-row' }, h('span', { text: 'Pompe :' }), pompe)),
-          h('div', { class: 'pump-keys' }, ...keys)),
-        outlet),
-      h('div', { class: 'pump-base' }),
-      h('div', { class: 'pump-holder', 'aria-hidden': 'true', html: holderSVG(electric) }));
-    const hose = document.createElementNS(NS_SVG, 'svg');
-    hose.setAttribute('class', 'fuel-hose');
-    hose.setAttribute('aria-hidden', 'true');
-    const scene = h('div', { class: 'fuel-scene' + (local ? ' is-local' : '') }, h('div', { class: 'fuel-ground' }), pump, h('div', { class: 'fuel-veh' }, vbox), hose);
-
-    /* Tuyau souple : de la sortie de la borne jusqu'au flanc gauche de la citerne (recalculé si la fenêtre change). */
-    const placeHose = () => {
-      if (!scene.isConnected) return;
-      const sc = scene.getBoundingClientRect(), a = outlet.getBoundingClientRect(), b = tank.el.getBoundingClientRect();
-      if (!sc.width || !b.width) return;
-      const x1 = a.left + a.width / 2 - sc.left, y1 = a.top + a.height / 2 - sc.top;
-      const x2 = b.left - sc.left + 2, y2 = b.top - sc.top + b.height * 0.42;
-      const dx = Math.max(24, Math.abs(x2 - x1) * 0.4), room = sc.height - Math.max(y1, y2) - 12, sag = Math.max(6, Math.min(Math.abs(y2 - y1) * 0.35 + 26, room));
-      hose.setAttribute('viewBox', `0 0 ${f1(sc.width)} ${f1(sc.height)}`);
-      const below = x2 < x1 + 24; // véhicule sous la borne (tablette, téléphone) : le tuyau descend, puis entre dans la citerne par la gauche
-      const d = below
-        ? `M${f1(x1)} ${f1(y1)} C${f1(x1 + 34)} ${f1(y1 + 70)} ${f1(x2 - 80)} ${f1(Math.max(y1 + 20, y2 - 60))} ${f1(x2)} ${f1(y2)}`
-        : `M${f1(x1)} ${f1(y1)} C${f1(x1 + dx)} ${f1(y1 + sag)} ${f1(x2 - dx)} ${f1(y2 + sag)} ${f1(x2)} ${f1(y2)}`;
-      const plug = electric
-        ? `<g transform="translate(${f1(x2)} ${f1(y2)})"><rect x="-26" y="-9" width="26" height="18" rx="9" fill="#1c1c1c"/><circle cx="-8" cy="0" r="5" fill="#3b9cff"/></g>`
-        : `<g transform="translate(${f1(x2)} ${f1(y2)})"><rect x="-34" y="-7" width="34" height="14" rx="5" fill="#1c1c1c"/><rect x="-52" y="-5" width="20" height="10" rx="3" fill="#555"/><path d="M-30 6 q4 16 14 12 l2 -10z" fill="#1c1c1c"/></g>`;
-      hose.innerHTML = `<path d="${d}" fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#5b5f66" stroke-width="2.5" stroke-linecap="round" transform="translate(0 -2)"/>${plug}`;
-    };
-    if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (scene.isConnected) placeHose(); else ro.disconnect(); }); ro.observe(scene); }
-    // L'image du véhicule arrive après l'affichage : on remplace le dessin de repli en gardant la citerne et son niveau.
-    if (!local && veh.img && !vehImgReady(veh)) vehImgWait(veh).then((ok) => {
-      if (!ok || !scene.isConnected || !vbox.isConnected) return;
-      const nb = buildFuelVehicle(veh, local, tank);
-      vbox.replaceWith(nb);
-      requestAnimationFrame(placeHose);
+    const keys = [
+      key('minus', -1, '−1 L', 'Enlever 1 litre'),
+      key('plus', 1, '+1 L', 'Ajouter 1 litre'),
+      key('five', 5, '+5 L', 'Ajouter 5 litres')
+    ];
+    const scene = h('div', { class: 'fuel-scene' },
+      tank.el,
+      h('div', { class: 'pump-keys' }, ...keys),
+      h('div', { class: 'station-info' },
+        h('div', { class: 'station-task' }, `Tu pars de ${known} L.`, h('strong', { text: `Va jusqu’à ${target} L.` })),
+        h('div', { class: 'station-reading' }, 'Maintenant', total),
+        h('div', { class: 'fuel-veh', 'aria-hidden': 'true' },
+          h('span', { text: electric ? '⚡' : local ? '💧' : '⛽' }), vbox)));
+    if (!local && veh.img && !vehImgReady(veh)) vehImgWait(veh).then((ready) => {
+      if (ready && vbox.isConnected) vbox.replaceWith(buildFuelVehicle(veh, local));
     });
-    scene.addEventListener('load', placeHose, true); // l'image du véhicule peut arriver après le premier calcul
 
     const ok = h('button', { type: 'button', class: 'ctrl go fuel-validate', text: 'Valider ✓', onclick: () => {
       if (locked || stationKeys?.press !== press) return;
@@ -2642,9 +2603,9 @@
       if (attempts >= 2) revealFn();
     };
     stationKeys = { press, reEquip, plus: () => press(cur.steps[0]), minus: () => press(-minusStep), validate: () => ok.click() };
-    play.append(h('div', { class: 'fuel-wrap' }, scene, h('div', { class: 'fuel-actions' }, ok)));
+    scene.append(h('div', { class: 'fuel-actions' }, ok));
+    play.append(h('div', { class: 'fuel-wrap station-stop' }, scene));
     refresh();
-    requestAnimationFrame(placeHose);
   }
   let stationKeys = null;
   /* Pistolet (ou prise) accroché sur le côté gauche de la borne. */
