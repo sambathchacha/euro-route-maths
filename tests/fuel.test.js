@@ -92,3 +92,20 @@ test('Anciennes sauvegardes et valeurs corrompues : migration sans perte',()=>{
     assert.equal(s.stars,45);
   }
 });
+
+test('Passerelle station : litres signés, capacité, isolation et rejeu', () => {
+  for (const capacity of [20, 50, 100]) {
+    const s = {fuel: 50};
+    const levels = [];
+    const receive = Fuel.receiver(() => s, () => false, value => levels.push(value));
+    const ev = {seq:1, capacity, before:3, after:10, litres:7, added:7, consumed:0, creative:false};
+    receive({...ev, creative:true});
+    receive({...ev, capacity:0});
+    receive({...ev, after:9});
+    receive(ev);
+    receive(ev);
+    receive({...ev, seq:2, before:10, after:3, litres:-7, added:0, consumed:7});
+    receive(ev);
+    assert.deepEqual(levels, [50 + 700/capacity, 50]);
+  }
+});

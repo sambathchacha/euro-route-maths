@@ -55,7 +55,8 @@ const assert = require("node:assert/strict");
         await typeAnswer(p, question);
         assert.equal(await p.evaluate(() => ERM.App.world().leg.q), 1);
       }
-      assert.equal(await p.evaluate(() => +ERM.App.state().fuel.toFixed(3)), mode === "car" ? 77.245 : 100);
+      const expected = mode === "car" ? Math.min(100, 77.245 + 5 * await p.evaluate(() => ERM.App.current().b)) : 100;
+      assert.equal(await p.evaluate(() => +ERM.App.state().fuel.toFixed(3)), expected);
       await p.tap("#btn-welcome");
       console.log(mode, "OK");
     }

@@ -56,8 +56,9 @@ const {typeAnswer}=require('./helpers');
  await p.waitForSelector('.fuel-validate');
  assert.equal(await p.textContent('#travel-percent'),'15 %');
  await press('Ajouter 5 litres');await press('Ajouter 1 litre');await press('Ajouter 1 litre');
- await p.evaluate(()=>{const v=document.querySelector('.fuel-validate');v.click();v.click()});
+ await p.evaluate(()=>{window.events=[];ERM.App.onRefuel(e=>events.push(e));const v=document.querySelector('.fuel-validate');v.click();v.click()});
  assert.deepEqual(await state(),[50,0,0,0]);
+ assert.deepEqual(await p.evaluate(()=>events.map(e=>[e.litres,e.before,e.after,e.capacity])),[[7,3,10,20]]);
  if(!fallback){await p.waitForSelector('#travel-skip');await skip()}
  await p.waitForSelector('.keypad');
  assert.deepEqual(await state(),[35.245,0,0,0]);

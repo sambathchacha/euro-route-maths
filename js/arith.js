@@ -175,11 +175,15 @@
     return forms.length - 1;
   }
   /* make('add' | 'sub', position 0..5) → question de calcul à saisie numérique. */
-  function make(track, pos, rng) {
+  function make(track, pos, rng, recent) {
     const r = rng || Math.random;
     if (!FORMS[track] || !(pos >= 0 && pos <= 5)) throw new Error(`position inconnue : ${track} ${pos}`);
     const fi = weightedForm(track, pos, r), list = pairs(track, pos, fi);
-    const [a, b] = list[Math.floor(r() * list.length)];
+    // Évite de reposer les mêmes couples que dans les dernières questions (quand il y a assez de choix).
+    const seen = new Set(recent || []);
+    const fresh = list.filter(([x, y]) => !seen.has(`${track}:${x},${y}`) && !seen.has(`${track}:${y},${x}`));
+    const pool = fresh.length ? fresh : list;
+    const [a, b] = pool[Math.floor(r() * pool.length)];
     const x = features(track, a, b);
     const hops = ERM.Math && ERM.Math.hops ? ERM.Math.hops(a, x.r) : [];
     return {

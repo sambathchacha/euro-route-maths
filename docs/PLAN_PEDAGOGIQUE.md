@@ -282,3 +282,38 @@ suggestions prudentes, `sanitize`/`inspect` (utilisés en phase 4). Tests : `tes
 ### Phase 0 (terminée) — `aed411f`
 Tests Node (34/34) : codes de transfert (210 états + 11 anciens codes + invalides), générateurs (bornes CE1, 864 questions de référence), état et sauvegarde (v1/v2/v3, données abîmées,
 champs inconnus conservés). 14 parcours Playwright portés dans `tests/e2e` (19 suites, toutes vertes après correction de trois tests périmés ou instables). Aucun fichier du jeu modifié.
+
+
+## 13. Travail autonome après le plan v4 (nuit du 15 au 16 décembre)
+Branche `claude/progression-pedagogique-dev`, un commit par étape. Reprise : lire ce paragraphe puis `git log`.
+- **Mission 1 (scènes)** — station : réservoir gradué + pompe d'essai (±10, ±1) + pavé ; péage : pièces et billets à toucher (monnaie à rendre en soustraction, caisse en addition) ; parking : places numérotées (fenêtre de rangées), la voiture se déplace, on valide la place. `renderTankSum` / `renderTollSum` / `renderParkSum`, `answerScene` (mêmes erreurs, aides et enregistrement que le pavé). Test `tests/e2e/sc1.js` (portrait et paysage, cibles ≥ 44 px, pas de débordement).
+
+### Mission 2 — étape 1 : énoncés diversifiés
+- `js/problems.js` : ~30 gabarits en plus (dont des gabarits « décor » `g: station|peage|parking`, choisis ~60 % du temps selon le jeu en cours) ; prénoms des gabarits remplacés au hasard (cohérents dans tout l'énoncé). Phrases ≤ 12 mots (test).
+- Reste à faire : planche dizaines/unités interactive dans l'aide, explications d'erreur (`Arith.explain`), félicitations variées, anti-répétition des couples, Mentor (lisibilité, fiabilité des stats), vérifs tablette portrait/paysage.
+
+### Mission 2 — étape 2 : planche manipulable + félicitations
+- Aide `blocks` (add/sub, nombres ≤ 100) : planche dizaines/unités (`tensBoard`) dès la 1ʳᵉ erreur — boutons ±1 dizaine / ±1 unité (≥ 56 px), ↺, total affiché. Test `sc2`.
+- Félicitations variées (`praise`), sans répétition consécutive, texte distinct si réussite après erreur.
+- Reste : `Arith.explain`, anti-répétition des couples, Mentor (lisibilité/stats), passes tablette portrait/paysage.
+
+### Mission 3 — Mentor (étape 1) et anti-répétition
+- `Arith.make(track,pos,rng,recent)` : évite les couples déjà vus (10 derniers, `recentPairs` dans app.js) ; test Node.
+- Mentor : tableau « 7 derniers jours » (`Progress.weekSummary`, réussites du premier coup / terminées par compétence, coloré) et « Erreurs les plus fréquentes (30 jours) » (`Progress.topErrors`, seuil 2, toujours « hypothèse »). Cibles tactiles ≥ 48 px dans le Mentor. Test Node de concordance jours ↔ statistiques ; e2e `sc3` (portrait + paysage, capture vérifiée).
+- Fiabilité des stats : compteurs par jour et par parcours alimentés au même point (`countStat`/`countDay`), vérifiés égaux.
+- Reste : vérifs tablette paysage/portrait des écrans route et problèmes, test sauvegardes v3→v4 déjà couverts par state.test.js.
+
+### Mission 4 — qualité tablette
+- Captures portrait 768×1024 et paysage 1024×768 (route, problème, péage, parking, station, Mentor) : aucun débordement horizontal ; Mentor à cibles ≥ 48 px.
+- Bug corrigé : le texte « null » s'affichait au-dessus des problèmes sur la route (bannière absente ajoutée telle quelle).
+- Paysage : la page défile d'environ 100 px sur les écrans typés (Valider à faire défiler sur la scène station) — marges resserrées via media query ; amélioration possible : scène station en 2 colonnes.
+- Vérifié : `npm test` 121 verts ; suites sk1–sk5, sc1–sc3, f13, fs2/fs3, pg2/pg3 OK. Rien publié, rien fusionné, `travel-world/` non touché.
+
+## 14. Accompagnement personnalisé (suite)
+**Étape A — passerelle Créatif / carburant (pour Codex, sans toucher au moteur 3D)** : `ERM.App.setCreative(bool)` / `isCreative()` ; en Créatif, aucune écriture dans `skills`, `stats`, bilan ni « abandon » (`skillsRec`), les exercices restent normaux. `ERM.App.onRefuel(fn)` (retourne une fonction de désabonnement) reçoit après chaque exercice de station réussi `{type:'refuel', seq, litres (+ajouté / −consommé), added, consumed, before, after, firstTry, creative}`. Le jeu n'importe rien du moteur ; c'est à l'hôte de transmettre `litres` au moteur. Test `sc4`.
+**Étape B — séance préparée + bilan détaillé** : `S.plan` (10/15/20/30 min indicatifs, objectif ≈ 8/12/16/24 exercices, compétences add/sub/prob/détente ; `Progress.cleanPlan`, `planMask` : le mélange ne propose que ces sources, le focus Mentor reste prioritaire ; aucun chronomètre côté enfant, simple message « Belle séance » une fois). Bilan du Mentor : durée (premier → dernier exercice), exercices, seuls / avec aide / abandons, compétences travaillées et validées, erreurs récurrentes (≥ 2, hypothèses), `Progress.sessionAdvice` (pistes). Tests Node + `sc5`.
+**Étape C — accompagnement des difficultés et des problèmes** :
+- « 🧱 Je manipule » (route et problèmes) : la planche dizaines/unités s'ouvre avant de répondre, sans compter comme erreur ni aide ; petits nombres d'un problème = vrais objets (🚗 🎫 🪙 ⛽ 🧍…, `iconFor`) ; regroupement « 10 cubes = 1 barre » et ouverture d'une barre en soustraction expliqués à l'écran.
+- Aide selon la nature probable de l'erreur (`ERR_AID`, formulée comme piste) dans l'aide des calculs et des problèmes (op_wrong, mot-piège, nombre inutile/oublié, ordre…).
+- Pas à pas interactif à la 3ᵉ erreur : l'enfant complète chaque petit calcul, une étape à la fois ; erreur = on réessaie sans pénalité ; la saisie n'écrit pas dans le pavé.
+- Mots-pièges : déjà couverts par les gabarits `trap` (étapes 5/6) ; test `sc6`.

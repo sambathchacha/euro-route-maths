@@ -31,6 +31,8 @@
   function dayNumber(s) { const m = DATE_RE.test(s) ? s.split('-').map(Number) : null; return m ? Math.floor(Date.UTC(m[0], m[1] - 1, m[2]) / 86400000) : null; }
   function daysBetween(a, b) { const x = dayNumber(a), y = dayNumber(b); return x === null || y === null ? null : y - x; }
 
+  function addDays(s, n) { const m = s.split('-').map(Number); const d = new Date(m[0], m[1] - 1, m[2] + n); return todayStr(d); }
+
   /* ---------- Création ---------- */
   const zeroStat = () => ({ n: 0, f: 0, h: 0, e: 0, ab: 0 });
   const stats = (k) => Array.from({ length: k }, zeroStat);
@@ -332,6 +334,67 @@
     return out;
   }
 
+  /* Les 7 derniers jours (du plus ancien au plus récent) : par catégorie, réussites seules F, avec aide H, erreurs e, abandons ab. Lecture seule. */
+  function weekSummary(sk, today) {
+    const now = today || todayStr(), out = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = addDays(now, -i), e = sk.days[d];
+      const cats = {};
+      ['add', 'sub', 'comp', 'cadd', 'csub'].forEach((c) => { const v = e ? e[c] : [0, 0, 0, 0]; cats[c] = { F: v[0], H: v[1], e: v[2], ab: v[3] }; });
+      out.push({ date: d, cats, played: !!e && Object.keys(cats).some((c) => cats[c].F + cats[c].H + cats[c].ab > 0) });
+    }
+    return out;
+  }
+  /* Erreurs les plus fréquentes sur 30 jours (hypothèses, seuil bas 2 : plus sensible que les suggestions). */
+  function topErrors(sk, today, max) {
+    const now = today || todayStr(), total = {};
+    Object.keys(sk.days).forEach((d) => { const k = daysBetween(d, now); if (k !== null && k >= 0 && k < 30) Object.keys(sk.days[d].x).forEach((x) => { total[x] = (total[x] || 0) + sk.days[d].x[x]; }); });
+    return Object.keys(total).filter((k) => total[k] >= 2).sort((a, b) => total[b] - total[a]).slice(0, max || 3)
+      .map((k) => { const [cat, type] = k.split(':'); return { cat, type, label: ERR_LABEL[type] || type, where: CAT_NAME[cat] || cat, n: total[k] }; });
+  }
+
+  /* ---------- Séance préparée par l'adulte (durée indicative, jamais de chronomètre pour l'enfant) ---------- */
+  const PLAN_MINUTES = [10, 15, 20, 30];
+  const PLAN_SKILLS = ['add', 'sub', 'prob', 'detente'];
+  const planTarget = (minutes) => Math.round(minutes * 0.8);       // environ 1 min 15 par exercice : 8, 12, 16, 24
+  /* Lecture sûre d'une séance enregistrée ; null si rien d'exploitable. */
+  function cleanPlan(p) {
+    if (!isObj(p) || !PLAN_MINUTES.includes(p.minutes)) return null;
+    const skills = Array.isArray(p.skills) ? PLAN_SKILLS.filter((k) => p.skills.includes(k)) : [];
+    if (!skills.length) return null;
+    return { minutes: p.minutes, skills, target: planTarget(p.minutes), done: nat(p.done, 999), notified: !!p.notified, at: DATE_RE.test(p.at) ? p.at : '' };
+  }
+  /* Sources autorisées pendant une séance préparée : l'adulte choisit parmi additions, soustractions, problèmes, détente. */
+  function planMask(plan, avail) {
+    const p = cleanPlan(plan);
+    if (!p) return avail;
+    const out = {};
+    Object.keys(avail).forEach((k) => { out[k] = !!avail[k] && p.skills.includes(k); });
+    return Object.keys(out).some((k) => out[k] && k !== 'legacy') ? out : avail;
+  }
+  /* Pistes pour la prochaine séance, d'après le bilan de la séance (summary) et la progression. Toujours des hypothèses, jamais appliquées seules.
+   * summary = { ex, first, ab, errs: {type: n}, worked: {add|sub|prob: {done, first}}, validated: [texte] } */
+  function sessionAdvice(sk, summary, today) {
+    const sm = summary || {}, out = [], now = today || todayStr(), worked = sm.worked || {};
+    if (!sm.ex) return ['Pas encore d’exercice dans cette séance : lancer une séance courte (10 minutes) pour commencer.'];
+    TRACKS.forEach((track) => {
+      const w = worked[track], lab = LABELS[track][sk.tracks[track].pos];
+      if (w && w.done >= 3 && w.first / w.done < 0.5) out.push(`Reprendre ${TRACK_NAME[track]} (étape ${lab}) avec la planche à manipuler : moins de la moitié réussie seul.`);
+      else if (w && w.done >= 3 && w.first === w.done) out.push(`${TRACK_NAME[track][0].toUpperCase() + TRACK_NAME[track].slice(1)} (étape ${lab}) : tout du premier coup, continuer ou passer à la suite.`);
+    });
+    Object.keys(sm.errs || {}).filter((k) => sm.errs[k] >= 2).sort((a, b) => sm.errs[b] - sm.errs[a]).slice(0, 2).forEach((k) => {
+      out.push(`Difficulté possible (${ERR_LABEL[errKey(k)] || k}, ${sm.errs[k]} fois) : proposer des exercices sur ce point avec le matériel à manipuler.`);
+    });
+    TRACKS.forEach((track) => {
+      if (worked[track]) return;
+      const idle = sk.tracks[track].last ? daysBetween(sk.tracks[track].last, now) : null;
+      if (idle === null || idle >= 3) out.push(`Pas travaillé aujourd’hui : ${TRACK_NAME[track]}${idle === null ? '' : ` (depuis ${idle} jours)`}. À remettre au programme.`);
+    });
+    if (sm.ab >= 2) out.push('Plusieurs exercices laissés en route : prévoir une séance plus courte ou plus facile.');
+    if (!out.length) out.push('Séance équilibrée : poursuivre avec le même programme.');
+    return out;
+  }
+
   /* ---------- Lecture sûre d'un bloc enregistré ---------- */
   const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   const nat = (x, max) => (Number.isFinite(x) ? Math.max(0, Math.min(max, Math.floor(x))) : 0);
@@ -406,6 +469,8 @@
   }
 
   ERM.Progress = {
+    errLabel: (k) => ERR_LABEL[errKey(k)] || k,
+    weekSummary, topErrors, PLAN_MINUTES, PLAN_SKILLS, planTarget, cleanPlan, planMask, sessionAdvice,
     WINDOW, THRESHOLD, SUPPORTED_V, TRACKS, LABELS,
     todayStr, daysBetween, defaultSkills, sanitize, inspect,
     recordMain, recordCalc, recordAbandon, isComplete, needsConfirm,

@@ -50,6 +50,7 @@
       seenVehicles: ['citadine'],
       legCount: 0,
       mentorNotion: null,
+      plan: null,         // séance préparée par l'adulte (durée indicative, compétences) ; voir Progress.cleanPlan
       stats: {},
       skills: Progress.defaultSkills() // progression pédagogique (parcours, fenêtres, mélange) — voir js/progression.js
     };
@@ -95,12 +96,14 @@
   /* État du bloc `skills` au chargement : 'absent' | 'ok' | 'repaired' | 'future' | 'damaged'.
    * 'future' : bloc écrit par une version plus récente ; il est conservé tel quel, jamais lu ni modifié (S.skills est alors la copie brute). */
   let skillsStatus = 'absent';
+  let creative = false;
+  const storeKey = () => STORE_KEY + (creative ? '.creative' : '');
   function load() {
     let d = defaults();
     let rawSkills;
     skillsStatus = 'absent';
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(storeKey());
       if (raw) {
         const parsed = JSON.parse(raw);
         rawSkills = parsed && typeof parsed === 'object' ? parsed.skills : undefined;
@@ -113,10 +116,11 @@
     else {
       d.skills = insp.skills;
       if (insp.status === 'damaged' || insp.status === 'repaired') { // copie brute avant réparation
-        try { localStorage.setItem(SKILLS_BACKUP_KEY, JSON.stringify(rawSkills)); } catch (e) { /* ignoré */ }
+        try { localStorage.setItem(SKILLS_BACKUP_KEY + (creative ? '.creative' : ''), JSON.stringify(rawSkills)); } catch (e) { /* ignoré */ }
       }
     }
     d.fuel = ERM.Fuel.clean(d.fuel);
+    d.plan = Progress.cleanPlan(d.plan);
     const worlds = d.worlds || {};
     d.worlds = {};
     ['story', 'free'].forEach((mode) => {
@@ -155,7 +159,7 @@
   }
   let S = load();
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignoré */ }
+    try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) { /* ignoré */ }
   }
 
   /* ================= Carte active =================
@@ -1135,6 +1139,7 @@
     return m + '</svg>';
   }
   function renderWelcome() {
+    if (creative) ERM.App.setCreative(false);
     clearTimeout(pendingAdvance);
     const box = $('welcome');
     box.innerHTML = '';
@@ -1166,6 +1171,8 @@
       h('h1', { class: 'welcome-title', text: 'Comment veux-tu jouer ?' }),
       h('section', { class: 'welcome-block', 'aria-labelledby': 'btn-story' }, storyBtn, chips),
       h('section', { class: 'welcome-block' }, h('h2', { class: 'welcome-h2', text: '🗺️ Mode Libre : choisis ta carte' }), cards));
+    box.append(h('button', { type: 'button', class: 'ctrl', id: 'btn-creative', text: '🎨 Mode Créatif',
+      onclick: () => { enterCreative(); } }));
     show('welcome');
     renderGoal();
     refreshTopVehicle();
@@ -1173,6 +1180,7 @@
     if (first && (!document.activeElement || document.activeElement === document.body || document.activeElement.id === 'btn-welcome')) first.focus();
   }
   function enterStory(ch) {
+    if (creative) ERM.App.setCreative(false);
     S.mode = 'story';
     if (!S.storyStarted) {
       // Première aventure : on part toujours de Strasbourg, à pied. Les chapitres déjà gagnés restent ouverts.
@@ -1191,7 +1199,15 @@
     if (chapterFor(S.stars) > S.chapter) openCelebration(chapterFor(S.stars));
     else focusFirstDest();
   }
+  function enterCreative() {
+    ERM.App.setCreative(true);
+    openFreeMap(S.freeMap);
+  }
   function enterFree(id) {
+    if (creative) ERM.App.setCreative(false);
+    openFreeMap(id);
+  }
+  function openFreeMap(id) {
     S.mode = 'free';
     S.freeMap = id;
     useMap(id);
@@ -1315,9 +1331,11 @@
     const play = $('play');
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : game);
-    if (cur.kind) { const banner = gameBanner(); if (banner) play.append(banner); }
-    if (cur.kind === 'arith' && game === 'station' && mountKind() === 'car') renderTankSum(play);
-    else if (cur.kind === 'arith') renderArith(play);
+    if (cur.kind) { const gb = gameBanner(); if (gb) play.append(gb); }
+    if (cur.kind === 'arith') {
+      const scene = { station: mountKind() === 'car' ? renderTankSum : null, peage: renderTollSum, parking: renderParkSum }[game];
+      (scene || renderArith)(play);
+    }
     else if (cur.kind === 'problem') renderProblem(play);
     else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[game](play);
   }
@@ -1326,6 +1344,44 @@
    * Les questions de parcours (kind 'arith' ou 'problem') se répondent au pavé numérique ; chaque question est enregistrée dans `skills`
    * (réussite seule F, réussite avec aide H, abandon). Les exercices hérités (QCM, station, péage, parking) ne comptent pas. */
   const skillsNow = () => (skillsStatus === 'future' ? null : S.skills);
+  /* ---------- Passerelle avec le mode Créatif / le moteur 3D (aucun accès au moteur : événements seulement) ----------
+   * En mode Créatif, les exercices se déroulent normalement mais ne touchent ni aux compétences, ni aux statistiques,
+   * ni au bilan de séance (`skillsRec` remplace `skillsNow` partout où l'on ÉCRIT). L'état n'est pas sauvegardé : l'hôte le décide à chaque visite. */
+  let normal;
+  function setCreative(on) {
+    if (!!on === creative) return;
+    endLegView();
+    if (on) {
+      normal = { S, skillsStatus, session };
+      creative = true;
+      S = load();
+      session = {};
+      sessionReset();
+    } else {
+      save();
+      creative = false;
+      ({ S, skillsStatus, session } = normal);
+      normal = null;
+    }
+    try { sessionStorage.setItem(STORE_KEY + '.sandbox', creative ? '1' : '0'); } catch {}
+    useMap(mapId());
+    updateStars();
+    refreshTopVehicle();
+    $('btn-mentor').hidden = creative;
+    $('btn-welcome').classList.toggle('sandbox', creative);
+  }
+  const skillsRec = () => (creative ? null : skillsNow());
+  const refuelListeners = [];
+  let refuelSeq = 0;
+  /* Après un ravitaillement réussi (exercice de la station), l'hôte reçoit la quantité de carburant ajoutée (ou consommée). */
+  function emitRefuel(q, firstTry) {
+    if (!q || !S.leg || mountKind() !== 'car') return;
+    if (q.refill) q = { op: 'add', a: q.known, b: q.target - q.known, result: q.target, capacity: q.capacity };
+    else if (q.kind !== 'arith' || S.leg.game !== 'station') return;
+    const add = q.op === 'add';
+    const ev = { type: 'refuel', seq: ++refuelSeq, capacity: q.capacity || tankScale(q), litres: add ? q.b : -q.b, added: add ? q.b : 0, consumed: add ? 0 : q.b, before: q.a, after: q.result, firstTry: !!firstTry, creative };
+    refuelListeners.slice().forEach((fn) => { try { fn(Object.assign({}, ev)); } catch (e) { /* l'hôte ne doit jamais bloquer le jeu */ } });
+  }
   const signOf = (op) => (op === 'add' ? '+' : '−');
   /* Mini-jeux déjà adaptés aux parcours (la station, le péage et le parking le seront à la phase 10) ; prob : les problèmes ne sont pas encore servis. */
   const ADAPTED = { station: true, peage: true, parking: true };
@@ -1354,14 +1410,14 @@
     const sk = skillsNow(), game = S.leg.game, theme = mountKind();
     if (sk && game === 'route' && S.mentorNotion === 'addsub') return trackQuestion(Progress.pickSource(sk, { add: true, sub: true }) || 'add', sk);
     if (sk && S.mentorNotion === null) {
-      const avail = Object.assign({}, Progress.gameSources(ADAPTED)[game]);
+      const avail = Progress.planMask(S.plan, Object.assign({}, Progress.gameSources(ADAPTED)[game]));
       if (!PROB_READY) avail.prob = false;
       const source = Progress.pickSource(sk, avail) || 'legacy';
-      Progress.noteSource(sk, source);
+      if (!creative) Progress.noteSource(sk, source);
       if (source === 'prob') {
         const t = sk.tracks.prob, served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
         const recall = Progress.shouldRecall(sk, 'prob', served);
-        const q = Problems.make(sk, null, { recent: recentTemplates, pos: recall ? t.pos - 1 : undefined });
+        const q = Problems.make(sk, null, { game: S.leg && S.leg.game, recent: recentTemplates, pos: recall ? t.pos - 1 : undefined });
         recentTemplates.push(q.templateId); if (recentTemplates.length > 6) recentTemplates.shift();
         q.notion = 'problemes'; q.recall = recall; q.stage = 'choose';
         return q;
@@ -1378,17 +1434,18 @@
   }
   function trackQuestion(track, sk, recall) {
     const t = sk.tracks[track];
-    const q = varied(() => Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos));
+    const q = Arith.make(track, recall && t.pos > 0 ? t.pos - 1 : t.pos, null, recentPairs);
+    recentPairs.push(`${q.op}:${q.a},${q.b}`); if (recentPairs.length > 10) recentPairs.shift();
     q.notion = 'addsub';
     q.recall = !!(recall && t.pos > 0);
     return q;
   }
   /* Une question de parcours quittée après au moins une interaction : abandon, enregistré à part, sans aucune conséquence dans le jeu. */
   function finishPending() {
-    const sk = skillsNow();
+    const sk = skillsRec();
     if (sk && qState && cur && cur.track) {
       try {
-        if (!qState.done && qState.interacted) { Progress.recordAbandon(sk, cur.track); save(); }
+        if (!qState.done && qState.interacted) { Progress.recordAbandon(sk, cur.track); session.ab++; save(); }
         else if (qState.done && qState.calc && qState.calc.pending && qState.calc.interacted) { // compréhension déjà enregistrée, calcul laissé en route
           Progress.recordAbandon(sk, qState.calc.complement ? 'complement' : 'calc' + qState.calc.op); save();
         }
@@ -1397,11 +1454,12 @@
     qState = null;
   }
   function recordMainResult() {
-    const sk = skillsNow();
-    if (!sk || !qState || !cur.track || qState.done) return;
+    const sk = skillsRec();
+    if (!sk || !qState || !cur.track) { if (qState) qState.done = true; return; } // même sans enregistrement : question terminée (jamais un « abandon » plus tard)
+    if (qState.done) return;
     qState.done = true;
     const res = Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
-    if (res.validated) qState.reward = `${res.validated.track}:${res.validated.pos}`;
+    if (res.validated) { qState.reward = `${res.validated.track}:${res.validated.pos}`; session.validated.push(`${TRACK_TITLE[res.validated.track]} : étape ${Progress.LABELS[res.validated.track][res.validated.pos]}`); }
   }
 
   /* ---------- Cartes bonus : une par étape réussie (jamais bloquant, ≤ 1 s d'animation, un seul bouton facultatif) ---------- */
@@ -1457,44 +1515,12 @@
   }
 
   /* ---------- Écran d'une opération à calculer ---------- */
-  // Station interactive de Claude, da5f277. La pompe d’essai reste indépendante du plein réel.
-  const SCENES = {
-    station: { add: (a, b) => [`Le réservoir contient ${a} L.`, `Tu ajoutes ${b} L. Quel niveau maintenant ?`], sub: (a, b) => [`Le réservoir contient ${a} L.`, `Tu en utilises ${b} L. Combien reste-t-il ?`] },
-  };
-  function sceneIntro(game) {
-    const [l1, l2] = SCENES[game][cur.op](cur.a, cur.b);
-    cur.sceneText = `${l1} ${l2}`;
-    return h('div', { class: 'scene-text' }, h('p', { text: l1 }), h('p', { class: 'scene-q', text: l2 }));
-  }
-  /* ----- Station-service : réservoir gradué et pompe d'essai ----- */
-  function renderTankSum(play) {
-    const max = cur.a + cur.b > 50 || cur.a > 50 ? 100 : cur.a + cur.b > 20 ? 50 : 20, step = max <= 20 ? 5 : 10;
-    let test = cur.a;
-    const fill = h('div', { class: 'mt-fill' }), mark = h('div', { class: 'mt-known' }, h('span', { text: `${cur.a} L` }));
-    const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(h('div', { class: 'mt-tick', style: `bottom:${(v / max) * 100}%` }, h('span', { text: v })));
-    const tank = h('div', { class: 'mt-tank', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, h('div', { class: 'mt-glass' }, fill, mark, ...ticks));
-    const lvl = h('output', { class: 'mt-level', 'aria-live': 'polite' });
-    const kp = buildKeypad(checkArith);
-    numericKeys = kp;
-    const refresh = () => {
-      fill.style.height = `${(test / max) * 100}%`; mark.style.bottom = `${(cur.a / max) * 100}%`;
-      fill.classList.toggle('drain', test < cur.a);
-      lvl.textContent = `Pompe d’essai : ${test} L`;
-    };
-    const pump = (d) => { if (locked) return; qState.interacted = true; const n = Math.max(0, Math.min(max, test + d)); if (n === test) { Sound.soft(); return; } test = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(); };
-    const keys = [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].map(([d, t]) => h('button', { type: 'button', class: 'ctrl pk' + (d > 0 ? ' plus' : ' minus'), text: t, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => pump(d) }));
-    const panel = h('div', { class: 'mt-pump' }, h('div', { class: 'pump-logo', 'aria-hidden': 'true', text: '⛽' }), lvl, h('div', { class: 'mt-keys' }, keys), h('small', { text: 'Essaie avec la pompe, puis écris le niveau.' }));
-    play.append(sceneIntro('station'), h('div', { class: 'mt-scene' }, tank, panel), h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el);
-    revealFn = () => { if (attempts >= 3) showGuided(); };
-    refresh();
-  }
-
   function renderArith(play) {
     const kp = buildKeypad(checkArith);
     numericKeys = kp;
     const card = h('div', { class: 'question-card arith-card' },
       h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display));
-    play.append(card, kp.el);
+    play.append(card, kp.el, h('div', { class: 'manip-row' }, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-' }), null)));
     revealFn = () => { if (attempts >= 3) showGuided(); };
   }
   function checkArith(typed) {
@@ -1539,7 +1565,7 @@
     const card = h('div', { class: 'question-card problem-card' }, textBox);
     const ops = h('div', { class: 'op-row' }, ...opBtns);
     const actions = h('div', { class: 'controls' }, clearBtn, okBtn);
-    play.append(card, ops, preview, actions);
+    play.append(card, ops, preview, actions, h('div', { class: 'manip-row' }, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }), iconFor(cur.text))));
     function toggle(chip) {
       if (busy || locked) return;
       qState.interacted = true;
@@ -1605,7 +1631,7 @@
       cur.guided = Arith.guided(cur.op, cur.a, cur.b);
     }
     function finishCalc(way) {
-      const sk = skillsNow(), c = qState.calc;
+      const sk = skillsRec(), c = qState.calc;
       c.pending = false;
       if (sk) Progress.recordCalc(sk, c.op, c.errors === 0 ? 'F' : 'H', { subtype: c.complement ? 'complement' : 'direct', classIdx: cur.classIdx, errors: c.errors, err: c.errType });
       onCorrect(way === 'complement' ? fmtCalc('?', [Math.min(cur.a, cur.b), Math.max(cur.a, cur.b)], cur.result) : fmtCalc(cur.main, [cur.a, cur.b], cur.result));
@@ -1620,13 +1646,140 @@
     };
     refresh();
   }
+  /* ---------- Scènes de calcul : la même opération posée dans un vrai décor, avec une manipulation propre à chaque lieu ----------
+   * Station : réservoir et pompe (±10, ±1) ; Péage : pièces et billets, monnaie à rendre ; Parking : places numérotées, la voiture se déplace.
+   * Toutes répondent par `answerScene(valeur)` : mêmes règles d'erreur, d'aides et d'enregistrement que le pavé numérique. */
+  const SCENES = {
+    station: { add: (a, b) => [`Le réservoir contient ${a} L.`, `Tu ajoutes ${b} L. Quel niveau maintenant ?`], sub: (a, b) => [`Le réservoir contient ${a} L.`, `Tu en utilises ${b} L. Combien reste-t-il ?`] },
+    peage: { add: (a, b) => [`Deux tickets : ${a} € et ${b} €.`, 'Combien dans la caisse ?'], sub: (a, b) => [`Le ticket coûte ${b} €. Tu donnes ${a} €.`, 'Combien de monnaie rendre ?'] },
+    parking: { add: (a, b) => [`Ta voiture est à la place ${a}.`, `Elle avance de ${b} places. Où se gare-t-elle ?`], sub: (a, b) => [`Ta voiture est à la place ${a}.`, `Elle recule de ${b} places. Où se gare-t-elle ?`] }
+  };
+  function sceneIntro(game) {
+    const [l1, l2] = SCENES[game][cur.op](cur.a, cur.b);
+    cur.sceneText = `${l1} ${l2}`;
+    return h('div', { class: 'scene-text' }, h('p', { text: l1 }), h('p', { class: 'scene-q', text: l2 }));
+  }
+  /* Valeur proposée par la scène (nombre) → juste, ou erreur avec message prudent. Renvoie true si juste. */
+  function answerScene(n, retry) {
+    if (locked) return false;
+    qState.interacted = true;
+    if (String(n) === cur.answer) { onCorrect(`${cur.a} ${signOf(cur.op)} ${cur.b} = ${cur.answer}`); return true; }
+    const c = Arith.classify(cur.op, cur.a, cur.b, Number(n));
+    qState.errors++;
+    if (!qState.errType && c) qState.errType = c.type;
+    onWrong(c ? c.message : Arith.NEUTRAL);
+    if (retry) setTimeout(retry, 450);
+    return false;
+  }
+  const validateBtn = (fn) => h('button', { type: 'button', class: 'ctrl go scene-go', text: 'Valider ✓', onclick: fn });
+
+  /* ----- Station-service : réservoir gradué et pompe d'essai ----- */
+  function tankScale(q) {
+    return q.a + q.b > 50 ? 100 : q.a + q.b > 20 ? 50 : 20;
+  }
+  function renderTankSum(play) {
+    const max = tankScale(cur), step = max <= 20 ? 5 : 10;
+    let test = cur.a, busy = false;
+    const fill = h('div', { class: 'mt-fill' }), mark = h('div', { class: 'mt-known' }, h('span', { text: `${cur.a} L` }));
+    const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(h('div', { class: 'mt-tick', style: `bottom:${(v / max) * 100}%` }, h('span', { text: v })));
+    const tank = h('div', { class: 'mt-tank', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, h('div', { class: 'mt-glass' }, fill, mark, ...ticks));
+    const lvl = h('output', { class: 'mt-level', 'aria-live': 'polite' });
+    const kp = buildKeypad((typed) => { busy = true; if (!answerScene(typed, () => { busy = false; kp.clear(); kp.release(); })) kp.clear(); });
+    numericKeys = kp;
+    const refresh = () => {
+      fill.style.height = `${(test / max) * 100}%`; mark.style.bottom = `${(cur.a / max) * 100}%`;
+      fill.classList.toggle('drain', test < cur.a);
+      lvl.textContent = `Pompe d’essai : ${test} L`;
+    };
+    const pump = (d) => { if (locked) return; qState.interacted = true; const n = Math.max(0, Math.min(max, test + d)); if (n === test) { Sound.soft(); return; } test = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(); };
+    const keys = [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].map(([d, t]) => h('button', { type: 'button', class: 'ctrl pk' + (d > 0 ? ' plus' : ' minus'), text: t, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => pump(d) }));
+    const panel = h('div', { class: 'mt-pump' }, h('div', { class: 'pump-logo', 'aria-hidden': 'true', text: '⛽' }), lvl, h('div', { class: 'mt-keys' }, keys), h('small', { text: 'Essaie avec la pompe, puis écris le niveau.' }));
+    play.append(sceneIntro('station'), h('div', { class: 'mt-scene' }, tank, panel), h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el);
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+    refresh();
+  }
+
+  /* ----- Péage : pièces et billets ----- */
+  function renderTollSum(play) {
+    const PIECES = [10, 5, 2, 1], tray = [];
+    let busy = false;
+    const total = () => tray.reduce((x, y) => x + y, 0);
+    const out = h('output', { class: 'tp-total', 'aria-live': 'polite' }), zone = h('div', { class: 'tp-zone', 'aria-label': 'Ton paiement' });
+    const refresh = () => {
+      zone.innerHTML = '';
+      tray.forEach((v, i) => zone.append(h('button', { type: 'button', class: 'tp-piece', 'aria-label': `Reprendre ${v} euros`, onclick: () => { if (busy || locked) return; tray.splice(i, 1); refresh(); } }, moneyEl(v))));
+      if (!tray.length) zone.append(h('span', { class: 'tp-hint', text: 'Touche les pièces et les billets' }));
+      out.textContent = `Total : ${total()} €`;
+    };
+    const add = (v) => { if (busy || locked) return; qState.interacted = true; if (tray.length >= 24) { Sound.soft(); return; } tray.push(v); Sound.click(); refresh(); };
+    const bank = h('div', { class: 'tp-bank' }, PIECES.map((v) => h('button', { type: 'button', class: 'money-btn tp-src', 'aria-label': `Prendre ${v} euros`, onclick: () => add(v) }, moneyEl(v))));
+    const ok = validateBtn(() => {
+      if (busy || locked) return;
+      busy = true; ok.disabled = true;
+      if (!answerScene(total(), () => { busy = false; ok.disabled = false; })) { tray.length = 0; refresh(); }
+    });
+    const clear = h('button', { type: 'button', class: 'ctrl', text: 'Effacer ↺', onclick: () => { if (busy || locked) return; tray.length = 0; refresh(); } });
+    play.append(sceneIntro('peage'), h('div', { class: 'tp-machine' }, h('div', { class: 'tp-screen' }, h('span', { text: cur.op === 'add' ? 'Caisse du péage' : 'Monnaie à rendre' }), out), bank, zone), h('div', { class: 'controls' }, clear, ok));
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+    refresh();
+  }
+
+  /* ----- Parking : places numérotées, la voiture se déplace ----- */
+  function renderParkSum(play) {
+    const cols = window.innerWidth < 560 ? 5 : 10, lo = Math.min(cur.a, cur.result), hi = Math.max(cur.a, cur.result);
+    let r0 = Math.floor((lo - 1) / cols), r1 = Math.floor((hi - 1) / cols);
+    if (r1 - r0 < 1) { if (r0 > 0) r0--; else r1++; }
+    if (r1 - r0 > 1 || cur.a <= 20) { /* fenêtre : rangées utiles seulement */ }
+    let at = cur.a, busy = false;
+    const grid = h('div', { class: 'pk-grid', style: `--cols:${cols}`, role: 'group', 'aria-label': 'Places du parking' });
+    const cells = new Map();
+    for (let r = r0; r <= r1; r++) for (let c = 1; c <= cols; c++) {
+      const v = r * cols + c;
+      if (v > 100) continue;
+      const b = h('button', { type: 'button', class: 'pk-spot', 'data-v': v, 'aria-label': `Place ${v}`, onclick: () => go(v) }, h('span', { class: 'pk-num', text: v }));
+      cells.set(v, b); grid.append(b);
+    }
+    const carHtml = () => vehicleTop(currentVehicle());
+    const mark = () => cells.forEach((b, v) => { b.classList.toggle('has-car', v === at); b.classList.toggle('start', v === cur.a && v !== at); let car = b.querySelector('.pk-car'); if (v === at) { if (!car) b.append(h('span', { class: 'pk-car', html: carHtml() })); } else if (car) car.remove(); });
+    const go = (v) => { if (busy || locked) return; qState.interacted = true; at = v; Sound.move(mountKind()); mark(); };
+    const ok = validateBtn(() => {
+      if (busy || locked) return;
+      busy = true; ok.disabled = true;
+      if (!answerScene(at, () => { busy = false; ok.disabled = false; at = cur.a; mark(); })) { /* la voiture revient à son point de départ après l'aide */ }
+    });
+    play.append(sceneIntro('parking'), h('div', { class: 'pk-lot' }, grid), h('div', { class: 'controls' }, ok));
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+    mark();
+  }
+
   /* 3e erreur : le modèle pas à pas (1 à 4 petites étapes). */
+  /* Pas à pas : chaque petit calcul est complété par l'enfant, un seul à la fois. Une erreur ne coûte rien (on réessaie). */
   function showGuided() {
     const box = $('hint');
     if (!cur.guided || box.querySelector('.guided')) return;
     box.hidden = false;
-    box.append(h('div', { class: 'guided' }, h('div', { class: 'hint-title', text: '👣 Pas à pas' }), h('ol', null, cur.guided.map((st) => h('li', { text: st })))));
+    const list = h('ol', { class: 'guided-list' });
+    const items = cur.guided.map((st, i) => {
+      const m = /^(.*= )(-?\d+)$/.exec(st);
+      const li = h('li', { class: 'guided-step' + (i === 0 ? ' open' : '') });
+      if (!m) { li.textContent = st; return { li, done: true }; }
+      const input = h('input', { class: 'guided-in', type: 'text', inputmode: 'numeric', maxlength: String(m[2].length), 'aria-label': 'Résultat de ' + m[1], autocomplete: 'off', disabled: i !== 0 });
+      const state = { li, input, ans: m[2], done: false };
+      li.append(h('span', { text: m[1] }), input, h('span', { class: 'guided-ok', 'aria-hidden': 'true' }));
+      input.addEventListener('input', () => {
+        if (input.value.length < m[2].length) { li.classList.remove('bad'); return; }
+        if (input.value === m[2]) {
+          state.done = true; input.disabled = true; li.classList.remove('bad'); li.classList.add('ok'); li.querySelector('.guided-ok').textContent = ' ✓'; Sound.success && Sound.success();
+          const nxt = items[i + 1];
+          if (nxt && nxt.input) { nxt.input.disabled = false; nxt.li.classList.add('open'); nxt.input.focus(); }
+        } else { li.classList.add('bad'); input.value = ''; Sound.soft(); }
+      });
+      return state;
+    });
+    items.forEach((it) => list.append(it.li));
+    box.append(h('div', { class: 'guided' }, h('div', { class: 'hint-title', text: '👣 Pas à pas : complète chaque étape' }), list));
     if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const first = items[0] && items[0].input; if (first && !first.disabled) setTimeout(() => first.focus(), 60);
   }
 
   function renderLegHeader() {
@@ -1745,6 +1898,7 @@
   }
 
   function stat(notion, ok) {
+    if (creative) return;
     const st = (S.stats[notion] = S.stats[notion] || { ok: 0, ko: 0 });
     if (ok) st.ok++; else st.ko++;
   }
@@ -1753,7 +1907,23 @@
    * Gardé seulement en mémoire pendant la séance (rien n'est écrit dans la sauvegarde) :
    * par grande compétence, questions menées à bout, réussites au premier essai et erreurs. */
   const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage'], ['prob', 'Problèmes']];
-  const session = { trips: 0, cats: {} };
+  let session = { trips: 0, cats: {}, t0: 0, t1: 0, ex: 0, first: 0, ab: 0, errs: {}, worked: {}, validated: [] };
+  /* Séance « pédagogique » (bilan détaillé du Mentor) : exercices menés à bout, réussites seules / avec aide, abandons, erreurs probables, compétences travaillées et validées. */
+  function sessionNote(q, firstTry) {
+    if (creative || !q) return;
+    const now = Date.now();
+    if (!session.t0) session.t0 = now;
+    session.t1 = now;
+    session.ex++; if (firstTry) session.first++;
+    const key = q.track || (q.kind === 'problem' ? 'prob' : null);
+    if (key) { const w = (session.worked[key] = session.worked[key] || { done: 0, first: 0 }); w.done++; if (firstTry) w.first++; }
+    if (qState && qState.errType) session.errs[qState.errType] = (session.errs[qState.errType] || 0) + 1;
+    if (S.plan) { S.plan.done = Math.min(999, (S.plan.done || 0) + 1); }
+  }
+  function sessionSummary() {
+    return { ex: session.ex, first: session.first, ab: session.ab, errs: session.errs, worked: session.worked, validated: session.validated,
+      minutes: session.t0 ? Math.max(1, Math.round((session.t1 - session.t0) / 60000)) : 0 };
+  }
   function sessionCat(q) {
     switch (q && q.notion) {
       case 'addsub': return q.hint && q.hint.op === '+' ? 'add' : 'sub';
@@ -1765,6 +1935,7 @@
     }
   }
   function sessionRecord(q, kind, firstTry) {
+    if (creative) return;
     const c = sessionCat(q);
     if (!c) return;
     const r = (session.cats[c] = session.cats[c] || { done: 0, first: 0, err: 0 });
@@ -1774,19 +1945,30 @@
   function sessionReset() {
     session.trips = 0;
     session.cats = {};
+    Object.assign(session, { t0: 0, t1: 0, ex: 0, first: 0, ab: 0, errs: {}, worked: {}, validated: [] });
   }
 
+  /* Félicitations variées (jamais deux fois de suite la même) ; plus chaleureuses quand l'enfant a su persévérer. */
+  const PRAISE_FIRST = ['Bravo !', 'Super !', 'Génial !', 'Excellent !', 'Tu es en forme !', 'Du premier coup !', 'Parfait !'];
+  const PRAISE_RETRY = ['Bravo, tu as réussi !', 'Tu as persévéré, bravo !', 'Bien joué, tu as trouvé !', 'Voilà, tu l’as !'];
+  let lastPraise = '';
+  function praise(first) {
+    const list = (first ? PRAISE_FIRST : PRAISE_RETRY).filter((x) => x !== lastPraise);
+    lastPraise = list[Math.floor(Math.random() * list.length)];
+    return lastPraise;
+  }
+
+  const recentPairs = [];
   function onCorrect(explain) {
     if (locked) return;
     locked = true;
     if (cur.refill) {
       // Un service supplémentaire ne valide aucune des trois questions de parcours.
-      S.fuel = cur.target * 100 / cur.capacity;
+      emitRefuel(cur, attempts === 0);
       S.leg.motion.waiting = false;
       save();
       Sound.success();
-      ERM.TravelUI?.gauge(S.fuel);
-      ERM.Travel?.showFuel(S.fuel);
+
       $('feedback').className = 'feedback ok';
       $('feedback').textContent = 'Bravo ! ' + explain + ' L. On repart !';
       $('hint').hidden = true;
@@ -1800,12 +1982,18 @@
     S.stars++;
     stat(cur.notion, true);
     sessionRecord(cur, 'ok', attempts === 0);
+    sessionNote(cur, attempts === 0);
+    emitRefuel(cur, attempts === 0);
     updateStars(true);
     const fb = $('feedback');
     fb.className = 'feedback ok';
-    fb.textContent = 'Bravo ! ' + (explain || '');
+    fb.textContent = praise(attempts === 0) + ' ' + (explain || '');
     $('hint').hidden = true;
     if (qState && qState.reward) showBonusToast(qState.reward);
+    if (S.plan && !creative && !S.plan.notified && S.plan.done >= S.plan.target) {
+      S.plan.notified = true; save();
+      fb.textContent += ' 🎉 Belle séance ! Tu peux continuer ou t’arrêter.';
+    }
     // La progression est enregistrée tout de suite : quitter l'écran ne fait jamais reculer la voiture.
     const fromQ = S.leg.q;
     S.leg.q++;
@@ -2649,6 +2837,79 @@
   }
   const line = (t) => h('p', { class: 'hint-text', text: t });
 
+  /* Planche dizaines / unités à manipuler : addition = on pose des barres et des cubes ; soustraction = on touche pour enlever. */
+  function tensBoard(hint, opts) {
+    const o = opts || {};
+    const add = hint.op === '+';
+    const sg = add ? 1 : -1;
+    const objects = !!o.icon && Math.max(hint.a, hint.a + hint.b) <= 30;   // petits nombres : de vrais objets plutôt que des cubes
+    let v = hint.a;
+    const wrap = h('div', { class: 'tb' });
+    const area = h('div', { class: 'tb-area', 'aria-live': 'polite' });
+    const total = h('b', { class: 'tb-total' });
+    const msg = h('p', { class: 'tb-msg', 'aria-live': 'polite' });
+    const ctl = h('div', { class: 'tb-ctl' });
+    const draw = () => {
+      area.innerHTML = '';
+      if (objects) { for (let i = 0; i < v; i++) area.append(h('span', { class: 'tb-obj', 'aria-hidden': 'true', text: o.icon })); }
+      else {
+        const tens = Math.floor(v / 10), units = v % 10;
+        for (let i = 0; i < tens; i++) area.append(tenBar());
+        const us = h('span', { class: 'units' });
+        for (let i = 0; i < units; i++) us.append(h('span', { class: 'cube' }));
+        if (units) area.append(us);
+      }
+      total.textContent = String(v);
+      ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => { const nv = v + sg * Number(bt.dataset.d); bt.disabled = nv < 0 || nv > 100; });
+    };
+    const step = (d) => {
+      const before = v; v += sg * d;
+      msg.textContent = '';
+      if (!objects && d === 1 && add && before % 10 === 9) msg.textContent = '10 cubes = 1 barre ! Ils se regroupent.';
+      if (!objects && d === 1 && !add && before % 10 === 0) msg.textContent = 'Plus de cube : on ouvre une barre, elle donne 10 cubes.';
+      draw();
+    };
+    [[10, 'dizaine'], [1, o.icon ? o.word || 'unité' : 'unité']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ ' : '− ') + (d === 10 ? '10' : '1') + (d === 10 ? '' : ' ' + t), onclick: () => step(d) })));
+    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; msg.textContent = ''; draw(); } }), total);
+    wrap.append(area, ctl, msg);
+    draw();
+    return wrap;
+  }
+  /* L'objet de l'histoire (pour le matériel à manipuler), d'après le texte ; neutre sinon. */
+  const ICONS = [[/voiture|auto|parking|place/i, '🚗'], [/camion/i, '🚚'], [/billet|ticket/i, '🎫'], [/euro|pièce|monnaie|caisse/i, '🪙'], [/litre| L\b|essence|gazole|plein|réservoir/i, '⛽'], [/voyageur|passager|bus|train|car /i, '🧍'], [/photo/i, '📷'], [/bille/i, '🔴'], [/autocollant/i, '⭐'], [/coquillage/i, '🐚'], [/carte/i, '💌'], [/bretzel|sandwich|gâteau/i, '🥨'], [/km|kilom/i, '📍']];
+  const iconFor = (text) => { const f = ICONS.find(([re]) => re.test(text || '')); return f ? f[1] : '🔵'; };
+  /* Aide adaptée à la NATURE probable de l'erreur (toujours formulée comme une piste, jamais comme un verdict). */
+  const ERR_AID = {
+    concat: 'Les nombres ne se mettent pas côte à côte : ajoute les quantités.',
+    wrong_place: 'Les dizaines vont avec les dizaines, les unités avec les unités.',
+    carry_forgot: 'Quand tu atteins 10 cubes, ils forment une barre de plus. Regarde.',
+    carry_block: 'Quand tu atteins 10 cubes, ils forment une barre de plus. Regarde.',
+    off1: 'Compte les cubes un par un, doucement.',
+    op_inverse: 'À la fin, y en a-t-il plus ou moins qu’au début ?',
+    swap_col: 'Quand il manque des cubes, on ouvre une barre : elle donne 10 cubes.',
+    tens_not_reduced: 'Si tu ouvres une barre, il reste une barre de moins. Regarde.',
+    one_digit: 'Enlève toute la quantité, les barres et les cubes.',
+    stop_at_ten: 'Il reste peut-être encore des cubes à enlever après la barre.',
+    op_wrong: 'Joue l’histoire avec les objets : tu en ajoutes ou tu en enlèves ?',
+    num_unused: 'Tous les nombres sont-ils utiles pour la question ?',
+    num_missing: 'Il manque peut-être un nombre : relis la question.',
+    order_swapped: 'Pour enlever, on part du grand nombre.',
+    keyword_trap: 'Attention : un mot peut tromper. Relis toute l’histoire et joue-la.'
+  };
+  const aidFor = () => (qState && qState.errType && ERR_AID[qState.errType]) || '';
+  /* « Je manipule » : le matériel s'ouvre sans compter comme une erreur ni une aide. */
+  function manipButton(getHint, icon) {
+    return h('button', { type: 'button', class: 'ctrl manip-btn', id: 'manip-btn', 'aria-expanded': 'false', text: '🧱 Je manipule', onclick: (e) => {
+      const box = $('hint'), btn = e.currentTarget;
+      if (qState) qState.interacted = true;
+      if (btn.getAttribute('aria-expanded') === 'true') { box.hidden = true; box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); return; }
+      const hi = getHint();
+      box.innerHTML = ''; box.hidden = false; box.classList.add('manip');
+      box.append(h('div', { class: 'hint-title', text: '🧱 Je manipule' }), h('div', { class: 'hint-body' }, line(`Au départ : ${hi.a}.`), tensBoard(hi, { icon })));
+      btn.setAttribute('aria-expanded', 'true');
+    } });
+  }
+
   function renderHint(hint, n) {
     const box = $('hint');
     box.innerHTML = '';
@@ -2660,11 +2921,15 @@
         body.append(h('div', { class: 'row' }, blocks(hint.a), h('b', { class: 'op', text: hint.op === '+' ? '+' : '−' }), blocks(hint.b)));
         body.append(line(hint.op === '+' ? 'Ajoute les dizaines, puis les unités.' : 'Enlève les dizaines, puis les unités.'));
         body.append(line('Une barre = 10. Un cube = 1.'));
+        if (aidFor()) body.append(line(aidFor()));
+        if (n >= 1 && hint.a <= 100) body.append(tensBoard(hint));
         if (n >= 2) body.append(h('div', { class: 'row' }, numberLine([hint.a], hint.hops)), line('Suis les bonds de la voiture !'));
         break;
       case 'problem':
+        if (aidFor()) body.append(line(aidFor()));
         if (n < 2) body.append(line('Relis. De quoi parle l’histoire ?'), line('On ajoute ou on enlève ?'));
         else body.append(line('Les nombres utiles sont soulignés.'));
+        if (cur && cur.a !== undefined && cur.b !== undefined && cur.a <= 100) body.append(tensBoard({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }, { icon: iconFor(cur.text) }));
         break;
       case 'complement':
         body.append(h('div', { class: 'row' }, blocks(hint.known), h('b', { class: 'op', text: '+' }), missingBlocks(hint.known, hint.target), h('b', { class: 'op', text: '=' }), h('b', { class: 'big-num', text: hint.target })));
@@ -2737,7 +3002,7 @@
     S.current = city.id;
     S.leg = null;
     S.trips++;
-    session.trips++;
+    if (!creative) session.trips++;
     S.km = Math.round((S.km + route.km) * 10) / 10;
     S.stars += STARS_PER_CITY;
     if (firstVisit) S.visited.push(city.id);
@@ -3386,6 +3651,7 @@
     const table = h('table', { class: 'stats' }, h('thead', null, h('tr', null, h('th', { text: 'Notion' }), h('th', { text: '✓' }), h('th', { text: 'Aides' }))), h('tbody', null, rows));
     body.append(
       skillsSection(),
+      planSection(),
       h('h3', { text: 'Notion à travailler' }), list,
       bilanSection(),
       h('h3', { text: 'Suivi' }),
@@ -3411,6 +3677,23 @@
   /* 🧭 Progression pédagogique (Mentor) : vue par parcours, déblocage, retour, remise à zéro, parcours imposé, détente, tables, suggestions.
    * Aucune action automatique : tout changement est décidé ici par l'adulte, en deux touchers, et noté dans le journal. */
   const TRACK_TITLE = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes (compréhension)' };
+  /* Semaine en un coup d'œil : par jour, réussites du premier coup / questions terminées, par compétence. */
+  function weekTable(sk) {
+    const cols = [['add', 'Additions'], ['sub', 'Soustr.'], ['comp', 'Problèmes'], ['cadd', 'Calc. +'], ['csub', 'Calc. −']];
+    const days = Progress.weekSummary(sk);
+    const tbl = h('table', { class: 'week-table' },
+      h('thead', null, h('tr', null, h('th', { text: 'Jour' }), cols.map((c) => h('th', { text: c[1] })))),
+      h('tbody', null, days.map((d) => h('tr', { class: d.played ? '' : 'off' },
+        h('th', { text: d.date.slice(8) + '/' + d.date.slice(5, 7) }),
+        cols.map((c) => { const v = d.cats[c[0]], n = v.F + v.H; return h('td', { class: n ? (v.F === n ? 'good' : v.F * 2 < n ? 'warn' : '') : 'none', text: n ? `${v.F}/${n}` : '–' }); })))));
+    return h('div', { class: 'week-box' }, h('h4', { text: '7 derniers jours' }), h('div', { class: 'week-scroll' }, tbl),
+      h('p', { class: 'skill-info', text: 'Réussites du premier coup / questions terminées.' }));
+  }
+  function topErrorsBlock(sk) {
+    const top = Progress.topErrors(sk, null, 3);
+    return h('div', { class: 'week-box' }, h('h4', { text: 'Erreurs les plus fréquentes (30 jours)' }),
+      top.length ? h('ul', { class: 'skill-sug' }, top.map((x) => h('li', { text: `${x.where} : ${x.label}, ${x.n} fois (hypothèse)` }))) : h('p', { class: 'skill-info', text: 'Pas d’erreur récurrente repérée.' }));
+  }
   function skillsSection() {
     const box = h('div', { class: 'skills-box' }, h('h3', { text: '🧭 Progression en calcul' }));
     const sk = skillsNow();
@@ -3456,6 +3739,7 @@
             c.pos > 0 ? act('Revenir en arrière', 'Sûr ? Toucher encore', () => Progress.revertCalc(sk, op, c.pos - 1)) : null)));
       });
     });
+    box.append(weekTable(sk), topErrorsBlock(sk));
     if (Progress.isComplete(sk)) box.append(h('p', { class: 'skill-done', text: '🏆 Résolution complète de problèmes maîtrisée.' }));
     // Réglages
     const tablesLabels = ['Désactivées', '×2 et ×5 (petits nombres)', '×2 à ×5'];
@@ -3470,6 +3754,54 @@
     if (sk.log.length) box.append(h('details', { class: 'skill-log' }, h('summary', { text: 'Dernières décisions' }), h('ul', null, sk.log.slice(-8).reverse().map((e) => h('li', { text: `${e.d} · ${e.t} : ${e.from} → ${e.to}` })))));
     return box;
   }
+  /* 🗓️ Préparer une séance : durée indicative (jamais de chronomètre pour l'enfant) et compétences à travailler. */
+  const PLAN_LABELS = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes', detente: 'Détente' };
+  function planSection() {
+    const sk = skillsNow();
+    const box = h('section', { class: 'plan-box', id: 'plan-box' }, h('h3', { text: '🗓️ Préparer une séance' }));
+    if (!sk) { box.append(h('p', { class: 'mentor-info', text: 'Indisponible : progression d’une version plus récente.' })); return box; }
+    const plan = Progress.cleanPlan(S.plan);
+    if (plan && plan.done <= plan.target * 3) {
+      const pct = Math.min(100, Math.round(100 * plan.done / plan.target));
+      box.append(h('p', { class: 'mentor-info', id: 'plan-state', text: `Séance en cours : ${plan.minutes} min environ · ${plan.skills.map((k) => PLAN_LABELS[k]).join(', ')}` }),
+        h('div', { class: 'plan-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(plan.target), 'aria-valuenow': String(Math.min(plan.done, plan.target)) }, h('span', { style: `width:${pct}%` })),
+        h('p', { class: 'skill-info', text: `${plan.done} exercice${plan.done > 1 ? 's' : ''} sur environ ${plan.target}. Durée indicative : l’enfant ne voit aucun chronomètre.` + (plan.done >= plan.target ? ' Objectif atteint 🎉' : '') }),
+        h('button', { type: 'button', class: 'skill-btn', id: 'plan-stop', text: 'Terminer cette séance', onclick: () => { S.plan = null; save(); renderMentor(); } }));
+      return box;
+    }
+    let minutes = 15; const picked = { add: true, sub: true, prob: true, detente: false };
+    const durs = h('div', { class: 'skill-actions' }), skills = h('div', { class: 'plan-skills' });
+    const paint = () => {
+      durs.innerHTML = ''; skills.innerHTML = '';
+      Progress.PLAN_MINUTES.forEach((m) => durs.append(h('button', { type: 'button', class: 'skill-btn' + (m === minutes ? ' sel' : ''), 'data-min': m, 'aria-pressed': String(m === minutes), text: `${m} min`, onclick: () => { minutes = m; paint(); } })));
+      Progress.PLAN_SKILLS.forEach((k) => skills.append(h('label', { class: 'notion-item' }, h('input', { type: 'checkbox', 'data-skill': k, checked: picked[k], onchange: (e) => { picked[k] = e.target.checked; go.disabled = !Progress.PLAN_SKILLS.some((x) => picked[x]); } }), h('span', { text: PLAN_LABELS[k] }))));
+    };
+    const go = h('button', { type: 'button', class: 'skill-btn go', id: 'plan-go', text: 'Lancer la séance', onclick: () => {
+      S.plan = Progress.cleanPlan({ minutes, skills: Progress.PLAN_SKILLS.filter((k) => picked[k]), done: 0, at: Progress.todayStr() });
+      sessionReset(); save(); renderMentor();
+    } });
+    paint();
+    box.append(h('p', { class: 'skill-info', text: 'Choisis une durée indicative et les compétences à travailler : seules ces compétences seront proposées (la concentration imposée plus haut reste prioritaire).' }), durs, skills, go);
+    return box;
+  }
+  /* Détail de la séance : durée, exercices, autonomie, difficultés, compétences, suggestions. */
+  function sessionDetail() {
+    const sm = sessionSummary(), sk = skillsNow();
+    const box = h('div', { class: 'session-detail', id: 'session-detail' });
+    if (!sm.ex) { box.append(h('p', { class: 'mentor-info', text: 'Aucun exercice terminé pour le moment dans cette séance.' })); return box; }
+    const helped = sm.ex - sm.first;
+    box.append(h('ul', { class: 'bilan-list' },
+      h('li', { text: `Durée : environ ${sm.minutes} min (du premier au dernier exercice)` }),
+      h('li', { text: `Exercices terminés : ${sm.ex}` }),
+      h('li', { text: `Réussis seul : ${sm.first} · avec aide : ${helped}${sm.ab ? ` · laissés en route : ${sm.ab}` : ''}` }),
+      h('li', { text: 'Compétences travaillées : ' + (Object.keys(sm.worked).map((k) => `${PLAN_LABELS[k]} (${sm.worked[k].first}/${sm.worked[k].done})`).join(', ') || '—') }),
+      h('li', { text: 'Compétences validées : ' + (sm.validated.length ? sm.validated.join(' ; ') : 'aucune étape validée aujourd’hui') })));
+    const errs = Object.keys(sm.errs).filter((k) => sm.errs[k] >= 2).sort((a, b) => sm.errs[b] - sm.errs[a]);
+    box.append(h('p', { class: 'skill-info', text: errs.length ? 'Difficultés qui reviennent (hypothèses) : ' + errs.map((k) => `${ERR_FR(k)} (${sm.errs[k]} fois)`).join(' ; ') : 'Pas de difficulté récurrente repérée (il faut au moins 2 fois la même erreur).' }));
+    if (sk) box.append(h('h4', { text: 'Pistes pour la prochaine séance' }), h('ul', { class: 'skill-sug' }, Progress.sessionAdvice(sk, sm).map((t) => h('li', { text: t }))));
+    return box;
+  }
+  const ERR_FR = (k) => (Progress.errLabel ? Progress.errLabel(k) : k);
   /* 📊 Bilan de la séance : réussites au premier essai / questions menées à bout, par grande compétence. */
   function bilanSection() {
     const rows = SESSION_CATS.map(([key, label]) => {
@@ -3485,6 +3817,7 @@
     return h('section', { class: 'bilan', id: 'bilan' },
       h('h3', { text: '📊 Bilan de la séance' }),
       h('ul', { class: 'bilan-list' }, rows),
+      sessionDetail(),
       h('p', { class: 'mentor-info', id: 'bilan-trips', text: `Trajets terminés sur la séance : ${session.trips}` }),
       h('p', { class: 'bilan-note', text: 'Réussites au premier essai sur questions terminées.' }),
       h('button', { type: 'button', class: 'link-btn small', id: 'bilan-reset', text: 'Remettre à zéro le bilan de séance', onclick: () => { sessionReset(); renderMentor(); const b = document.getElementById('bilan-reset'); if (b) b.focus(); } }));
@@ -3532,6 +3865,7 @@
       return;
     }
     if (arrivalOpen) { if (e.key === 'Escape') closeArrival(); return; }
+    if (e.target && e.target.tagName === 'INPUT' && e.target.classList.contains('guided-in')) return;   // saisie du pas à pas : ne pas écrire aussi dans le pavé
     if (currentScreen === 'game' && S.leg && numericKeys && cur && cur.kind && !locked) {
       const onBtn = e.target && e.target.tagName === 'BUTTON';
       if (/^[0-9]$/.test(e.key)) { e.preventDefault(); numericKeys.press(Number(e.key)); }
@@ -3560,5 +3894,15 @@
   renderWelcome();
 
   // Exposé pour les tests automatisés.
-  ERM.App = { chooseGame, session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
+  ERM.App = {
+    onRefuel: (fn) => { if (typeof fn !== 'function') throw new TypeError('fonction attendue'); refuelListeners.push(fn); return () => { const i = refuelListeners.indexOf(fn); if (i >= 0) refuelListeners.splice(i, 1); }; },
+    setCreative, isCreative: () => creative,
+    chooseGame, session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
+  ERM.App.onRefuel(ERM.Fuel.receiver(() => S, () => creative, level => {
+    ERM.TravelUI?.gauge(level);
+    ERM.Travel?.showFuel(level);
+  }));
+  let resumeCreative = false;
+  try { resumeCreative = sessionStorage.getItem(STORE_KEY + '.sandbox') === '1'; } catch {}
+  if (resumeCreative) { enterCreative(); }
 })();

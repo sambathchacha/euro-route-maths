@@ -50,5 +50,20 @@
     }
     return { position, target, stop, bay, sample, commit };
   }
-  window.ERM.Fuel = { reserve, clean, cost, plan };
+  // seq est local au document. Le niveau du problème est fictif, seul le delta est transféré.
+  function receiver(state, creative, display) {
+    let last = 0;
+    return ev => {
+      const {seq, capacity, litres, before, after, added, consumed} = ev;
+      if (ev.creative !== creative() || !Number.isSafeInteger(seq) || seq <= last ||
+          ![20, 50, 100].includes(capacity) || ![before, after, litres, added, consumed].every(Number.isFinite) ||
+          Math.min(before, after) < 0 || Math.max(before, after) > capacity ||
+          after - before !== litres || added !== Math.max(0, litres) || consumed !== Math.max(0, -litres)) return;
+      last = seq;
+      const s = state();
+      s.fuel = clean(s.fuel + 100 * litres / capacity);
+      display(s.fuel);
+    };
+  }
+  window.ERM.Fuel = { reserve, clean, cost, plan, receiver };
 })();

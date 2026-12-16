@@ -89,12 +89,18 @@ Les animations ne bouclent pas pendant un exercice. Un redimensionnement ou un c
 
 ### Carburant du jeu intégré
 
-Le jeu possède le réservoir commun aux véhicules, cartes et voyages dans `fuel` (pourcentage de la sauvegarde V4, initialisé à 100 si absent). Seule la conduite motorisée le débite. `js/fuel.js` calcule le coût à partir des kilomètres et du véhicule équipé. Chaque tronçon utilise le même calcul au saut, à la fin de la conduite et en mode classique.
+Le jeu possède le réservoir commun aux véhicules, cartes et voyages dans `fuel` (pourcentage de la sauvegarde V4, initialisé à 100 si absent). La conduite motorisée et les soustractions validées à la station peuvent le débiter. `js/fuel.js` calcule le coût à partir des kilomètres et du véhicule équipé. Chaque tronçon utilise le même calcul au saut, à la fin de la conduite et en mode classique.
 
 - `world.bindFuel(progress => percent)` relie la jauge de la scène au calcul du jeu. Le HUD utilise aussi `plan.sample(progress).remainingKm` pour tenir compte de la distance logique jusqu’à la réserve.
 - `world.serviceAt(progress)` place la station et sa voie d’accès avant le déplacement vers ce point. La scène s’arrête au niveau de la pompe et attend la commande suivante.
 - `leg.motion` conserve le numéro de question, la position visuelle, la fraction de distance débitée et l’attente à la pompe. Une reprise ne doit jamais facturer deux fois la même distance.
 
-Sous 25 %, le HUD avertit le joueur. À 15 %, le jeu demande un complément au générateur de station existant avec `{refill: true}`. La pompe modifie seulement la prévisualisation avant validation. La cible validée fixe le pourcentage selon la capacité de l’exercice. Au premier palier, passer de 3 à 10 litres sur 20 redonne 50 %. Cette halte ne compte ni comme question de progression ni comme récompense. Les trois validations V4 restent nécessaires. La pompe d’essai pour les calculs de Claude (da5f277) reste indépendante du réservoir réel.
+Sous 25 %, le HUD avertit le joueur. À 15 %, le jeu demande un complément au générateur de station existant avec `{refill: true}`. La pompe modifie seulement la prévisualisation avant validation. La cible validée fixe le pourcentage selon la capacité de l’exercice. Au premier palier, passer de 3 à 10 litres sur 20 redonne 50 %. Cette halte ne compte ni comme question de progression ni comme récompense. Les trois validations V4 restent nécessaires. Les touches de la pompe d’essai ne modifient jamais le niveau sauvegardé.
+
+### Passerelle pédagogique, section 14
+
+Un abonnement unique à `ERM.App.onRefuel` alimente `ERM.Fuel.receiver` pour les calculs motorisés de station et les compléments obligatoires. L’événement conserve les champs de Claude et ajoute `capacity` en litres, identique à la graduation affichée (20, 50 ou 100 L). Le stock du joueur est un pourcentage. La variation appliquée est `100 * litres / capacity`, bornée de façon à conserver un niveau entre 15 et 100 %. Exemple : +5 L sur 50 L augmente le niveau de 10 points. Les valeurs `before` et `after` décrivent le problème, elles ne remplacent pas le stock du joueur. Le récepteur vérifie les quantités, le mode et le numéro croissant `seq` valable dans le document courant. La sauvegarde associe le niveau à la validation de la question ou à la sortie de la pompe.
+
+Le bouton Créatif ouvre la carte Europe avec `ERM.App.setCreative(true)`. La sauvegarde dédiée ajoute le suffixe `.creative` à la clé V4. Un indicateur `.sandbox` dans sessionStorage restaure le mode dans le même onglet. Accueil, Histoire et Libre repassent par `setCreative(false)` avant de restaurer la partie normale. Le Mentor est masqué dans ce mode. Les étoiles, le garage, le carburant et les mondes sont indépendants. Les bilans de séance restent en mémoire, comme dans la version pédagogique.
 
 Lancer `node --test tests/fuel.test.js` puis, avec le jeu servi sur le port 3000, `node tests/e2e/fuel.js` depuis la racine.

@@ -11,6 +11,7 @@ const { typeAnswer } = require('./helpers');
     p.on('pageerror', e => errors.push(e.message));
     p.on('console', m => { if (/INVALID_OPERATION/.test(m.text())) errors.push(m.text()); });
     await p.route(/wikipedia\.org/, r => r.fulfill({ json: {} }));
+    await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { ERM.Progress.pickGame = () => 'route'; }));
     await p.goto(process.env.TEST_URL || 'http://localhost:3000/');
     const click = selector => p.locator(selector).first().click();
     const skip = () => p.evaluate(() => document.getElementById('travel-skip').click());

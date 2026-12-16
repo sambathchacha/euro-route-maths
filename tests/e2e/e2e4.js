@@ -4,7 +4,21 @@ const errors = [];
 const check = (c, msg) => { if (!c) errors.push('ASSERT ' + msg); else console.log('ok', msg); };
 const st = (p) => p.evaluate(() => JSON.parse(JSON.stringify(Object.assign({}, ERM.App.state(), { _w: ERM.App.world(), _map: ERM.App.mapId() }))));
 
+async function service(page) {
+  await page.waitForFunction(() => !document.querySelector('#arrival').hidden ||
+    (ERM.App.current() && !document.querySelector('#feedback.ok')));
+  if (!await page.evaluate(() => ERM.App.current()?.refill && document.querySelector('#arrival').hidden)) return;
+  const c = await page.evaluate(() => ERM.App.current());
+  let rest = c.answer;
+  for (const step of [...c.steps].sort((a,b) => b-a)) while (rest >= step) {
+    await page.getByRole('button', {name: 'Ajouter ' + step + ' litre' + (step > 1 ? 's' : ''), exact:true}).click();
+    rest -= step;
+  }
+  await page.click('.fuel-validate');
+  await page.waitForSelector('#feedback.ok');
+}
 async function answer(page, wrongFirst) {
+  await service(page);
   await page.waitForFunction(() => ERM.App.current() && !document.querySelector('#feedback.ok'));
   const { c, game, stars } = await page.evaluate(() => ({ c: ERM.App.current(), game: ERM.App.world().leg.game, stars: ERM.App.state().stars }));
   if (wrongFirst) {
@@ -14,6 +28,7 @@ async function answer(page, wrongFirst) {
     else if (c.mode === 'tables') await page.locator('.answer-btn').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true });
     else await page.evaluate((t) => [...document.querySelectorAll('button.cell')].find((b) => b.getAttribute('aria-label') !== 'Case ' + t).click(), c.target);
     await page.waitForSelector('#hint:not([hidden])');
+    await page.waitForTimeout(500); // anti-double saisie après une erreur (450 ms)
     check((await page.evaluate(() => ERM.App.state().stars)) === stars, 'no star lost on error');
   }
   if (c.kind) await typeAnswer(page, c, false);
@@ -38,6 +53,7 @@ async function trip(page, to, opts = {}) {
   await page.click(`.dest-btn[data-city="${to}"]`);
   const out = [];
   for (let k = 0; k < 3; k++) out.push(await answer(page, k === 0 && opts.wrong));
+  await service(page);
   await page.waitForSelector('#arrival:not([hidden])', { timeout: 5000 });
   return out;
 }

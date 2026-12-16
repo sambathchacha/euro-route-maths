@@ -129,3 +129,4 @@
 .mt-pump { position:relative; }
 @media (max-width:540px) { .mt-keys .ctrl { min-width:46px; padding:6px; } }
 @media (prefers-reduced-motion: reduce) { .mt-fill { transition: none; } }
+.home-btn.sandbox::after { content: "🎨 Créatif"; font-weight: bold; }
