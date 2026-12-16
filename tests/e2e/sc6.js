@@ -8,7 +8,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
-  await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
+  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
   const start = async (focus, kind, pos) => {
     for (let i = 0; i < 60; i++) {
       await p.evaluate(([f, ps]) => { const sk = ERM.App.skills(); sk.focus = f; if (ps !== undefined && f !== 'prob') sk.tracks[f].pos = ps; ERM.App.state().fuel = 100; const W = ERM.App.world(); W.leg = { from: W.leg.from, to: W.leg.to, game: 'route', q: 0 }; ERM.App.startLeg(); }, [focus, pos]);

@@ -51,7 +51,7 @@ const {typeAnswer}=require('./helpers');
  assert(await p.isVisible('.fuel-validate'));
  assert.deepEqual(await state(),[15,0,0,0]);
  await p.reload();
- await p.tap('.free-card[data-map="europe"]');
+ await p.click('#btn-free'); await p.tap('.free-card[data-map="europe"]');
  await p.tap('#btn-continue');
  await p.waitForSelector('.fuel-validate');
  assert.equal(await p.textContent('#travel-percent'),'15 %');

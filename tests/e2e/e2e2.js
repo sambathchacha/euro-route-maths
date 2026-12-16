@@ -58,7 +58,7 @@ async function trip(page, opts = {}) {
   const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
-  await page.goto(URL); await page.click('.free-card[data-map="europe"]');
+  await page.goto(URL); await page.click('#btn-free'); await page.click('.free-card[data-map="europe"]');
   await page.screenshot({ path: 'm-start.png' });
   check((await page.$$('.city-btn')).length === 39, '39 selectable start cities');
   await page.click('.city-btn[data-city="paris"]', { force: true });
@@ -86,7 +86,7 @@ async function trip(page, opts = {}) {
   await page.screenshot({ path: 'm-travel.png' });
   st = await page.evaluate(() => ERM.App.state());
   check(st.leg && st.leg.q === 1 && st.leg.to === target, 'leg kept on map');
-  await page.reload(); await page.click('.free-card[data-map="europe"]');
+  await page.reload(); await page.click('#btn-free'); await page.click('.free-card[data-map="europe"]');
   st = await page.evaluate(() => ERM.App.state());
   check(st.leg && st.leg.q === 1, 'leg persisted after reload');
   console.log('before continue', JSON.stringify(st.leg), errors);
@@ -134,9 +134,9 @@ async function trip(page, opts = {}) {
   // Migration d'une sauvegarde v1
   const p2 = await browser.newPage();
   p2.on('pageerror', (e) => errors.push('P2 ' + e.message));
-  await p2.goto(URL); await p2.click('.free-card[data-map="europe"]');
+  await p2.goto(URL); await p2.click('#btn-free'); await p2.click('.free-card[data-map="europe"]');
   await p2.evaluate(() => { localStorage.setItem('euroRouteMaths.v1', JSON.stringify({ cityIndex: 3, stars: 17, badges: ['paris', 'bruxelles', 'amsterdam', 'berlin'], vehicle: 'taxi', seenVehicles: ['citadine', 'taxi'], legCount: 3, leg: { game: 'route', q: 1 }, mentorNotion: null, stats: {}, tours: 0 })); });
-  await p2.reload(); await p2.click('.free-card[data-map="europe"]');
+  await p2.reload(); await p2.click('#btn-free'); await p2.click('.free-card[data-map="europe"]');
   const m = await p2.evaluate(() => ERM.App.state());
   check(m.current === 'berlin' && m.visited.length === 4 && m.stars === 17 && m.leg === null && m.version === 4, 'migration ' + JSON.stringify(m));
   await p2.close();
@@ -145,7 +145,7 @@ async function trip(page, opts = {}) {
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });
   const mob = await ctx.newPage();
   mob.on('pageerror', (e) => errors.push('MOB ' + e.message));
-  await mob.goto(URL); await mob.click('.free-card[data-map="europe"]');
+  await mob.goto(URL); await mob.click('#btn-free'); await mob.click('.free-card[data-map="europe"]');
   await mob.tap('.city-btn[data-city="madrid"]');
   await mob.screenshot({ path: 'm-mobile-choose.png' });
   await mob.tap('.dest-btn');

@@ -133,9 +133,9 @@
     d.chapter = Math.max(1, Math.min(chapterFor(d.stars), Math.floor(Number(d.chapter) || 1)));
     d.storyCh = Math.max(1, Math.min(d.chapter, Math.floor(Number(d.storyCh) || 1)));
     const veh = VEHICLES.find((v) => v.id === d.vehicle);
-    if (!veh || veh.unlock > d.stars) d.vehicle = 'citadine';
+    if (!veh || (!creative && veh.unlock > d.stars)) d.vehicle = 'citadine';
     // Seuls les véhicules réellement débloqués comptent comme « déjà vus » (les seuils ont changé).
-    d.seenVehicles = (Array.isArray(d.seenVehicles) ? d.seenVehicles : []).filter((id) => VEHICLES.some((v) => v.id === id && v.unlock <= d.stars));
+    d.seenVehicles = (Array.isArray(d.seenVehicles) ? d.seenVehicles : []).filter((id) => VEHICLES.some((v) => v.id === id && (creative || v.unlock <= d.stars)));
     if (!d.seenVehicles.includes('citadine')) d.seenVehicles.unshift('citadine');
     return bindWorld(d);
   }
@@ -227,6 +227,8 @@
   }
 
   function show(name) {
+    document.body.classList.toggle('lobby',name === 'welcome');
+    if (currentScreen === 'welcome' && name !== 'welcome') ERM.Menus?.stop();
     if (name === 'home' || name === 'welcome') endLegView();
     document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== 'screen-' + name; });
     ERM.TravelUI?.screen(name);
@@ -1060,7 +1062,7 @@
     counter.setAttribute('aria-label', exploredText());
     $('map-title').textContent = S.mode === 'story'
       ? `${CHAPTERS[S.storyCh].icon} Chapitre ${S.storyCh} : ${CHAPTERS[S.storyCh].title}`
-      : `🗺️ Mode Libre : ${MAP.name}`;
+      : `🗺️ ${creative ? 'Mode Créatif' : 'Mode Libre'} : ${MAP.name}`;
     const T = MOUNT_TXT[mountKind()];
     if (!S.current) {
       consigne.textContent = MAP.travel === 'local' ? 'Choisis ton point de départ !' : 'Choisis ta ville de départ !';
@@ -1115,69 +1117,19 @@
   }
 
   /* ================= Écran d'accueil : Mode Histoire ou Mode Libre ================= */
-  const MAP_CARDS = {
-    alsace: { icon: '🏰', title: 'Strasbourg & Alsace', sub: `Rayon de 50 km · ${MAPS.alsace.cities.length} étapes · à vélo` },
-    // Les nombres de villes suivent les données : ajouter une ville met la carte à jour toute seule.
-    france: { icon: '🇫🇷', title: 'Carte de France', sub: `${MAPS.france.cities.filter((c) => c.code === 'FR').length} villes + ${MAPS.france.cities.filter((c) => c.code !== 'FR').map((c) => c.name).join(' et ')} · autoroutes` },
-    europe: { icon: '🇪🇺', title: 'Carte d’Europe', sub: `${MAPS.europe.cities.length} villes · frontières` }
-  };
-  /* Petite carte d'aperçu (contours et routes seulement, sans texte). */
-  function thumbSVG(id) {
-    const M = MAPS[id], W0 = Math.round(VB_H * M.ratio);
-    const P = (c) => f1((c.x * W0) / 100) + ',' + f1((c.y * VB_H) / 100);
-    const poly = (list, cls, fillKey) => list.map((c) => `<polygon class="${cls}" points="${(c.points || c).map(P).join(' ')}"${fillKey && c.fill ? ` fill="${c.fill}"` : ''}/>`).join('');
-    const clip = `thumb-clip-${id}`;
-    let m = `<svg class="map-thumb" viewBox="0 0 ${W0} ${VB_H}" aria-hidden="true"><rect width="${W0}" height="${VB_H}" fill="#d6ebf7"/>`;
-    if (M.clip) m += `<defs><clipPath id="${clip}">${poly(M.land, '')}</clipPath></defs>`;
-    if (M.landFill) m += `<g class="land">${poly(M.land, '')}</g>`;
-    m += `<g${M.clip ? ` clip-path="url(#${clip})"` : ''}>${poly(M.countries, 'country', true)}</g>${poly(M.overlay || [], 'country main-country', true)}`;
-    const D = M.decor || {};
-    (D.hills || []).forEach((hl) => { m += `<polygon points="${hl.points.map(P).join(' ')}" fill="${hl.fill}"/>`; });
-    (D.rivers || []).forEach((rv) => { m += `<polyline points="${rv.points.map(P).join(' ')}" fill="none" stroke="#9fcbe8" stroke-width="${rv.width}"/>`; });
-    M.routes.forEach((r) => { const a = M.cityById(r.a), b = M.cityById(r.b); m += `<line x1="${P(a).split(',')[0]}" y1="${P(a).split(',')[1]}" x2="${P(b).split(',')[0]}" y2="${P(b).split(',')[1]}" stroke="#f4a261" stroke-width="12" stroke-linecap="round"/>`; });
-    M.cities.forEach((c) => { const [x, y] = P(c).split(','); m += `<circle cx="${x}" cy="${y}" r="16" fill="#fff" stroke="#1d3557" stroke-width="6"/>`; });
-    return m + '</svg>';
-  }
   function renderWelcome() {
     if (creative) ERM.App.setCreative(false);
-    clearTimeout(pendingAdvance);
-    const box = $('welcome');
-    box.innerHTML = '';
-    const unl = chapterFor(S.stars);
-    const resumeCh = S.storyStarted ? S.storyCh : 1;
-    const ch = CHAPTERS[resumeCh];
-    const storyBtn = h('button', { type: 'button', class: 'story-card', id: 'btn-story', onclick: () => { Sound.pick(); enterStory(); } },
-      h('span', { class: 'story-icon', 'aria-hidden': 'true', text: '🧭' }),
-      h('span', { class: 'story-txt' },
-        h('b', { text: 'Mode Histoire : l’Aventure' }),
-        h('span', { text: `${ch.icon} Chapitre ${ch.n} : ${ch.title}` }),
-        h('span', { class: 'story-go', text: S.storyStarted ? '▶ Reprendre l’aventure' : '▶ Commencer à Strasbourg, à pied' })));
-    const chips = h('div', { class: 'chapter-chips', role: 'group', 'aria-label': 'Chapitres du Mode Histoire' });
-    for (let n = 1; n <= 4; n++) {
-      const c = CHAPTERS[n], open = n <= Math.max(unl, S.chapter);
-      chips.append(h('button', {
-        type: 'button', class: 'chapter-chip' + (open ? '' : ' locked') + (S.storyStarted && n === S.storyCh ? ' current' : ''), 'data-ch': n,
-        'aria-disabled': open ? null : 'true',
-        'aria-label': `Chapitre ${n} : ${c.title}` + (open ? '' : `, bloqué : ${c.unlock} étoiles`),
-        onclick: () => { if (!open) { Sound.soft(); return; } Sound.pick(); enterStory(n); }
-      }, h('span', { 'aria-hidden': 'true', text: open ? c.icon : '🔒' }), ` ${n}`, open ? null : h('small', { text: ` ${c.unlock} ★` })));
-    }
-    const cards = h('div', { class: 'free-cards' }, MAP_IDS.map((id) => h('button', {
-      type: 'button', class: 'free-card', 'data-map': id, 'aria-label': `Mode Libre : ${MAP_CARDS[id].title}. ${MAP_CARDS[id].sub}`,
-      onclick: () => { Sound.pick(); enterFree(id); }
-    }, h('span', { class: 'thumb-wrap', html: thumbSVG(id) }),
-      h('span', { class: 'fc-txt' }, h('b', { text: `${MAP_CARDS[id].icon} ${MAP_CARDS[id].title}` }), h('small', { text: MAP_CARDS[id].sub })))));
-    box.append(
-      h('h1', { class: 'welcome-title', text: 'Comment veux-tu jouer ?' }),
-      h('section', { class: 'welcome-block', 'aria-labelledby': 'btn-story' }, storyBtn, chips),
-      h('section', { class: 'welcome-block' }, h('h2', { class: 'welcome-h2', text: '🗺️ Mode Libre : choisis ta carte' }), cards));
-    box.append(h('button', { type: 'button', class: 'ctrl', id: 'btn-creative', text: '🎨 Mode Créatif',
-      onclick: () => { enterCreative(); } }));
     show('welcome');
-    renderGoal();
     refreshTopVehicle();
-    const first = $('btn-story');
-    if (first && (!document.activeElement || document.activeElement === document.body || document.activeElement.id === 'btn-welcome')) first.focus();
+    ERM.Menus?.home({
+      h, S, vehicle: garageVehicle, chapters: CHAPTERS,
+      unlocked: Math.max(S.chapter,chapterFor(S.stars)),
+      story: enterStory, free: enterFree, creative: enterCreative, album: () => openAlbum(),
+      resume: S.current || S.leg ? () => {
+        enterStoryOrFree();
+        if (S.leg && !arrivalOpen) startLeg();
+      } : null
+    });
   }
   function enterStory(ch) {
     if (creative) ERM.App.setCreative(false);
@@ -1199,9 +1151,9 @@
     if (chapterFor(S.stars) > S.chapter) openCelebration(chapterFor(S.stars));
     else focusFirstDest();
   }
-  function enterCreative() {
+  function enterCreative(id) {
     ERM.App.setCreative(true);
-    openFreeMap(S.freeMap);
+    openFreeMap(id || S.freeMap);
   }
   function enterFree(id) {
     if (creative) ERM.App.setCreative(false);
@@ -3228,13 +3180,16 @@
   const earnedBonus = () => { const sk = skillsNow(); return sk ? BONUS.filter((b) => sk.rewards.includes(b.id)).map((b) => 'bonus:' + b.id) : []; };
   function openAlbum(id, bonusId) {
     albumIds = S.visited.filter((v) => cityById(v)).concat(earnedBonus());
-    if (!albumIds.length) return;
+
     albumIdx = Math.max(0, albumIds.indexOf(bonusId ? 'bonus:' + bonusId : id));
     albumReturnFocus = document.activeElement;
     albumOpen = true;
     $('album').hidden = false;
     Sound.click();
-    renderAlbum();
+    if (albumIds.length) renderAlbum();
+    else $('album-body').replaceChildren(h('h2',{id:'album-title',text:'Mon album'}),
+      h('p',{text:'Choisis une ville de départ pour recevoir ta première carte postale !'}),
+      h('button',{id:'album-close',class:'big-btn',text:'Retour',onclick:closeAlbum}));
     $('album-close').focus();
   }
   function renderAlbum() {
@@ -3340,13 +3295,14 @@
     garageReturnFocus = document.activeElement;
     $('garage').hidden = false;
     renderGarage();
-    const sel = document.querySelector('.veh-card.selected');
-    if (sel) sel.focus();
+    $('garage-close').focus({preventScroll:true});
   }
   function closeGarage() {
     if (!garageOpen) return;
     garageOpen = false;
+    ERM.Menus?.stop();
     $('garage').hidden = true;
+    if (currentScreen === 'welcome') ERM.Menus?.studio($('home-car'),garageVehicle());
     resumeLegView();
     if (garageReturnFocus && garageReturnFocus.focus && document.contains(garageReturnFocus)) garageReturnFocus.focus();
   }
@@ -3362,22 +3318,33 @@
         h('p', null, h('b', { text: mk === 'walk' ? '🚶 Tu voyages à pied.' : '🚲 Tu voyages à vélo.' }), ' ',
           lockAll ? `Ta première voiture arrive à ${CAR_UNLOCK} ★ (encore ${CAR_UNLOCK - S.stars} ★).` : 'Ta voiture t’attend pour la France et l’Europe.')));
     }
-    VEHICLES.forEach((v) => {
-      const unlocked = S.stars >= v.unlock && !lockAll;
-      const selected = S.vehicle === v.id;
-      const card = h('button', {
-        type: 'button',
-        class: 'veh-card' + (unlocked ? '' : ' locked') + (selected && unlocked ? ' selected' : ''),
-        'data-vehicle': v.id,
-        'aria-disabled': unlocked ? null : 'true',
-        'aria-pressed': unlocked ? String(selected) : null,
-        'aria-label': `${v.name}, ${v.brand}` + (unlocked ? (selected ? ', au volant' : '') : `, bloqué : ${Math.max(v.unlock, lockAll ? CAR_UNLOCK : 0)} étoiles`)
-      }, svgEl(vehicleSide(v)), h('b', { class: 'veh-name', text: v.name }), h('span', { class: 'brand-plate', text: v.brand }),
-        h('small', { class: 'veh-state', text: selected && unlocked ? '✓ Au volant' : unlocked ? 'Choisir' : `🔒 ${Math.max(v.unlock, lockAll ? CAR_UNLOCK : 0)} ★ (encore ${Math.max(v.unlock, lockAll ? CAR_UNLOCK : 0) - S.stars})` }));
-      card.addEventListener('click', () => {
-        if (!unlocked) { Sound.soft(); return; }
-        selectVehicle(v.id);
-      });
+    const preview = h('div',{class:'garage-stage'});
+    const info = h('div',{class:'garage-info'});
+    const cards = [];
+    let index = VEHICLES.indexOf(garageVehicle());
+    const threshold = v => creative ? 0 : Math.max(v.unlock,lockAll ? CAR_UNLOCK : 0);
+    function inspectVehicle(i) {
+      index = (i+VEHICLES.length)%VEHICLES.length;
+      const v = VEHICLES[index], price = threshold(v), locked = S.stars < price;
+      const selected = v.id === S.vehicle;
+      cards.forEach((card,j)=>card.setAttribute('aria-pressed',String(index === j)));
+      const action = h('button',{type:'button',id:'equip',class:'gold-button',
+        text:locked ? 'Encore '+(price-S.stars)+' ★' : selected ? '✓ Équipé' : 'Équiper',
+        disabled:locked || selected,onclick:()=>selectVehicle(v.id)});
+      info.replaceChildren(h('small',{text:(index+1)+' / 16   ·   '+v.brand}), h('h3',{text:v.name}),
+        h('p',{text: creative ? 'Créatif · Accès libre' : (locked ? 'Verrouillé' : 'Débloqué')+' · '+price+' ★'}),action);
+      ERM.Menus?.studio(preview,v,true);
+      cards[index].scrollIntoView?.({block:'nearest',inline:'center'});
+    }
+    const arrow = d => h('button',{class:'garage-arrow','aria-label':d<0?'Précédent':'Suivant',text:d<0?'‹':'›',onclick:()=>{Sound.pick();inspectVehicle(index+d);}});
+    body.append(h('section',{class:'showroom'},arrow(-1),preview,info,arrow(1)));
+    VEHICLES.forEach((v,i)=>{
+      const locked = S.stars < threshold(v);
+      const card = h('button',{type:'button',class:'veh-card'+(locked?' locked':'')+(v.id===S.vehicle?' selected':''),
+        'data-vehicle':v.id, 'data-brand':v.brand,'aria-label':v.name+' '+v.brand+(locked?' · '+threshold(v)+' étoiles':''),
+        onclick:()=>{Sound.pick();inspectVehicle(i);}},h('img',{class:'veh-img',src:v.img,alt:''}),h('b',{text:v.name}),
+        h('small',{text:locked?'🔒 '+threshold(v)+' ★':v.id===S.vehicle?'Équipé':v.brand}));
+      cards.push(card);
       grid.append(card);
     });
     const badges = h('div', { class: 'badge-row' }, CITIES.map((c) => {
@@ -3387,10 +3354,11 @@
         h('small', { text: c.name }));
     }));
     body.append(grid, h('h3', { text: `🏅 Mes badges : ${MAP.name}` }), badges);
+    inspectVehicle(index);
   }
   /* Changement instantané : bruit de démarrage, mise à jour de la carte et de la route, sauvegarde. */
   function selectVehicle(id) {
-    if (garageLocked()) { Sound.soft(); return; }
+    if (garageLocked() || (!creative && !VEHICLES.some(v=>v.id===id && v.unlock<=S.stars))) { Sound.soft(); return; }
     if (S.vehicle === id) { Sound.horn(); return; }
     S.vehicle = id;
     save();
@@ -3401,7 +3369,7 @@
     if (card) card.focus();
   }
   function refreshTopVehicle() {
-    const v = currentVehicle();
+    const v = currentScreen === 'welcome' ? garageVehicle() : currentVehicle();
     $('gb-car').innerHTML = vehicleSide(v);
     $('gb-brand').textContent = v.brand;
     probeVehImg(v);
@@ -3861,9 +3829,10 @@
     if (garageOpen) { if (e.key === 'Escape') closeGarage(); return; }
     if (albumOpen) {
       if (e.key === 'Escape') closeAlbum();
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stepAlbum(e.key === 'ArrowLeft' ? -1 : 1); }
+      else if (albumIds.length && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stepAlbum(e.key === 'ArrowLeft' ? -1 : 1); }
       return;
     }
+    if (currentScreen === 'welcome' && e.key === 'Escape') $('menu-back')?.click();
     if (arrivalOpen) { if (e.key === 'Escape') closeArrival(); return; }
     if (e.target && e.target.tagName === 'INPUT' && e.target.classList.contains('guided-in')) return;   // saisie du pas à pas : ne pas écrire aussi dans le pavé
     if (currentScreen === 'game' && S.leg && numericKeys && cur && cur.kind && !locked) {

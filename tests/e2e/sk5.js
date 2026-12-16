@@ -8,7 +8,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
-  await p.click('.free-card[data-map="europe"]');
+  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]');
   await p.click('.city-btn[data-city="strasbourg"]', { force: true });
   await p.click('.dest-btn >> nth=0', { force: true });
   await p.waitForSelector('#leg-map');

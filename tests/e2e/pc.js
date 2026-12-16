@@ -82,7 +82,7 @@ async function newPage(browser, mode, opt) {
   // 1) Wikipédia répond : la photo recouvre le dessin, avec le crédit.
   {
     const { page, asked } = await newPage(browser, 'ok');
-    await page.click('.free-card[data-map="france"]');
+    await page.click('#btn-free'); await page.click('.free-card[data-map="france"]');
     await page.click('.city-btn[data-city="metz"]', { force: true });
     await page.focus('.dest-btn[data-city="nancy"]'); await page.keyboard.press('Enter');
     await trip(page);
@@ -125,7 +125,7 @@ async function newPage(browser, mode, opt) {
   // 2) Hors ligne / Wikipédia injoignable : le dessin reste, aucune erreur JS.
   {
     const { page } = await newPage(browser, 'fail');
-    await page.click('.free-card[data-map="europe"]');
+    await page.click('#btn-free'); await page.click('.free-card[data-map="europe"]');
     await page.click('.city-btn[data-city="bruxelles"]', { force: true });
     await page.click('.dest-btn[data-city="luxembourg"]');
     await trip(page);

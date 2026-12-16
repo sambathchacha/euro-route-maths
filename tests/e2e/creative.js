@@ -18,7 +18,7 @@ const {typeAnswer} = require('./helpers');
       ERM.App.renderWelcome();
     });
     const normal = await read();
-    await p.tap('#btn-creative');
+    await p.tap('#btn-creative'); await p.tap('[data-map="europe"]');
     const status = () => p.evaluate(() => {
       const app = ERM.App, s = app.state();
       return [app.isCreative(), s.stars, s.vehicle, s.fuel, app.session().ex];

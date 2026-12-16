@@ -57,6 +57,7 @@ function loadGame(opts) {
   const o = opts || {};
   const localStorage = makeStorage(o.storage);
   const doc = makeElement();
+  doc.body = makeElement();
   const sandbox = {
     console, Math: Object.create(Math), JSON, Date, Number, String, Object, Array, Map, Set, Promise, Symbol, BigInt, Proxy, RegExp, Error,
     parseInt, parseFloat, isNaN, isFinite, encodeURIComponent, decodeURIComponent, URL, Uint8Array,

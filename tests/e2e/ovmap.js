@@ -4,7 +4,7 @@ const MAPID = process.argv[2] || 'europe', MOB = process.argv[3] === 'mobile';
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext(MOB ? devices['iPhone 13'] : { viewport: { width: 1100, height: 900 } }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
-  await p.goto(INDEX_URL); await p.click(`.free-card[data-map="${MAPID}"]`);
+  await p.goto(INDEX_URL); await p.click('#btn-free'); await p.click(`.free-card[data-map="${MAPID}"]`);
   const check = () => {
     const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
     const items = [...document.querySelectorAll('#map text.city-label')].map((e) => ({ n: e.textContent, ...R(e) }))

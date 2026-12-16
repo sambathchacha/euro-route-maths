@@ -6,9 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
-    "css/style.css", "css/travel.css", "travel-world/public/travel.js",
+    "css/menus.css", "css/style.css", "css/travel.css", "travel-world/public/travel.js",
     *("js/" + name + ".js" for name in (
-        "app", "fuel", "arith", "europeData", "mathGenerator", "problems", "progression",
+        "app", "menus", "fuel", "arith", "europeData", "mathGenerator", "problems", "progression",
         "soundEngine", "travel-ui", "travel",
     )),
 }
@@ -32,12 +32,14 @@ def export(dest, ref):
                             read("js/europeData.js").decode()))
     if len(assets) != 32:
         raise ValueError("Revoir les images du garage")
+    assets.update("assets/accueil/home_" + key + ".webp" for key in ("background","aventure","libre","creatif"))
+    assets.update({"assets/accueil/BarlowCondensed-ExtraBoldItalic.ttf","assets/accueil/OFL.txt"})
     dest.mkdir(parents=True, exist_ok=False)
     for name in sorted(FILES | assets):
         data = read(name)
         if name in FILES:
             html = html.replace('"'+name+'"', '"'+prefix+'/'+name+'"')
-            if name in ("js/app.js", "js/soundEngine.js"):
+            if name in ("js/app.js", "js/menus.js", "js/soundEngine.js"):
                 data = data.replace(b'euroRouteMaths.', b'euroRouteMathsDemo.')
             if b'euroRouteMaths.' in data:
                 raise ValueError("Stockage non isolé dans " + name)

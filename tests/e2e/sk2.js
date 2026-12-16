@@ -24,7 +24,7 @@ async function fresh(b, preload) {
   p.on('pageerror', (e) => p.errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text()));
   if (preload) await p.addInitScript((d) => { if (!localStorage.getItem('euroRouteMaths.v1')) localStorage.setItem('euroRouteMaths.v1', d); }, preload);
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
-  await p.click('.free-card[data-map="europe"]');
+  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]');
   await p.click('.city-btn[data-city="strasbourg"]', { force: true });
   await p.click('.dest-btn >> nth=0', { force: true });
   await p.waitForSelector('#leg-map');

@@ -70,10 +70,12 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
   await page.goto(URL);
   check(await page.isVisible('#screen-welcome'), 'welcome screen at launch');
-  check((await page.$$('.free-card')).length === 3, '3 free map cards');
+  check((await page.$$('.landing .trip-tile')).length === 3, '3 modes de jeu');
   check(await page.isHidden('#story-goal'), 'no goal bar on welcome');
   // Clavier : le focus est sur le Mode Histoire ; Entrée démarre l'aventure.
   check(await page.evaluate(() => document.activeElement.id) === 'btn-story', 'focus on story button');
+  await page.keyboard.press('Enter');
+  await page.focus('.chapter-chip[data-ch="1"]');
   await page.keyboard.press('Enter');
   let s = await st(page);
   check(s.mode === 'story' && s._map === 'alsace' && s._w.current === 'sxb-centre' && s.storyCh === 1, 'story starts at Strasbourg centre on foot');
@@ -166,9 +168,10 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   check(legacy[0] === 'v1,3,17,citadine' && legacy[1] === 'v2,26,2047,poidslourd', 'legacy codes ' + legacy);
   // Mode Libre : accueil, carte d'Alsace au clavier.
   await page.click('#btn-welcome');
-  check(await page.isVisible('#screen-welcome') && (await page.textContent('.story-card')).includes('Chapitre 4'), 'welcome shows story chapter 4');
+  await page.click('#btn-story');
+  check(await page.isVisible('#screen-welcome') && (await page.textContent('.chapters')).includes('Chapitre 4'), 'welcome shows story chapter 4');
   check((await page.$$('.chapter-chip:not(.locked)')).length === 4, 'all chapters open');
-  await page.focus('.free-card[data-map="alsace"]');
+  await page.click('#menu-back'); await page.click('#btn-free'); await page.focus('.free-card[data-map="alsace"]');
   await page.keyboard.press('Enter');
   s = await st(page);
   check(s.mode === 'free' && s._map === 'alsace' && !s._w.current && (await page.$$('#map .city-btn')).length === 11, 'free alsace: choose start among 11');
@@ -179,11 +182,11 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   await page.click('#btn-next-dest');
   check((await page.textContent('#gb-brand')) === 'Vélo', 'free alsace by bike');
   // Retour à l'Histoire : position conservée.
-  await page.click('#btn-welcome'); await page.click('#btn-story');
+  await page.click('#btn-welcome'); await page.click('#btn-story'); await page.click('.chapter-chip[data-ch="4"]');
   s = await st(page);
   check(s._map === 'europe' && s._w.current === 'strasbourg', 'story position kept');
   // Rejouer le chapitre 1.
-  await page.click('#btn-welcome'); await page.click('.chapter-chip[data-ch="1"]');
+  await page.click('#btn-welcome'); await page.click('#btn-story'); await page.click('.chapter-chip[data-ch="1"]');
   s = await st(page);
   check(s.storyCh === 1 && s._map === 'alsace' && (await page.textContent('#gb-brand')) === 'Piéton', 'replay chapter 1 on foot');
   check((await page.textContent('#story-goal')).includes('débloqué'), 'goal says already unlocked');
@@ -202,13 +205,13 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   await p2.click('#code-apply');
   const s2 = await st(p2);
   check(s2.stars === codeStars && s2.chapter === 4 && s2.storyCh === 4 && s2.mode === 'story' && await p2.isVisible('#screen-welcome'), 'imported on new device');
-  await p2.click('#btn-story');
+  await p2.click('#btn-story'); await p2.click('.chapter-chip[data-ch="4"]');
   const s3 = await st(p2);
   check(s3._map === 'europe' && s3._w.current === 'strasbourg', 'resume from imported position');
   // Migration d'une sauvegarde v2.
   await p2.evaluate(() => localStorage.setItem('euroRouteMaths.v1', JSON.stringify({ version: 2, current: 'paris', visited: ['paris', 'lyon'], badges: ['paris', 'lyon'], stars: 40, vehicle: 'pompiers', seenVehicles: ['citadine'], leg: { from: 'paris', to: 'lyon', game: 'route', q: 1 } })));
   await p2.reload();
-  await p2.click('.free-card[data-map="europe"]');
+  await p2.click('#btn-free'); await p2.click('.free-card[data-map="europe"]');
   const s4 = await st(p2);
   check(s4._w.current === 'paris' && s4._w.visited.length === 2 && s4._w.leg && s4._w.leg.q === 1 && s4.vehicle === 'pompiers', 'v2 save migrated to free Europe');
   const raw = await p2.evaluate(() => JSON.parse(localStorage.getItem('euroRouteMaths.v1')));

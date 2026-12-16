@@ -14,7 +14,7 @@ async function wrongNumber(p) { const a = await p.evaluate(() => Number(ERM.App.
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
   await p.evaluate(() => { ERM.App.state().mentorNotion = 'addsub'; });
-  await p.click('.free-card[data-map="europe"]');
+  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]');
   await p.click('.city-btn[data-city="strasbourg"]', { force: true });
   await p.click('.dest-btn >> nth=0', { force: true });
   await p.waitForSelector('.keypad');

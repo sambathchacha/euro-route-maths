@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/travel.css">
+  <link rel="stylesheet" href="css/menus.css">
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +24,8 @@
         <span class="gb-veh"><span class="gb-car" id="gb-car"></span><span class="gb-brand" id="gb-brand"></span></span>
         <span class="gb-label"><b>🚗 Garage</b><small>Changer de voiture</small></span>
       </button>
+      <button type="button" class="nav-action" id="menu-album">Album</button>
+      <button type="button" class="nav-action" id="menu-settings">Paramètres</button>
       <button type="button" id="btn-mute" class="top-btn" aria-label="Couper le son">🔊</button>
       <button id="travel-full" type="button" aria-label="Plein écran" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
       <button type="button" id="btn-mentor" class="mentor-btn" aria-label="Mode Mentor (adulte)">⚙<span class="mentor-lbl"> Adulte</span></button>
@@ -94,10 +97,10 @@
   <!-- Garage (accessible depuis la carte comme pendant un trajet) -->
   <div class="modal" id="garage" hidden role="dialog" aria-modal="true" aria-labelledby="garage-title">
     <div class="modal-box garage-box">
-      <h2 id="garage-title">🚗 Mon garage</h2>
-      <p class="garage-tip">Clique sur un véhicule débloqué pour le conduire.</p>
+      <h2 id="garage-title">Mon garage</h2>
+      <p class="garage-tip">Choisis un véhicule pour le voir en grand.</p>
       <div id="garage-body"></div>
-      <button type="button" class="big-btn" id="garage-close">✓ C’est parti !</button>
+      <button type="button" class="big-btn" id="garage-close">Retour</button>
     </div>
   </div>
 
@@ -120,6 +123,7 @@
   <script src="js/fuel.js"></script>
   <script src="js/travel-ui.js"></script>
   <script src="js/travel.js"></script>
+  <script src="js/menus.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

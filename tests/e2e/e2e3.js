@@ -66,7 +66,7 @@ async function trip(page, opts = {}) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
   page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
-  await page.goto(URL); await page.click('.free-card[data-map="europe"]');
+  await page.goto(URL); await page.click('#btn-free'); await page.click('.free-card[data-map="europe"]');
 
   // ---- 3. Lisibilité de la carte : aucun chevauchement, pour chaque ville de départ ----
   for (const mode of ['start', 'choose']) {
@@ -91,7 +91,7 @@ async function trip(page, opts = {}) {
     }
   }
   await page.evaluate(() => { localStorage.clear(); });
-  await page.reload(); await page.click('.free-card[data-map="europe"]');
+  await page.reload(); await page.click('#btn-free'); await page.click('.free-card[data-map="europe"]');
 
   // ---- Départ, pulsation, trajet ----
   await page.click('.city-btn[data-city="bruxelles"]', { force: true });
@@ -102,7 +102,7 @@ async function trip(page, opts = {}) {
   check((await page.textContent('#gb-brand')) === 'Renault', 'top bar brand Renault');
   await page.click('#btn-garage');
   check(!(await page.$eval('#garage', (e) => e.hidden)), 'garage open');
-  const brands = await page.$$eval('.veh-card .brand-plate', (e) => e.map((x) => x.textContent));
+  const brands = await page.$$eval('.veh-card', (e) => e.map((x) => x.dataset.brand));
   check(brands.join() === 'Renault,Ferrari,Peugeot,Iveco,Ford,FlixBus,Volvo,Scania,Citroën,Austin,Volkswagen,Land Rover,John Deere,MAN,Unimog,Porsche', 'brands ' + brands);
   await page.click('.veh-card[data-vehicle="police"]', { force: true }); // bloqué : rien ne change
   check((await st(page)).vehicle === 'citadine', 'locked vehicle not selectable');
@@ -121,10 +121,10 @@ async function trip(page, opts = {}) {
   await page.click('#btn-garage');
   await page.focus('.veh-card[data-vehicle="course"]');
   await page.keyboard.press('Enter');
-  let s1 = await st(page);
+  await page.click('#equip'); let s1 = await st(page);
   check(s1.vehicle === 'course', 'ferrari selected by keyboard');
   check((await page.textContent('#gb-brand')) === 'Ferrari', 'top bar brand Ferrari');
-  check((await page.textContent('.veh-card.selected .veh-state')).includes('Au volant'), 'card shows au volant');
+  check((await page.textContent('.veh-card.selected small')).includes('Équipé'), 'card shows au volant');
   await page.screenshot({ path: 'n-garage.png' });
   await page.click('#garage-close');
   const roadCar = await page.$eval('#leg-map .map-car path, #leg-map .map-car rect', () => true).catch(() => false);
@@ -175,8 +175,8 @@ async function trip(page, opts = {}) {
   // Import sur un "autre appareil"
   const p2 = await browser.newPage();
   p2.on('pageerror', (e) => errors.push('P2 ' + e.message));
-  await p2.goto(URL); await p2.click('.free-card[data-map="europe"]');
-  await p2.evaluate(() => localStorage.clear()); await p2.reload(); await p2.click('.free-card[data-map="europe"]');
+  await p2.goto(URL); await p2.click('#btn-free'); await p2.click('.free-card[data-map="europe"]');
+  await p2.evaluate(() => localStorage.clear()); await p2.reload(); await p2.click('#btn-free'); await p2.click('.free-card[data-map="europe"]');
   await p2.click('#btn-mentor');
   const mt2 = await p2.textContent('#mentor-body');
   const [a2, b2] = mt2.match(/(\d) × (\d)/).slice(1).map(Number);
@@ -204,15 +204,15 @@ async function trip(page, opts = {}) {
   const leg9 = await p2.evaluate(() => { const d = ERM.App.decodeCode('NR3-QL9-LA8'); const e = ERM.App.decodeCode('5AF-BFW-FQ3'); return [d.visited.length, d.stars, d.vehicle, e.visited.join(), e.stars, e.vehicle, d.legacy].join(); });
   check(leg9 === '26,2047,poidslourd,paris,londres,athenes,9,citadine,true', 'legacy 9-char code ' + leg9);
   await p2.click('#mentor-close').catch(() => {}); await p2.click('#btn-welcome').catch(() => {});
-  await p2.click('.free-card[data-map="europe"]');
+  await p2.click('#btn-free'); await p2.click('.free-card[data-map="europe"]');
   check((await p2.textContent('#explored')).includes('/ 39'), 'explored counter');
   await p2.close();
 
   // Migration : ancien véhicule "taxi"
   const p3 = await browser.newPage();
-  await p3.goto(URL); await p3.click('.free-card[data-map="europe"]');
+  await p3.goto(URL); await p3.click('#btn-free'); await p3.click('.free-card[data-map="europe"]');
   await p3.evaluate(() => localStorage.setItem('euroRouteMaths.v1', JSON.stringify({ version: 2, current: 'paris', visited: ['paris'], badges: ['paris'], stars: 10, vehicle: 'taxi', seenVehicles: ['citadine', 'taxi'] })));
-  await p3.reload(); await p3.click('.free-card[data-map="europe"]');
+  await p3.reload(); await p3.click('#btn-free'); await p3.click('.free-card[data-map="europe"]');
   const s3 = await st(p3);
   check(s3.vehicle === 'citadine' && !s3.seenVehicles.includes('taxi'), 'old vehicle migrated');
   await p3.close();
@@ -221,7 +221,7 @@ async function trip(page, opts = {}) {
   const ctx = await browser.newContext({ ...devices['iPhone 13'] });
   const mob = await ctx.newPage();
   mob.on('pageerror', (e) => errors.push('MOB ' + e.message));
-  await mob.goto(URL); await mob.click('.free-card[data-map="europe"]');
+  await mob.goto(URL); await mob.click('#btn-free'); await mob.click('.free-card[data-map="europe"]');
   await mob.tap('.city-btn[data-city="paris"]');
   await mob.screenshot({ path: 'n-mobile-map.png' });
   await mob.tap('#btn-garage');
