@@ -49,6 +49,28 @@ const {typeAnswer} = require('./helpers');
     assert.equal(await read(),normal);
     await p.reload();
     assert.deepEqual(await status(), [false,120,'pompiers',72,0]);
+    await p.tap('#btn-creative');
+    await p.tap('[data-map="europe"]');
+    await p.evaluate(()=>{
+      const a=ERM.App;
+      a.state().fuel=23;
+      Object.assign(a.world(),{current:'strasbourg',leg:{from:'strasbourg',to:'zurich',game:'route',q:0}});
+      a.startLeg();
+    });
+    await p.tap('.fuel-pump .five');
+    await p.tap('#btn-garage');
+    await p.tap('[data-vehicle="bus"]');
+    await p.tap('#equip');
+    await p.tap('#garage-close');
+    await p.waitForSelector('.fv-img[src*="bus"]');
+    assert.equal(await p.textContent('#travel-percent'),'40 %');
+    assert.equal(await p.evaluate(()=>ERM.App.state().fuel),15);
+    await p.tap('.fuel-pump .plus');
+    await p.tap('.fuel-pump .plus');
+    await p.tap('.fuel-validate');
+    assert.equal(await p.evaluate(()=>ERM.App.state().fuel),50);
+    await p.tap('#btn-welcome');
+    assert.equal(await read(),normal);
     assert.deepEqual(errors,[]);
     console.log('Créatif : plein, bilan, étoiles, garage, retour et rechargement OK');
   } finally { await b.close(); }

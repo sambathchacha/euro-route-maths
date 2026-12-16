@@ -1,6 +1,6 @@
 # Euro-Route Maths — intégration V4
 
-La branche `feature/integration-3d-pedagogie` réunit le jeu arrêté à `a7d85d8` et le moteur Three.js. Le jeu se lance à la racine du dépôt. Le dossier `travel-world/public` seul correspond à l’ancien banc d’essai, avec des exercices fictifs. L’export du jeu exclut cette interface.
+La branche `feature/integration-3d-pedagogie` réunit les mini-jeux V5 de `b50d1fb` et le moteur Three.js. Le jeu se lance à la racine du dépôt. Le dossier `travel-world/public` seul correspond à l’ancien banc d’essai, avec des exercices fictifs. L’export du jeu exclut cette interface.
 
 ## Construction et tests
 
@@ -21,6 +21,9 @@ Dans un autre terminal avec Playwright disponible, lancer les parcours ci-dessou
 
 ```sh
 node tests/e2e/travel.js
+node tests/e2e/menus.js
+node tests/e2e/creative.js
+node tests/e2e/fuel.js
 node tests/e2e/continuity.js
 node tests/e2e/mobility.js
 node tests/e2e/fleet.js

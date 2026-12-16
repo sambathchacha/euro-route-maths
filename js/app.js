@@ -1811,7 +1811,8 @@
     const outB = h('button', { type: 'button', class: 'ctrl pk-out-btn', text: '➖ Une voiture part', onclick: () => act(false) });
     const kp = buildKeypad((typed) => { busy = true; if (!answerScene(typed, () => { busy = false; kp.clear(); kp.release(); })) kp.clear(); });
     numericKeys = kp;
-    const override = add ? `Le parking a ${cur.a} voitures. ${cur.b} arrivent. Combien de voitures en tout ?` : `Le parking a ${cur.a} voitures. ${cur.b} partent. Combien en reste-t-il ?`;
+    const movement = add ? (cur.b === 1 ? 'arrive' : 'arrivent') : (cur.b === 1 ? 'part' : 'partent');
+    const override = `Le parking a ${cur.a} voiture${cur.a > 1 ? 's' : ''}. ${cur.b} ${movement}. ${add ? 'Combien de voitures en tout ?' : 'Combien en reste-t-il ?'}`;
     play.append(stageEl('parking', sceneBanner('parking', override),
       h('div', { class: 'pk-lot' }, grid, h('div', { class: 'pk-controls' }, inB, outB, count)),
       h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el));
@@ -2519,7 +2520,7 @@
       '<circle cx="204" cy="146" r="38" fill="#1c1c1c"/><circle cx="204" cy="146" r="22" fill="#ffde00" stroke="#8a7400" stroke-width="3"/><circle cx="204" cy="146" r="6" fill="#8a7400"/>' +
       '</svg>';
   }
-  function renderStation(play) {
+  function renderStation(play, initial = 0) {
     const veh = currentVehicle();
     const local = !!cur.basket;
     const electric = !local && !!veh && veh.kind === 'ev';
@@ -2527,7 +2528,7 @@
     const scaleMax = cur.capacity || (target <= 20 ? 20 : target);
     const tickStep = scaleMax <= 20 ? 5 : 20;
     const minusStep = target === 100 ? 5 : 1;
-    let added = 0, lastDelta = 0;
+    let added = initial, lastDelta = 0;
 
     const tank = buildFuelTank(known, target, scaleMax, tickStep, local);
     const vbox = buildFuelVehicle(veh, local, tank);
@@ -2609,7 +2610,15 @@
       else onWrong(local ? 'Pas encore pleine ! Regarde l’aide.' : 'Pas encore plein ! Regarde l’aide.');
     } });
     revealFn = () => tank.reveal(cur.answer);
-    stationKeys = { press, plus: () => press(cur.steps[0]), minus: () => press(-minusStep), validate: () => ok.click() };
+    // Un changement de véhicule remplace la carrosserie et la borne sans
+    // relancer la question, ni créditer les litres encore en prévisualisation.
+    const reEquip = () => {
+      if (locked || local || !scene.isConnected) return;
+      play.replaceChildren();
+      renderStation(play, added);
+      if (attempts >= 2) revealFn();
+    };
+    stationKeys = { press, reEquip, plus: () => press(cur.steps[0]), minus: () => press(-minusStep), validate: () => ok.click() };
     play.append(h('div', { class: 'fuel-wrap' }, scene, h('div', { class: 'fuel-actions' }, ok)));
     refresh();
     requestAnimationFrame(placeHose);
@@ -3508,6 +3517,7 @@
       const sv = document.querySelector('.sb-veh');
       if (sv) sv.innerHTML = vehicleSide(currentVehicle());
       rebuildCockpit();
+      stationKeys?.reEquip();
       if (cur?.refill) return;
       const mini = $('leg-map');
       if (mini) mini.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });

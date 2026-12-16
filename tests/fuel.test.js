@@ -109,3 +109,22 @@ test('Passerelle station : litres signés, capacité, isolation et rejeu', () =>
     assert.deepEqual(levels, [50 + 700/capacity, 50]);
   }
 });
+
+test('Sauvegarde V4 pré-V5 : m facultatif, résultats et garage inchangés à la reprise', () => {
+  const key = 'euroRouteMaths.v1';
+  const base = loadGame().ERM.App.state();
+  Object.assign(base, {stars:85, vehicle:'bus', fuel:37.5});
+  const old = base.skills.tracks.add.stat[0];
+  Object.assign(old, {n:4,f:3,h:1,e:2});
+  assert.equal(old.m, undefined);
+  const restore = state => loadGame({storage:{[key]:JSON.stringify(state)}}).ERM;
+  const game = restore(base);
+  const state = game.App.state();
+  assert.equal(game.App.skillsStatus(), 'ok');
+  assert.deepEqual([state.stars,state.vehicle,state.fuel],[85,'bus',37.5]);
+  game.Progress.recordMain(state.skills, 'add', 'H', {manip:true, errors:0});
+  const back = restore(state);
+  const stat = back.App.skills().tracks.add.stat[0];
+  assert.deepEqual([stat.n,stat.f,stat.h,stat.e,stat.m],[5,3,2,2,1]);
+  assert.equal(back.App.skillsStatus(), 'ok');
+});

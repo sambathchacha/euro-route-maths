@@ -137,3 +137,23 @@
 .at-stop .stage .scene-text{width:auto}
 .at-stop #screen-game:has(.stage) .ask-row{margin-block:4px}
 .refilling .fuel-scene{background:linear-gradient(#09192e15,#112b4566),url(../assets/scenes/station.webp) center 70%/cover}
+@media(min-width:950px) and (max-height:850px) {
+  .at-stop #screen-game:has(.stage) #step-bar{float:left;width:48%;margin-top:5px}
+  .at-stop #screen-game:has(.stage) .ask-row{min-height:62px;margin:0}
+  .at-stop #screen-game:has(.stage) .play{clear:both}
+  .at-stop .stage{padding:9px;gap:7px}
+  .at-stop .stage .st-side{gap:4px}
+}
+@media(min-width:950px){
+  .at-stop .stage-parking:has(.pk-bays){display:grid;grid-template-columns: minmax(0,1.8fr) minmax(300px,1fr);grid-template-rows:auto auto 1fr;align-items:center}
+  .at-stop .stage-parking:has(.pk-bays) .scene-text{grid-column:1/-1}
+  .at-stop .stage-parking:has(.pk-bays) .pk-lot{grid-row:2/4}
+}
+@media(min-width:700px) and (max-width:949px){
+  .at-stop #screen-game:has(.stage) #step-bar{float:left;width:39%;margin-top:5px}
+  .at-stop #screen-game:has(.stage) .ask-row{min-height:62px;margin:0}
+  .at-stop #screen-game:has(.stage) .play{clear:both}
+  .at-stop .stage-parking .kp-key{min-height:55px}
+  .at-stop .stage-parking .kp-grid{gap:7px}
+  .at-stop .stage-parking .pk-bay{min-height:58px}
+}
