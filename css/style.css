@@ -957,3 +957,10 @@ img.veh-img {
   .ask-row { margin: 4px 0; }
   .kp-key { min-height: 56px; }
 }
+
+/* Séance préparée / bilan détaillé */
+.plan-box,.session-detail{margin:10px 0}
+.plan-skills{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
+.plan-bar{height:14px;background:#e6e9ee;border-radius:8px;overflow:hidden;margin:6px 0}
+.plan-bar span{display:block;height:100%;background:#2a9d8f}
+.skill-btn.go{background:#2a9d8f;color:#fff}

@@ -287,3 +287,27 @@ test('fiabilité : les compteurs par jour concordent avec les statistiques, sema
   const top = P.topErrors(sk, today, 3);
   assert.equal(top.length, 1); assert.equal(top[0].n, 2); assert.equal(top[0].type, 'h_carry_forgot');
 });
+
+test('séance préparée : lecture sûre, masque des sources, objectif indicatif', () => {
+  assert.equal(P.cleanPlan(null), null);
+  assert.equal(P.cleanPlan({ minutes: 12, skills: ['add'] }), null);
+  assert.equal(P.cleanPlan({ minutes: 10, skills: ['x'] }), null);
+  const p = plain(P.cleanPlan({ minutes: 15, skills: ['sub', 'add', 'zzz'], done: 3 }));
+  assert.deepEqual(p.skills, ['add', 'sub']); assert.equal(p.target, 12); assert.equal(p.done, 3);
+  assert.deepEqual([10, 15, 20, 30].map(P.planTarget), [8, 12, 16, 24]);
+  const avail = { add: true, sub: true, prob: true, detente: true };
+  assert.deepEqual(plain(P.planMask({ minutes: 10, skills: ['sub'] }, avail)), { add: false, sub: true, prob: false, detente: false });
+  assert.deepEqual(plain(P.planMask(null, avail)), avail);
+  // aucune source utilisable parmi les choisies : on ne bloque jamais le jeu
+  assert.deepEqual(plain(P.planMask({ minutes: 10, skills: ['prob'] }, { add: true, sub: true })), { add: true, sub: true });
+});
+
+test('conseils de séance : prudents, jamais de conclusion hâtive', () => {
+  const sk = fresh();
+  assert.equal(P.sessionAdvice(sk, { ex: 0 }).length, 1);
+  const adv = P.sessionAdvice(sk, { ex: 6, ab: 0, errs: { carry_forgot: 3, off1: 1 }, worked: { add: { done: 4, first: 1 }, sub: { done: 3, first: 3 } } }, D(10));
+  assert.ok(adv.some((t) => /Reprendre additions/.test(t)));
+  assert.ok(adv.some((t) => /retenue oubliée, 3 fois/.test(t)) && !adv.some((t) => /décalage/.test(t)));
+  assert.ok(adv.some((t) => /soustractions.*premier coup/i.test(t)));
+  assert.ok(adv.some((t) => /problèmes/.test(t)));   // non travaillé et jamais pratiqué
+});

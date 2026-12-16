@@ -49,6 +49,7 @@
       seenVehicles: ['citadine'],
       legCount: 0,
       mentorNotion: null,
+      plan: null,         // séance préparée par l'adulte (durée indicative, compétences) ; voir Progress.cleanPlan
       stats: {},
       skills: Progress.defaultSkills() // progression pédagogique (parcours, fenêtres, mélange) — voir js/progression.js
     };
@@ -115,6 +116,7 @@
         try { localStorage.setItem(SKILLS_BACKUP_KEY, JSON.stringify(rawSkills)); } catch (e) { /* ignoré */ }
       }
     }
+    d.plan = Progress.cleanPlan(d.plan);
     const worlds = d.worlds || {};
     d.worlds = {};
     ['story', 'free'].forEach((mode) => {
@@ -1282,6 +1284,20 @@
    * Les questions de parcours (kind 'arith' ou 'problem') se répondent au pavé numérique ; chaque question est enregistrée dans `skills`
    * (réussite seule F, réussite avec aide H, abandon). Les exercices hérités (QCM, station, péage, parking) ne comptent pas. */
   const skillsNow = () => (skillsStatus === 'future' ? null : S.skills);
+  /* ---------- Passerelle avec le mode Créatif / le moteur 3D (aucun accès au moteur : événements seulement) ----------
+   * En mode Créatif, les exercices se déroulent normalement mais ne touchent ni aux compétences, ni aux statistiques,
+   * ni au bilan de séance (`skillsRec` remplace `skillsNow` partout où l'on ÉCRIT). L'état n'est pas sauvegardé : l'hôte le décide à chaque visite. */
+  let creative = false;
+  const skillsRec = () => (creative ? null : skillsNow());
+  const refuelListeners = [];
+  let refuelSeq = 0;
+  /* Après un ravitaillement réussi (exercice de la station), l'hôte reçoit la quantité de carburant ajoutée (ou consommée). */
+  function emitRefuel(q, firstTry) {
+    if (!q || q.kind !== 'arith' || !S.leg || S.leg.game !== 'station') return;
+    const add = q.op === 'add';
+    const ev = { type: 'refuel', seq: ++refuelSeq, litres: add ? q.b : -q.b, added: add ? q.b : 0, consumed: add ? 0 : q.b, before: q.a, after: q.result, firstTry: !!firstTry, creative };
+    refuelListeners.slice().forEach((fn) => { try { fn(Object.assign({}, ev)); } catch (e) { /* l'hôte ne doit jamais bloquer le jeu */ } });
+  }
   const signOf = (op) => (op === 'add' ? '+' : '−');
   /* Mini-jeux déjà adaptés aux parcours (la station, le péage et le parking le seront à la phase 10) ; prob : les problèmes ne sont pas encore servis. */
   const ADAPTED = { station: true, peage: true, parking: true };
@@ -1295,10 +1311,10 @@
     const sk = skillsNow(), game = S.leg.game, theme = mountKind();
     if (sk && game === 'route' && S.mentorNotion === 'addsub') return trackQuestion(Progress.pickSource(sk, { add: true, sub: true }) || 'add', sk);
     if (sk && S.mentorNotion === null) {
-      const avail = Object.assign({}, Progress.gameSources(ADAPTED)[game]);
+      const avail = Progress.planMask(S.plan, Object.assign({}, Progress.gameSources(ADAPTED)[game]));
       if (!PROB_READY) avail.prob = false;
       const source = Progress.pickSource(sk, avail) || 'legacy';
-      Progress.noteSource(sk, source);
+      if (!creative) Progress.noteSource(sk, source);
       if (source === 'prob') {
         const t = sk.tracks.prob, served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
         const recall = Progress.shouldRecall(sk, 'prob', served);
@@ -1327,10 +1343,10 @@
   }
   /* Une question de parcours quittée après au moins une interaction : abandon, enregistré à part, sans aucune conséquence dans le jeu. */
   function finishPending() {
-    const sk = skillsNow();
+    const sk = skillsRec();
     if (sk && qState && cur && cur.track) {
       try {
-        if (!qState.done && qState.interacted) { Progress.recordAbandon(sk, cur.track); save(); }
+        if (!qState.done && qState.interacted) { Progress.recordAbandon(sk, cur.track); session.ab++; save(); }
         else if (qState.done && qState.calc && qState.calc.pending && qState.calc.interacted) { // compréhension déjà enregistrée, calcul laissé en route
           Progress.recordAbandon(sk, qState.calc.complement ? 'complement' : 'calc' + qState.calc.op); save();
         }
@@ -1339,11 +1355,12 @@
     qState = null;
   }
   function recordMainResult() {
-    const sk = skillsNow();
-    if (!sk || !qState || !cur.track || qState.done) return;
+    const sk = skillsRec();
+    if (!sk || !qState || !cur.track) { if (qState) qState.done = true; return; } // même sans enregistrement : question terminée (jamais un « abandon » plus tard)
+    if (qState.done) return;
     qState.done = true;
     const res = Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
-    if (res.validated) qState.reward = `${res.validated.track}:${res.validated.pos}`;
+    if (res.validated) { qState.reward = `${res.validated.track}:${res.validated.pos}`; session.validated.push(`${TRACK_TITLE[res.validated.track]} : étape ${Progress.LABELS[res.validated.track][res.validated.pos]}`); }
   }
 
   /* ---------- Cartes bonus : une par étape réussie (jamais bloquant, ≤ 1 s d'animation, un seul bouton facultatif) ---------- */
@@ -1514,7 +1531,7 @@
       cur.guided = Arith.guided(cur.op, cur.a, cur.b);
     }
     function finishCalc(way) {
-      const sk = skillsNow(), c = qState.calc;
+      const sk = skillsRec(), c = qState.calc;
       c.pending = false;
       if (sk) Progress.recordCalc(sk, c.op, c.errors === 0 ? 'F' : 'H', { subtype: c.complement ? 'complement' : 'direct', classIdx: cur.classIdx, errors: c.errors, err: c.errType });
       onCorrect(way === 'complement' ? fmtCalc('?', [Math.min(cur.a, cur.b), Math.max(cur.a, cur.b)], cur.result) : fmtCalc(cur.main, [cur.a, cur.b], cur.result));
@@ -1757,6 +1774,7 @@
   }
 
   function stat(notion, ok) {
+    if (creative) return;
     const st = (S.stats[notion] = S.stats[notion] || { ok: 0, ko: 0 });
     if (ok) st.ok++; else st.ko++;
   }
@@ -1765,7 +1783,23 @@
    * Gardé seulement en mémoire pendant la séance (rien n'est écrit dans la sauvegarde) :
    * par grande compétence, questions menées à bout, réussites au premier essai et erreurs. */
   const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage'], ['prob', 'Problèmes']];
-  const session = { trips: 0, cats: {} };
+  const session = { trips: 0, cats: {}, t0: 0, t1: 0, ex: 0, first: 0, ab: 0, errs: {}, worked: {}, validated: [] };
+  /* Séance « pédagogique » (bilan détaillé du Mentor) : exercices menés à bout, réussites seules / avec aide, abandons, erreurs probables, compétences travaillées et validées. */
+  function sessionNote(q, firstTry) {
+    if (creative || !q) return;
+    const now = Date.now();
+    if (!session.t0) session.t0 = now;
+    session.t1 = now;
+    session.ex++; if (firstTry) session.first++;
+    const key = q.track || (q.kind === 'problem' ? 'prob' : null);
+    if (key) { const w = (session.worked[key] = session.worked[key] || { done: 0, first: 0 }); w.done++; if (firstTry) w.first++; }
+    if (qState && qState.errType) session.errs[qState.errType] = (session.errs[qState.errType] || 0) + 1;
+    if (S.plan) { S.plan.done = Math.min(999, (S.plan.done || 0) + 1); }
+  }
+  function sessionSummary() {
+    return { ex: session.ex, first: session.first, ab: session.ab, errs: session.errs, worked: session.worked, validated: session.validated,
+      minutes: session.t0 ? Math.max(1, Math.round((session.t1 - session.t0) / 60000)) : 0 };
+  }
   function sessionCat(q) {
     switch (q && q.notion) {
       case 'addsub': return q.hint && q.hint.op === '+' ? 'add' : 'sub';
@@ -1777,6 +1811,7 @@
     }
   }
   function sessionRecord(q, kind, firstTry) {
+    if (creative) return;
     const c = sessionCat(q);
     if (!c) return;
     const r = (session.cats[c] = session.cats[c] || { done: 0, first: 0, err: 0 });
@@ -1786,6 +1821,7 @@
   function sessionReset() {
     session.trips = 0;
     session.cats = {};
+    Object.assign(session, { t0: 0, t1: 0, ex: 0, first: 0, ab: 0, errs: {}, worked: {}, validated: [] });
   }
 
   /* Félicitations variées (jamais deux fois de suite la même) ; plus chaleureuses quand l'enfant a su persévérer. */
@@ -1808,6 +1844,8 @@
     S.stars++;
     stat(cur.notion, true);
     sessionRecord(cur, 'ok', attempts === 0);
+    sessionNote(cur, attempts === 0);
+    emitRefuel(cur, attempts === 0);
     save();
     updateStars(true);
     const fb = $('feedback');
@@ -1815,6 +1853,10 @@
     fb.textContent = praise(attempts === 0) + ' ' + (explain || '');
     $('hint').hidden = true;
     if (qState && qState.reward) showBonusToast(qState.reward);
+    if (S.plan && !creative && !S.plan.notified && S.plan.done >= S.plan.target) {
+      S.plan.notified = true; save();
+      fb.textContent += ' 🎉 Belle séance ! Tu peux continuer ou t’arrêter.';
+    }
     // La progression est enregistrée tout de suite : quitter l'écran ne fait jamais reculer la voiture.
     const fromQ = S.leg.q;
     S.leg.q++;
@@ -2759,7 +2801,7 @@
     S.current = city.id;
     S.leg = null;
     S.trips++;
-    session.trips++;
+    if (!creative) session.trips++;
     S.km = Math.round((S.km + route.km) * 10) / 10;
     S.stars += STARS_PER_CITY;
     if (firstVisit) S.visited.push(city.id);
@@ -3401,6 +3443,7 @@
     const table = h('table', { class: 'stats' }, h('thead', null, h('tr', null, h('th', { text: 'Notion' }), h('th', { text: '✓' }), h('th', { text: 'Aides' }))), h('tbody', null, rows));
     body.append(
       skillsSection(),
+      planSection(),
       h('h3', { text: 'Notion à travailler' }), list,
       bilanSection(),
       h('h3', { text: 'Suivi' }),
@@ -3502,6 +3545,54 @@
     if (sk.log.length) box.append(h('details', { class: 'skill-log' }, h('summary', { text: 'Dernières décisions' }), h('ul', null, sk.log.slice(-8).reverse().map((e) => h('li', { text: `${e.d} · ${e.t} : ${e.from} → ${e.to}` })))));
     return box;
   }
+  /* 🗓️ Préparer une séance : durée indicative (jamais de chronomètre pour l'enfant) et compétences à travailler. */
+  const PLAN_LABELS = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes', detente: 'Détente' };
+  function planSection() {
+    const sk = skillsNow();
+    const box = h('section', { class: 'plan-box', id: 'plan-box' }, h('h3', { text: '🗓️ Préparer une séance' }));
+    if (!sk) { box.append(h('p', { class: 'mentor-info', text: 'Indisponible : progression d’une version plus récente.' })); return box; }
+    const plan = Progress.cleanPlan(S.plan);
+    if (plan && plan.done <= plan.target * 3) {
+      const pct = Math.min(100, Math.round(100 * plan.done / plan.target));
+      box.append(h('p', { class: 'mentor-info', id: 'plan-state', text: `Séance en cours : ${plan.minutes} min environ · ${plan.skills.map((k) => PLAN_LABELS[k]).join(', ')}` }),
+        h('div', { class: 'plan-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(plan.target), 'aria-valuenow': String(Math.min(plan.done, plan.target)) }, h('span', { style: `width:${pct}%` })),
+        h('p', { class: 'skill-info', text: `${plan.done} exercice${plan.done > 1 ? 's' : ''} sur environ ${plan.target}. Durée indicative : l’enfant ne voit aucun chronomètre.` + (plan.done >= plan.target ? ' Objectif atteint 🎉' : '') }),
+        h('button', { type: 'button', class: 'skill-btn', id: 'plan-stop', text: 'Terminer cette séance', onclick: () => { S.plan = null; save(); renderMentor(); } }));
+      return box;
+    }
+    let minutes = 15; const picked = { add: true, sub: true, prob: true, detente: false };
+    const durs = h('div', { class: 'skill-actions' }), skills = h('div', { class: 'plan-skills' });
+    const paint = () => {
+      durs.innerHTML = ''; skills.innerHTML = '';
+      Progress.PLAN_MINUTES.forEach((m) => durs.append(h('button', { type: 'button', class: 'skill-btn' + (m === minutes ? ' sel' : ''), 'data-min': m, 'aria-pressed': String(m === minutes), text: `${m} min`, onclick: () => { minutes = m; paint(); } })));
+      Progress.PLAN_SKILLS.forEach((k) => skills.append(h('label', { class: 'notion-item' }, h('input', { type: 'checkbox', 'data-skill': k, checked: picked[k], onchange: (e) => { picked[k] = e.target.checked; go.disabled = !Progress.PLAN_SKILLS.some((x) => picked[x]); } }), h('span', { text: PLAN_LABELS[k] }))));
+    };
+    const go = h('button', { type: 'button', class: 'skill-btn go', id: 'plan-go', text: 'Lancer la séance', onclick: () => {
+      S.plan = Progress.cleanPlan({ minutes, skills: Progress.PLAN_SKILLS.filter((k) => picked[k]), done: 0, at: Progress.todayStr() });
+      sessionReset(); save(); renderMentor();
+    } });
+    paint();
+    box.append(h('p', { class: 'skill-info', text: 'Choisis une durée indicative et les compétences à travailler : seules ces compétences seront proposées (la concentration imposée plus haut reste prioritaire).' }), durs, skills, go);
+    return box;
+  }
+  /* Détail de la séance : durée, exercices, autonomie, difficultés, compétences, suggestions. */
+  function sessionDetail() {
+    const sm = sessionSummary(), sk = skillsNow();
+    const box = h('div', { class: 'session-detail', id: 'session-detail' });
+    if (!sm.ex) { box.append(h('p', { class: 'mentor-info', text: 'Aucun exercice terminé pour le moment dans cette séance.' })); return box; }
+    const helped = sm.ex - sm.first;
+    box.append(h('ul', { class: 'bilan-list' },
+      h('li', { text: `Durée : environ ${sm.minutes} min (du premier au dernier exercice)` }),
+      h('li', { text: `Exercices terminés : ${sm.ex}` }),
+      h('li', { text: `Réussis seul : ${sm.first} · avec aide : ${helped}${sm.ab ? ` · laissés en route : ${sm.ab}` : ''}` }),
+      h('li', { text: 'Compétences travaillées : ' + (Object.keys(sm.worked).map((k) => `${PLAN_LABELS[k]} (${sm.worked[k].first}/${sm.worked[k].done})`).join(', ') || '—') }),
+      h('li', { text: 'Compétences validées : ' + (sm.validated.length ? sm.validated.join(' ; ') : 'aucune étape validée aujourd’hui') })));
+    const errs = Object.keys(sm.errs).filter((k) => sm.errs[k] >= 2).sort((a, b) => sm.errs[b] - sm.errs[a]);
+    box.append(h('p', { class: 'skill-info', text: errs.length ? 'Difficultés qui reviennent (hypothèses) : ' + errs.map((k) => `${ERR_FR(k)} (${sm.errs[k]} fois)`).join(' ; ') : 'Pas de difficulté récurrente repérée (il faut au moins 2 fois la même erreur).' }));
+    if (sk) box.append(h('h4', { text: 'Pistes pour la prochaine séance' }), h('ul', { class: 'skill-sug' }, Progress.sessionAdvice(sk, sm).map((t) => h('li', { text: t }))));
+    return box;
+  }
+  const ERR_FR = (k) => (Progress.errLabel ? Progress.errLabel(k) : k);
   /* 📊 Bilan de la séance : réussites au premier essai / questions menées à bout, par grande compétence. */
   function bilanSection() {
     const rows = SESSION_CATS.map(([key, label]) => {
@@ -3517,6 +3608,7 @@
     return h('section', { class: 'bilan', id: 'bilan' },
       h('h3', { text: '📊 Bilan de la séance' }),
       h('ul', { class: 'bilan-list' }, rows),
+      sessionDetail(),
       h('p', { class: 'mentor-info', id: 'bilan-trips', text: `Trajets terminés sur la séance : ${session.trips}` }),
       h('p', { class: 'bilan-note', text: 'Réussites au premier essai sur questions terminées.' }),
       h('button', { type: 'button', class: 'link-btn small', id: 'bilan-reset', text: 'Remettre à zéro le bilan de séance', onclick: () => { sessionReset(); renderMentor(); const b = document.getElementById('bilan-reset'); if (b) b.focus(); } }));
@@ -3592,5 +3684,8 @@
   renderWelcome();
 
   // Exposé pour les tests automatisés.
-  ERM.App = { chooseGame, session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
+  ERM.App = {
+    onRefuel: (fn) => { if (typeof fn !== 'function') throw new TypeError('fonction attendue'); refuelListeners.push(fn); return () => { const i = refuelListeners.indexOf(fn); if (i >= 0) refuelListeners.splice(i, 1); }; },
+    setCreative: (on) => { creative = !!on; }, isCreative: () => creative,
+    chooseGame, session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
 })();
