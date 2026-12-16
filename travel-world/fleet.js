@@ -1,4 +1,5 @@
 import { passenger } from "./passenger.js";
+import { buildCoach, COACH_HALF } from "./coach.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -86,7 +87,7 @@ export function coachwork(id, kit) {
     bus = id === "bus",
     plow = id === "chasseneige";
   const half = bus
-    ? 4.7
+    ? COACH_HALF
     : tractor
       ? 1.95
       : plow
@@ -106,6 +107,9 @@ export function coachwork(id, kit) {
       ivory,
       label,
     });
+  } else if (bus) {
+    // Autocar longue distance : modèle dédié (voir coach.js).
+    buildCoach(kit, root, color);
   } else {
     const z = half,
       cab = 1 - half;
