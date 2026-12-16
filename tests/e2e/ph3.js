@@ -18,7 +18,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
         await p.waitForTimeout(game === 'route' ? 250 : 120);
         const r = await p.evaluate(() => {
           const ck = document.querySelector('.cockpit'); const img = document.querySelector('.ck-photo');
-          if (ck && !ck.getBoundingClientRect().width && matchMedia('(orientation:landscape) and (max-height:860px)').matches) return { hidden: true };
+          if (ck && !ck.getBoundingClientRect().width && matchMedia('(orientation:landscape) and (max-height:860px), (max-width:520px) and (orientation:portrait)').matches) return { hidden: true };
           if (!ck || ck.dataset.cockpit !== 'photo' || !img) return { kind: ck && ck.dataset.cockpit };
           const box = ck.classList.contains('compact') ? ck : document.querySelector('.road');
           const b = box.getBoundingClientRect(), i = img.getBoundingClientRect(), h = ck.querySelector('.ck-horn').getBoundingClientRect();

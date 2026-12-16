@@ -1,5 +1,5 @@
 /* Matériel « Je manipule », aide selon l'erreur, pas à pas interactif, problème avec objets. */
-const { INDEX_URL } = require('./helpers');
+const { INDEX_URL, enter } = require('./helpers');
 const { chromium } = require('playwright');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
@@ -15,7 +15,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
       const c = await p.evaluate(() => ERM.App.current()); if (c.kind === kind) return c;
     }
   };
-  const type = async (s) => { for (const d of String(s)) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok'); };
+  const type = (s) => enter(p, s);
   // 1. manipuler avant de répondre : ni erreur ni aide comptée
   let c = await start('add', 'arith', 2);
   await p.click('#manip-btn');

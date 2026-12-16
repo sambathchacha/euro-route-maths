@@ -1,5 +1,5 @@
 const { chromium, devices } = require('playwright');
-const { INDEX_URL: URL, typeAnswer } = require('./helpers');
+const { INDEX_URL: URL, typeAnswer, enter } = require('./helpers');
 const errors = [];
 const check = (c, msg) => { if (!c) errors.push('ASSERT ' + msg); };
 
@@ -12,10 +12,12 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
       const wi = c.options.findIndex((o) => o !== c.answer);
       await page.locator('.lane-sign').nth(wi).click({ force: true });
       if (!(await page.$('#feedback.ko'))) await page.locator('.lane-sign').nth(wi).click({ force: true });
-    } else if (game === 'station' || game === 'peage') await page.click('.ctrl.go');
+    } else if (game === 'station') await page.click('.scene-go');
+    else if (game === 'peage') await page.click('.ctrl.go');
     else if (c.mode === 'tables') await page.locator('.answer-btn').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true });
     else await page.evaluate((t) => [...document.querySelectorAll('button.cell')].find((b) => b.getAttribute('aria-label') !== 'Case ' + t).click(), c.target);
     await page.waitForSelector('#hint:not([hidden])');
+    await page.waitForTimeout(700);   // la scène se remet en place (retry) avant la correction
     const st = await page.evaluate(() => ERM.App.state());
     check(st.stars === stars, 'stars unchanged after error');
   }
@@ -25,9 +27,7 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
     await loc.click({ force: true }); if (!(await page.$('#feedback.ok'))) await loc.click({ force: true });
   } else if (game === 'station') {
-    let rest = c.answer;
-    for (const s of [...c.steps].sort((a, b) => b - a)) while (rest >= s) { await page.locator('.ctrl', { hasText: `+${s} L` }).click(); rest -= s; }
-    await page.click('.ctrl.go');
+    await enter(page, String(c.answer));
   } else if (game === 'peage') {
     await page.locator('.ctrl', { hasText: 'Effacer' }).click();
     let rest = c.price;

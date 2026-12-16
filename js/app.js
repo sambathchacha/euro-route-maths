@@ -1703,8 +1703,9 @@
   /* ---------- Scènes de calcul : la même opération posée dans un vrai décor, avec une manipulation propre à chaque lieu ----------
    * Station : réservoir et pompe (±10, ±1) ; Péage : pièces et billets, monnaie à rendre ; Parking : places numérotées, la voiture se déplace.
    * Toutes répondent par `answerScene(valeur)` : mêmes règles d'erreur, d'aides et d'enregistrement que le pavé numérique. */
+  const litres = (n) => `${n} litre${n > 1 ? 's' : ''}`;
   const SCENES = {
-    station: { add: (a, b) => [`Le réservoir contient ${a} L.`, `Tu ajoutes ${b} L. Quel niveau maintenant ?`], sub: (a, b) => [`Le réservoir contient ${a} L.`, `Tu en utilises ${b} L. Combien reste-t-il ?`] },
+    station: { add: (a, b) => [`Tu as ${litres(a)}.`, `Ajoute ${litres(b)} au réservoir.`], sub: (a, b) => [`Tu as ${litres(a)}.`, `Enlève ${litres(b)} du réservoir.`] },
     peage: { add: (a, b) => [`Deux tickets : ${a} € et ${b} €.`, 'Combien dans la caisse ?'], sub: (a, b) => [`Le ticket coûte ${b} €. Tu donnes ${a} €.`, 'Combien de monnaie rendre ?'] },
     parking: { add: (a, b) => [`Ta voiture est à la place ${a}.`, `Elle avance de ${b} places. Où se gare-t-elle ?`], sub: (a, b) => [`Ta voiture est à la place ${a}.`, `Elle recule de ${b} places. Où se gare-t-elle ?`] }
   };
@@ -1787,42 +1788,58 @@
 
   /* ----- Station-service : vraie pompe, grand réservoir qui se remplit, litres présents / ajoutés / restants ----- */
   function renderTankSum(play) {
-    const max = cur.a + cur.b > 50 || cur.a > 50 ? 100 : cur.a + cur.b > 20 ? 50 : 20, step = max <= 20 ? 5 : 10;
-    let test = cur.a, busy = false;
+    // Réservoir central et grand : l'enfant règle le niveau avec de gros boutons, puis valide. La réponse est le niveau final.
+    const max = cur.a + cur.b > 50 || cur.a > 50 ? 100 : cur.a + cur.b > 20 ? 50 : 20, minor = max <= 20 ? 1 : 5;
+    const tight = !!(window.matchMedia && window.matchMedia('(orientation:landscape) and (max-height:440px)').matches);   // petit écran en paysage : graduations plus espacées
+    const step = max <= 20 ? 5 : max === 100 && tight ? 20 : 10;
+    let level = cur.a, busy = false, flowTimer = null;
+    const liq = h('div', { class: 'st2-liq' });
     const base = h('div', { class: 'mt-fill' }), plus = h('div', { class: 'mt-add' }), minus = h('div', { class: 'mt-drain' });
-    const mark = h('div', { class: 'mt-known' }, h('span', { text: `${cur.a} L` }));
     const stream = h('div', { class: 'mt-stream', 'aria-hidden': 'true' });
-    const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(h('div', { class: 'mt-tick', style: `bottom:${(v / max) * 100}%` }, h('span', { text: v })));
-    const tank = h('div', { class: 'mt-tank', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, h('div', { class: 'mt-glass' }, base, plus, minus, mark, stream, ...ticks));
-    const rd = { start: h('b'), delta: h('b'), now: h('b', { class: 'mt-now' }) }, dLabel = h('span');
-    const lvl = h('output', { class: 'mt-level', 'aria-live': 'polite' });
-    const read = h('div', { class: 'st-read' },
-      h('p', null, h('span', { text: 'Au départ' }), rd.start), h('p', null, dLabel, rd.delta), h('p', { class: 'st-now' }, h('span', { text: 'Maintenant' }), rd.now));
-    const pumpEl = h('div', { class: 'st-pump', html: pumpSVG() });
+    const startLine = h('div', { class: 'st2-startline', style: `bottom:${(cur.a / max) * 100}%` }), targetLine = h('div', { class: 'st2-targetline', hidden: true, style: `bottom:${(Number(cur.answer) / max) * 100}%` });
+    liq.append(base, plus, minus, stream, startLine, targetLine);
+    const glass = h('div', { class: 'st2-glass', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, liq);
+    const scale = h('div', { class: 'st2-scale', 'aria-hidden': 'true' }), marks = h('div', { class: 'st2-marks' });
+    for (let v = 0; v <= max; v += minor) scale.append(h('div', { class: 'st2-tick' + (v % step === 0 ? ' major' : ''), style: `bottom:${(v / max) * 100}%` }, v % step === 0 ? h('span', { text: v }) : null));
+    const startMark = h('div', { class: 'st2-start', style: `bottom:${(cur.a / max) * 100}%` }, h('span', { text: `${cur.a} L` }));
+    const targetMark = h('div', { class: 'st2-target', hidden: true, style: `bottom:${(Number(cur.answer) / max) * 100}%` }, h('span', { text: `${cur.answer} L` }));
+    marks.append(startMark, targetMark);
+    const tank = h('div', { class: 'st2-tank' }, scale, glass, marks);
+    const now = h('output', { class: 'st2-now', 'aria-live': 'polite' });
+    const pumpEl = h('div', { class: 'st2-pump', html: pumpSVG(), 'aria-hidden': 'true' });
+    const veh = h('div', { class: 'st2-veh', html: vehicleSide(currentVehicle()), 'aria-hidden': 'true' });
     const disp = pumpEl.querySelector('.st-disp');
-    const kp = buildKeypad((typed) => { busy = true; if (!answerScene(typed, () => { busy = false; kp.clear(); kp.release(); })) kp.clear(); });
-    numericKeys = kp;
-    let flowTimer = null;
     const refresh = (flow) => {
-      const lo = Math.min(test, cur.a);
+      const lo = Math.min(level, cur.a);
       base.style.height = `${(lo / max) * 100}%`;
-      plus.style.bottom = `${(cur.a / max) * 100}%`; plus.style.height = `${(Math.max(0, test - cur.a) / max) * 100}%`;
-      minus.style.bottom = `${(test / max) * 100}%`; minus.style.height = `${(Math.max(0, cur.a - test) / max) * 100}%`;
-      mark.style.bottom = `${(cur.a / max) * 100}%`;
-      const d = test - cur.a;
-      rd.start.textContent = `${cur.a} L`; rd.delta.textContent = `${d >= 0 ? '+' : '−'}${Math.abs(d)} L`; dLabel.textContent = d >= 0 ? 'Ajoutés' : 'Enlevés';
-      rd.now.textContent = `${test} L`; lvl.textContent = `Pompe d’essai : ${test} L`;
-      disp.textContent = String(Math.abs(d));
-      if (flow) { stream.style.height = `${100 - (test / max) * 100}%`; stage.classList.add('pumping'); clearTimeout(flowTimer); flowTimer = setTimeout(() => stage.classList.remove('pumping'), 800); }
+      plus.style.bottom = `${(cur.a / max) * 100}%`; plus.style.height = `${(Math.max(0, level - cur.a) / max) * 100}%`;
+      minus.style.bottom = `${(level / max) * 100}%`; minus.style.height = `${(Math.max(0, cur.a - level) / max) * 100}%`;
+      now.textContent = `${level} L`;
+      disp.textContent = String(Math.abs(level - cur.a));
+      if (flow) { stream.style.height = `${100 - (level / max) * 100}%`; stage.classList.add('pumping'); clearTimeout(flowTimer); flowTimer = setTimeout(() => stage.classList.remove('pumping'), 800); }
     };
-    const pump = (d) => { if (locked) return; qState.interacted = true; const n = Math.max(0, Math.min(max, test + d)); if (n === test) { Sound.soft(); return; } test = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(d > 0); };
-    const keys = [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].map(([d, t]) => h('button', { type: 'button', class: 'ctrl pk' + (d > 0 ? ' plus' : ' minus'), text: t, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => pump(d) }));
+    const move = (d) => { if (locked || busy) return; qState.interacted = true; const n = Math.max(0, Math.min(max, level + d)); if (n === level) { Sound.soft(); return; } level = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(d > 0); };
+    const deltas = cur.op === 'add' ? (max <= 20 ? [-1, 1, 5] : [-1, 1, 5, 10]) : (max <= 20 ? [-5, -1, 1] : [-10, -5, -1, 1]);
+    const keys = h('div', { class: 'st2-keys' }, deltas.map((d) => h('button', { type: 'button', class: 'ctrl st2-key ' + (d > 0 ? 'plus' : 'minus'), 'data-d': d, text: `${d > 0 ? '+' : '−'}${Math.abs(d)} L`, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => move(d) })));
+    const validate = () => {
+      if (locked || busy) return;
+      busy = true;
+      if (!answerScene(String(level), () => { busy = false; })) { setTimeout(() => { busy = false; }, 450); }
+    };
+    numericKeys = { press() {}, back() {}, clear() {}, release() { busy = false; }, submit: validate };
+    const go = validateBtn(validate);
     const stage = stageEl('station', sceneBanner('station'),
-      h('div', { class: 'st-grid' },
-        h('div', { class: 'st-left' }, h('div', { class: 'st-row' }, pumpEl, tank), h('div', { class: 'mt-keys' }, keys), lvl, read),
-        h('div', { class: 'st-side' }, h('div', { class: 'arith-card question-card st-answer' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el)));
+      h('div', { class: 'st2' },
+        h('div', { class: 'st2-deco' }, pumpEl, veh),
+        h('div', { class: 'st2-mid' }, h('div', { class: 'st2-nowrow' }, h('span', { text: 'Maintenant' }), now), tank),
+        h('div', { class: 'st2-ctl' }, keys, go)));
     play.append(stage);
-    revealFn = () => { if (attempts >= 3) showGuided(); };
+    revealFn = () => {
+      targetMark.hidden = false; targetLine.hidden = false;
+      const sp = targetMark.firstChild, near = (Math.abs(Number(cur.answer) - cur.a) / max) * tank.clientHeight < 28;
+      if (sp && near) sp.style.top = Number(cur.answer) >= cur.a ? '-1.9em' : '0.5em';
+      if (attempts >= 3) showGuided();
+    };   // le trait cible n'apparaît qu'en aide (il donnerait la réponse)
     refresh(false);
   }
 

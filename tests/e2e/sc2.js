@@ -1,5 +1,5 @@
 /* Aide : planche dizaines/unités manipulable, félicitations variées. */
-const { INDEX_URL } = require('./helpers');
+const { INDEX_URL, enter } = require('./helpers');
 const { chromium } = require('playwright');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
@@ -15,7 +15,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     c = await p.evaluate(() => ERM.App.current()); if (c.kind === 'arith') break;
   }
   const wrong = String(Number(c.answer) + 1);
-  for (const d of wrong) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok');
+  await enter(p, wrong);
   await p.waitForSelector('#hint:not([hidden]) .tb');
   const t0 = Number(await p.textContent('.tb-total'));
   ok(t0 === c.a, 'planche : démarre à ' + c.a);
@@ -26,7 +26,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   const sizes = await p.evaluate(() => [...document.querySelectorAll('.tb-btn')].filter((b) => !b.disabled).map((b) => b.getBoundingClientRect().height));
   ok(sizes.every((h) => h >= 56), 'planche : boutons ≥ 56 px');
   await p.screenshot({ path: '/tmp/claude-0/s/451315613462/scratchpad/sc-board.png' });
-  for (const d of c.answer) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok');
+  await enter(p, c.answer);
   await p.waitForSelector('#feedback.ok');
   ok(!/^Bravo !/.test(await p.textContent('#feedback')), 'félicitations : variante « avec persévérance »');
   ok(errs.length === 0, 'aucune erreur JS ' + errs.join('|'));

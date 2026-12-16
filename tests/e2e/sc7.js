@@ -1,5 +1,5 @@
 /* Scènes immersives (station, péage, parking) + distinction réussite seule / avec manipulation. */
-const { INDEX_URL } = require('./helpers');
+const { INDEX_URL, enter } = require('./helpers');
 const { chromium } = require('playwright');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
@@ -24,12 +24,11 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     // Station
     let c = await start('station', 'add', 0);
     ok(/station\.webp/.test(await bg('.stage-station')), vn + ' station : décor chargé');
-    ok(await p.$('.st-pump-svg') !== null && await p.$('.mt-tank') !== null, vn + ' station : pompe et réservoir');
-    const h0 = await p.evaluate(() => document.querySelector('.mt-glass').getBoundingClientRect().height);
+    ok(await p.$('.st-pump-svg') !== null && await p.$('.st2-tank') !== null, vn + ' station : pompe et réservoir');
+    const h0 = await p.evaluate(() => document.querySelector('.st2-glass').getBoundingClientRect().height);
     ok(h0 >= 190, vn + ' station : grand réservoir (' + Math.round(h0) + ' px)');
-    await p.click('.mt-keys .plus >> nth=0');
-    const read = await p.textContent('.st-read');
-    ok(read.includes(`${c.a} L`) && read.includes('+1 L') && read.includes(`${c.a + 1} L`), vn + ' station : litres au départ / ajoutés / maintenant');
+    await p.click('.st2-key.plus >> nth=0');
+    ok((await p.textContent('.st2-start')).includes(`${c.a} L`) && (await p.textContent('.st2-now')).includes(`${c.a + 1} L`), vn + ' station : niveau de départ et niveau actuel');
     ok(await p.evaluate(() => document.querySelector('.stage').classList.contains('pumping')), vn + ' station : animation de remplissage');
     await geo(vn + ' station');
     // Péage
@@ -61,7 +60,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     await p.click('.pk-out-btn'); await p.waitForTimeout(600);
     ok((await p.$$eval('.pk-bay .pk-car', (e) => e.length)) === c.a, vn + ' parking : une voiture repart');
     await geo(vn + ' parking (arrivées)');
-    for (const d of c.answer) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok');
+    await enter(p, c.answer);
     await p.waitForSelector('#feedback.ok'); ok(true, vn + ' parking : bonne réponse');
     await p.waitForTimeout(1500);
     await ctx.close();
@@ -79,7 +78,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     }
   };
   const st = () => p.evaluate(() => { const s = ERM.App.skills().tracks.add.stat[2]; return { f: s.f, h: s.h, e: s.e, m: s.m || 0 }; });
-  const typeOk = async (c) => { for (const d of c.answer) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok'); await p.waitForSelector('#feedback.ok'); await p.waitForTimeout(1500); };
+  const typeOk = async (c) => { await enter(p, c.answer); await p.waitForSelector('#feedback.ok'); await p.waitForTimeout(1500); };
   const s0 = await st();
   let c = await route(); await typeOk(c);
   const s1 = await st(); ok(s1.f === s0.f + 1 && s1.m === 0, 'sans matériel : réussite autonome comptée');

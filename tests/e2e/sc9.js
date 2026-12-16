@@ -34,7 +34,7 @@ const TYPE = { hole: 'trous', missing: 'manquant', decomp: 'decomp', compare: 'c
       if (g.small) bad.push(`${tag} : ${g.small} bouton(s) < 56 px`);
       if (vn === 'paysage' && g.sh > g.ih + 1) { scroll++; bad.push(`${tag} : défilement vertical ${g.sh} > ${g.ih}`); }
       if (g.listen && g.say.length > c.consigne.length) listen++; else bad.push(`${tag} : lecture audio sans contenu`);
-      if (new RegExp(`(^|\\s)${c.answer}(\\s|\\.|$)`).test(g.say) && c.answerType === 'num' && !c.text) bad.push(`${tag} : la lecture donne la réponse « ${g.say} »`);
+      if (new RegExp(`(^|\\s)${c.answer}(\\s|\\.|$)`).test(g.say) && c.answerType === 'num' && !c.text && !(c.prompt || '').split(/\D+/).includes(c.answer)) bad.push(`${tag} : la lecture donne la réponse « ${g.say} »`);
       // 1) mauvaise réponse : aide visible, pas de verrouillage, pas de sanction
       if (pos === 0) {
         if (c.answerType === 'num') { const w = String((Number(c.answer) + 3) % 100); for (const d of w) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok'); }

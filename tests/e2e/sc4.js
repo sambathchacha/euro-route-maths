@@ -1,5 +1,5 @@
 /* Passerelle Créatif / carburant : événement de ravitaillement, aucune statistique en mode Créatif. */
-const { INDEX_URL } = require('./helpers');
+const { INDEX_URL, enter } = require('./helpers');
 const { chromium } = require('playwright');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
       await p.evaluate((o) => { const sk = ERM.App.skills(); sk.focus = o; const W = ERM.App.world(); W.leg = { from: W.leg.from, to: W.leg.to, game: 'station', q: 0 }; ERM.App.startLeg(); }, op);
       c = await p.evaluate(() => ERM.App.current()); if (c.kind === 'arith') break;
     }
-    for (const d of c.answer) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok');
+    await enter(p, c.answer);
     await p.waitForSelector('#feedback.ok'); await p.waitForTimeout(100);
     return c;
   }
