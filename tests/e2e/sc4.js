@@ -1,5 +1,5 @@
 /* Passerelle Créatif / carburant : événement de ravitaillement, aucune statistique en mode Créatif. */
-const { INDEX_URL } = require('./helpers');
+const { INDEX_URL, enter } = require('./helpers');
 const { chromium } = require('playwright');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
@@ -8,7 +8,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
-  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
+  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.atlas-go'); await p.waitForSelector('#leg-map');
   await p.evaluate(() => { window.__ev = []; ERM.App.onRefuel((e) => window.__ev.push(e)); });
   const counts = () => p.evaluate(() => { const s = ERM.App.skills(); const n = (t) => t.stat.reduce((a, x) => a + x.n + x.ab, 0); return { add: n(s.tracks.add), sub: n(s.tracks.sub), stats: JSON.stringify(ERM.App.state().stats), cats: JSON.stringify(ERM.App.session().cats) }; });
   async function station(op) {
@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
       await p.evaluate((o) => { const sk = ERM.App.skills(); sk.focus = o; ERM.App.state().fuel = 70; const W = ERM.App.world(); W.leg = { from: 'strasbourg', to: 'zurich', game: 'station', q: 0 }; ERM.App.startLeg(); }, op);
       c = await p.evaluate(() => ERM.App.current()); if (c.kind === 'arith') break;
     }
-    for (const d of c.answer) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok');
+    await enter(p, c.answer);
     await p.waitForSelector('#feedback.ok'); await p.waitForTimeout(100);
     return c;
   }

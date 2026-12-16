@@ -42,15 +42,15 @@ const assert = require("node:assert/strict");
       if (process.env.SHOTS)
         await p.screenshot({ path: process.env.SHOTS + "/" + mode + ".jpg" });
       await p.tap("#travel-skip");
-      await p.waitForSelector(".keypad");
+      await p.waitForSelector(mode === "car" ? ".st2-keys" : ".keypad");
       assert(await p.isVisible("#travel-canvas"));
       assert(await p.isVisible(mode === "car" ? ".stage-station" : ".game-banner"));
       assert.equal(await p.evaluate(() => ERM.App.world().leg.q), 0);
       if (mode === "car") {
-        assert(await p.isVisible(".st-pump"));
+        assert(await p.isVisible(".st2-pump"));
         const question = await p.evaluate(() => ERM.App.current());
-        await p.tap(".mt-keys .plus");
-        assert.match(await p.textContent(".mt-level"), new RegExp((question.a + 1) + " L"));
+        await p.tap(".st2-key[data-d='1']");
+        assert.match(await p.textContent(".st2-now"), new RegExp((question.a + 1) + " L"));
         assert.match(await p.evaluate(() => ERM.App.questionSpeech()), /réservoir/);
         await typeAnswer(p, question);
         assert.equal(await p.evaluate(() => ERM.App.world().leg.q), 1);

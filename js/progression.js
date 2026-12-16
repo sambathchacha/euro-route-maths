@@ -357,13 +357,59 @@
   /* ---------- Séance préparée par l'adulte (durée indicative, jamais de chronomètre pour l'enfant) ---------- */
   const PLAN_MINUTES = [10, 15, 20, 30];
   const PLAN_SKILLS = ['add', 'sub', 'prob', 'detente'];
+  /* Choix facultatifs du Mentor (champs absents = aucune restriction, anciennes séances inchangées) :
+   * types d'exercices, mini-jeux privilégiés, objectif pédagogique. */
+  const PLAN_TYPES = ['calcul', 'trous', 'manquant', 'decomp', 'comparer', 'droite', 'voyage', 'probleme'];
+  const TYPE_FORMAT = { trous: 'hole', manquant: 'missing', decomp: 'decomp', comparer: 'compare', droite: 'line', voyage: 'trip' };
+  const PLAN_GAMES = ['route', 'station', 'peage', 'parking'];
+  const PLAN_OBJ = ['decouvrir', 'consolider', 'revoir'];
   const planTarget = (minutes) => Math.round(minutes * 0.8);       // environ 1 min 15 par exercice : 8, 12, 16, 24
   /* Lecture sûre d'une séance enregistrée ; null si rien d'exploitable. */
   function cleanPlan(p) {
     if (!isObj(p) || !PLAN_MINUTES.includes(p.minutes)) return null;
     const skills = Array.isArray(p.skills) ? PLAN_SKILLS.filter((k) => p.skills.includes(k)) : [];
     if (!skills.length) return null;
-    return { minutes: p.minutes, skills, target: planTarget(p.minutes), done: nat(p.done, 999), notified: !!p.notified, at: DATE_RE.test(p.at) ? p.at : '' };
+    const out = { minutes: p.minutes, skills, target: planTarget(p.minutes), done: nat(p.done, 999), notified: !!p.notified, at: DATE_RE.test(p.at) ? p.at : '' };
+    const types = Array.isArray(p.types) ? PLAN_TYPES.filter((k) => p.types.includes(k)) : [];
+    const games = Array.isArray(p.games) ? PLAN_GAMES.filter((k) => p.games.includes(k)) : [];
+    if (types.length) out.types = types;
+    if (games.length && games.length < PLAN_GAMES.length) out.games = games;
+    if (PLAN_OBJ.includes(p.obj) && p.obj !== 'consolider') out.obj = p.obj;
+    if (p.disc === true) out.disc = true;
+    return out;
+  }
+  /* Sources et formats d'une séance préparée : { mask, formats } ; formats = liste de formats autorisés (null = comportement habituel).
+   * Les formats choisis par le Mentor sont servis sous la source « detente » (hors fenêtres de maîtrise). */
+  function planSources(plan, avail) {
+    const base = planMask(plan, avail), p = cleanPlan(plan);
+    if (!p || !p.types) return { mask: base, formats: null };
+    const formats = p.types.map((k) => TYPE_FORMAT[k]).filter(Boolean), has = (k) => p.types.includes(k);
+    const mask = Object.assign({}, base);
+    if ('add' in mask) mask.add = !!base.add && has('calcul');
+    if ('sub' in mask) mask.sub = !!base.sub && has('calcul');
+    if ('prob' in mask) mask.prob = !!base.prob && has('probleme');
+    mask.detente = formats.length > 0;   // les formats variés se servent dans tous les mini-jeux (hors fenêtres de maîtrise)
+    if (!Object.keys(mask).some((k) => mask[k] && k !== 'legacy')) return { mask: base, formats: null };
+    return { mask, formats: formats.length ? formats : null };
+  }
+  /* Mini-jeux privilégiés : sous-ensemble des sources du jeu ; repli sur toutes si rien ne reste. */
+  function planGames(plan, sources) {
+    const p = cleanPlan(plan);
+    if (!p || !p.games) return sources;
+    const out = {};
+    Object.keys(sources).filter((g) => p.games.includes(g)).forEach((g) => { out[g] = sources[g]; });
+    return Object.keys(out).length ? out : sources;
+  }
+  /* Vue des progrès pour l'ENFANT : seulement les étapes gagnées (jamais de pourcentage ni de fenêtre) et la persévérance
+   * (réussites après une aide). Aucune incidence sur les critères de maîtrise. */
+  function childProgress(sk) {
+    const names = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes' };
+    const tracks = TRACKS.map((track) => {
+      const t = sk.tracks[track], steps = LABELS[track].map((label, i) => ({ label, done: t.ok[i] > 0, current: i === t.pos && !(t.ok[i] > 0) }));
+      return { track, name: names[track], steps, done: steps.filter((x) => x.done).length };
+    });
+    const persevered = TRACKS.reduce((n, track) => n + sk.tracks[track].stat.reduce((m, x) => m + (x.h || 0), 0), 0);
+    return { tracks, persevered };
   }
   /* Sources autorisées pendant une séance préparée : l'adulte choisit parmi additions, soustractions, problèmes, détente. */
   function planMask(plan, avail) {
@@ -372,6 +418,22 @@
     const out = {};
     Object.keys(avail).forEach((k) => { out[k] = !!avail[k] && p.skills.includes(k); });
     return Object.keys(out).some((k) => out[k] && k !== 'legacy') ? out : avail;
+  }
+  /* Bilan lisible de la séance : { strong, weak } (compétences et formats). « Réussi » = au moins 3 faits et tout du premier coup sans matériel ;
+   * « à retravailler » = au moins 3 faits et moins de la moitié réussis seuls. Lecture indicative, jamais un verdict. */
+  const FMT_NAME = { hole: 'les calculs à trous', missing: 'le nombre manquant', decomp: 'la décomposition', compare: 'la comparaison', line: 'la droite numérique', trip: 'les problèmes du voyage' };
+  function sessionReview(sk, summary) {
+    const sm = summary || {}, strong = [], weak = [], worked = sm.worked || {};
+    TRACKS.forEach((track) => {
+      const w = worked[track]; if (!w || w.done < 3) return;
+      const name = TRACK_NAME[track];
+      if (w.first === w.done) strong.push(name); else if (w.first / w.done < 0.5) weak.push(name);
+    });
+    Object.keys(sm.fmts || {}).forEach((k) => {
+      const f = sm.fmts[k]; if (!f || f.done < 3) return;
+      if (f.first === f.done) strong.push(FMT_NAME[k] || k); else if (f.first / f.done < 0.5) weak.push(FMT_NAME[k] || k);
+    });
+    return { strong, weak };
   }
   /* Pistes pour la prochaine séance, d'après le bilan de la séance (summary) et la progression. Toujours des hypothèses, jamais appliquées seules.
    * summary = { ex, first, ab, errs: {type: n}, worked: {add|sub|prob: {done, first}}, validated: [texte] } */
@@ -391,6 +453,7 @@
       const idle = sk.tracks[track].last ? daysBetween(sk.tracks[track].last, now) : null;
       if (idle === null || idle >= 3) out.push(`Pas travaillé aujourd’hui : ${TRACK_NAME[track]}${idle === null ? '' : ` (depuis ${idle} jours)`}. À remettre au programme.`);
     });
+    Object.keys(sm.fmts || {}).forEach((k) => { const f = sm.fmts[k]; if (f && f.done >= 3 && f.first / f.done < 0.5) out.push(`Reprendre ${FMT_NAME[k] || k} : moins de la moitié réussie seul.`); });
     if (sm.ab >= 2) out.push('Plusieurs exercices laissés en route : prévoir une séance plus courte ou plus facile.');
     if (!out.length) out.push('Séance équilibrée : poursuivre avec le même programme.');
     return out;
@@ -469,9 +532,90 @@
     return { status: r.changed ? 'repaired' : 'ok', skills: r.skills };
   }
 
+
+  /* ---------- Séance de découverte (facultative, 15 à 20 minutes) ----------
+   * Le jeu parcourt un petit scénario de 16 exercices, du plus accessible au plus exigeant, SANS rien écrire dans les compétences : aucune fenêtre, aucune étape
+   * n'est touchée. Les réponses sont gardées à part (`S.disc`, hors bloc `skills` et hors code de transfert) ; à la fin, le Mentor lit un bilan et décide seul. */
+  const DISC_SCRIPT = [
+    ['add', 0], ['add', 0], ['sub', 0], ['sub', 0], ['prob', 0], ['add', 1], ['sub', 1], ['prob', 0],
+    ['add', 1], ['sub', 1], ['add', 2], ['prob', 1], ['sub', 2], ['add', 2], ['prob', 1], ['sub', 2]
+  ];
+  const DISC_KEPT = 40;
+  function cleanDisc(d) {
+    if (!isObj(d)) return null;
+    const log = (Array.isArray(d.log) ? d.log : []).filter(isObj).slice(0, DISC_KEPT)
+      .filter((e) => TRACKS.includes(e.k) && Number.isInteger(e.pos) && e.pos >= 0 && e.pos <= 5)
+      .map((e) => ({ k: e.k, pos: e.pos, ok: e.ok ? 1 : 0, m: e.m ? 1 : 0, e: nat(e.e, 99) }));
+    return { log, at: cleanDate(d.at), done: log.length >= DISC_SCRIPT.length };
+  }
+  const newDisc = (date) => ({ log: [], at: date || todayStr(), done: false });
+  /* Étape à servir : { k, pos } ou null quand le scénario est terminé. */
+  function discStep(disc) { const d = cleanDisc(disc); return d && d.log.length < DISC_SCRIPT.length ? { k: DISC_SCRIPT[d.log.length][0], pos: DISC_SCRIPT[d.log.length][1], i: d.log.length } : null; }
+  function discNote(disc, entry) {
+    if (!isObj(disc) || !Array.isArray(disc.log) || disc.log.length >= DISC_SCRIPT.length) return false;
+    const e = cleanDisc({ log: [entry] }).log[0];
+    if (!e) return false;
+    disc.log.push(e); disc.done = disc.log.length >= DISC_SCRIPT.length;
+    return true;
+  }
+  /* Lecture du scénario : par parcours et par étape testée, nombre d'exercices et de réussites seules ; départ SUGGÉRÉ (jamais appliqué seul) =
+   * dernière étape testée dont toutes les précédentes (et elle) ont été réussies seules, sans dépasser la plus haute étape testée. Indicatif : très peu de réponses. */
+  function discSummary(disc) {
+    const d = cleanDisc(disc) || { log: [], done: false }, rows = {}, start = {};
+    TRACKS.forEach((k) => {
+      const by = {};
+      d.log.filter((e) => e.k === k).forEach((e) => { const r = (by[e.pos] = by[e.pos] || { pos: e.pos, n: 0, f: 0, m: 0 }); r.n++; if (e.ok) r.f++; if (e.m) r.m++; });
+      rows[k] = Object.keys(by).map(Number).sort((a, b) => a - b).map((p) => by[p]);
+      let lead = 0; while (rows[k].some((r) => r.pos === lead) && rows[k].find((r) => r.pos === lead).f === rows[k].find((r) => r.pos === lead).n) lead++;
+      start[k] = rows[k].length ? Math.min(lead, rows[k][rows[k].length - 1].pos) : 0;
+    });
+    return { done: d.done, count: d.log.length, total: DISC_SCRIPT.length, rows, start };
+  }
+
+  /* ---------- Observations du Mentor (sur l'appareil seulement : jamais dans le code de transfert ni dans `skills`) ---------- */
+  const NOTES_KEPT = 30, NOTE_MAX = 500;
+  function cleanNotes(a) {
+    return (Array.isArray(a) ? a : []).filter((n) => isObj(n) && typeof n.t === 'string' && n.t.trim()).slice(-NOTES_KEPT)
+      .map((n) => ({ d: cleanDate(n.d), t: n.t.trim().replace(/\s+/g, ' ').slice(0, NOTE_MAX) }));
+  }
+  function addNote(notes, text, date) {
+    const t = String(text || '').trim().replace(/\s+/g, ' ').slice(0, NOTE_MAX);
+    if (!t) return false;
+    notes.push({ d: date || todayStr(), t }); while (notes.length > NOTES_KEPT) notes.shift();
+    return true;
+  }
+
+  /* ---------- Activités à faire ensemble, hors du jeu (sans écran) ---------- */
+  const OFF_TRACK = {
+    add: ['Avec 10 jetons, fais deux tas et dis combien on en a en tout.', 'Compte de 10 en 10 avec des pièces de 10 centimes, puis ajoute 1, 2, 3 pièces.', 'Jeu du « complément à 10 » : cache des jetons dans ta main, trouve combien il en manque.', 'Additionne deux nombres à un chiffre avec les doigts, puis avec une bande de 20 cases.', 'Place des nombres sur une bande de 100 : « 37 + 20, où arrive-t-on ? »', 'Pose 34 + 28 avec des barres de 10 et des cubes, puis échange 10 cubes contre une barre.'],
+    sub: ['Pose 8 jetons, retires-en 3 et dis combien il en reste.', 'Sur une bande de 20 cases, recule d’un pas à la fois : « 12 − 4 ».', 'Jeu du marchand : « J’ai 10 euros, j’en dépense 3. Combien me reste-t-il ? »', 'Trouve la différence entre deux piles de cartes en les alignant une à une.', 'Soustrais 20, 30 puis 5 sur une bande de 100 cases.', 'Pose 52 − 17 avec des barres et des cubes : on casse une barre pour avoir 10 cubes.'],
+    prob: ['Invente une petite histoire avec des jouets : « j’en ai 3, on m’en donne 2 ».', 'Raconte une histoire de voyage avec deux nombres, puis dis ce qu’on cherche.', 'Joue la scène avec des objets : le sac, les billets, les voitures.', 'Lis un énoncé à voix haute et souligne ce qu’on cherche, avant de calculer.', 'Invente un problème avec une information inutile et barre-la.', 'Écris un problème à partir d’un calcul donné, puis échange-le avec un autre joueur.']
+  };
+  const OFF_ERR = {
+    h_carry_forgot: 'Retenue : fais l’addition avec des barres et des cubes ; quand il y a 10 cubes, on les échange contre une barre.',
+    h_carry_block: 'Retenue : écris la dizaine gagnée au-dessus de la colonne des dizaines, puis ajoute-la.',
+    h_swap_col: 'Soustraction : fais-la avec de vrais objets ; on ne peut pas enlever 7 à 3 sans casser une barre de 10.',
+    h_tens_not_reduced: 'Soustraction avec échange : après avoir cassé une barre, barre le chiffre des dizaines et écris-le diminué de 1.',
+    h_op_inverse: 'Choisir + ou − : joue l’histoire avec des jouets ; si on en ajoute, il y en a plus, sinon il y en a moins.',
+    h_op_wrong: 'Choisir le calcul : demande « est-ce que j’en ai plus ou moins à la fin ? »',
+    h_keyword_trap: 'Mots qui trompent (« en tout », « reste ») : redis l’histoire avec tes mots avant de calculer.',
+    h_num_unused: 'Nombre inutile : surligne les nombres, puis barre celui qui ne sert pas à répondre.',
+    h_off1: 'Presque juste : recompte sur la bande numérique, un pas à la fois, en touchant chaque case.'
+  };
+  /* Au plus 4 pistes : une par parcours travaillé à l'étape actuelle (celles qui posent le plus de difficulté d'abord), puis les erreurs récurrentes. */
+  function offlineActivities(sk, summary, today) {
+    const sm = summary || {}, out = [], worked = sm.worked || {};
+    const order = TRACKS.slice().sort((a, b) => { const r = (k) => (worked[k] && worked[k].done ? worked[k].first / worked[k].done : 0.75); return r(a) - r(b); });
+    order.slice(0, 2).forEach((k) => out.push(`${TRACK_NAME[k][0].toUpperCase() + TRACK_NAME[k].slice(1)} (étape ${LABELS[k][sk.tracks[k].pos]}) : ${OFF_TRACK[k][sk.tracks[k].pos]}`));
+    const keys = Object.keys(sm.errs || {}).filter((k) => sm.errs[k] >= 2).map(errKey).concat(topErrors(sk, today, 2).map((x) => errKey(x.type)));
+    Array.from(new Set(keys)).filter((k) => OFF_ERR[k]).slice(0, 2).forEach((k) => out.push(OFF_ERR[k]));
+    return out.slice(0, 4);
+  }
+
   ERM.Progress = {
     errLabel: (k) => ERR_LABEL[errKey(k)] || k,
-    weekSummary, topErrors, PLAN_MINUTES, PLAN_SKILLS, planTarget, cleanPlan, planMask, sessionAdvice,
+    weekSummary, topErrors, PLAN_MINUTES, PLAN_SKILLS, PLAN_TYPES, PLAN_GAMES, PLAN_OBJ, TYPE_FORMAT, planTarget, cleanPlan, planMask, planSources, planGames, childProgress, sessionAdvice, sessionReview,
+    DISC_SCRIPT, cleanDisc, newDisc, discStep, discNote, discSummary, cleanNotes, addNote, offlineActivities,
     WINDOW, THRESHOLD, SUPPORTED_V, TRACKS, LABELS,
     todayStr, daysBetween, defaultSkills, sanitize, inspect,
     recordMain, recordCalc, recordAbandon, isComplete, needsConfirm,

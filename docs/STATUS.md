@@ -1,10 +1,10 @@
-# État vérifié le 16 décembre 2026 UTC
+# État de la branche d’intégration
 
 [Reprise](../AGENTS.md) · [Architecture et commandes](PROJECT.md) · [Écarts et conflits](BUGS.md) · [Suite](ROADMAP.md)
 
-**Développement suspendu.** Dernier code intégré `4bbc0dc625df7a99be820f0c54318925e17a1d4e`. Le commit documentaire qui suit sert de référence de reprise sur `feature/integration-3d-pedagogie`. Aucun déploiement pendant cet audit.
+La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
-## Ce qui est en ligne
+## Ce qui était en ligne au gel du 16 décembre 2026
 
 | Cible | Preuve |
 |---|---|
@@ -20,7 +20,7 @@ Contrôle HTTP anonyme de la démo avec et sans `?v=ea0505a`. Index conforme au 
 | Accueil et modes | Accueil V5, quatre chapitres, Libre, Créatif séparé, trois territoires, garage et 16 véhicules dont l’autocar. Trois modèles GLB seulement. |
 | Cartes | Atlas interactif pour choisir la route. **Branche uniquement** pour son utilisation commune pendant le trajet, le retour garage et les reprises. L’ancienne miniature peut encore apparaître en ligne. |
 | Voyage | Conduite 3D automatique, HUD, passage accéléré, repli sans WebGL 2, marche et vélo. Consommation, station, péage, parking. |
-| Apprentissage | [Plan V4](PLAN_PEDAGOGIQUE.md) phases 0 à 10 et compléments jusqu’à la section 16. Aides, manipulation, lecture, Mentor, bilans et séances. Les sections 17 à 19 de Claude restent hors intégration. |
+| Apprentissage | [Plan V4](PLAN_PEDAGOGIQUE.md) phases 0 à 10 et compléments jusqu’à la section 16. Aides, manipulation, lecture, Mentor, bilans et séances. Les sections 17 à 19 sont sur la branche d’intégration uniquement. |
 | Persistance et arrivée | Profils locaux, reprise, étoiles, album et anecdotes. Les photos hors catalogue local restent tributaires du réseau. Voir [ressources](ASSETS.md). |
 
 ## Six branches distantes relevées avant clôture

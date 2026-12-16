@@ -16,7 +16,7 @@ async function wrongNumber(p) { const a = await p.evaluate(() => Number(ERM.App.
   await p.evaluate(() => { ERM.App.state().mentorNotion = 'addsub'; });
   await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]');
   await p.click('.city-btn[data-city="strasbourg"]', { force: true });
-  await p.click('.dest-btn >> nth=0', { force: true });
+  await p.click('.atlas-go');
   await p.waitForSelector('.keypad');
   ok(await p.$('.lane-sign') === null, 'pas de voies pour une question de parcours');
   const q = await p.evaluate(() => ERM.App.current());

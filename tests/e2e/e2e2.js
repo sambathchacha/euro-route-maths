@@ -1,6 +1,6 @@
 const {service} = require('./helpers');
 const { chromium, devices } = require('playwright');
-const { INDEX_URL: URL, typeAnswer } = require('./helpers');
+const { INDEX_URL: URL, typeAnswer, enter } = require('./helpers');
 const errors = [];
 const check = (c, msg) => { if (!c) errors.push('ASSERT ' + msg); };
 
@@ -14,10 +14,12 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
       const wi = c.options.findIndex((o) => o !== c.answer);
       await page.locator('.lane-sign').nth(wi).click({ force: true });
       if (!(await page.$('#feedback.ko'))) await page.locator('.lane-sign').nth(wi).click({ force: true });
-    } else if (game === 'station' || game === 'peage') await page.click('.ctrl.go');
+    } else if (game === 'station') await page.click('.scene-go');
+    else if (game === 'peage') await page.click('.ctrl.go');
     else if (c.mode === 'tables') await page.locator('.answer-btn').nth(c.options.findIndex((o) => o !== c.answer)).click({ force: true });
     else await page.evaluate((t) => [...document.querySelectorAll('button.cell')].find((b) => b.getAttribute('aria-label') !== 'Case ' + t).click(), c.target);
     await page.waitForSelector('#hint:not([hidden])');
+    await page.waitForTimeout(700);   // la scène se remet en place (retry) avant la correction
     const st = await page.evaluate(() => ERM.App.state());
     check(st.stars === stars, 'stars unchanged after error');
   }
@@ -28,9 +30,7 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
     await loc.click({ force: true }); if (!(await page.$('#feedback.ok'))) await loc.click({ force: true });
   } else if (game === 'station') {
-    let rest = c.answer;
-    for (const s of [...c.steps].sort((a, b) => b - a)) while (rest >= s) { await page.locator('.ctrl', { hasText: `+${s} L` }).click(); rest -= s; }
-    await page.click('.ctrl.go');
+    await enter(page, String(c.answer));
   } else if (game === 'peage') {
     await page.locator('.ctrl', { hasText: 'Effacer' }).click();
     let rest = c.price;
@@ -72,6 +72,7 @@ async function trip(page, opts = {}) {
   check((await page.$$('.dest-btn')).length === 4, '4 dest buttons');
   // Trajet 1 : clic sur la ville voisine sur la carte
   await page.click('.city-btn[data-city="lyon"]', { force: true });
+  await page.click(".atlas-go");
   const g1 = await trip(page, { wrong: true, shot: 'm-mini.png' });
   await page.screenshot({ path: 'm-arrival.png' });
   let st = await page.evaluate(() => ERM.App.state());
@@ -101,6 +102,7 @@ async function trip(page, opts = {}) {
   await page.click('#btn-next-dest');
   // Ré-emprunter une autoroute : revenir à Lyon
   await page.click('.city-btn[data-city="lyon"]', { force: true }).catch(async () => { await page.click('.dest-btn'); });
+  await page.click(".atlas-go");
   await trip(page);
   const txt = await page.textContent('#arrival-body');
   check(/Te revoilà|gagné/.test(txt), 'arrival text');
@@ -153,7 +155,7 @@ async function trip(page, opts = {}) {
   await mob.goto(URL); await mob.click('#btn-free'); await mob.click('.free-card[data-map="europe"]');
   await mob.tap('.city-btn[data-city="madrid"]');
   await mob.screenshot({ path: 'm-mobile-choose.png' });
-  await mob.tap('.dest-btn');
+  await mob.tap('.atlas-go');
   await mob.waitForSelector('#leg-map');
   await mob.screenshot({ path: 'm-mobile-game.png' });
   await browser.close();

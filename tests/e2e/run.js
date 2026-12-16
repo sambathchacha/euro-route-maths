@@ -16,7 +16,7 @@ const SUITES = [
   ['sc5', 'séance préparée et bilan détaillé'],
   ['sc6', 'matériel, aide selon l’erreur, pas à pas'],
   ['sc7', 'scènes immersives et réussites autonomes / manipulées'],
-  ['sc8', 'ergonomie des scènes : tous niveaux, paysage et portrait'], ['e2e3', 'véhicules, aides, saisie'], ['e2e4', 'modes Histoire et Libre, clavier'],
+  ['sc8', 'ergonomie des scènes : tous niveaux, paysage et portrait'], ['pd1', 'aide au problème, découverte, observations du Mentor'], ['sc9', 'exercices variés, séance préparée, Mes progrès'], ['e2e3', 'véhicules, aides, saisie'], ['e2e4', 'modes Histoire et Libre, clavier'],
   ['pc', 'cartes postales et album'], ['f13', 'barre des étapes, voix, bilan de séance'], ['fs2', 'station-service : fonctionnement'],
   ['fs3', 'station-service : 16 véhicules × 5 écrans'], ['pg2', 'péage : fonctionnement'], ['pg3', 'péage : 16 véhicules × 5 écrans'],
   ['v1', 'visuels des véhicules : garage, bandeau'], ['v2', 'visuels des véhicules : carte, barre des étapes'], ['ph3', 'cockpits photo : 16 véhicules × 4 écrans'],

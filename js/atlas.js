@@ -425,7 +425,7 @@
       btn.textContent =
         btn.id === 'btn-album'
           ? 'Album ' + (btn.textContent.match(/\(\d+\)/)?.[0] || '')
-          : 'Changer de départ';
+          : btn.id === 'btn-progress' ? 'Mes progrès' : 'Changer de départ';
       actions.append(btn);
     }
     const legend = h(

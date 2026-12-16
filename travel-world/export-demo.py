@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     "css/atlas.css", "js/atlas.js", "js/postcards.js", "css/journal.css", "css/menus.css", "css/style.css", "css/travel.css", "travel-world/public/travel.js",
     *("js/" + name + ".js" for name in (
-        "app", "menus", "fuel", "arith", "europeData", "mathGenerator", "problems", "progression",
+        "app", "menus", "fuel", "arith", "formats", "europeData", "mathGenerator", "problems", "progression",
         "soundEngine", "travel-ui", "travel",
     )),
 }

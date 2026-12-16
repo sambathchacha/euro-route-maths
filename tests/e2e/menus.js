@@ -111,7 +111,7 @@ const { typeAnswer } = require("./helpers");
       });
       console.log(game, rect);
       assert(rect[0] && rect[1] < 2 && rect[2] < 2);
-      if (i === 0) await tap(".mt-keys .plus");
+      if (i === 0) await tap(".st2-key[data-d='1']");
       const before = await p.evaluate(() => ERM.App.state().fuel);
       await typeAnswer(p, q);
       if (i === 0) {

@@ -21,7 +21,8 @@ async function answer(page, { wrongFirst = false, wrong2 = false, shot = null, s
     await page.waitForSelector('#hint:not([hidden])');
   };
   if (wrongFirst) {
-    await doWrong(); if (wrong2) { await page.waitForTimeout(450); await doWrong(); }
+    await doWrong(); if (wrong2) { await page.waitForTimeout(700); await doWrong(); }
+    await page.waitForTimeout(700);   // la scène se remet en place (retry) avant la correction
     check((await st(page)).stars === stars, 'stars unchanged after error');
     const kind = c.hint.type;
     if (kind === 'blocks' || kind === 'complement') check(await page.$('#hint .ten, #hint .cube'), 'blocks hint ' + kind);
@@ -115,10 +116,12 @@ async function trip(page, opts = {}) {
 
   // Trajet avec erreurs (aide au 1er et 2e essai)
   await page.click('.city-btn[data-city="amsterdam"]', { force: true });
+  await page.click(".atlas-go");
   await trip(page, { wrong: true, wrong2: true, shotHint: 'n-hint1.png' });
   await page.click('#btn-next-dest');
   // Ouvrir le garage EN PLEIN TRAJET, choisir la Ferrari (4 ★ atteints) au clavier
   await page.click('.city-btn[data-city="hambourg"]', { force: true });
+  await page.click(".atlas-go");
   await page.waitForSelector('#leg-map');
   await page.evaluate(() => { ERM.App.state().stars = Math.max(ERM.App.state().stars, 15); });
   check((await st(page)).stars >= 15, 'enough stars');

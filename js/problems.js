@@ -23,6 +23,12 @@
       { id: 'r7', s: ['Hugo ramasse {a} coquillages le matin et {b} l’après-midi.', 'Combien en a-t-il en tout ?'] },
       { id: 'r8', s: ['Le train a {a} places assises et {b} places debout.', 'Combien de places en tout ?'] },
       { id: 'r9', s: ['Zoé goûte {a} bretzels, puis encore {b}.', 'Combien de bretzels a-t-elle mangés ?'] },
+      { id: 'r10', s: ['Le coffre a {a} valises et on en ajoute {b}.', 'Combien de valises y a-t-il ?'] },
+      { id: 'r11', s: ['Sami voit {a} vélos rouges et {b} vélos bleus.', 'Combien de vélos voit-il ?'] },
+      { id: 'r12', s: ['Au musée, {a} filles et {b} garçons entrent.', 'Combien d’enfants entrent ?'] },
+      { id: 'rs2', g: 'station', s: ['Papa met {a} L d’essence, puis encore {b} L.', 'Combien de litres a-t-il mis ?'] },
+      { id: 'rp3', g: 'peage', s: ['Au péage, {a} voitures passent, puis {b} camions.', 'Combien de véhicules passent ?'] },
+      { id: 'rk2', g: 'parking', s: ['{a} motos sont garées et {b} motos arrivent.', 'Combien de motos sont garées ?'] },
       { id: 'rs1', g: 'station', s: ['Le camion prend {a} L de gazole, puis {b} L.', 'Combien de litres a-t-il pris ?'] },
       { id: 'rp0', g: 'peage', s: ['Léa paie {a} euros au premier péage et {b} euros au second.', 'Combien a-t-elle payé ?'] },
       { id: 'rk1', g: 'parking', s: ['Sur le parking, {a} voitures sont garées et {b} arrivent.', 'Combien de voitures y a-t-il ?'] }
@@ -37,9 +43,14 @@
       { id: 't7', s: ['Le train a {a} voyageurs et {b} descendent à Metz.', 'Combien de voyageurs restent ?'] },
       { id: 't8', s: ['Tom a {a} billes et en perd {b} en jouant.', 'Combien lui en reste-t-il ?'] },
       { id: 't9', s: ['Hugo a préparé {a} sandwichs et en mange {b}.', 'Combien en reste-t-il ?'] },
-      { id: 'ts1', g: 'station', s: ['Le réservoir contient {a} L et la voiture roule : {b} L sont utilisés.', 'Combien de litres restent ?'] },
+      { id: 't10', s: ['Il y avait {a} bonbons et {b} sont mangés.', 'Combien sont encore dans le sac ?'] },
+      { id: 't11', s: ['Il y avait {a} oiseaux et {b} s’envolent.', 'Combien sont encore sur le toit ?'] },
+      { id: 't12', s: ['Tom a {a} images et en offre {b} à Zoé.', 'Combien d’images garde-t-il ?'] },
+      { id: 'ts2', g: 'station', s: ['Le réservoir a {a} L et le voyage en utilise {b} L.', 'Combien de litres y a-t-il encore ?'] },
+      { id: 'tk2', g: 'parking', s: ['{a} places sont prises et {b} voitures s’en vont.', 'Combien de places sont prises maintenant ?'] },
+      { id: 'ts1', g: 'station', s: ['Le réservoir a {a} L et la voiture en utilise {b} L.', 'Combien de litres restent ?'] },
       { id: 'tp0', g: 'peage', s: ['Léa donne {a} euros pour un péage de {b} euros.', 'Combien d’euros le péage lui rend-il ?'] },
-      { id: 'tk1', g: 'parking', s: ['Le parking a {a} voitures. Le soir, {b} partent.', 'Combien de voitures restent ?'] }
+      { id: 'tk1', g: 'parking', s: ['Le parking a {a} voitures et {b} partent le soir.', 'Combien de voitures restent ?'] }
     ],
     comparer: [
       { id: 'c1', s: ['Le train A fait {a} km, le train B {b} km.', 'Combien de km en plus pour le train A ?'] },
@@ -47,7 +58,10 @@
       { id: 'c3', s: ['Le car a {a} places et le minibus a {b} places.', 'Combien de places de plus dans le car ?'] },
       { id: 'c4', s: ['Zoé a {a} autocollants et Hugo en a {b}.', 'Combien Zoé en a-t-elle de plus ?'] },
       { id: 'c5', s: ['Tom a roulé {a} km à vélo, Léa {b} km.', 'Combien de km de plus pour Tom ?'] },
-      { id: 'ck1', g: 'parking', s: ['Le parking A a {a} places et le parking B a {b} places.', 'Combien de places de plus au parking A ?'] }
+      { id: 'c6', s: ['Le train A a {a} voyageurs, le train B en a {b}.', 'Combien de voyageurs en moins dans le train B ?'] },
+      { id: 'c7', s: ['Nina a roulé {a} km et Sami {b} km.', 'Combien de km de moins pour Sami ?'] },
+      { id: 'c8', s: ['Hugo a {a} billes et Léa en a {b}.', 'Combien Léa en a-t-elle de moins ?'] },
+      { id: 'ck1', g: 'parking', s: ['Le parking A a {a} places, le B en a {b}.', 'Combien de places de plus au parking A ?'] }
     ],
     manque: [
       { id: 'm1', s: ['Le billet coûte {a} euros et Léa a {b} euros.', 'Combien d’euros lui manque-t-il ?'] },
@@ -55,6 +69,9 @@
       { id: 'm3', s: ['Le car a {a} places et {b} sont prises.', 'Combien de places sont libres ?'] },
       { id: 'm4', s: ['Nina veut {a} cartes postales et en a déjà {b}.', 'Combien lui en manque-t-il ?'] },
       { id: 'm5', s: ['Le plein demande {a} L, le réservoir en a {b}.', 'Combien de litres manque-t-il ?'] },
+      { id: 'm6', s: ['Le jeu coûte {a} euros et Tom a {b} euros.', 'Combien d’euros doit-il encore trouver ?'] },
+      { id: 'm7', s: ['Le groupe veut {a} places et il y en a {b}.', 'Combien de places faut-il encore trouver ?'] },
+      { id: 'm8', s: ['Zoé veut coller {a} images et en a {b}.', 'Combien d’images lui manquent ?'] },
       { id: 'mp0', g: 'peage', s: ['Le péage coûte {a} euros et Tom a {b} euros.', 'Combien d’euros lui manque-t-il ?'] },
       { id: 'mk1', g: 'parking', s: ['Le parking a {a} places et {b} sont occupées.', 'Combien de places sont libres ?'] }
     ]
@@ -105,6 +122,28 @@
     order_swapped: 'Quel nombre vient en premier ?',
     keyword_trap: 'Attention : ce mot peut tromper.'
   };
+
+  /* « Que cherche-t-on ? » : ce que demande la question, en une courte phrase (aide facultative avant de calculer). */
+  const LOOKS = {
+    reunir: 'On cherche combien il y en a en tout.',
+    retirer: 'On cherche combien il en reste.',
+    comparer: 'On cherche de combien l’un a plus que l’autre.',
+    manque: 'On cherche ce qui manque pour arriver au bon nombre.'
+  };
+  const lookOf = (p) => LOOKS[p.situation];
+
+  /* Même histoire avec de petits nombres (exemple « plus simple » proposé après plusieurs erreurs) : somme ≤ 10, jamais de retenue. */
+  function simpler(p, rng) {
+    const r = rng || Math.random, op = p.op;
+    const a0 = op === 'add' ? 2 + Math.floor(r() * 5) : 4 + Math.floor(r() * 6);          // add : 2..6 ; sub : 4..9
+    const b0 = op === 'add' ? 1 + Math.floor(r() * Math.min(4, 10 - a0)) : 1 + Math.floor(r() * (a0 - 2));
+    const a = a0, b = b0, result = op === 'add' ? a + b : a - b;
+    const same = T[p.situation].filter((t) => t.id === p.templateId || (!t.g && T[p.situation].every((u) => u.id !== p.templateId)));
+    const pool = same.length ? same : T[p.situation].filter((t) => !t.g);
+    const tpl = pool[Math.floor(r() * pool.length)];
+    const sentences = renameAll(fill(tpl.s, { a, b, c: 0 }), r);
+    return { templateId: tpl.id, situation: p.situation, op, a, b, result, answer: String(result), sentences, text: sentences.join(' '), look: LOOKS[p.situation] };
+  }
 
   /* Opération de calcul de la démarche, pour la fenêtre de calcul : add, sub ou add.complement. */
   function calcOf(p, wayId) {
@@ -181,7 +220,7 @@
       kind: 'problem', track: 'prob', pos, posId: POS_IDS[pos], situation, templateId: tpl.id, variant: kind,
       op, main, a, b, c, result, answer: String(result), sentences, text: sentences.join(' '),
       trap: kind === 'trap' ? tpl.trap : undefined, ways, classIdx: cls, numLevel: nm.level,
-      consigne: pos < 3 ? 'Choisis les nombres et le calcul !' : 'Trouve la réponse !',
+      look: LOOKS[situation], consigne: pos < 3 ? 'Choisis les nombres et le calcul !' : 'Trouve la réponse !',
       numbers: kind === 'extra' ? [a, b, c] : [a, b],
       hint: { type: 'blocks', a, b, op: op === 'add' ? '+' : '-', result, hops: ERM.Math && ERM.Math.hops ? ERM.Math.hops(a, result) : [] }
     };
@@ -195,5 +234,5 @@
     return build(o.pos !== undefined ? o.pos : sk.tracks.prob.pos, op, sk.tracks[op].pos, r, { recent: (o.recent || []).slice(-6), addPos: sk.tracks.add.pos, game: o.game });
   }
 
-  ERM.Problems = { POS_IDS, ALL_IDS: ALL.map((x) => x.id), situationsAt, hasExtras, waysOf, judge, calcOf, build, make, MESSAGES };
+  ERM.Problems = { POS_IDS, ALL_IDS: ALL.map((x) => x.id), situationsAt, hasExtras, waysOf, judge, calcOf, build, make, simpler, lookOf, LOOKS, MESSAGES };
 })();

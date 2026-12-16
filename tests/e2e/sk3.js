@@ -27,7 +27,7 @@ async function type(p, str) { for (const d of String(str)) await p.click(`.kp-ke
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
   await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]');
   await p.click('.city-btn[data-city="strasbourg"]', { force: true });
-  await p.click('.dest-btn >> nth=0', { force: true });
+  await p.click('.atlas-go');
   await p.waitForSelector('#leg-map');
 
   // ---- Étape 5 (5A) : compréhension seule ----

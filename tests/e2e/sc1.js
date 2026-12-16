@@ -1,5 +1,5 @@
 /* Scènes de calcul : station (réservoir), péage (pièces), parking (places), tablette portrait et paysage. */
-const { INDEX_URL } = require('./helpers');
+const { INDEX_URL, enter } = require('./helpers');
 const { chromium } = require('playwright');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const sk = (p) => p.evaluate(() => JSON.parse(JSON.stringify(ERM.App.skills())));
@@ -21,14 +21,14 @@ async function geo(p, name) {
     await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await p.goto(INDEX_URL); await p.waitForTimeout(300);
-    await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
+    await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.atlas-go'); await p.waitForSelector('#leg-map');
     // Station
     let c = await start(p, 'station', 'add');
-    ok(await p.$('.mt-tank') !== null && (await p.textContent('.scene-text')).includes(`${c.a} L`), vn + ' station : réservoir et énoncé');
-    await p.click('.mt-keys .plus >> nth=0');
-    ok((await p.textContent('.mt-level')).includes(`${c.a + 1} L`), 'pompe d’essai : +1');
+    ok(await p.$('.st2-tank') !== null && (await p.textContent('.scene-text')).includes(`${c.a} litre`), vn + ' station : réservoir et énoncé');
+    await p.click('.st2-key.plus >> nth=0');
+    ok((await p.textContent('.st2-now')).includes(`${c.a + 1} L`), 'niveau affiché tout de suite : +1');
     await geo(p, vn + ' station'); if (vn === 'portrait') await p.screenshot({ path: 'sc-station.png' });
-    for (const d of c.answer) await p.click(`.kp-key.num:text-is("${d}")`); await p.click('.kp-key.ok');
+    await enter(p, c.answer);
     await p.waitForSelector('#feedback.ok'); ok(true, vn + ' station : bonne réponse');
     await p.waitForTimeout(1500);
     // Péage (soustraction : monnaie à rendre)

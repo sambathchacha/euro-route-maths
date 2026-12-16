@@ -68,7 +68,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
   await p.fill('#mentor-gate', String(m[1] * m[2])); await p.press('#mentor-gate', 'Enter');
   const rows = await p.$$eval('.bilan-row', (r) => r.map((e) => e.textContent));
   console.log(rows, await p.textContent('#bilan-trips'));
-  ok(rows.length === 5, '5 competence rows');
+  ok(rows.length === 6, "6 competence rows");
   ok(/Trajets terminés sur la séance : 1/.test(await p.textContent('#bilan-trips')), 'trips = 1');
   const sess = await p.evaluate(() => ERM.App.session());
   const tot = Object.values(sess.cats).reduce((a, c) => a + c.done, 0), firsts = Object.values(sess.cats).reduce((a, c) => a + c.first, 0), errn = Object.values(sess.cats).reduce((a, c) => a + c.err, 0);
@@ -82,7 +82,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
   await p.keyboard.press('Escape');
   // all games' speech
   for (const game of ['route', 'station', 'peage', 'parking']) for (let i = 0; i < 4; i++) {
-    const t = await p.evaluate((g) => { const W = ERM.App.world(); W.current = 'strasbourg'; ERM.App.state().mentorNotion = null; W.leg = { from: 'strasbourg', to: 'metz', game: g, q: 0 }; ERM.App.startLeg(); return ERM.App.questionSpeech(); }, game);
+    const t = await p.evaluate((g) => { const W = ERM.App.world(); W.current = "strasbourg"; ERM.App.state().fuel = 100; ERM.App.state().mentorNotion = null; W.leg = { from: 'strasbourg', to: 'metz', game: g, q: 0 }; ERM.App.startLeg(); return ERM.App.questionSpeech(); }, game);
     if (i === 0) console.log(game, '->', t);
     ok(t.length > 8 && !/undefined|NaN|\[object/.test(t), game + ' speech ok');
   }

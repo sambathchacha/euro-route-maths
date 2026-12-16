@@ -21,7 +21,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.click('#plan-go');
   ok((await p.textContent('#plan-state')).includes('10 min') && (await p.textContent('#plan-box')).includes('sur environ 8'), 'séance lancée : 10 min, objectif ≈ 8');
   await p.click('#mentor-close');
-  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
+  await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.atlas-go'); await p.waitForSelector('#leg-map');
   const tracks = new Set();
   for (let i = 0; i < 6; i++) {
     for (let k = 0; k < 30; k++) {

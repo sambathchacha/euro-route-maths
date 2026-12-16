@@ -2,7 +2,11 @@
 
 [État de référence](STATUS.md) · [Ordre de reprise](ROADMAP.md)
 
-## P0 · Fusion pédagogique bloquée
+## Fusion pédagogique résolue sur la branche d’intégration
+
+Fusion de `c9b080e` sur `49bd4f8`. La station arithmétique partage son échelle avec l’événement de ravitaillement. Seul le récepteur de `fuel.js` crédite le réservoir. Un arrêt de réserve reste distinct des trois exercices. Les statistiques de progression restent suspendues pendant la découverte et en Créatif. Le mode normal retrouve son état et sa séance en quittant le Créatif. Le chargement de `formats.js` suit `arith.js` dans le navigateur et les tests. L’export local l’inclut aussi.
+
+### Diagnostic historique avant fusion
 
 Ancêtre commun `6000505344510815f1c5b4ab2c465a1215ed1f88`. La comparaison de cet ancêtre à `f828544` couvre 28 chemins (+1711, −106). Simulation sans modifier l’index ni les branches par `git merge-tree --write-tree 4bbc0dc f828544`. Sortie 1 attendue, quatre fichiers en conflit, neuf blocs.
 

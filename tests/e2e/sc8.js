@@ -10,7 +10,7 @@ const words = (t) => t.trim().split(/\s+/).length;
     await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(INDEX_URL); await p.waitForTimeout(300);
-    await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
+    await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.atlas-go'); await p.waitForSelector('#leg-map');
     const bad = []; let arr = 0, rounds = 0, noScroll = 0, scrolls = 0, stamps = 0;
     const start = async (game, op, pos, q, pred) => {
       for (let i = 0; i < 80; i++) {

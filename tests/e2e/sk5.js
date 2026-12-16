@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
   await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]');
   await p.click('.city-btn[data-city="strasbourg"]', { force: true });
-  await p.click('.dest-btn >> nth=0', { force: true });
+  await p.click('.atlas-go');
   await p.waitForSelector('#leg-map');
   // 9 réussites seules sur la fenêtre : la prochaine bonne réponse du premier essai valide 1A
   await p.evaluate(() => { const sk = ERM.App.skills(); sk.focus = 'add'; sk.tracks.add.win = ['F', 'F', 'F', 'F', 'F', 'F', 'F', 'F', 'F']; const W = ERM.App.world(); W.leg = { from: W.leg.from, to: W.leg.to, game: 'route', q: 0 }; ERM.App.startLeg(); });

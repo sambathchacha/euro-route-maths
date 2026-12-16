@@ -18,6 +18,7 @@ async function answer(page, wrongFirst) {
     await page.waitForSelector('#hint:not([hidden])');
     await page.waitForTimeout(500); // anti-double saisie après une erreur (450 ms)
     check((await page.evaluate(() => ERM.App.state().stars)) === stars, 'no star lost on error');
+    await page.waitForTimeout(700);   // la scène se remet en place (retry) avant la correction
   }
   if (c.kind) await typeAnswer(page, c, false);
   else if (game === 'route') {

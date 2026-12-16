@@ -26,7 +26,7 @@ async function fresh(b, preload) {
   await p.goto(INDEX_URL); await p.waitForTimeout(300);
   await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]');
   await p.click('.city-btn[data-city="strasbourg"]', { force: true });
-  await p.click('.dest-btn >> nth=0', { force: true });
+  await p.click('.atlas-go');
   await p.waitForSelector('#leg-map');
   return p;
 }
@@ -41,7 +41,7 @@ async function fresh(b, preload) {
   const games = {}; r.forEach((q) => { games[q.game] = (games[q.game] || 0) + 1; });
   ok(['route', 'station', 'peage', 'parking'].every((g) => games[g] > 90), 'les quatre mini-jeux servent des parcours (poids égaux) ' + JSON.stringify(games));
   ok(r.filter((q) => q.game === 'parking' && !q.kind).every((q) => q.mode === 'reperage'), 'parking : repérage seulement (détente)');
-  ok(r.filter((q) => q.game === 'route').every((q) => q.kind === 'arith' || q.kind === 'problem' || ['doubles', 'compare', 'heure'].includes(q.notion)), 'route : parcours ou vraie détente, jamais d’exercice hérité');
+  ok(r.filter((q) => q.game === 'route').every((q) => q.kind === 'arith' || q.kind === 'problem' || q.kind === 'fmt' || ['doubles', 'compare', 'heure'].includes(q.notion)), 'route : parcours ou vraie détente, jamais d’exercice hérité');
   ok(r.filter((q) => q.game === 'station' || q.game === 'peage').every((q) => q.kind), 'station et péage : questions de parcours uniquement');
   const part = r.filter((q) => q.kind).length / r.length;
   ok(part > 0.72, 'parcours ≈ 80 % des questions : ' + part.toFixed(2));
