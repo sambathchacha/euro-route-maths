@@ -16,6 +16,15 @@ async function typeAnswer(page, c, wrong) {
     await page.waitForSelector('.keypad');                     // étape 6 : taper le résultat
   }
   const text = String(wrong ? Number(c.answer) + 3 : c.answer);
+  if (await page.$('.tp-src')) {                               // péage : pièces et billets
+    let n = Number(text); for (const v of [10, 5, 2, 1]) while (n >= v) { await page.click(`.tp-src[aria-label="Prendre ${v} euros"]`); n -= v; }
+    await page.click('.scene-go'); return;
+  }
+  if (await page.$('.pk-spot')) {                              // parking : la place d'arrivée
+    const v = Number(text);
+    if (!(await page.$(`.pk-spot[data-v="${v}"]`))) { await page.evaluate(() => 0); await page.click('.pk-spot >> nth=0'); } else await page.click(`.pk-spot[data-v="${v}"]`);
+    await page.click('.scene-go'); return;
+  }
   for (const d of text) await page.click(`.kp-key.num:text-is("${d}")`);
   await page.click('.kp-key.ok');
 }

@@ -282,3 +282,8 @@ suggestions prudentes, `sanitize`/`inspect` (utilisés en phase 4). Tests : `tes
 ### Phase 0 (terminée) — `aed411f`
 Tests Node (34/34) : codes de transfert (210 états + 11 anciens codes + invalides), générateurs (bornes CE1, 864 questions de référence), état et sauvegarde (v1/v2/v3, données abîmées,
 champs inconnus conservés). 14 parcours Playwright portés dans `tests/e2e` (19 suites, toutes vertes après correction de trois tests périmés ou instables). Aucun fichier du jeu modifié.
+
+
+## 13. Travail autonome après le plan v4 (nuit du 15 au 16 décembre)
+Branche `claude/progression-pedagogique-dev`, un commit par étape. Reprise : lire ce paragraphe puis `git log`.
+- **Mission 1 (scènes)** — station : réservoir gradué + pompe d'essai (±10, ±1) + pavé ; péage : pièces et billets à toucher (monnaie à rendre en soustraction, caisse en addition) ; parking : places numérotées (fenêtre de rangées), la voiture se déplace, on valide la place. `renderTankSum` / `renderTollSum` / `renderParkSum`, `answerScene` (mêmes erreurs, aides et enregistrement que le pavé). Test `tests/e2e/sc1.js` (portrait et paysage, cibles ≥ 44 px, pas de débordement).

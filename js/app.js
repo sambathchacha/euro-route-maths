@@ -1272,8 +1272,8 @@
     const play = $('play');
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
-    if (cur.kind) play.append(gameBanner());
-    if (cur.kind === 'arith') renderArith(play);
+    if (cur.kind === 'problem') play.append(gameBanner());
+    if (cur.kind === 'arith') ({ station: renderTankSum, peage: renderTollSum, parking: renderParkSum })[S.leg.game] ? ({ station: renderTankSum, peage: renderTollSum, parking: renderParkSum })[S.leg.game](play) : renderArith(play);
     else if (cur.kind === 'problem') renderProblem(play);
     else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
   }
@@ -1528,6 +1528,109 @@
     };
     refresh();
   }
+  /* ---------- Scènes de calcul : la même opération posée dans un vrai décor, avec une manipulation propre à chaque lieu ----------
+   * Station : réservoir et pompe (±10, ±1) ; Péage : pièces et billets, monnaie à rendre ; Parking : places numérotées, la voiture se déplace.
+   * Toutes répondent par `answerScene(valeur)` : mêmes règles d'erreur, d'aides et d'enregistrement que le pavé numérique. */
+  const SCENES = {
+    station: { add: (a, b) => [`Le réservoir contient ${a} L.`, `Tu ajoutes ${b} L. Quel niveau maintenant ?`], sub: (a, b) => [`Le réservoir contient ${a} L.`, `Tu en utilises ${b} L. Combien reste-t-il ?`] },
+    peage: { add: (a, b) => [`Deux tickets : ${a} € et ${b} €.`, 'Combien dans la caisse ?'], sub: (a, b) => [`Le ticket coûte ${b} €. Tu donnes ${a} €.`, 'Combien de monnaie rendre ?'] },
+    parking: { add: (a, b) => [`Ta voiture est à la place ${a}.`, `Elle avance de ${b} places. Où se gare-t-elle ?`], sub: (a, b) => [`Ta voiture est à la place ${a}.`, `Elle recule de ${b} places. Où se gare-t-elle ?`] }
+  };
+  function sceneIntro(game) {
+    const [l1, l2] = SCENES[game][cur.op](cur.a, cur.b);
+    cur.sceneText = `${l1} ${l2}`;
+    return h('div', { class: 'scene-text' }, h('p', { text: l1 }), h('p', { class: 'scene-q', text: l2 }));
+  }
+  /* Valeur proposée par la scène (nombre) → juste, ou erreur avec message prudent. Renvoie true si juste. */
+  function answerScene(n, retry) {
+    if (locked) return false;
+    qState.interacted = true;
+    if (String(n) === cur.answer) { onCorrect(`${cur.a} ${signOf(cur.op)} ${cur.b} = ${cur.answer}`); return true; }
+    const c = Arith.classify(cur.op, cur.a, cur.b, Number(n));
+    qState.errors++;
+    if (!qState.errType && c) qState.errType = c.type;
+    onWrong(c ? c.message : Arith.NEUTRAL);
+    if (retry) setTimeout(retry, 450);
+    return false;
+  }
+  const validateBtn = (fn) => h('button', { type: 'button', class: 'ctrl go scene-go', text: 'Valider ✓', onclick: fn });
+
+  /* ----- Station-service : réservoir gradué et pompe d'essai ----- */
+  function renderTankSum(play) {
+    const max = cur.a + cur.b > 50 || cur.a > 50 ? 100 : cur.a + cur.b > 20 ? 50 : 20, step = max <= 20 ? 5 : 10;
+    let test = cur.a, busy = false;
+    const fill = h('div', { class: 'mt-fill' }), mark = h('div', { class: 'mt-known' }, h('span', { text: `${cur.a} L` }));
+    const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(h('div', { class: 'mt-tick', style: `bottom:${(v / max) * 100}%` }, h('span', { text: v })));
+    const tank = h('div', { class: 'mt-tank', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, h('div', { class: 'mt-glass' }, fill, mark, ...ticks));
+    const lvl = h('output', { class: 'mt-level', 'aria-live': 'polite' });
+    const kp = buildKeypad((typed) => { busy = true; if (!answerScene(typed, () => { busy = false; kp.clear(); kp.release(); })) kp.clear(); });
+    numericKeys = kp;
+    const refresh = () => {
+      fill.style.height = `${(test / max) * 100}%`; mark.style.bottom = `${(cur.a / max) * 100}%`;
+      fill.classList.toggle('drain', test < cur.a);
+      lvl.textContent = `Pompe d’essai : ${test} L`;
+    };
+    const pump = (d) => { if (locked) return; qState.interacted = true; const n = Math.max(0, Math.min(max, test + d)); if (n === test) { Sound.soft(); return; } test = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(); };
+    const keys = [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].map(([d, t]) => h('button', { type: 'button', class: 'ctrl pk' + (d > 0 ? ' plus' : ' minus'), text: t, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => pump(d) }));
+    const panel = h('div', { class: 'mt-pump' }, h('div', { class: 'pump-logo', 'aria-hidden': 'true', text: '⛽' }), lvl, h('div', { class: 'mt-keys' }, keys), h('small', { text: 'Essaie avec la pompe, puis écris le niveau.' }));
+    play.append(sceneIntro('station'), h('div', { class: 'mt-scene' }, tank, panel), h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el);
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+    refresh();
+  }
+
+  /* ----- Péage : pièces et billets ----- */
+  function renderTollSum(play) {
+    const PIECES = [10, 5, 2, 1], tray = [];
+    let busy = false;
+    const total = () => tray.reduce((x, y) => x + y, 0);
+    const out = h('output', { class: 'tp-total', 'aria-live': 'polite' }), zone = h('div', { class: 'tp-zone', 'aria-label': 'Ton paiement' });
+    const refresh = () => {
+      zone.innerHTML = '';
+      tray.forEach((v, i) => zone.append(h('button', { type: 'button', class: 'tp-piece', 'aria-label': `Reprendre ${v} euros`, onclick: () => { if (busy || locked) return; tray.splice(i, 1); refresh(); } }, moneyEl(v))));
+      if (!tray.length) zone.append(h('span', { class: 'tp-hint', text: 'Touche les pièces et les billets' }));
+      out.textContent = `Total : ${total()} €`;
+    };
+    const add = (v) => { if (busy || locked) return; qState.interacted = true; if (tray.length >= 24) { Sound.soft(); return; } tray.push(v); Sound.click(); refresh(); };
+    const bank = h('div', { class: 'tp-bank' }, PIECES.map((v) => h('button', { type: 'button', class: 'money-btn tp-src', 'aria-label': `Prendre ${v} euros`, onclick: () => add(v) }, moneyEl(v))));
+    const ok = validateBtn(() => {
+      if (busy || locked) return;
+      busy = true; ok.disabled = true;
+      if (!answerScene(total(), () => { busy = false; ok.disabled = false; })) { tray.length = 0; refresh(); }
+    });
+    const clear = h('button', { type: 'button', class: 'ctrl', text: 'Effacer ↺', onclick: () => { if (busy || locked) return; tray.length = 0; refresh(); } });
+    play.append(sceneIntro('peage'), h('div', { class: 'tp-machine' }, h('div', { class: 'tp-screen' }, h('span', { text: cur.op === 'add' ? 'Caisse du péage' : 'Monnaie à rendre' }), out), bank, zone), h('div', { class: 'controls' }, clear, ok));
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+    refresh();
+  }
+
+  /* ----- Parking : places numérotées, la voiture se déplace ----- */
+  function renderParkSum(play) {
+    const cols = window.innerWidth < 560 ? 5 : 10, lo = Math.min(cur.a, cur.result), hi = Math.max(cur.a, cur.result);
+    let r0 = Math.floor((lo - 1) / cols), r1 = Math.floor((hi - 1) / cols);
+    if (r1 - r0 < 1) { if (r0 > 0) r0--; else r1++; }
+    if (r1 - r0 > 1 || cur.a <= 20) { /* fenêtre : rangées utiles seulement */ }
+    let at = cur.a, busy = false;
+    const grid = h('div', { class: 'pk-grid', style: `--cols:${cols}`, role: 'group', 'aria-label': 'Places du parking' });
+    const cells = new Map();
+    for (let r = r0; r <= r1; r++) for (let c = 1; c <= cols; c++) {
+      const v = r * cols + c;
+      if (v > 100) continue;
+      const b = h('button', { type: 'button', class: 'pk-spot', 'data-v': v, 'aria-label': `Place ${v}`, onclick: () => go(v) }, h('span', { class: 'pk-num', text: v }));
+      cells.set(v, b); grid.append(b);
+    }
+    const carHtml = () => vehicleTop(currentVehicle());
+    const mark = () => cells.forEach((b, v) => { b.classList.toggle('has-car', v === at); b.classList.toggle('start', v === cur.a && v !== at); let car = b.querySelector('.pk-car'); if (v === at) { if (!car) b.append(h('span', { class: 'pk-car', html: carHtml() })); } else if (car) car.remove(); });
+    const go = (v) => { if (busy || locked) return; qState.interacted = true; at = v; Sound.move(mountKind()); mark(); };
+    const ok = validateBtn(() => {
+      if (busy || locked) return;
+      busy = true; ok.disabled = true;
+      if (!answerScene(at, () => { busy = false; ok.disabled = false; at = cur.a; mark(); })) { /* la voiture revient à son point de départ après l'aide */ }
+    });
+    play.append(sceneIntro('parking'), h('div', { class: 'pk-lot' }, grid), h('div', { class: 'controls' }, ok));
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+    mark();
+  }
+
   /* 3e erreur : le modèle pas à pas (1 à 4 petites étapes). */
   function showGuided() {
     const box = $('hint');
@@ -1612,6 +1715,7 @@
     else if (cur.notion === 'complements' && cur.target) more = cur.basket ? `La gourde contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.` : `Le réservoir contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.`;
     else if (cur.notion === 'reperage' && cur.target) more = `Case ${cur.target[0]} ${cur.target.slice(1)}.`;
     else if (cur.kind === 'problem') more = cur.text;
+    else if (cur.sceneText) more = cur.sceneText;
     else if (cur.prompt) more = spokenMath(cur.prompt) + '.';
     return `${cur.consigne} ${more}`.replace(/\s+/g, ' ').trim();
   }
