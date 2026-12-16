@@ -36,17 +36,28 @@
   }
   function track(world, signal) {
     // Une lecture par dixième de seconde suffit pour les instruments.
-    let last = -Infinity;
+    let last = -Infinity, sound;
+    const silence = () => sound?.stop();
+    signal.addEventListener('abort', silence, { once: true });
     function frame(time) {
       if (signal.aborted) return;
       if (time - last >= 100) {
         last = time;
-        const { progress, remainingKm, fuel, state } = world.snapshot();
+        const snap = world.snapshot();
+        const { progress, remainingKm, fuel, state } = snap;
+        try {
+          if (!sound && !ERM.Sound.isMuted()) sound = ERM.Sound.ambience();
+          sound?.update(snap);
+        } catch { /* L’audio est facultatif. */ }
         byId('travel-progress').value = progress;
         byId('travel-km').textContent = remainingKm + ' km';
         byId('travel-tank').value = fuel;
         byId('travel-percent').textContent = fuel + ' %';
-        if (state !== 'driving' && state !== 'paused') return;
+        if (state !== 'driving' && state !== 'paused') {
+          signal.removeEventListener('abort', silence);
+          silence();
+          return;
+        }
       }
       requestAnimationFrame(frame);
     }

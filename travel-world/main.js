@@ -1,3 +1,5 @@
+import {traffic,roadside} from "./roadside.js";
+import {climate} from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with {type:"json"};
 import { maps, vehicles, plan } from "./regions.mjs";
@@ -44,7 +46,8 @@ export function createTravelWorld(canvas) {
     return mesh(new T.BoxGeometry(w, h, d), m, p, x, y, z);
   }
   scene.fog = new T.FogExp2(0xabbab0, 0.0056);
-  scene.add(new T.HemisphereLight(0xfffaff, 0xaaa19b, 1.94));
+  const ambient = new T.HemisphereLight(0xfffaff, 0xaaa19b, 1.94);
+  scene.add(ambient);
   const sun = new T.DirectionalLight(0xffedc4, 2.1);
   sun.position.set(-5, 7, -4);
   scene.add(sun);
@@ -123,7 +126,10 @@ export function createTravelWorld(canvas) {
   const X = (s) => 27 * sin(s / 85 + phase) + 10 * sin(s / 48 - phase);
   const Y = (s) => (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
+  const atSite = t => journey.map !== "alsace" && ["station","parking","peage"].includes(journey.game) &&
+    [383,758,1133,1508].some(n => abs(n-t) < 15);
   function ground(s, u) {
+    if (atSite(s) && u>0 && u<18) return Y(s);
     const hill = relief(s);
     if (u * journey.side >= 9) {
       const i = Math.floor(s / 100);
@@ -160,6 +166,12 @@ export function createTravelWorld(canvas) {
     c.fillStyle = "#fffcde";
     for (let x of [15, 489]) c.fillRect(x, 0, 8, h);
     c.fillRect(251, 0, 10, 340);
+    for(let i=0;i<23;i++){
+      c.beginPath();c.strokeStyle=i%3?"#171f232b":"#ffffff12";
+      let x=rnd()*w,y=rnd()*h; c.moveTo(x,y);
+      for(let j=0;j<12;j++) c.lineTo(x+=rnd()*10-4,y+=rnd()*14);
+      c.stroke();
+    }
     grain(c, w, h, 190000);
   });
   const fields = [
@@ -178,6 +190,10 @@ export function createTravelWorld(canvas) {
         for (let i = 0; i < 256; i += 8) {
           c.fillStyle = "#30270925";
           c.fillRect(i, 0, 3, h);
+        }
+        for(let i=0;i<550;i++){
+          c.fillStyle=i%2?"#24351f12":"#f4df831c";
+          c.fillRect(rnd()*w,rnd()*h,2+rnd()*6,3+rnd()*18);
         }
         grain(c, w, h, 30000);
       }),
@@ -198,7 +214,7 @@ export function createTravelWorld(canvas) {
         const u = a + ((b - a) * j) / cols;
         pts.push(X(s) + u, ground(s, u), -s);
         uv.push((width * j) / cols, s / repeat);
-        let light = 1;
+        let light = journey.map!=="alsace" && s>810 && s<883 && abs(u)<6 ? .43 : 1;
         for (const [t, v, r] of shadows) {
           if (abs(t - s) > r) continue;
           const q = ((t - s) ** 2 + (u - v) ** 2) / (r * r);
@@ -370,6 +386,16 @@ export function createTravelWorld(canvas) {
         return;
       }
     } else box(q, walls[Math.floor(rnd() * 4)], 0, 2.75, 0, 7, 6.5, 9);
+    box(q,beam,0,1.32,4.55,1.22,2.77,.16);
+    for(const d of [-1,1]){
+      box(q,beam,2.2*d,3.54,4.61,1.7,.16,.41);
+      box(q,tile,2.2*d,3.72,4.69,1.13,.21,.23);
+      box(q,slate,d*3.54,2.7,.4,.15,5.6,.15);
+    }
+    if(style.zone==="alpes") {
+      box(q,beam,0,3.34,4.91,7,.2,1.13);
+      for(let k=-8;k<=8;k++)box(q,beam,k*.4,3.85,5.37,.19,1,.12);
+    }
     const gable = new T.Shape();
     gable.moveTo(-3.5, 6);
     gable.lineTo(0, 10);
@@ -401,7 +427,7 @@ export function createTravelWorld(canvas) {
     if (church) {
       box(q, cream, 0, 9, 3, 4, 19, 4);
       box(q, beam, 0, 16, 5.02, 1.4, 2.4, 0.15);
-      mesh(new T.ConeGeometry(3.4, 12, 8), lit(0x394751), q, 0, 24, 3);
+      mesh(new T.ConeGeometry(3.4, 12, 8), slate, q, 0, 24, 3);
     }
   }
   // Merge static scenery per sector to limit draw calls
@@ -580,6 +606,10 @@ export function createTravelWorld(canvas) {
     }
     signs.clear();
   }
+  const decorate=roadside({mesh,box,basic,lit,tex,signs,X,Y,ground,yaw});
+  const moveTraffic=traffic({scene,mesh,box,batch,lit,basic,X,Y,yaw,shade});
+  const illuminate=climate({scene,sky,sun,ambient,road,terrain:[...fields,water,gravel,pavement,sand,rock,foliage,pine],rnd});
+  let conditions={};
   function generate(s) {
     const style = part(s / 100),
       kind = style.kind;
@@ -590,6 +620,8 @@ export function createTravelWorld(canvas) {
     sector = new T.Group();
     p.add(sector);
     shadows = [];
+    decorate(p,s,style,journey);
+    if(s===500) for(let d=-5;d<=5;d+=2)shadows.push([548,d,7]);
     if (s >= 0 && s < length && s % 300 === 0) sign(p, s + 42, style);
     for (let d of [-1, 1]) {
       if (
@@ -601,6 +633,7 @@ export function createTravelWorld(canvas) {
       for (let i = 0; kind !== "urban" && i < 100; i++) {
         let t = s + i,
           u = d * (5.1 + 1.6 * abs(sin(t * 374.37)));
+        if (d>0 && atSite(t)) continue;
         mesh(
           new T.PlaneGeometry(0.84, 0.275),
           verge,
@@ -613,6 +646,7 @@ export function createTravelWorld(canvas) {
       for (let i = 0; i < 100; i += 25) {
         let t = i + s + 8,
           x = X(t) + d * 4.75;
+        if (d>0 && atSite(t)) continue;
         box(p, white, x, Y(t) + 0.46, -t, 0.14, 0.95, 0.15);
         box(p, black, x, Y(t) + 0.78, -t, 0.15, 0.23, 0.16);
       }
@@ -655,9 +689,11 @@ export function createTravelWorld(canvas) {
           y = ground(t, u),
           h = 5 + rnd() * 8;
         if (village && abs(u) < 64) continue;
+        if(abs(u)<21 && [383,758,1133,1508,156,1056,548].some(n=>abs(n-t)<19))continue;
         if (d === 1 && s % 300 === 0 && abs(t - s - 42) < 11 && abs(u) < 13)
           continue;
         if (kind === "vines" && abs(u) < 50) continue;
+        h*=style.zone==="nord"?1.22:style.zone==="sud"?.86:1;
         const evergreen =
           kind === "mountain" ||
           style.zone === "nord" ||
@@ -672,7 +708,7 @@ export function createTravelWorld(canvas) {
             x,
             y + h * 0.47,
             -t,
-          ).rotation.y = a + 0.18;
+          ).rotation.y = a + sin(t)*.67;
       }
     }
     strip(s, s + 100, -4, 4, road, 12);
@@ -966,7 +1002,7 @@ export function createTravelWorld(canvas) {
   batch(body);
   car.add(body);
   let aspect,
-    quality = 1;
+    quality = navigator.hardwareConcurrency <= 4 ? .8 : 1;
   function resize() {
     aspect = canvas.clientWidth / canvas.clientHeight;
     camera.aspect = aspect;
@@ -1017,8 +1053,10 @@ export function createTravelWorld(canvas) {
       -s + cos(a) * dist,
     );
     const b = yaw(s + 3);
+    const halt = journey.map!=="alsace" && ["station","parking"].includes(journey.game) && s>200
+      ? 1-T.MathUtils.smoothstep(Math.abs(s-375*Math.round(s/375)),0,42) : 0;
     camera.lookAt(
-      car.position.x - sin(b) * 9,
+      car.position.x - sin(b) * 9 + halt*4.5,
       Y(s + 9) + (heavy ? 1.12 : -0.45),
       -s - cos(b) * 9,
     );
@@ -1042,6 +1080,8 @@ export function createTravelWorld(canvas) {
       }
     }
 
+    moveTraffic(s,journey);
+    conditions=illuminate(s,journey,camera);
     renderer.render(scene, camera);
   }
   let state = "idle",
@@ -1060,6 +1100,9 @@ export function createTravelWorld(canvas) {
       map: journey.map,
       from: journey.from,
       to: journey.to,
+      ...conditions,
+      speed: job && state==="driving" ? Math.min(1,job.elapsed/job.seconds/.18,(1-job.elapsed/job.seconds)/.18) : 0,
+      site: journey.game || "route",
       landscape: part(Math.floor(s / 100)).name,
       progress,
       vehicle,
@@ -1094,7 +1137,7 @@ export function createTravelWorld(canvas) {
   function tick() {
     const t = performance.now();
     if (!job || state === "paused") return;
-    const dt = last === null ? 0 : (t - last) / 1000;
+    const dt = last === null ? 0 : Math.min(.25,(t - last) / 1000);
     last = t;
     if (dt <= 0.04) slow = Math.max(0, slow - 1);
     else if (quality > 0.65 && ++slow > 32) {
@@ -1159,12 +1202,14 @@ export function createTravelWorld(canvas) {
     snapshot,
     startJourney(distanceKm = 220) {
       ensure();
+      const game = distanceKm?.game || "route";
       const next = typeof distanceKm === "object" ? plan(distanceKm) : plan();
       if (typeof distanceKm === "object") distanceKm = next.km;
       if (!Number.isFinite(distanceKm) || distanceKm <= 0)
         throw RangeError("distanceKm");
       stop("ready");
-      if (next.seed !== journey.seed || km !== distanceKm) clearSectors();
+      next.game = game;
+      if (next.seed !== journey.seed || km !== distanceKm || next.game !== journey.game) clearSectors();
       journey = next;
       journey.km = km = distanceKm;
       phase = (next.seed % 628) / 100;
@@ -1214,13 +1259,14 @@ export function createTravelWorld(canvas) {
       document.removeEventListener("visibilitychange", visible);
       const resources = new Set();
       scene.traverse((o) => {
-        if (o.isMesh) {
+        if (o.isMesh || o.isLineSegments) {
           resources.add(o.geometry);
           resources.add(o.material);
           if (o.material.map) resources.add(o.material.map);
         }
       });
       resources.forEach((r) => r.dispose());
+      variants.clear();signs.clear();sectors.length=0;
       scene.clear();
       renderer.dispose();
     },

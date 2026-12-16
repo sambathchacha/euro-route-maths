@@ -67,6 +67,53 @@
   }
 
   const Sound = {
+    // Circuit commun au bouton Son. Une seule boucle par tronçon, silencieuse aux haltes.
+    ambience() {
+      const c = ensure();
+      if (!c) return null;
+      const bus = c.createGain(), motor = c.createOscillator(), level = c.createGain();
+      const air = c.createBufferSource(), filter = c.createBiquadFilter(), wind = c.createGain();
+      const noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const samples = noise.getChannelData(0);
+      let seed = 41;
+      for (let i = 0; i < samples.length; i++) {
+        seed = seed * 16807 % 2147483647;
+        samples[i] = seed / 1073741824 - 1;
+      }
+      bus.gain.value = 0;
+      bus.connect(master);
+      motor.connect(level).connect(bus);
+      air.buffer = noise;
+      air.loop = true;
+      air.connect(filter).connect(wind).connect(bus);
+      motor.start();
+      air.start();
+      let ended = false;
+      const ramp = (param, v) => param.setTargetAtTime(v, c.currentTime, .065);
+      return {
+        update({vehicle, weather, landscape, speed, state, tunnel}) {
+          if (ended) return;
+          const heavy = ['citerne','bus','poidslourd','pompiers','tracteur','chasseneige'].includes(vehicle);
+          const ev = vehicle === 'porsche', local = vehicle === 'velo' || vehicle === 'pieton';
+          const rain = weather === 'pluie' && !tunnel;
+          motor.type = ev ? 'sine' : 'triangle';
+          ramp(motor.frequency, (heavy ? 47 : ev ? 205 : vehicle === 'course' ? 99 : 68) * (.8 + .73 * speed));
+          ramp(level.gain, local ? 0 : ev ? .027 : .095);
+          ramp(filter.frequency, (rain ? 3600 : landscape === 'Littoral' ? 1250 : 680) + speed * 530);
+          ramp(wind.gain, (rain ? .29 : .13) + speed * .09);
+          ramp(bus.gain, state === 'driving' && !document.hidden && !synth?.speaking ? (tunnel ? 1.15 : 1) : 0);
+        },
+        stop() {
+          if (ended) return;
+          ended = true;
+          ramp(bus.gain, 0);
+          air.onended = () => bus.disconnect();
+          air.stop(c.currentTime + .22);
+          motor.stop(c.currentTime + .22);
+        }
+      };
+    },
+
     engine() {
       tone({ type: 'sawtooth', freq: 55, to: 140, dur: 0.7, vol: 0.5, filter: 700 });
       tone({ type: 'sawtooth', freq: 58, to: 150, dur: 0.7, vol: 0.3, filter: 500 });
