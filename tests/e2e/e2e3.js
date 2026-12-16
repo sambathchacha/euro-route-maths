@@ -207,7 +207,7 @@ async function trip(page, opts = {}) {
   check(/"format":"v1","visited":\["paris","amsterdam","madrid"\],"stars":17,"vehicle":"citadine"/.test(leg), 'legacy 6-char code ' + leg);
   const leg9 = await p2.evaluate(() => { const d = ERM.App.decodeCode('NR3-QL9-LA8'); const e = ERM.App.decodeCode('5AF-BFW-FQ3'); return [d.visited.length, d.stars, d.vehicle, e.visited.join(), e.stars, e.vehicle, d.legacy].join(); });
   check(leg9 === '26,2047,poidslourd,paris,londres,athenes,9,citadine,true', 'legacy 9-char code ' + leg9);
-  await p2.click('#mentor-close').catch(() => {}); await p2.click('#btn-welcome').catch(() => {});
+  await p2.waitForSelector('#screen-welcome', { state: 'visible' });
   await p2.click('#btn-free'); await p2.click('.free-card[data-map="europe"]');
   check((await p2.textContent('#explored')).includes('/ 39'), 'explored counter');
   await p2.close();

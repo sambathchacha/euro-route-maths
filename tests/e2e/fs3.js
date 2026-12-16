@@ -12,6 +12,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
       for (const notion of ['complements']) {
         await p.evaluate(([v, n]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = n; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, [id, notion]);
         await p.waitForTimeout(350);
+        await p.waitForFunction(() => document.querySelector('.fv-img')?.naturalWidth > 0 && document.querySelector('.fuel-hose path'), null, { timeout: 5000 });
         const r = await p.evaluate(() => {
           const sc = document.querySelector('.fuel-scene').getBoundingClientRect(), t = document.querySelector('.fuel-tank').getBoundingClientRect();
           const img = document.querySelector('.fv-img'), box = document.querySelector('.fv-box').getBoundingClientRect();

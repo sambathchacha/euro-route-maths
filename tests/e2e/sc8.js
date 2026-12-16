@@ -10,11 +10,11 @@ const words = (t) => t.trim().split(/\s+/).length;
     await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(INDEX_URL); await p.waitForTimeout(300);
-    await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
+    await p.click('#btn-free'); await p.click('.free-card[data-map="europe"]'); await p.click('.city-btn[data-city="strasbourg"]', { force: true }); await p.click('.dest-btn >> nth=0', { force: true }); await p.waitForSelector('#leg-map');
     const bad = []; let arr = 0, rounds = 0, noScroll = 0, scrolls = 0, stamps = 0;
     const start = async (game, op, pos, q, pred) => {
       for (let i = 0; i < 80; i++) {
-        await p.evaluate(([g, o, ps, qq]) => { const sk = ERM.App.skills(); sk.focus = o; sk.tracks[o].pos = ps; const W = ERM.App.world(); W.leg = { from: W.leg.from, to: W.leg.to, game: g, q: qq }; ERM.App.startLeg(); }, [game, op, pos, q]);
+        await p.evaluate(([g, o, ps, qq]) => { const sk = ERM.App.skills(); sk.focus = o; sk.tracks[o].pos = ps; ERM.App.state().fuel = 100; const W = ERM.App.world(); W.leg = { from: W.leg.from, to: W.leg.to, game: g, q: qq }; ERM.App.startLeg(); }, [game, op, pos, q]);
         const c = await p.evaluate(() => ERM.App.current()); if (c.kind === 'arith' && (!pred || pred(c))) return c;
       }
     };
