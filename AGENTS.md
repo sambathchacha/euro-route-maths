@@ -2,21 +2,13 @@
 
 **Gel du développement.** L’audit et le raccordement des cartes clôturent le travail autorisé. Attendre une nouvelle mission explicite avant de coder, fusionner ou publier. Ne rien supprimer et ne pas modifier `main`, la configuration Pages ni les branches de Claude.
 
-## Première lecture
+## Travail ciblé
 
-1. Lire [l’état vérifié et les références Git](docs/STATUS.md), puis [les conflits et risques](docs/BUGS.md). La démo et la branche d’intégration ont des versions différentes.
-2. Lire [l’architecture](docs/PROJECT.md) et [la feuille de route](docs/ROADMAP.md). Les règles de fond restent dans [le plan pédagogique](docs/PLAN_PEDAGOGIQUE.md) et [le contrat 3D](travel-world/INTEGRATION.md).
-3. Contrôler le dépôt `sambathchacha/euro-route-maths` avant tout travail. Une session peut ne récupérer qu’une branche.
-
-```sh
-git status -sb
-git remote -v
-git fetch origin 'refs/heads/*:refs/remotes/origin/*'
-git log -1 --format='%H %s' origin/feature/integration-3d-pedagogie
-git log --oneline origin/feature/integration-3d-pedagogie..origin/claude/progression-pedagogique-dev
-```
-
-Si le dépôt est neuf, partir de la pointe distante de `feature/integration-3d-pedagogie`. Conserver les changements locaux. Ne jamais écraser une branche distante ni remplacer une sauvegarde pour reproduire un test. Le commit de reprise se retrouve avec `git log -1 --format=%H -- AGENTS.md` à la date du gel.
+- Vérifier `git status -sb` et la branche `feature/integration-3d-pedagogie`. Préserver le travail local et distant. Référence du gel initial — `a55a7ff`.
+- Consulter uniquement les fichiers et outils utiles. Pas d’audit global sans demande ni de refactorisation superflue.
+- Selon la mission, consulter [l’état](docs/STATUS.md), [les conflits](docs/BUGS.md), [l’architecture](docs/PROJECT.md), [la feuille de route](docs/ROADMAP.md), [le plan V4](docs/PLAN_PEDAGOGIQUE.md) ou [le contrat 3D](travel-world/INTEGRATION.md).
+- Exécuter les tests ciblés, puis la suite complète avant toute publication.
+- Garder AGENTS.md concis. Limiter les rapports à 10 lignes sauf problème important. Renvoyer aux documents existants sans les répéter.
 
 ## Responsabilités
 
@@ -32,4 +24,4 @@ Les fichiers partagés `js/app.js`, `index.html`, `css/style.css`, `js/soundEngi
 - Ni la carte ni le monde 3D ne décident du niveau, du succès ou des étoiles. Une validation ne compte qu’une fois. Passer la conduite conserve le débit du trajet et tous les arrêts.
 - Conserver les clés, lecteurs d’anciens formats, identifiants et ordre des villes et véhicules. Vérifier le retour du Créatif et le rechargement en cours de trajet dans des profils jetables.
 - Aucun profil, code de transfert, nom d’enfant, journal privé ou capture personnelle dans Git. N’exporter que la liste autorisée de ressources du jeu.
-- Pour toute future intervention, consigner le périmètre, les tests réellement exécutés et les limites dans [STATUS](docs/STATUS.md), [BUGS](docs/BUGS.md) et [CHANGELOG](docs/CHANGELOG.md). Distinguer SHA source, SHA Pages et résultat HTTP. Un commit de documentation n’est pas une version publiée.
+- Consigner décisions, résultats des tests et limites sur GitHub dans le commit ou le document concerné. Pour une publication, distinguer SHA source, SHA Pages et contrôle HTTP dans [l’historique](docs/CHANGELOG.md).
