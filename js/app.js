@@ -922,7 +922,7 @@
     // Carte de France : la France, aux côtes détaillées, par-dessus ses voisins grisés.
     (MAP.overlay || []).forEach((c) => { m += `<polygon class="country main-country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
     if (MAP.coast) m += `<g class="coast">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
-    if (mode !== 'mini') {
+    if (mode !== 'mini' && ERM.Atlas) {
       const clip = MAP.clip ? 'clip-path="url(#' + clipId + ')"' : '';
       m += `<image class="terrain" href="${ERM.Atlas.background(MAP.id)}" width="${VB_W}" height="${VB_H}" preserveAspectRatio="none" ${clip}/>`;
     }
@@ -1062,7 +1062,7 @@
   function renderMap() {
     if (S.mode === 'story') ensureStoryPosition();
     const map = $('map'), panel = $('map-panel'), consigne = $('map-consigne');
-    let preview;
+    let preview = chooseDestination;
     panel.innerHTML = '';
     const counter = $('explored');
     counter.textContent = (MAP.travel === 'local' ? '📍 ' : '🗺️ ') + exploredText();
@@ -1110,6 +1110,7 @@
     }
     show('home');
     refreshTopVehicle();
+    if (!ERM.Atlas) return;
     const options = S.leg ? [{city:cityById(S.leg.to), route:routeBetween(S.leg.from,S.leg.to)}]
       : S.current ? neighbors(S.current) : CITIES.filter(c=>allowed(c.id)).map(city=>({city}));
     preview = ERM.Atlas.mount({
@@ -2485,11 +2486,7 @@
   }
   let routeKeys = null;
 
-  /* ---------- Mini-jeu 2 : La Station-Service ----------
-   * À gauche, une vraie borne (écran vert, boutons − / + / +5 sur la façade) ; à droite, le véhicule actif avec sa citerne graduée
-   * à l'intérieur de la carrosserie (fuel.tank, fractions de l'image) ; un tuyau noir relie la borne à la citerne. En bas : le bouton
-   * Valider, puis la bande du cockpit sur toute la largeur de l'écran. Les chiffres (Ajouté, Pompe, niveaux) sont vivants. */
-  const NS_SVG = 'http://www.w3.org/2000/svg';
+  /* Station : la jauge reste indépendante du véhicule, même lors d’un changement au garage. */
   const fmtL = (n) => `${n} L`;
   /* Citerne graduée : verre transparent, liquide ambré (niveau de départ), liquide vif (ce que l'élève ajoute), ligne rouge sur la cible. */
   function buildFuelTank(known, target, scaleMax, tickStep, bottle) {
@@ -2617,19 +2614,12 @@
       renderStation(play, added);
       if (attempts >= 2) revealFn();
     };
-    stationKeys = { press, reEquip, plus: () => press(cur.steps[0]), minus: () => press(-minusStep), validate: () => ok.click() };
+    stationKeys = { press, reEquip, plus: () => press(1), minus: () => press(-minusStep), validate: () => ok.click() };
     scene.append(h('div', { class: 'fuel-actions' }, ok));
     play.append(h('div', { class: 'fuel-wrap station-stop' }, scene));
     refresh();
   }
   let stationKeys = null;
-  /* Pistolet (ou prise) accroché sur le côté gauche de la borne. */
-  function holderSVG(electric) {
-    return electric
-      ? '<svg viewBox="0 0 60 150" width="52" height="130"><rect x="22" y="6" width="22" height="110" rx="10" fill="#2b2f36"/><rect x="26" y="16" width="14" height="46" rx="7" fill="#3b9cff"/><path d="M33 116 q0 24 -16 24" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/></svg>'
-      : '<svg viewBox="0 0 60 150" width="52" height="130"><path d="M16 60 V28 q0 -14 14 -14 h10 q8 0 8 10 V60" fill="#9aa1a8" stroke="#555" stroke-width="3"/><rect x="14" y="52" width="36" height="58" rx="8" fill="#222"/><path d="M50 62 q10 20 -2 40" stroke="#555" stroke-width="5" fill="none"/><path d="M30 110 q-2 28 -18 30" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
-  }
-
   /* ---------- Mini-jeu 3 : Le Péage Euro ----------
    * À gauche la borne à écran (Tarif, Payé, Il reste à payer) et son bac à monnaie ; au centre le plateau de paiement tactile
    * (billets et pièces à toucher, zone « Ton paiement » avec Effacer ↺) ; à droite le véhicule arrêté devant la barrière rayée d'une
@@ -3101,7 +3091,8 @@
     const box = $('arrival-body');
     box.innerHTML = '';
     box.append(...[
-      h('h2', { class: 'arrival-city', id: 'arrival-title', text: `Bienvenue à ${city.name} !` }),
+      countryLabel(city),
+      h('h2', { class: 'arrival-city', id: 'arrival-title' }, h('small',{text:'Bienvenue à '}),city.name,' !'),
       // Carte postale souvenir : le badge gagné devient son timbre.
       postcardEl(city, true),
       h('p', { class: 'arrival-badge', text: firstVisit ? `Badge ${MAP.badge === 'city' ? city.name : city.country} gagné !` : 'Te revoilà à ' + city.name + ' !' }),
@@ -3111,7 +3102,8 @@
       fresh.length ? h('div', { class: 'unlock' },
         h('p', { text: '🎉 Nouveau véhicule au garage !' }),
         fresh.map((v) => h('div', { class: 'unlock-veh' }, svgEl(vehicleSide(v)), h('b', { text: v.name })))) : null,
-      h('button', { type: 'button', class: 'big-btn', id: 'btn-next-dest', text: MAP.travel === 'local' ? '🗺️ Choisir ma prochaine étape' : '🗺️ Choisir ma prochaine ville', onclick: closeArrival })
+      h('button', { type: 'button', class: 'big-btn', id: 'btn-next-dest', text: 'Continuer mon aventure', onclick: closeArrival }),
+      h('button', { type:'button', id:'arrival-collection', text:'Voir ma collection', onclick:()=>openAlbum(city.id) })
     ].filter(Boolean));
     $('arrival').hidden = false;
     arrivalOpen = true;
@@ -3124,9 +3116,8 @@
       : h('div', { class: 'badge-big', html: flagSVG(city.code) });
   }
 
-  /* ================= Carte postale souvenir (arrivée et album) =================
-   * Dessin SVG du monument toujours affiché d'abord (hors ligne, page publiée sans accès au réseau) ;
-   * la photo Wikipédia de la ville le recouvre seulement si elle arrive. */
+  /* Dessins historiques conservés pour les utilisateurs de ERM.App.postcardArt.
+   * L’arrivée et le carnet utilisent les photos de ERM.Postcards. */
   const PC_GROUND = (c) => `<rect y="168" width="300" height="32" fill="${c || '#9ccc65'}"/>`;
   const PC_WATER = (y) => `<rect y="${y}" width="300" height="${200 - y}" fill="#4f9bd9"/><path d="M24 ${y + 16} h30 M124 ${y + 28} h40 M224 ${y + 14} h34" stroke="#cfe8fa" stroke-width="3" stroke-linecap="round"/>`;
   const pcLoop = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
@@ -3280,25 +3271,42 @@
     photoQueue = photoQueue.then(run, run);
     return photoQueue;
   }
+  function countryLabel(city) {
+    return h('div',{class:'journal-country'}, h('span',{html:flagSVG(city.code)}),
+      city.country === 'Alsace' ? 'France' : city.country);
+  }
   function postcardEl(city, welcome) {
-    const pic = h('div', { class: 'pc-picture', html: postcardArt(city) });
-    const stamp = h('div', { class: 'pc-stamp', 'aria-hidden': 'true' }, badgeArt(city));
-    const credit = h('p', { class: 'pc-credit', hidden: true }, 'Photo : ',
-      h('a', { href: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent((city.wikiTitle || '').replace(/ /g, '_')), target: '_blank', rel: 'noopener', text: 'Wikipédia' }));
-    const card = h('figure', { class: 'postcard', 'data-city': city.id }, pic, stamp,
+    const pic = h('div', { class: 'pc-picture' });
+    const credit = h('p', { class: 'pc-credit', hidden:true });
+    const card = h('figure', { class: 'postcard', 'data-city': city.id }, pic,
       h('figcaption', { class: 'pc-text' },
-        h('p', { class: 'pc-monument', text: '📍 ' + (city.monument || city.name) }),
+        h('p', { class: 'pc-monument', text: city.monument || city.name }),
         h('p', { class: 'pc-fact', text: city.funFact || city.fact || '' }),
         listenButton(() => `${welcome ? `Bienvenue à ${city.name} ! ` : ''}${city.monument || city.name}. ${city.funFact || city.fact || ''}`),
         credit));
-    photoUrl(city.wikiTitle).then((url) => {
-      if (!url || !card.isConnected) return;
-      const img = h('img', { class: 'pc-photo', alt: `Photo de ${city.name}`, referrerpolicy: 'no-referrer', decoding: 'async' });
-      img.addEventListener('load', () => { pic.classList.add('has-photo'); credit.hidden = false; });
-      img.addEventListener('error', () => { img.remove(); delete photoCache[city.wikiTitle]; photoMiss.add(city.wikiTitle); });
-      img.src = url;
+    const link = (href,text) => h('a',{href,text,target:'_blank',rel:'noopener noreferrer'});
+    const local=ERM.Postcards?.get(city.id);
+    const title = ERM.Postcards?.titles[city.id] || city.wikiTitle;
+    const display = (url,credits,fail) => {
+      const img = h('img', { class: 'pc-photo', alt:local || title!==city.wikiTitle ? city.monument : city.name, referrerpolicy:'no-referrer', decoding:'async' });
+      img.onload = () => {
+        pic.style.setProperty('--backdrop', 'url(' + JSON.stringify(img.src) + ')');
+        pic.classList.add('has-photo');
+        credit.replaceChildren(...credits);
+        credit.hidden=false;
+      };
+      img.onerror = () => { img.remove(); fail(); };
       pic.append(img);
+      img.src=url;
+    };
+    const remote = () => photoUrl(title).then(url=>{
+      if(!url || !card.isConnected)return;
+      display(url,[link('https://fr.wikipedia.org/wiki/'+encodeURIComponent(title),'Photo sur Wikipédia')],
+        ()=>{delete photoCache[title];photoMiss.add(title);});
     });
+    if(local && navigator.onLine !== false) display(local.src, [link(local.source,local.author),' · ',
+      link(local.license,local.label),' · WebP optimisé'],remote);
+    else remote();
     return card;
   }
 
@@ -3311,6 +3319,7 @@
     albumIdx = Math.max(0, albumIds.indexOf(bonusId ? 'bonus:' + bonusId : id));
     albumReturnFocus = document.activeElement;
     albumOpen = true;
+    $('arrival').inert = arrivalOpen;
     $('album').hidden = false;
     Sound.click();
     if (albumIds.length) renderAlbum();
@@ -3328,7 +3337,9 @@
     body.innerHTML = '';
     const many = albumIds.length > 1;
     body.append(
-      h('h2', { id: 'album-title', text: isBonus ? `🎁 Carte bonus ${earnedBonus().indexOf(albumIds[albumIdx]) + 1} / ${BONUS.length}` : `📮 ${city.name}` }),
+      h('div',{class:'journal-label',text:'Carnet de voyage'}),
+      ...(city ? [countryLabel(city)] : []),
+      h('h2', { id: 'album-title', text: isBonus ? `🎁 Carte bonus ${earnedBonus().indexOf(albumIds[albumIdx]) + 1} / ${BONUS.length}` : city.name }),
       isBonus ? bonusCardEl(bonus, true) : postcardEl(city),
       h('div', { class: 'album-nav' },
         h('button', { type: 'button', class: 'ctrl album-prev', 'aria-label': 'Carte postale précédente', disabled: !many, onclick: () => stepAlbum(-1) }, '◀'),
@@ -3350,6 +3361,7 @@
     resumeLegView();
     Sound.stopSpeak();
     $('album').hidden = true;
+    $('arrival').inert = false;
     if (albumReturnFocus && albumReturnFocus.focus && document.contains(albumReturnFocus)) albumReturnFocus.focus();
   }
 
@@ -3408,7 +3420,7 @@
     $('arrival-body').classList.remove('celebrate');
     Sound.click();
     const first = document.querySelector('.dest-btn');
-    if (first) first.focus();
+    (first?.offsetWidth ? first : document.querySelector('.atlas-select'))?.focus();
   }
 
   /* ================= Garage (panneau accessible partout, même en plein trajet) ================= */

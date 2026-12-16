@@ -78,3 +78,17 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
 #map .town.locked{opacity:.8}
 #map .map-car{filter:drop-shadow(0 2px 3px #000)}
 #map .river{stroke:#65b5ec}
+.atlas .story-goal{background:#102b47;color:#fff;border:1px solid #ffcf42;max-width:100%;margin:3px auto}
+.atlas .goal-chapter{background:#ffcf42;color:#0c213b}
+@media(max-height:520px){
+ .atlas .story-goal{font-size:13px;margin:0;padding:2px;gap:4px}
+ .atlas .goal-chapter,.atlas .goal-track{display:none}
+}
+#map-panel .dest-btn :is(.sign-highway,.sign-local){flex-direction:row;outline:0}
+#map-panel .dest-btn .sign-dest{white-space:normal;text-align:left}
+#map-panel .dest-btn .sign-km{white-space:nowrap;font-size:14px}
+@media(max-height:520px) and (orientation:landscape) and (min-width:536px){
+ .atlas-field{display:flex}
+ #atlas-tools{position:static;order:-1;align-content:center;padding:0 3px}
+ #map{min-width:0}
+}

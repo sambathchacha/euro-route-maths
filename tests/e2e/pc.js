@@ -83,7 +83,7 @@ async function newPage(browser, mode, opt) {
 }
 (async () => {
   const browser = await chromium.launch();
-  // 1) Wikipédia répond : la photo recouvre le dessin, avec le crédit.
+  // 1) Photo embarquée sans appel à Wikipédia, avec le crédit.
   {
     const { page, asked } = await newPage(browser, 'ok');
     await page.click('#btn-free'); await page.click('.free-card[data-map="france"]');
@@ -91,11 +91,11 @@ async function newPage(browser, mode, opt) {
     await page.focus('.dest-btn[data-city="nancy"]'); await page.keyboard.press('Enter');
     await trip(page);
     check((await page.textContent('#arrival-title')) === 'Bienvenue à Nancy !', 'welcome title');
-    check(await page.isVisible('#arrival .postcard svg.pc-art'), 'svg art shown');
+    check(await page.isVisible('#arrival .postcard .pc-picture'), 'photo frame shown');
     await page.waitForSelector('#arrival .pc-picture.has-photo', { timeout: 4000 }).catch(() => errors.push('ASSERT photo not shown'));
     check(await page.isVisible('#arrival .pc-credit'), 'credit shown');
     check((await page.textContent('#arrival .pc-monument')).includes('Stanislas'), 'monument text');
-    check(asked.includes('Nancy'), 'asked wiki title: ' + asked);
+    check(!asked.length, 'Nancy uses local photo');
     await page.screenshot({ path: 'pc-arrival-photo.png' });
     // Enter ferme, focus sur une destination ; album par le clavier depuis la ville visitée (Metz).
     await page.keyboard.press('Enter');
@@ -126,7 +126,7 @@ async function newPage(browser, mode, opt) {
     await page.click('#btn-album'); await page.waitForTimeout(300); await page.keyboard.press('Escape');
     check(asked.length === before, 'cached photo not re-fetched');
   }
-  // 2) Hors ligne / Wikipédia injoignable : le dessin reste, aucune erreur JS.
+  // 2) Hors ligne / Wikipédia injoignable : le panorama reste, aucune erreur JS.
   {
     const { page } = await newPage(browser, 'fail');
     await page.click('#btn-free'); await page.click('.free-card[data-map="europe"]');
@@ -135,7 +135,7 @@ async function newPage(browser, mode, opt) {
     await trip(page);
     await page.waitForTimeout(500);
     check(!(await page.$('#arrival .pc-picture.has-photo')), 'no photo when offline');
-    check(await page.isVisible('#arrival svg.pc-art'), 'svg fallback');
+    check(await page.isVisible('#arrival .pc-picture'), 'panorama fallback');
     check(await page.isHidden('#arrival .pc-credit'), 'no credit without photo');
     await page.screenshot({ path: 'pc-arrival-svg.png' });
     // Plusieurs cartes ensuite : on n'insiste plus (un seul message réseau du navigateur au total).
@@ -154,8 +154,8 @@ async function newPage(browser, mode, opt) {
         ERM.App.openAlbum(M.cities[0].id);
         for (let i = 0; i < M.cities.length; i++) {
           const c = document.querySelector('#album .postcard');
-          const svg = c.querySelector('svg.pc-art');
-          if (!svg || svg.childElementCount < 5 || !c.querySelector('.pc-fact').textContent) bad.push(mid + ':' + c.dataset.city);
+          const frame = c.querySelector('.pc-picture');
+          if (!frame || !getComputedStyle(frame).backgroundImage.includes("home_background") || !c.querySelector('.pc-fact').textContent) bad.push(mid + ':' + c.dataset.city);
           document.querySelector('#album .album-next').click();
         }
         document.querySelector('#album-close').click();

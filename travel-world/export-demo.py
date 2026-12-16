@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
-    "css/atlas.css", "js/atlas.js", "css/menus.css", "css/style.css", "css/travel.css", "travel-world/public/travel.js",
+    "css/atlas.css", "js/atlas.js", "js/postcards.js", "css/journal.css", "css/menus.css", "css/style.css", "css/travel.css", "travel-world/public/travel.js",
     *("js/" + name + ".js" for name in (
         "app", "menus", "fuel", "arith", "europeData", "mathGenerator", "problems", "progression",
         "soundEngine", "travel-ui", "travel",
@@ -33,6 +33,8 @@ def export(dest, ref):
     if len(assets) != 32:
         raise ValueError("Revoir les images du garage")
     assets.update("assets/maps/" + region + ".webp" for region in ("alsace", "france", "europe"))
+    assets.update("assets/postcards/" + key + ".webp" for key in
+                  re.findall(r'^  "([a-z0-9-]+)": \[', read("js/postcards.js").decode(), re.M))
     models = "travel-world/public/models/"
     assets.update(models + name for name in ("citadine.glb", "course.glb", "poidslourd.glb", "CREDITS.txt"))
     html = html.replace('href="' + models, 'href="' + prefix + '/' + models)

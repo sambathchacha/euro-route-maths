@@ -78,7 +78,7 @@
     const actions=h('div',{class:'atlas-actions'});
     for(const btn of panel.querySelectorAll('.album-btn,.change-start')){
       btn.title=btn.textContent;
-      btn.textContent=btn.id==='btn-album'?'Mon album':'Changer de départ';
+      btn.textContent=btn.id==='btn-album'?'Album '+(btn.textContent.match(/\(\d+\)/)?.[0] || ''):'Changer de départ';
       actions.append(btn);
     }
     const legend=h('div',{class:'atlas-key'},h('span',{text:'● Accessible'}),h('span',{text:'✓ Visitée'}));
@@ -109,5 +109,5 @@
     preview(select.value);
     return preview;
   }
-  window.ERM.Atlas={mount,background:id=>new URL(id+'.webp',tiles).href};
+  window.ERM.Atlas={mount,background:id=>navigator.onLine===false ? 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E' : new URL(id+'.webp',tiles).href};
 })();
