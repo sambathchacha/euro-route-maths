@@ -1302,7 +1302,7 @@
       if (source === 'prob') {
         const t = sk.tracks.prob, served = t.stat.reduce((n, x) => n + x.n, 0) + 1;
         const recall = Progress.shouldRecall(sk, 'prob', served);
-        const q = Problems.make(sk, null, { recent: recentTemplates, pos: recall ? t.pos - 1 : undefined });
+        const q = Problems.make(sk, null, { game: S.leg && S.leg.game, recent: recentTemplates, pos: recall ? t.pos - 1 : undefined });
         recentTemplates.push(q.templateId); if (recentTemplates.length > 6) recentTemplates.shift();
         q.notion = 'problemes'; q.recall = recall; q.stage = 'choose';
         return q;

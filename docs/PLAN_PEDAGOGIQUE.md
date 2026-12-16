@@ -287,3 +287,7 @@ champs inconnus conservés). 14 parcours Playwright portés dans `tests/e2e` (19
 ## 13. Travail autonome après le plan v4 (nuit du 15 au 16 décembre)
 Branche `claude/progression-pedagogique-dev`, un commit par étape. Reprise : lire ce paragraphe puis `git log`.
 - **Mission 1 (scènes)** — station : réservoir gradué + pompe d'essai (±10, ±1) + pavé ; péage : pièces et billets à toucher (monnaie à rendre en soustraction, caisse en addition) ; parking : places numérotées (fenêtre de rangées), la voiture se déplace, on valide la place. `renderTankSum` / `renderTollSum` / `renderParkSum`, `answerScene` (mêmes erreurs, aides et enregistrement que le pavé). Test `tests/e2e/sc1.js` (portrait et paysage, cibles ≥ 44 px, pas de débordement).
+
+### Mission 2 — étape 1 : énoncés diversifiés
+- `js/problems.js` : ~30 gabarits en plus (dont des gabarits « décor » `g: station|peage|parking`, choisis ~60 % du temps selon le jeu en cours) ; prénoms des gabarits remplacés au hasard (cohérents dans tout l'énoncé). Phrases ≤ 12 mots (test).
+- Reste à faire : planche dizaines/unités interactive dans l'aide, explications d'erreur (`Arith.explain`), félicitations variées, anti-répétition des couples, Mentor (lisibilité, fiabilité des stats), vérifs tablette portrait/paysage.

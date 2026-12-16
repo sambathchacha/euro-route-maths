@@ -18,24 +18,45 @@
       { id: 'r2', s: ['Léa a {a} cartes postales et en achète {b}.', 'Combien en a-t-elle ?'] },
       { id: 'r3', s: ['Le train roule {a} km le matin et {b} km le soir.', 'Combien de km en tout ?'] },
       { id: 'r4', s: ['Tom range {a} valises dans le car, puis {b} autres.', 'Combien de valises dans le car ?'] },
-      { id: 'r5', s: ['Un ferry transporte {a} voitures et {b} camions.', 'Combien de véhicules en tout ?'] }
+      { id: 'r5', s: ['Un ferry transporte {a} voitures et {b} camions.', 'Combien de véhicules en tout ?'] },
+      { id: 'r6', s: ['Nina colle {a} photos dans son carnet, puis {b} autres.', 'Combien de photos a-t-elle collées ?'] },
+      { id: 'r7', s: ['Hugo ramasse {a} coquillages le matin et {b} l’après-midi.', 'Combien en a-t-il en tout ?'] },
+      { id: 'r8', s: ['Le train a {a} places assises et {b} places debout.', 'Combien de places en tout ?'] },
+      { id: 'r9', s: ['Zoé goûte {a} bretzels, puis encore {b}.', 'Combien de bretzels a-t-elle mangés ?'] },
+      { id: 'rs1', g: 'station', s: ['Le camion prend {a} L de gazole, puis {b} L.', 'Combien de litres a-t-il pris ?'] },
+      { id: 'rp0', g: 'peage', s: ['Léa paie {a} euros au premier péage et {b} euros au second.', 'Combien a-t-elle payé ?'] },
+      { id: 'rk1', g: 'parking', s: ['Sur le parking, {a} voitures sont garées et {b} arrivent.', 'Combien de voitures y a-t-il ?'] }
     ],
     retirer: [
       { id: 't1', s: ['Le bus a {a} voyageurs et {b} descendent.', 'Combien de voyageurs restent ?'] },
       { id: 't2', s: ['Zoé a {a} billets et en donne {b}.', 'Combien lui en reste-t-il ?'] },
       { id: 't3', s: ['Le camion porte {a} caisses et en livre {b}.', 'Combien de caisses restent ?'] },
       { id: 't4', s: ['Hugo a {a} euros et achète un snack à {b} euros.', 'Combien lui reste-t-il ?'] },
-      { id: 't5', s: ['Il y a {a} voitures sur le parking et {b} partent.', 'Combien en reste-t-il ?'] }
+      { id: 't5', s: ['Il y a {a} voitures sur le parking et {b} partent.', 'Combien en reste-t-il ?'] },
+      { id: 't6', s: ['Nina a {a} autocollants et en colle {b} dans son carnet.', 'Combien lui en reste-t-il ?'] },
+      { id: 't7', s: ['Le train a {a} voyageurs et {b} descendent à Metz.', 'Combien de voyageurs restent ?'] },
+      { id: 't8', s: ['Tom a {a} billes et en perd {b} en jouant.', 'Combien lui en reste-t-il ?'] },
+      { id: 't9', s: ['Hugo a préparé {a} sandwichs et en mange {b}.', 'Combien en reste-t-il ?'] },
+      { id: 'ts1', g: 'station', s: ['Le réservoir contient {a} L et la voiture roule : {b} L sont utilisés.', 'Combien de litres restent ?'] },
+      { id: 'tp0', g: 'peage', s: ['Léa donne {a} euros pour un péage de {b} euros.', 'Combien d’euros le péage lui rend-il ?'] },
+      { id: 'tk1', g: 'parking', s: ['Le parking a {a} voitures. Le soir, {b} partent.', 'Combien de voitures restent ?'] }
     ],
     comparer: [
       { id: 'c1', s: ['Le train A fait {a} km, le train B {b} km.', 'Combien de km en plus pour le train A ?'] },
       { id: 'c2', s: ['Nina a {a} cartes postales et Tom en a {b}.', 'Combien Nina en a-t-elle de plus ?'] },
-      { id: 'c3', s: ['Le car a {a} places et le minibus a {b} places.', 'Combien de places de plus dans le car ?'] }
+      { id: 'c3', s: ['Le car a {a} places et le minibus a {b} places.', 'Combien de places de plus dans le car ?'] },
+      { id: 'c4', s: ['Zoé a {a} autocollants et Hugo en a {b}.', 'Combien Zoé en a-t-elle de plus ?'] },
+      { id: 'c5', s: ['Tom a roulé {a} km à vélo, Léa {b} km.', 'Combien de km de plus pour Tom ?'] },
+      { id: 'ck1', g: 'parking', s: ['Le parking A a {a} places et le parking B a {b} places.', 'Combien de places de plus au parking A ?'] }
     ],
     manque: [
       { id: 'm1', s: ['Le billet coûte {a} euros et Léa a {b} euros.', 'Combien d’euros lui manque-t-il ?'] },
       { id: 'm2', s: ['Il faut {a} caisses et Hugo en a déjà {b}.', 'Combien de caisses lui manque-t-il ?'] },
-      { id: 'm3', s: ['Le car a {a} places et {b} sont prises.', 'Combien de places sont libres ?'] }
+      { id: 'm3', s: ['Le car a {a} places et {b} sont prises.', 'Combien de places sont libres ?'] },
+      { id: 'm4', s: ['Nina veut {a} cartes postales et en a déjà {b}.', 'Combien lui en manque-t-il ?'] },
+      { id: 'm5', s: ['Le plein demande {a} L, le réservoir en a {b}.', 'Combien de litres manque-t-il ?'] },
+      { id: 'mp0', g: 'peage', s: ['Le péage coûte {a} euros et Tom a {b} euros.', 'Combien d’euros lui manque-t-il ?'] },
+      { id: 'mk1', g: 'parking', s: ['Le parking a {a} places et {b} sont occupées.', 'Combien de places sont libres ?'] }
     ]
   };
   /* Variantes : mot-piège (le mot suggère l'autre opération) et donnée inutile {c}. */
@@ -91,7 +112,15 @@
     return { op: p.situation === 'reunir' ? 'add' : 'sub', complement: false };
   }
 
-  /* Phrases d'un gabarit, nombres insérés. */
+  /* Phrases d'un gabarit, nombres insérés ; les prénoms des gabarits sont remplacés au hasard (toujours les mêmes pour tout le problème). */
+  const NAMES = ['Léa', 'Tom', 'Zoé', 'Hugo', 'Nina', 'Lou', 'Sami', 'Emma', 'Noah', 'Jade', 'Ali', 'Mia'];
+  const FIXED = ['Léa', 'Tom', 'Zoé', 'Hugo', 'Nina'];
+  function renameAll(sentences, r) {
+    const used = FIXED.filter((n) => sentences.some((t) => new RegExp(`\\b${n}\\b`).test(t)));
+    const pool = NAMES.slice(); const map = {};
+    used.forEach((n) => { const i = Math.floor(r() * pool.length); map[n] = pool.splice(i, 1)[0]; });
+    return sentences.map((t) => used.reduce((x, n) => x.replace(new RegExp(`\\b${n}\\b`, 'g'), '\u0001' + n), t)).map((t) => t.replace(/\u0001(\S+?)\b/g, (_, n) => map[n] || n));
+  }
   const fill = (s, v) => s.map((x) => x.replace(/\{(a|b|c)\}/g, (_, k) => v[k]));
 
   /* Nombres : couple (a, b) de l'ensemble de l'opération au niveau de l'enfant (60 % position courante, 40 % inférieure). */
@@ -133,6 +162,8 @@
     // Pas un des 6 derniers gabarits : d'abord dans la variante tirée, sinon dans toute la situation, sinon sans contrainte.
     const whole = T[situation].concat(hasExtras(pos) ? TRAPS[situation].concat(EXTRAS[situation]) : []);
     let fresh = pool.filter((t) => !recent.includes(t.id));
+    if (o.game && Math.random() < 0.6) { const themed = fresh.filter((t) => t.g === o.game); if (themed.length) fresh = themed; }   // le décor du lieu quand il existe
+    else fresh = fresh.filter((t) => !t.g).length ? fresh.filter((t) => !t.g) : fresh;
     if (!fresh.length) fresh = whole.filter((t) => !recent.includes(t.id));
     if (!fresh.length) fresh = pool;
     const tpl = fresh[Math.floor(r() * fresh.length)];
@@ -141,7 +172,7 @@
       do { c = 2 + Math.floor(r() * 98); } while (c === a || c === b || c === result);
     }
     // Pour l'addition, a et b peuvent être présentés dans un ordre quelconque ; pour la soustraction, a est le grand nombre.
-    const sentences = fill(tpl.s, { a, b, c });
+    const sentences = renameAll(fill(tpl.s, { a, b, c }), r);
     const ways = waysOf(situation, a, b);
     const main = situation === 'reunir' ? '+' : '−';
     if (op === 'add') ways[0].nums = [a, b];
@@ -161,7 +192,7 @@
     const r = rng || Math.random, o = opts || {};
     const op = o.op || ERM.Progress.pickProblemOp(sk, r, o.today);
     // `recent` : identifiants des 6 derniers gabarits, tenus par l'appelant (non sauvegardés).
-    return build(o.pos !== undefined ? o.pos : sk.tracks.prob.pos, op, sk.tracks[op].pos, r, { recent: (o.recent || []).slice(-6), addPos: sk.tracks.add.pos });
+    return build(o.pos !== undefined ? o.pos : sk.tracks.prob.pos, op, sk.tracks[op].pos, r, { recent: (o.recent || []).slice(-6), addPos: sk.tracks.add.pos, game: o.game });
   }
 
   ERM.Problems = { POS_IDS, ALL_IDS: ALL.map((x) => x.id), situationsAt, hasExtras, waysOf, judge, calcOf, build, make, MESSAGES };
