@@ -875,10 +875,11 @@
 
   /* opts.mode : 'start' (choisir le départ), 'choose' (choisir la destination),
    * 'travel' (trajet en cours), 'mini' (petite carte du trajet pendant les questions). */
+  const mapPoint = c => pt((ERM.Atlas && c.geo) || c);
   function mapSVG(opts) {
     const { mode } = opts;
-    const atlas = mode !== 'mini' && ERM.Atlas;
-    const project = c => pt(atlas && c.geo || c);
+    const atlas = ERM.Atlas;
+    const project = mapPoint;
     const here = S.current;
     const near = mode === 'choose' ? neighbors(here) : [];
     const nearIds = new Set(near.map((n) => n.city.id));
@@ -891,13 +892,15 @@
       const xs = [legGeom.p0.x, legGeom.p1.x, legGeom.c.x], ys = [legGeom.p0.y, legGeom.p1.y, legGeom.c.y];
       // Bandeau très large et bas : la petite carte ne doit pas voler la place de la question.
       const padX = 210, padY = 80, ratio = 3.2;
-      const bw = Math.max(...xs) - Math.min(...xs) + padX * 2, bh = Math.max(...ys) - Math.min(...ys) + padY * 2;
-      const w = Math.max(bw, bh * ratio, 760), hh = w / ratio; // un minimum de largeur : les noms ne recouvrent pas le marcheur
+      const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys);
+      const w = atlas ? Math.max(12, dx * 1.65, dy * ratio * 2.15)
+        : Math.max(dx + padX * 2, (dy + padY * 2) * ratio, 760);
+      const hh = w / ratio; // un minimum de largeur : les noms ne recouvrent pas le marcheur
       const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
       vb = `${f1(cx - w / 2)} ${f1(cy - hh / 2)} ${f1(w)} ${f1(hh)}`;
       frame = [cx - w / 2, cy - hh / 2, w, hh];
       miniFont = Math.round(Math.max(38, w / 20));
-      miniCar = Math.round(Math.max(46, w / 16));
+      miniCar = atlas ? w / 17 : Math.round(Math.max(46, w / 16));
     }
     let m = `<svg class="map map-${mode} map-of-${MAP.id}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><title>Carte : ${MAP.name}</title>`;
     m += `<rect x="-2000" y="-2000" width="${VB_W + 4000}" height="${VB_H + 4000}" fill="#d6ebf7"/>`;
@@ -958,10 +961,11 @@
       const visited = S.visited.includes(c.id);
       const isHere = c.id === here && mode !== 'start';
       const onLeg = S.leg && (c.id === S.leg.from || c.id === S.leg.to);
+      if (atlas && mode === 'mini' && !onLeg) return;
       const locked = !allowed(c.id);
       const dim = locked || (mode === 'choose' && !nearIds.has(c.id) && !isHere) || (mode === 'mini' && !onLeg);
       const selectable = (mode === 'start' && !locked) || (mode === 'choose' && nearIds.has(c.id)) || (mode === 'travel' && S.leg && c.id === S.leg.to);
-      let g = `<g class="town ${isHere ? 'current ' : ''}${locked ? 'locked' : selectable ? 'reachable' : isHere ? 'origin' : 'distant'}${visited ? ' visited' : ''}" data-id="${c.id}" opacity="${locked ? 0.35 : dim ? 0.45 : 1}">`;
+      let g = `<g class="town ${mode === 'mini' && !isHere ? 'picked ' : ''}${isHere ? 'current ' : ''}${locked ? 'locked' : selectable ? 'reachable' : isHere ? 'origin' : 'distant'}${visited ? ' visited' : ''}" data-id="${c.id}" opacity="${locked ? 0.35 : dim ? 0.45 : 1}">`;
       // Ville de départ : anneau bleu fixe (le halo jaune pulsant est réservé aux voisines accessibles).
       const isStart = mode !== 'start' && c.id === (S.leg ? S.leg.from : here);
       if (isStart) g += `<circle class="start-ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="25" fill="none" stroke="#0055a4" stroke-width="6"/>`;
@@ -1054,7 +1058,7 @@
     }
   }
 
-  function renderMap() {
+  function renderMap(previousView) {
     if (S.mode === 'story') ensureStoryPosition();
     const map = $('map'), panel = $('map-panel'), consigne = $('map-consigne');
     let preview = chooseDestination;
@@ -1109,7 +1113,7 @@
     const options = S.leg ? [{city:cityById(S.leg.to), route:routeBetween(S.leg.from,S.leg.to)}]
       : S.current ? neighbors(S.current) : CITIES.filter(c=>allowed(c.id)).map(city=>({city}));
     preview = ERM.Atlas.mount({
-      h, map, panel, options, origin:S.current && cityById(S.current),
+      h, map, panel, options, previousView, origin:S.current && cityById(S.current),
       resume:!!S.leg, fuel:mountKind()==='car' ? Math.round(S.fuel) : null,
       transport:mountKind(), distText, routeName, pickStart, chooseDestination, startLeg
     });
@@ -1884,6 +1888,11 @@
     const first = items[0] && items[0].input; if (first && !first.disabled) setTimeout(() => first.focus(), 60);
   }
 
+  function renderJourneyMap(container) {
+    container.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });
+    ERM.Atlas?.connect(container, h, S.leg);
+  }
+
   function renderLegHeader() {
     const route = routeBetween(S.leg.from, S.leg.to);
     const box = $('leg-header');
@@ -1894,7 +1903,8 @@
       const v = metres ? Math.round((route.km * 1000 * (i + 1)) / QUESTIONS_PER_LEG / 10) * 10 : Math.round((route.km * (i + 1)) / QUESTIONS_PER_LEG);
       markers.append(kmMarker(metres ? groupThousands(v) : v, i < S.leg.q ? 'done' : i === S.leg.q ? 'current' : '', metres ? 'm' : 'km'));
     }
-    const mini = h('div', { class: 'leg-map', id: 'leg-map', html: mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG }) });
+    const mini = h('div', { class: 'leg-map', id: 'leg-map' });
+    renderJourneyMap(mini);
     const from = cityById(S.leg.from), to = cityById(S.leg.to);
     // Dernière étape d'un trajet entre deux pays : panneau de frontière du pays d'arrivée.
     const crossing = from.code !== to.code && S.leg.q === QUESTIONS_PER_LEG - 1;
@@ -1980,7 +1990,7 @@
   function animateLegCar(fromT, toT) {
     const svg = document.querySelector('#leg-map svg');
     if (!svg || !S.leg) return;
-    const g = routeGeom(routeBetween(S.leg.from, S.leg.to), S.leg.from);
+    const g = routeGeom(routeBetween(S.leg.from, S.leg.to), S.leg.from, mapPoint);
     const car = svg.querySelector('.map-car'), done = svg.querySelector('.route-done');
     const paint = (t) => {
       const p = qAt(g, t);
@@ -1994,7 +2004,7 @@
       const k = Math.min(1, (now - t0) / dur);
       const e = 1 - Math.pow(1 - k, 3);
       paint(fromT + (toT - fromT) * e);
-      if (k < 1) requestAnimationFrame(step);
+      if (svg.isConnected && k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
@@ -3512,7 +3522,13 @@
   }
   function refreshVehicleViews() {
     refreshTopVehicle();
-    if (currentScreen === 'home') renderMap();
+    if (currentScreen === 'home') {
+      const svg = document.querySelector('#map svg.map');
+      renderMap(svg && {
+        frame: svg.getAttribute('viewBox'),
+        city: document.querySelector('#map-panel .atlas-select')?.value
+      });
+    }
     if (currentScreen === 'welcome') return;
     if (currentScreen === 'game' && S.leg) {
       document.querySelectorAll('.pk-spot .pk-car, .pk-car[data-own]').forEach(node => {
@@ -3526,7 +3542,7 @@
       stationKeys?.reEquip();
       if (cur?.refill) return;
       const mini = $('leg-map');
-      if (mini) mini.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });
+      if (mini) renderJourneyMap(mini);
       document.querySelectorAll('.park-car, .cell.parked').forEach((el) => { el.innerHTML = vehicleTop(currentVehicle()); });
     }
   }

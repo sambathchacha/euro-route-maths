@@ -1,12 +1,31 @@
 /* The atlas owns only the view and a proposed destination. App owns the trip. */
 (() => {
   const tiles = new URL('../assets/maps/', document.currentScript.src);
-  let observer, frame;
+  const views = new WeakMap();
+  const observers = new Map();
+  // Le cadrage appartient à la vue, jamais aux données enregistrées du voyage.
+  function connect(container, h, leg) {
+    const svg = container.querySelector('svg.map');
+    const schedule = labels(svg, container.id);
+    navigation(svg, h, schedule, leg);
+    schedule();
+    return schedule;
+  }
   // Étiquettes en pixels écran, même quand le repère du SVG change.
-  function labels(svg) {
+  function labels(svg, slot) {
+    let frame;
+    const compact = svg.classList.contains('map-mini');
     const ctx = document.createElement('canvas').getContext('2d');
     const car = svg.querySelector('.map-car');
     const carTransform = car?.getAttribute('transform');
+    const initialWidth = svg.viewBox.baseVal.width;
+    // Le groupe extérieur reste piloté par l'animation de progression.
+    const marker = compact && car && document.createElementNS(svg.namespaceURI, 'g');
+    if (marker) {
+      marker.append(...car.childNodes);
+      car.append(marker);
+    }
+    if (compact && initialWidth < 65) svg.classList.add('local-detail');
     const rows = Array.from(svg.querySelectorAll('.town'), (town) => {
       const id = town.dataset.id,
         text = town.querySelector('text');
@@ -21,7 +40,7 @@
       town.prepend(line, guide);
       const name = text.textContent;
       const visited = town.classList.contains('visited');
-      if (visited) text.textContent = '✓ ' + name;
+      if (visited && !compact) text.textContent = '✓ ' + name;
       dot.setAttribute('aria-label', name);
       const title = document.createElementNS(svg.namespaceURI, 'title');
       title.textContent = name;
@@ -51,13 +70,16 @@
         top = f - box.top,
         W = box.width,
         H = box.height;
-      const font = Math.min(17, Math.max(13, Math.round(Math.min(W, H) / 39)));
+      const font = compact
+        ? Math.min(15, Math.max(11, W / 22))
+        : Math.min(17, Math.max(13, Math.round(Math.min(W, H) / 39)));
       ctx.font = 'bold ' + font + 'px Arial';
+      if (marker) marker.setAttribute('transform', 'scale(' + svg.viewBox.baseVal.width / initialWidth + ')');
       const occupied = [];
       const overlaps = (x, y, w, h) =>
         occupied.some((b) => Math.abs(b.x - x) < b.w + w + 3 && Math.abs(b.y - y) < b.h + h + 2);
-      const parked = car && !svg.matches('.map-travel');
-      if (car)
+      const parked = car && !compact && !svg.matches('.map-travel');
+      if (car && !compact)
         car.setAttribute('transform', carTransform + ' scale(' + Math.min(1.05, Math.max(0.49, k)) / k + ')');
       for (const row of rows) {
         row.picked = row.town.classList.contains('picked');
@@ -79,6 +101,20 @@
         const { id, x, y, button, town, text, dot, line, current, picked } = row;
         const ax = left + x * k,
           ay = top + y * k;
+        if (compact) {
+          // Réserver le centre de la carte au véhicule pendant toute l’animation.
+          const width = Math.min(W - 8, ctx.measureText(text.textContent).width);
+          const cx = Math.max(width / 2 + 4, Math.min(W - width / 2 - 4, ax));
+          const above = rows[0].y === rows[1].y ? current : y === Math.min(...rows.map((r) => r.y));
+          text.setAttribute('x', x + (cx - ax) / k);
+          text.setAttribute('y', y + ((above ? font + 4 : H - 5) - ay) / k);
+          text.setAttribute('textLength', width / k);
+          text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+          text.style.fontSize = font / k + 'px';
+          text.style.display = ax < 0 || ax > W || ay < 0 || ay > H ? 'none' : '';
+          dot.setAttribute('r', 5 / k);
+          continue;
+        }
         const vehicle = current && parked;
         const w = vehicle ? Math.min(38, Math.max(18, 36 * k)) : picked ? 9 : 6;
         const h = vehicle ? Math.min(21, Math.max(10, 18 * k)) : w;
@@ -123,6 +159,7 @@
         row.guide.style.display = 'none';
         text.style.display = 'none';
       }
+      if (compact) return;
       ordered.sort((a, b) => b.priority - a.priority);
       for (const row of ordered) {
         const { px, py, text, id } = row;
@@ -183,7 +220,7 @@
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(draw);
     };
-    for (const row of rows) {
+    for (const row of compact ? [] : rows) {
       const target = row.button || row.dot;
       if (!row.button) {
         target.setAttribute('tabindex', '0');
@@ -215,8 +252,9 @@
       focus = nearest;
       schedule();
     });
-    observer?.disconnect();
-    observer = new ResizeObserver(schedule);
+    observers.get(slot)?.disconnect();
+    const observer = new ResizeObserver(schedule);
+    observers.set(slot, observer);
     observer.observe(svg);
     return (reset = false) => {
       if (reset) focus = null;
@@ -224,12 +262,12 @@
     };
   }
 
-  function navigation(svg, h, schedule) {
+  function navigation(svg, h, schedule, leg) {
     const view = svg.viewBox.baseVal;
     const initial = [view.x, view.y, view.width, view.height];
     const bounds = initial;
     const pointers = new Map();
-    const tools = document.getElementById('atlas-tools');
+    const tools = leg ? null : document.getElementById('atlas-tools');
     let dragged = false,
       previous;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -239,12 +277,18 @@
       view.width = w;
       view.height = h;
       if (w >= width - 0.01) {
+        if (leg) views.delete(leg);
         view.x = left;
         view.y = top;
         return;
       }
       view.x = clamp(x, left - 0.06 * width, left + 1.06 * width - w);
       view.y = clamp(y, top - 0.06 * height, top + 1.06 * height - h);
+      if (leg) views.set(leg, [view.x, view.y, w, h]);
+    }
+    if (leg) {
+      if (views.has(leg)) set(...views.get(leg));
+      svg.addEventListener('dblclick', () => set(...initial));
     }
     function zoom(factor, point) {
       const ratio = clamp(view.width / factor, initial[2] / 5, bounds[2]) / view.width;
@@ -260,7 +304,7 @@
     }
     const button = (text, label, onclick) =>
       h('button', { type: 'button', text, title: label, 'aria-label': label, onclick });
-    tools.replaceChildren(
+    tools?.replaceChildren(
       button('+', 'Agrandir', () => zoom(1.45)),
       button('−', 'Réduire', () => zoom(1 / 1.45)),
       button('⤢', 'Recentrer', () => set(...initial)),
@@ -331,6 +375,7 @@
     map,
     panel,
     options,
+    previousView,
     origin,
     resume,
     fuel,
@@ -342,8 +387,7 @@
     startLeg,
   }) {
     const svg = map.querySelector('svg.map');
-    const schedule = labels(svg);
-    navigation(svg, h, schedule);
+    const schedule = connect(map, h);
     const select = h('select', {
       'aria-label': origin ? 'Destination' : 'Point de départ',
       class: 'atlas-select',
@@ -427,11 +471,13 @@
           .dispatchEvent(new MouseEvent('click')),
       );
     }
-    preview(select.value);
+    if (previousView?.frame) svg.setAttribute('viewBox', previousView.frame);
+    preview(previousView?.city || select.value);
     return preview;
   }
   window.ERM.Atlas = {
     mount,
+    connect,
     background: (id) =>
       navigator.onLine === false
         ? 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E'

@@ -8,15 +8,15 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
 .atlas-field{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse,#16537a,#091c34)}
 .atlas #map,.atlas #map .map{height:100%;width:100%;max-height:none;max-width:none;touch-action:none;user-select:none;background:transparent;border-radius:0}
 .atlas #map{background-image:linear-gradient(#8ed6ff08 1px,transparent 1px),linear-gradient(90deg,#8ed6ff08 1px,transparent 1px);background-size:45px 45px}
-#map .map>rect:first-of-type{fill:transparent}
-#map .terrain{opacity:.68;pointer-events:none}
-#map .map>path[stroke="#a7afb8"]{stroke:#a8cee4;opacity:.65}
-#map .city-label{fill:white;stroke:#051932;stroke-width:6;paint-order:stroke;stroke-linejoin:round}
-#map .reachable .city-label{cursor:pointer;pointer-events:auto}
-#map .distant{opacity:.76}
-#map .locked{opacity:.7}
+:is(#map,#leg-map) .map>rect:first-of-type{fill:transparent}
+:is(#map,#leg-map) .terrain{opacity:.68;pointer-events:none}
+:is(#map,#leg-map) .map>path[stroke="#a7afb8"]{stroke:#a8cee4;opacity:.65}
+:is(#map,#leg-map) .city-label{fill:white;stroke:#051932;stroke-width:6;paint-order:stroke;stroke-linejoin:round}
+:is(#map,#leg-map) .reachable .city-label{cursor:pointer;pointer-events:auto}
+:is(#map,#leg-map) .distant{opacity:.76}
+:is(#map,#leg-map) .locked{opacity:.7}
 .padlock{stroke:#172539;stroke-width:2}
-#map .decor-label{display:none}
+:is(#map,#leg-map) .decor-label{display:none}
 #atlas-tools{position:absolute;bottom:10px;left:8px;display:grid;gap:4px}
 #atlas-tools button,.atlas-actions button,.atlas-select,.atlas-go{border:1px solid #7691aa;border-radius:12px;min-height:44px;background:#102b47ee;color:white;font-weight:bold;cursor:pointer}
 #atlas-tools button{width:44px;font-size:24px}
@@ -61,10 +61,10 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
  .atlas #map-panel .atlas-go{margin:0;min-height:44px;font-size:18px}
  .atlas-actions{margin-top:auto}
 }
-#map .town.distant{opacity:.9}
-#map .town.locked{opacity:.8}
-#map .map-car{filter:drop-shadow(0 2px 3px #000)}
-#map .river{stroke:#65b5ec}
+:is(#map,#leg-map) .town.distant{opacity:.9}
+:is(#map,#leg-map) .town.locked{opacity:.8}
+:is(#map,#leg-map) .map-car{filter:drop-shadow(0 2px 3px #000)}
+:is(#map,#leg-map) .river{stroke:#65b5ec}
 .atlas .story-goal{background:#102b47;color:#fff;border:1px solid #ffcf42;max-width:100%;margin:3px auto}
 .atlas .goal-chapter{background:#ffcf42;color:#0c213b}
 @media(max-height:520px){
@@ -77,38 +77,38 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
 @media(max-height:520px) and (orientation:landscape) and (min-width:536px){
  .atlas-field{display:flex}
  #atlas-tools{position:static;order:-1;align-content:center;padding:0 3px}
- #map{min-width:0}
+ :is(#map,#leg-map){min-width:0}
 }
 /* Fond local Natural Earth, frontières administratives 1:10m et relief SR_50M.
    Le fondu commence en dehors du cadre de la carte. */
-#map .terrain{pointer-events:none;opacity:.94;mask-image:linear-gradient(to right,transparent,#000 14% 86%,transparent),linear-gradient(to bottom,transparent,#000 14% 86%,transparent);mask-composite:intersect}
-#map .map>path{vector-effect:non-scaling-stroke;stroke-width:1.55px}
-#map .map>path[stroke="#fff"]{stroke:#071e39;stroke-width:6px}
-#map .map>.route-lit{stroke:#99c9dd;stroke-width:2px}
-#map .map>.route-lit.picked,#map .map>path[stroke="#f4a261"]:not(.route-lit){stroke:#ffd044;stroke-width:4px}
-#map .map>.route-done{stroke-width:4px;stroke:#ffcf42}
-#map .halo,#map .start-ring{display:none}
-#map .city-btn .ring{animation:none;filter:none;stroke-width:2;stroke:#5be3ff}
-#map .city-btn.picked .ring{stroke:#ffdc4c}
-#map .city-btn:focus-visible .ring{stroke:white;stroke-width:3}
-#map .town>circle{vector-effect:non-scaling-stroke;stroke-width:1.8px;stroke:#051828;fill:#b5cddd;cursor:pointer}
-#map .town.reachable>circle{fill:#63ddff}
-#map .town.visited>circle{fill:#65f0bf}
-#map .town.picked>circle{fill:#ffcf42}
-#map .town.current>circle{fill:white}
-#map .town .city-label{font-family:Arial,sans-serif;vector-effect:non-scaling-stroke;stroke-width:3.6px;stroke:#03162c}
-#map .town.visited .city-label{pointer-events:auto;cursor:pointer}
-#map .town.current .city-label{fill:white}
-#map .town.picked .city-label{fill:#ffdf61}
-#map .leader{stroke:#aed2df;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
-#map .leader.selected{stroke:#ffd044;stroke-width:3px}
-#map .river{stroke-width:2px;vector-effect:non-scaling-stroke}
-#map .padlock{pointer-events:none}
+:is(#map,#leg-map) .terrain{pointer-events:none;opacity:.94;mask-image:linear-gradient(to right,transparent,#000 14% 86%,transparent),linear-gradient(to bottom,transparent,#000 14% 86%,transparent);mask-composite:intersect}
+:is(#map,#leg-map) .map>path{vector-effect:non-scaling-stroke;stroke-width:1.55px}
+:is(#map,#leg-map) .map>path[stroke="#fff"]{stroke:#071e39;stroke-width:6px}
+:is(#map,#leg-map) .map>.route-lit{stroke:#99c9dd;stroke-width:2px}
+:is(#map,#leg-map) .map>.route-lit.picked,:is(#map,#leg-map) .map>path[stroke="#f4a261"]:not(.route-lit){stroke:#ffd044;stroke-width:4px}
+:is(#map,#leg-map) .map>.route-done{stroke-width:4px;stroke:#ffcf42}
+:is(#map,#leg-map) .halo,:is(#map,#leg-map) .start-ring{display:none}
+:is(#map,#leg-map) .city-btn .ring{animation:none;filter:none;stroke-width:2;stroke:#5be3ff}
+:is(#map,#leg-map) .city-btn.picked .ring{stroke:#ffdc4c}
+:is(#map,#leg-map) .city-btn:focus-visible .ring{stroke:white;stroke-width:3}
+:is(#map,#leg-map) .town>circle{vector-effect:non-scaling-stroke;stroke-width:1.8px;stroke:#051828;fill:#b5cddd;cursor:pointer}
+:is(#map,#leg-map) .town.reachable>circle{fill:#63ddff}
+:is(#map,#leg-map) .town.visited>circle{fill:#65f0bf}
+:is(#map,#leg-map) .town.picked>circle{fill:#ffcf42}
+:is(#map,#leg-map) .town.current>circle{fill:white}
+:is(#map,#leg-map) .town .city-label{font-family:Arial,sans-serif;vector-effect:non-scaling-stroke;stroke-width:3.6px;stroke:#03162c}
+:is(#map,#leg-map) .town.visited .city-label{pointer-events:auto;cursor:pointer}
+:is(#map,#leg-map) .town.current .city-label{fill:white}
+:is(#map,#leg-map) .town.picked .city-label{fill:#ffdf61}
+:is(#map,#leg-map) .leader{stroke:#aed2df;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+:is(#map,#leg-map) .leader.selected{stroke:#ffd044;stroke-width:3px}
+:is(#map,#leg-map) .river{stroke-width:2px;vector-effect:non-scaling-stroke}
+:is(#map,#leg-map) .padlock{pointer-events:none}
 .atlas .brand{min-width:45px}
 .atlas .shield-a{flex:none}
 .atlas-field{display:flex}
 #atlas-tools{display:flex;flex-direction:column;justify-content:center;position:static;order:-1;padding:0 4px;flex-shrink:0}
-#map{min-width:0;min-height:0}
+:is(#map,#leg-map){min-width:0;min-height:0}
 .atlas-key span:first-child{color:#69ddff}
 @media(orientation:portrait){
  .atlas-field{flex-direction:column}
@@ -123,9 +123,20 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
  .atlas .atlas-heading{padding:3px 6px}
  .atlas #map-title{font-size:18px}
 }
-#map .leader.guide{stroke:#dbefff;stroke-width:1px}
-#map .city-btn .ring{fill:none}
-#map .town.current .city-label{fill:#fff}
-#map .town.distant .city-label{fill:#d7eafa}
-#map .town.visited:not(.current) .city-label{fill:#8ff7ce}
-#map .town.picked .city-label{fill:#ffde57}
+:is(#map,#leg-map) .leader.guide{stroke:#dbefff;stroke-width:1px}
+:is(#map,#leg-map) .city-btn .ring{fill:none}
+:is(#map,#leg-map) .town.current .city-label{fill:#fff}
+:is(#map,#leg-map) .town.distant .city-label{fill:#d7eafa}
+:is(#map,#leg-map) .town.visited:not(.current) .city-label{fill:#8ff7ce}
+:is(#map,#leg-map) .town.picked .city-label{fill:#ffde57}
+
+/* Même atlas dans le bandeau des exercices, avec les deux extrémités du trajet. */
+#leg-map{background:radial-gradient(ellipse,#16537a,#091c34);border:2px solid #244e70}
+#leg-map .map-mini{touch-action:none;user-select:none;aspect-ratio:3.2;cursor:grab}
+#leg-map .map-mini:active{cursor:grabbing}
+#leg-map .map-mini .town{opacity:1;pointer-events:none}
+#leg-map .map-mini .map-car{pointer-events:none}
+#leg-map .map-mini>path[stroke="#a7afb8"]{opacity:.33;stroke-width:1px}
+:is(#map,#leg-map) .map>.route-done{stroke:#65e8c5}
+#leg-map .map-mini .town .city-label{pointer-events:none}
+#leg-map .local-detail .terrain{opacity:.42}
