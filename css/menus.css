@@ -16,9 +16,12 @@
 .lobby .gb-label small {
   display: none;
 }
+.lobby .welcome,
+.lobby .topbar {
+  color: white;
+}
 .lobby {
   background: var(--navy);
-  color: white;
   --gutter: clamp(20px, 5vw, 120px);
 }
 .lobby main,
