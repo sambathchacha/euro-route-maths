@@ -61,6 +61,7 @@ function biome(x, y, zone) {
 }
 export function plan({
   map = "europe",
+  mode = "car",
   from = "strasbourg",
   to = "zurich",
 } = {}) {
@@ -68,7 +69,11 @@ export function plan({
   const r = m?.routes?.find(
     (r) => (r.a === from && r.b === to) || (r.b === from && r.a === to),
   );
-  if (!r || m.travel !== "road") throw RangeError("Automobile route required");
+  if (
+    !r ||
+    (m.travel === "local" ? !["walk", "bike"].includes(mode) : mode !== "car")
+  )
+    throw RangeError("Invalid route or travel mode");
   const a = m.cities[from],
     b = m.cities[to];
   let seed = 1;
@@ -94,9 +99,33 @@ export function plan({
     else if (i === 14 || (i === 0 && !["rhin", "alpes", "nord"].includes(zone)))
       kind = small.has(city) ? "village" : "urban";
     else if (i === 4 || i === 10) kind = "village";
+    if (map === "alsace") {
+      const centre = ["sxb-gare", "sxb-centre", "kehl"].includes(city);
+      kind = centre
+        ? "urban"
+        : city === "orangerie"
+          ? "forest"
+          : ["obernai", "molsheim"].includes(city)
+            ? "vines"
+            : i % 5 === 0
+              ? "village"
+              : "country";
+    }
     const code = f < 0.5 ? a.code : b.code;
     return { ...landscapes[kind], kind, zone, code };
   });
   const side = (a.lat > b.lat ? 1 : -1) * (a.lon < 0 && b.lon < 0 ? 1 : -1);
-  return { map, from, to, a, b, km: r.km, road: r.road, parts, seed, side };
+  return {
+    map,
+    mode,
+    from,
+    to,
+    a,
+    b,
+    km: r.km,
+    road: r.road,
+    parts,
+    seed,
+    side,
+  };
 }

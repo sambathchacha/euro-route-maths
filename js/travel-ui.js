@@ -36,6 +36,9 @@
   }
   function track(world, signal) {
     // Une lecture par dixième de seconde suffit pour les instruments.
+    const local = world.snapshot().map === 'alsace';
+    byId('travel-skip').firstChild.nodeValue = local ? 'Passer le trajet ' : 'Passer la conduite ';
+    byId('travel-tank').parentElement.hidden = local;
     let last = -Infinity, sound;
     const silence = () => sound?.stop();
     signal.addEventListener('abort', silence, { once: true });
@@ -50,7 +53,9 @@
           sound?.update(snap);
         } catch { /* L’audio est facultatif. */ }
         byId('travel-progress').value = progress;
-        byId('travel-km').textContent = remainingKm + ' km';
+        byId('travel-km').textContent = !local ? remainingKm + ' km' :
+          snap.remainingMeters < 1000 ? snap.remainingMeters + ' m' :
+          (Math.ceil(snap.remainingMeters / 100) / 10).toLocaleString('fr-FR') + ' km';
         byId('travel-tank').value = fuel;
         byId('travel-percent').textContent = fuel + ' %';
         if (state !== 'driving' && state !== 'paused') {

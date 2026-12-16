@@ -1,55 +1,96 @@
 import * as T from "three";
 
 // No post-processing buffers. The same distance yields the same conditions after resume.
-export function climate({scene,sky,sun,ambient,road,terrain,rnd}) {
-  const drops=[];
-  for(let i=0;i<460;i++){
-    const x=rnd()*26-13,y=rnd()*26,z=3-rnd()*28;
-    drops.push(x,y,z,x+.034,y-.42,z+.05);
+export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
+  const drops = [];
+  for (let i = 0; i < 460; i++) {
+    const x = rnd() * 26 - 13,
+      y = rnd() * 26,
+      z = 3 - rnd() * 28;
+    drops.push(x, y, z, x + 0.034, y - 0.42, z + 0.05);
   }
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute("position",new T.Float32BufferAttribute(drops,3));
-  const rain=new T.LineSegments(geometry,new T.LineBasicMaterial({color:0xe1ecff,transparent:true,opacity:.46,depthWrite:false}));
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(drops, 3));
+  const rain = new T.LineSegments(
+    geometry,
+    new T.LineBasicMaterial({
+      color: 0xe1ecff,
+      transparent: true,
+      opacity: 0.46,
+      depthWrite: false,
+    }),
+  );
   scene.add(rain);
-  const dawn=new T.Color(0xffaf7d), night=new T.Color(0x293d68), day=new T.Color(0xffffff);
-  const clear=new T.Color(0xabbab0), mist=new T.Color(0xc3cdd3);
-  const lamp={value:0};
-  road.onBeforeCompile=shader=>{
-    shader.uniforms.beam=lamp;
-    shader.fragmentShader='uniform float beam;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  const dawn = new T.Color(0xffaf7d),
+    night = new T.Color(0x293d68),
+    day = new T.Color(0xffffff);
+  const clear = new T.Color(0xabbab0),
+    mist = new T.Color(0xc3cdd3);
+  const lamp = { value: 0 };
+  road.onBeforeCompile = (shader) => {
+    shader.uniforms.beam = lamp;
+    shader.fragmentShader =
+      "uniform float beam;\n" +
+      shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
       float cone = smoothstep(0.06,0.22,vMapUv.x)*(1.0-smoothstep(0.9,1.0,vMapUv.x));
       outgoingLight += vec3(.105,.092,.066)*cone*beam*(1.0-smoothstep(6.0,45.0,gl_FragCoord.z/gl_FragCoord.w));
       #include <opaque_fragment>
-    `);
+    `,
+      );
   };
-  return (s,journey,camera)=>{
-    const phase=s/1500, local=journey.map==='alsace';
-    const daylight=Math.cos(phase*Math.PI*2);
-    const darkness=T.MathUtils.smoothstep(-daylight,.06,.93);
-    const dusk=1-T.MathUtils.smoothstep(Math.abs(daylight+.15),.01,.57);
-    const zone=journey.parts[Math.min(14,Math.floor(s/100))].zone;
-    const weather=(journey.seed%4+Math.floor((s+85)/475))%4;
-    const intensity=Math.min(1,Math.abs(((s+85)%475)-237.5) < 157 ? 1 :
-      (237.5-Math.abs(((s+85)%475)-237.5))/80);
-    const cloud=weather?intensity:0;
-    const tunnel=!local&&s>=810&&s<883;
-    const fog=weather===3?intensity:0;
-    rain.visible=weather===2&&!tunnel&&intensity>.02;
-    rain.material.opacity=.45*intensity;
+  return (s, journey, camera) => {
+    const phase = s / 1500,
+      local = journey.map === "alsace";
+    const daylight = Math.cos(phase * Math.PI * 2);
+    const darkness = T.MathUtils.smoothstep(-daylight, 0.06, 0.93);
+    const dusk =
+      1 - T.MathUtils.smoothstep(Math.abs(daylight + 0.15), 0.01, 0.57);
+    const zone = journey.parts[Math.min(14, Math.floor(s / 100))].zone;
+    const weather = ((journey.seed % 4) + Math.floor((s + 85) / 475)) % 4;
+    const intensity = Math.min(
+      1,
+      Math.abs(((s + 85) % 475) - 237.5) < 157
+        ? 1
+        : (237.5 - Math.abs(((s + 85) % 475) - 237.5)) / 80,
+    );
+    const cloud = weather ? intensity : 0;
+    const tunnel = !local && s >= 810 && s < 883;
+    const fog = weather === 3 ? intensity : 0;
+    rain.visible = weather === 2 && !tunnel && intensity > 0.02;
+    rain.material.opacity = 0.45 * intensity;
     rain.position.copy(camera.position);
-    rain.position.y-=8+(s*.64)%8;
-    const shadow=tunnel?.73:0;
-    sun.intensity=2.1*(1-.83*darkness)*(1-.66*cloud)*(1-shadow);
-    sun.color.setHex(0xffedc4).lerp(dawn,dusk);
-    sun.position.x=-6+phase*12;
-    ambient.intensity=1.94-.84*darkness-.22*cloud;
-    ambient.color.copy(day).lerp(night,darkness*.56);
-    sky.material.color.copy(day).lerp(dawn,dusk*.69).lerp(mist,cloud*.65).lerp(night,darkness);
-    scene.fog.color.copy(clear).lerp(dawn,dusk*.38).lerp(mist,cloud).lerp(night,darkness);
-    scene.fog.density=.0053+.0028*cloud+.009*fog+(zone==='alpes'?.0007:0);
-    for(const m of terrain)m.color.copy(m.userData.dayColor ||= m.color.clone()).multiplyScalar(1-.55*darkness-.2*cloud);
-    road.color.copy(day).multiplyScalar(1-.58*darkness-.31*cloud);
-    lamp.value=Math.max(darkness,shadow);
-    return {weather:['soleil','nuages','pluie','brouillard'][weather],night:darkness>.5,tunnel};
+    rain.position.y -= 8 + ((s * 0.64) % 8);
+    const shadow = tunnel ? 0.73 : 0;
+    sun.intensity =
+      2.1 * (1 - 0.83 * darkness) * (1 - 0.66 * cloud) * (1 - shadow);
+    sun.color.setHex(0xffedc4).lerp(dawn, dusk);
+    sun.position.x = -6 + phase * 12;
+    ambient.intensity = 1.94 - 0.84 * darkness - 0.22 * cloud;
+    ambient.color.copy(day).lerp(night, darkness * 0.56);
+    sky.material.color
+      .copy(day)
+      .lerp(dawn, dusk * 0.69)
+      .lerp(mist, cloud * 0.65)
+      .lerp(night, darkness);
+    scene.fog.color
+      .copy(clear)
+      .lerp(dawn, dusk * 0.38)
+      .lerp(mist, cloud)
+      .lerp(night, darkness);
+    scene.fog.density =
+      0.0053 + 0.0028 * cloud + 0.009 * fog + (zone === "alpes" ? 0.0007 : 0);
+    for (const m of terrain)
+      m.color
+        .copy((m.userData.dayColor ||= m.color.clone()))
+        .multiplyScalar(1 - 0.55 * darkness - 0.2 * cloud);
+    road.color.copy(day).multiplyScalar(1 - 0.58 * darkness - 0.31 * cloud);
+    lamp.value = Math.max(darkness, shadow);
+    return {
+      weather: ["soleil", "nuages", "pluie", "brouillard"][weather],
+      night: darkness > 0.5,
+      tunnel,
+    };
   };
 }

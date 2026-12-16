@@ -1,7 +1,8 @@
-import {traffic,roadside} from "./roadside.js";
-import {climate} from "./climate.js";
+import { traveller } from "./mobility.js";
+import { traffic, roadside } from "./roadside.js";
+import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
-import catalog from "./catalog.json" with {type:"json"};
+import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
 export { maps, vehicles, plan };
 import * as T from "three";
@@ -32,10 +33,16 @@ export function createTravelWorld(canvas) {
     t.anisotropy = 4;
     return t;
   }
+  // Sector eviction removes meshes. Keep shared materials reachable until final disposal.
+  const sharedMaterials = new Set();
+  function shared(m) {
+    sharedMaterials.add(m);
+    return m;
+  }
   const basic = (color, map = null) =>
-    new T.MeshBasicMaterial({ color, map, side: T.DoubleSide });
+    shared(new T.MeshBasicMaterial({ color, map, side: T.DoubleSide }));
   const lit = (color, map = null) =>
-    new T.MeshLambertMaterial({ color, map, side: T.DoubleSide });
+    shared(new T.MeshLambertMaterial({ color, map, side: T.DoubleSide }));
   function mesh(g, m, parent = scene, x = 0, y = 0, z = 0) {
     const o = new T.Mesh(g, m);
     parent.add(o);
@@ -123,13 +130,21 @@ export function createTravelWorld(canvas) {
       (part(i + 1).height - part(i).height) * u * u * (3 - 2 * u)
     );
   }
-  const X = (s) => 27 * sin(s / 85 + phase) + 10 * sin(s / 48 - phase);
-  const Y = (s) => (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
+  const X = (s) =>
+    journey.map === "alsace"
+      ? 5 * sin(s / 22 + phase)
+      : 27 * sin(s / 85 + phase) + 10 * sin(s / 48 - phase);
+  const Y = (s) =>
+    journey.map === "alsace"
+      ? 0.47 * sin(s / 23 + phase)
+      : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
-  const atSite = t => journey.map !== "alsace" && ["station","parking","peage"].includes(journey.game) &&
-    [383,758,1133,1508].some(n => abs(n-t) < 15);
+  const atSite = (t) =>
+    journey.map !== "alsace" &&
+    ["station", "parking", "peage"].includes(journey.game) &&
+    [383, 758, 1133, 1508].some((n) => abs(n - t) < 15);
   function ground(s, u) {
-    if (atSite(s) && u>0 && u<18) return Y(s);
+    if (atSite(s) && u > 0 && u < 18) return Y(s);
     const hill = relief(s);
     if (u * journey.side >= 9) {
       const i = Math.floor(s / 100);
@@ -166,10 +181,14 @@ export function createTravelWorld(canvas) {
     c.fillStyle = "#fffcde";
     for (let x of [15, 489]) c.fillRect(x, 0, 8, h);
     c.fillRect(251, 0, 10, 340);
-    for(let i=0;i<23;i++){
-      c.beginPath();c.strokeStyle=i%3?"#171f232b":"#ffffff12";
-      let x=rnd()*w,y=rnd()*h; c.moveTo(x,y);
-      for(let j=0;j<12;j++) c.lineTo(x+=rnd()*10-4,y+=rnd()*14);
+    for (let i = 0; i < 23; i++) {
+      c.beginPath();
+      c.strokeStyle = i % 3 ? "#171f232b" : "#ffffff12";
+      let x = rnd() * w,
+        y = rnd() * h;
+      c.moveTo(x, y);
+      for (let j = 0; j < 12; j++)
+        c.lineTo((x += rnd() * 10 - 4), (y += rnd() * 14));
       c.stroke();
     }
     grain(c, w, h, 190000);
@@ -191,13 +210,28 @@ export function createTravelWorld(canvas) {
           c.fillStyle = "#30270925";
           c.fillRect(i, 0, 3, h);
         }
-        for(let i=0;i<550;i++){
-          c.fillStyle=i%2?"#24351f12":"#f4df831c";
-          c.fillRect(rnd()*w,rnd()*h,2+rnd()*6,3+rnd()*18);
+        for (let i = 0; i < 550; i++) {
+          c.fillStyle = i % 2 ? "#24351f12" : "#f4df831c";
+          c.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 6, 3 + rnd() * 18);
         }
         grain(c, w, h, 30000);
       }),
     ),
+  );
+  const footpath = basic(
+    0xffffff,
+    tex(256, 256, (c, w, h) => {
+      c.fillStyle = "#837868";
+      c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 16; i++)
+        for (let j = -1; j < 8; j++) {
+          c.fillStyle = ["#c8b296", "#c2ad92", "#d1bc9f", "#bda98f"][
+            Math.floor(rnd() * 4)
+          ];
+          c.fillRect(j * 32 + (i % 2) * 16, 16 * i, 31, 15);
+        }
+      grain(c, w, h, 13000);
+    }),
   );
   const road = basic(0xffffff, asphalt),
     gravel = basic(0xb9ac8e),
@@ -214,7 +248,10 @@ export function createTravelWorld(canvas) {
         const u = a + ((b - a) * j) / cols;
         pts.push(X(s) + u, ground(s, u), -s);
         uv.push((width * j) / cols, s / repeat);
-        let light = journey.map!=="alsace" && s>810 && s<883 && abs(u)<6 ? .43 : 1;
+        let light =
+          journey.map !== "alsace" && s > 810 && s < 883 && abs(u) < 6
+            ? 0.43
+            : 1;
         for (const [t, v, r] of shadows) {
           if (abs(t - s) > r) continue;
           const q = ((t - s) ** 2 + (u - v) ** 2) / (r * r);
@@ -386,15 +423,16 @@ export function createTravelWorld(canvas) {
         return;
       }
     } else box(q, walls[Math.floor(rnd() * 4)], 0, 2.75, 0, 7, 6.5, 9);
-    box(q,beam,0,1.32,4.55,1.22,2.77,.16);
-    for(const d of [-1,1]){
-      box(q,beam,2.2*d,3.54,4.61,1.7,.16,.41);
-      box(q,tile,2.2*d,3.72,4.69,1.13,.21,.23);
-      box(q,slate,d*3.54,2.7,.4,.15,5.6,.15);
+    box(q, beam, 0, 1.32, 4.55, 1.22, 2.77, 0.16);
+    for (const d of [-1, 1]) {
+      box(q, beam, 2.2 * d, 3.54, 4.61, 1.7, 0.16, 0.41);
+      box(q, tile, 2.2 * d, 3.72, 4.69, 1.13, 0.21, 0.23);
+      box(q, slate, d * 3.54, 2.7, 0.4, 0.15, 5.6, 0.15);
     }
-    if(style.zone==="alpes") {
-      box(q,beam,0,3.34,4.91,7,.2,1.13);
-      for(let k=-8;k<=8;k++)box(q,beam,k*.4,3.85,5.37,.19,1,.12);
+    if (style.zone === "alpes") {
+      box(q, beam, 0, 3.34, 4.91, 7, 0.2, 1.13);
+      for (let k = -8; k <= 8; k++)
+        box(q, beam, k * 0.4, 3.85, 5.37, 0.19, 1, 0.12);
     }
     const gable = new T.Shape();
     gable.moveTo(-3.5, 6);
@@ -450,7 +488,7 @@ export function createTravelWorld(canvas) {
       mesh(g, m, p);
     }
   }
-  const length = 1500;
+  let length = 1500;
 
   const slate = lit(0x465161);
   const facades = ["#f5c087", "#ebdfce", "#a0b7bc"].map((col) =>
@@ -572,8 +610,11 @@ export function createTravelWorld(canvas) {
             "   " +
             (journey.road || "") +
             "   " +
-            Math.ceil(journey.km * (1 - t / length)) +
-            " km",
+            (journey.map === "alsace"
+              ? t > length
+                ? "Arrivée"
+                : Math.round(journey.km * 1000 * (1 - t / length)) + " m"
+              : Math.ceil(journey.km * (1 - t / length)) + " km"),
           256,
           150,
           470,
@@ -581,7 +622,7 @@ export function createTravelWorld(canvas) {
       }),
     );
     signs.add(surface);
-    const x = X(t) + 7,
+    const x = X(t) + (journey.map === "alsace" ? 4.6 : 7),
       y = ground(t, 7);
     for (let d of [-1, 1])
       box(p, white, x + d * 1.35, y + 1.35, -t, 0.09, 2.8, 0.1);
@@ -601,17 +642,59 @@ export function createTravelWorld(canvas) {
     }
     sectors.length = 0;
     for (const m of signs) {
+      sharedMaterials.delete(m);
       m.map.dispose();
       m.dispose();
     }
     signs.clear();
   }
-  const decorate=roadside({mesh,box,basic,lit,tex,signs,X,Y,ground,yaw});
-  const moveTraffic=traffic({scene,mesh,box,batch,lit,basic,X,Y,yaw,shade});
-  const illuminate=climate({scene,sky,sun,ambient,road,terrain:[...fields,water,gravel,pavement,sand,rock,foliage,pine],rnd});
-  let conditions={};
+  const decorate = roadside({
+    mesh,
+    box,
+    basic,
+    lit,
+    tex,
+    signs,
+    X,
+    Y,
+    ground,
+    yaw,
+  });
+  const moveTraffic = traffic({
+    scene,
+    mesh,
+    box,
+    batch,
+    lit,
+    basic,
+    X,
+    Y,
+    yaw,
+    shade,
+  });
+  const illuminate = climate({
+    scene,
+    sky,
+    sun,
+    ambient,
+    road,
+    terrain: [
+      ...fields,
+      footpath,
+      water,
+      gravel,
+      pavement,
+      sand,
+      rock,
+      foliage,
+      pine,
+    ],
+    rnd,
+  });
+  let conditions = {};
   function generate(s) {
-    const style = part(s / 100),
+    const local = journey.map === "alsace";
+    const style = part(local ? Math.floor(((s + 30) * 15) / length) : s / 100),
       kind = style.kind;
     seed = ((journey.seed + s * 337 + 50001) % 2147483646) + 1;
     const p = new T.Group();
@@ -620,9 +703,32 @@ export function createTravelWorld(canvas) {
     sector = new T.Group();
     p.add(sector);
     shadows = [];
-    decorate(p,s,style,journey);
-    if(s===500) for(let d=-5;d<=5;d+=2)shadows.push([548,d,7]);
-    if (s >= 0 && s < length && s % 300 === 0) sign(p, s + 42, style);
+    decorate(p, s, style, journey);
+    if (s === 500) for (let d = -5; d <= 5; d += 2) shadows.push([548, d, 7]);
+    if (local) {
+      if (s === 0) sign(p, 18, style);
+      if (s === Math.floor((length + 5) / 100) * 100)
+        sign(p, length + 5, style);
+      for (let t = s + 6; t < s + 100; t += 18) {
+        for (const d of [-1, 1]) {
+          const x = X(t) + d * 3.23;
+          box(p, beam, x, Y(t) + 0.51, -t, 0.13, 1.14, 0.13);
+          box(p, cream, x, Y(t) + 1.08, -t, 0.15, 0.11, 0.15);
+          if (d === 1) {
+            box(p, slate, x, Y(t) + 2, -t, 0.09, 4, 0.09);
+            box(p, white, x, Y(t) + 4, -t, 0.38, 0.53, 0.38);
+            mesh(
+              new T.ConeGeometry(0.38, 0.47, 4),
+              slate,
+              p,
+              x,
+              Y(t) + 4.49,
+              -t,
+            );
+          }
+        }
+      }
+    } else if (s >= 0 && s < length && s % 300 === 0) sign(p, s + 42, style);
     for (let d of [-1, 1]) {
       if (
         kind === "mountain" ||
@@ -633,7 +739,7 @@ export function createTravelWorld(canvas) {
       for (let i = 0; kind !== "urban" && i < 100; i++) {
         let t = s + i,
           u = d * (5.1 + 1.6 * abs(sin(t * 374.37)));
-        if (d>0 && atSite(t)) continue;
+        if (d > 0 && atSite(t)) continue;
         mesh(
           new T.PlaneGeometry(0.84, 0.275),
           verge,
@@ -643,10 +749,10 @@ export function createTravelWorld(canvas) {
           -t,
         ).rotation.y = sin(t * 53);
       }
-      for (let i = 0; i < 100; i += 25) {
+      for (let i = 0; !local && i < 100; i += 25) {
         let t = i + s + 8,
           x = X(t) + d * 4.75;
-        if (d>0 && atSite(t)) continue;
+        if (d > 0 && atSite(t)) continue;
         box(p, white, x, Y(t) + 0.46, -t, 0.14, 0.95, 0.15);
         box(p, black, x, Y(t) + 0.78, -t, 0.15, 0.23, 0.16);
       }
@@ -689,11 +795,15 @@ export function createTravelWorld(canvas) {
           y = ground(t, u),
           h = 5 + rnd() * 8;
         if (village && abs(u) < 64) continue;
-        if(abs(u)<21 && [383,758,1133,1508,156,1056,548].some(n=>abs(n-t)<19))continue;
+        if (
+          abs(u) < 21 &&
+          [383, 758, 1133, 1508, 156, 1056, 548].some((n) => abs(n - t) < 19)
+        )
+          continue;
         if (d === 1 && s % 300 === 0 && abs(t - s - 42) < 11 && abs(u) < 13)
           continue;
         if (kind === "vines" && abs(u) < 50) continue;
-        h*=style.zone==="nord"?1.22:style.zone==="sud"?.86:1;
+        h *= style.zone === "nord" ? 1.22 : style.zone === "sud" ? 0.86 : 1;
         const evergreen =
           kind === "mountain" ||
           style.zone === "nord" ||
@@ -708,10 +818,13 @@ export function createTravelWorld(canvas) {
             x,
             y + h * 0.47,
             -t,
-          ).rotation.y = a + sin(t)*.67;
+          ).rotation.y = a + sin(t) * 0.67;
       }
     }
-    strip(s, s + 100, -4, 4, road, 12);
+    if (local) {
+      strip(s, s + 100, -2.36, 2.36, footpath, 4.72);
+      for (const d of [-1, 1]) strip(s, s + 100, 2.36 * d, 4 * d, grass, 5);
+    } else strip(s, s + 100, -4, 4, road, 12);
     for (let d of [-1, 1]) {
       strip(s, s + 100, d * 4, d * 4.5, gravel, 10);
       strip(s, s + 100, d * 4.5, d * 9, kind === "urban" ? pavement : grass, 5);
@@ -1002,7 +1115,7 @@ export function createTravelWorld(canvas) {
   batch(body);
   car.add(body);
   let aspect,
-    quality = navigator.hardwareConcurrency <= 4 ? .8 : 1;
+    quality = navigator.hardwareConcurrency <= 4 ? 0.8 : 1;
   function resize() {
     aspect = canvas.clientWidth / canvas.clientHeight;
     camera.aspect = aspect;
@@ -1036,7 +1149,10 @@ export function createTravelWorld(canvas) {
   function draw() {
     const yawNow = yaw(s),
       slope = (Y(s + 2) - Y(s - 2)) / 4;
-    car.position.set(X(s) + 1.88, Y(s) + 0.015, -s);
+    const local = active?.local,
+      bike = active?.bike;
+    active?.pose?.(s);
+    car.position.set(X(s) + (local ? 0.34 : 1.88), Y(s) + 0.015, -s);
     car.rotation.set(
       atan(slope * cos(yawNow)),
       yawNow,
@@ -1045,33 +1161,44 @@ export function createTravelWorld(canvas) {
     );
     for (let w of wheels) w.rotation.x = -s / 0.35;
     const heavy = active?.long;
-    const dist = (aspect < 1 ? 8.2 : 6.95) + (heavy ? active.half + 1.45 : 0),
+    const dist = local
+        ? (bike ? 4.85 : 4.48) * (aspect < 1 ? 1.18 : 1)
+        : (aspect < 1 ? 8.2 : 6.95) + (heavy ? active.half + 1.45 : 0),
       a = yaw(s - 4) + arrival * 0.47;
     camera.position.set(
       car.position.x + sin(a) * dist,
-      Y(s - dist * cos(a)) + (heavy ? 4.65 : 3.05) + arrival * 0.75,
+      Y(s - dist * cos(a)) +
+        (local ? 2.24 : heavy ? 4.65 : 3.05) +
+        arrival * 0.75,
       -s + cos(a) * dist,
     );
     const b = yaw(s + 3);
-    const halt = journey.map!=="alsace" && ["station","parking"].includes(journey.game) && s>200
-      ? 1-T.MathUtils.smoothstep(Math.abs(s-375*Math.round(s/375)),0,42) : 0;
+    const halt =
+      journey.map !== "alsace" &&
+      ["station", "parking"].includes(journey.game) &&
+      s > 200
+        ? 1 -
+          T.MathUtils.smoothstep(Math.abs(s - 375 * Math.round(s / 375)), 0, 42)
+        : 0;
     camera.lookAt(
-      car.position.x - sin(b) * 9 + halt*4.5,
-      Y(s + 9) + (heavy ? 1.12 : -0.45),
+      car.position.x - sin(b) * 9 + halt * 4.5,
+      Y(s + 9) + (local ? 0.24 : heavy ? 1.12 : -0.45),
       -s - cos(b) * 9,
     );
     sky.position.copy(camera.position);
     sky.scale.y = Math.max(0.85, 0.61 + relief(s) * 0.47);
     // Build visible sectors on demand. A journey contains at most 21 sectors.
-    for (let t = Math.floor((s - 16) / 100) * 100; t < s + 390; t += 100)
+    const horizon = local ? 190 : quality < 0.7 ? 290 : 390;
+    for (let t = Math.floor((s - 16) / 100) * 100; t < s + horizon; t += 100)
       if (!sectors.some(([, start]) => start === t)) generate(t);
     for (let i = sectors.length - 1; i >= 0; i--) {
       const [p, t] = sectors[i];
-      if (t + 100 <= s - 16 || t >= s + 390) {
+      if (t + 100 <= s - 16 || t >= s + horizon) {
         scene.remove(p);
         p.traverse((o) => {
           o.geometry?.dispose();
           if (signs.delete(o.material)) {
+            sharedMaterials.delete(o.material);
             o.material.map.dispose();
             o.material.dispose();
           }
@@ -1080,8 +1207,8 @@ export function createTravelWorld(canvas) {
       }
     }
 
-    moveTraffic(s,journey);
-    conditions=illuminate(s,journey,camera);
+    moveTraffic(s, journey);
+    conditions = illuminate(s, journey, camera);
     renderer.render(scene, camera);
   }
   let state = "idle",
@@ -1101,12 +1228,20 @@ export function createTravelWorld(canvas) {
       from: journey.from,
       to: journey.to,
       ...conditions,
-      speed: job && state==="driving" ? Math.min(1,job.elapsed/job.seconds/.18,(1-job.elapsed/job.seconds)/.18) : 0,
+      speed:
+        job && state === "driving"
+          ? Math.min(
+              1,
+              job.elapsed / job.seconds / 0.18,
+              (1 - job.elapsed / job.seconds) / 0.18,
+            )
+          : 0,
       site: journey.game || "route",
       landscape: part(Math.floor(s / 100)).name,
       progress,
       vehicle,
       color: "#" + red.color.getHexString(),
+      remainingMeters: Math.round(km * 1000 * (1 - progress)),
       remainingKm: Math.ceil(km * (1 - progress)),
       fuel: Math.round(100 - 68 * progress),
       turn: yaw(s + 38) - yaw(s),
@@ -1137,7 +1272,7 @@ export function createTravelWorld(canvas) {
   function tick() {
     const t = performance.now();
     if (!job || state === "paused") return;
-    const dt = last === null ? 0 : Math.min(.25,(t - last) / 1000);
+    const dt = last === null ? 0 : (t - last) / 1000;
     last = t;
     if (dt <= 0.04) slow = Math.max(0, slow - 1);
     else if (quality > 0.65 && ++slow > 32) {
@@ -1177,25 +1312,49 @@ export function createTravelWorld(canvas) {
   }
   function setVehicle(id, color) {
     ensure();
-    if (!["city", "sport", ...vehicles].includes(id)) throw RangeError("vehicle");
+    if (!["city", "sport", "pieton", "velo", ...vehicles].includes(id))
+      throw RangeError("vehicle");
     const model = id === "city" ? "citadine" : id === "sport" ? "course" : id;
-    const paint = color || catalog.colors[model];
-    if (active && vehicle === id && "#" + red.color.getHexString() === paint) return;
+    const paint =
+      color || catalog.colors[model] || (id === "velo" ? "#e63946" : "#2b6cb0");
+    if (active && vehicle === id && "#" + red.color.getHexString() === paint)
+      return;
     if (active) active.root.visible = false;
     vehicle = id;
     red.color.set(paint);
     if (!variants.has(model)) {
-      const item = coachwork(model, {paint:red,glass,black,chrome,led,plate,shade,mesh,batch,basic,tex});
-      variants.set(model,item);
+      const item = ["pieton", "velo"].includes(model)
+        ? traveller(model === "velo", { mesh, lit, shade, batch })
+        : coachwork(model, {
+            paint: red,
+            glass,
+            black,
+            chrome,
+            led,
+            plate,
+            shade,
+            mesh,
+            batch,
+            basic,
+            tex,
+          });
+      variants.set(model, item);
       car.add(item.root);
     }
-    active=variants.get(model);
-    active.root.visible=true;
-    body.visible=!active.long;
-    for(const w of wheels) w.visible=body.visible;
-    spoiler.visible=model==="course";
-    car.scale.set(...(model==="course" ? [1.06,.81,1.08] :
-      model==="porsche" ? [1.03,.86,1.03] : model==="quatrequatre" ? [1.04,1.12,1.04] : [1,1,1]));
+    active = variants.get(model);
+    active.root.visible = true;
+    body.visible = !active.long && !active.local;
+    for (const w of wheels) w.visible = body.visible;
+    spoiler.visible = model === "course";
+    car.scale.set(
+      ...(model === "course"
+        ? [1.06, 0.81, 1.08]
+        : model === "porsche"
+          ? [1.03, 0.86, 1.03]
+          : model === "quatrequatre"
+            ? [1.04, 1.12, 1.04]
+            : [1, 1, 1]),
+    );
     draw();
   }
   return {
@@ -1209,8 +1368,15 @@ export function createTravelWorld(canvas) {
         throw RangeError("distanceKm");
       stop("ready");
       next.game = game;
-      if (next.seed !== journey.seed || km !== distanceKm || next.game !== journey.game) clearSectors();
+      if (
+        next.seed !== journey.seed ||
+        km !== distanceKm ||
+        next.game !== journey.game ||
+        next.mode !== journey.mode
+      )
+        clearSectors();
       journey = next;
+      length = next.mode === "walk" ? 64 : next.mode === "bike" ? 216 : 1500;
       journey.km = km = distanceKm;
       phase = (next.seed % 628) / 100;
       s = arrival = 0;
@@ -1257,7 +1423,9 @@ export function createTravelWorld(canvas) {
       stop("disposed");
       observer.disconnect();
       document.removeEventListener("visibilitychange", visible);
-      const resources = new Set();
+      const resources = new Set(sharedMaterials);
+      for (const m of sharedMaterials) if (m.map) resources.add(m.map);
+      sharedMaterials.clear();
       scene.traverse((o) => {
         if (o.isMesh || o.isLineSegments) {
           resources.add(o.geometry);
@@ -1266,7 +1434,9 @@ export function createTravelWorld(canvas) {
         }
       });
       resources.forEach((r) => r.dispose());
-      variants.clear();signs.clear();sectors.length=0;
+      variants.clear();
+      signs.clear();
+      sectors.length = 0;
       scene.clear();
       renderer.dispose();
     },
