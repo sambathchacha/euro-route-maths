@@ -1,32 +1,48 @@
-# Voyages européens · Prototype 0.3
+# Euro-Route Maths — intégration V4
 
-Démo indépendante de voyage éducatif. Depuis travel-world, lancer
-`python3 -m http.server 3000 --directory public --bind 127.0.0.1`
-puis ouvrir http://127.0.0.1:3000/ dans un navigateur WebGL 2. Le dossier public contient toutes les ressources.
+La branche `feature/integration-3d-pedagogie` réunit le jeu arrêté à `a7d85d8` et le moteur Three.js. Le jeu se lance à la racine du dépôt. Le dossier `travel-world/public` seul correspond à l’ancien banc d’essai, avec des exercices fictifs. L’export du jeu exclut cette interface.
 
-Trois arrêts de calcul, puis une dernière portion de six secondes. Utiliser Espace pour suspendre et reprendre, ↺ pour recommencer, ou le bouton en bas à droite pour passer la conduite. À l’arrêt, utiliser le pavé à l’écran ou le clavier avec Entrée et Retour arrière. Aucun enregistrement.
+## Construction et tests
 
-Choisir **Trajets** ou **Changer de trajet**, puis une carte, une ville et une destination voisine. La double flèche inverse le sens. Partir relance les trois exercices de démonstration. La carte locale Alsace reste réservée à la marche et au vélo. Les trajets automobiles au départ de Strasbourg sont accessibles sur France et Europe.
-
-Les durées sont compressées, la distance provient de la carte. Les paysages évoquent des régions à partir des coordonnées interpolées, de zones géographiques simplifiées et des villes côtières. Les frontières, les infrastructures maritimes et les itinéraires routiers exacts ne sont pas simulés. Les arbres utilisent des plans croisés et le relief lointain un panorama procédural. Les deux variantes du véhicule partagent la même carrosserie.
-
-## Catalogue
-
-Le fichier catalog.json combine js/europeData.js de main (158bdb2) et de la branche pédagogique (3efd20e, mêmes données que 0dfd96b). La liaison Strasbourg–Munich reste disponible avec celles passant par Kehl. 41 liaisons en France, 61 en Europe, 16 locales. Les doublons entre cartes sont conservés avec leurs distances propres.
-
-Pour actualiser, exécuter `node catalog.cjs ../js/europeData.js chemin/vers/autre/europeData.js` avec des fichiers de confiance. La dernière source a priorité pour les doublons. Vérifier le diff, lancer `node routes.test.mjs`, puis reconstruire la distribution. Node 22 ou plus récent recommandé. Le navigateur lit la copie intégrée au bundle. Aucun téléchargement du dépôt source.
-
-## Développement
-
-Voir [INTEGRATION.md](INTEGRATION.md). Le moteur est dans main.js et les exercices remplaçables sont dans public/demo.js. Le fichier public/travel.js est généré et inclut Three.js sous licence MIT.
+Depuis la racine, avec Node 22 et Python 3, installer les dépendances de construction si elles manquent. Le navigateur n’en télécharge aucune.
 
 ```sh
+cd travel-world
 npm install --no-save --no-package-lock three@0.180.0 esbuild@0.28.2
+node catalog.cjs ../js/europeData.js
+node routes.test.mjs
 sh build.sh
+cd ..
+node --test tests/*.test.js
+python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Avec le serveur local en marche, Playwright pour Python et Chromium dans /usr/bin/chromium, lancer `python3 smoke.py` puis `python3 bridge_test.py` et `python3 selector_test.py`. Ces contrôles utilisent le rendu logiciel.
+Dans un autre terminal avec Playwright disponible, lancer les parcours ci-dessous. Définir CHROMIUM si le navigateur n’est pas celui de Playwright. TEST_URL permet de tester un serveur distinct. Le scénario travel utilise la clé de démo sous le chemin public euro-route-maths-demo.
 
-## Déploiement indépendant
+```sh
+node tests/e2e/travel.js
+node tests/e2e/continuity.js
+node tests/e2e/mobility.js
+node tests/e2e/fleet.js
+```
 
-Depuis une copie à jour de feature/travel-world, vérifier les cinq fichiers publics et tester le trajet. Utiliser Git, curl et GitHub CLI (gh auth login puis gh auth setup-git avec le compte propriétaire, autorisé à créer des dépôts et gérer Pages). Depuis travel-world, lancer `sh publish.sh --check` pour contrôler la sélection puis `sh publish.sh` pour publier. La même commande sert aux mises à jour. Elle crée au besoin le dépôt public euro-route-maths-demo, y envoie les cinq fichiers et .nojekyll sans historique du jeu, active Pages sur la racine de sa branche main et compare les fichiers servis sans authentification. Aucun déploiement automatique lors des commits de développement.
+Les scénarios historiques du dossier tests/e2e attendent directement les questions. Les exécuter avec WebGL désactivé pour couvrir le repli. Les tests de flotte et de mobilité écrivent des JPEG de contrôle si SHOTS désigne un dossier existant.
+
+## Publication séparée
+
+Sur la branche d’intégration, vérifier les ressources et le commit avant publication. Le script lit les fichiers du commit, isole les clés de stockage, versionne les chemins et exporte uniquement les scripts, styles, images de jeu, licence et page d’entrée. Il conserve les versions précédentes pour les navigateurs qui ont encore l’ancien HTML en cache.
+
+```sh
+sh travel-world/publish.sh --check
+sh travel-world/publish.sh --publish
+```
+
+La deuxième commande cible exclusivement le dépôt euro-route-maths-demo. Elle ne modifie aucun paramètre Pages. Après le déploiement, vérifier la racine publique sans authentification, le répertoire versionné et un trajet avant de confirmer la mise en ligne.
+
+## Limites et contrôles restants
+
+- Les gabarits de voiture partagent des composants. Les silhouettes et équipements diffèrent, sans reproduction exacte des modèles industriels. La vue arrière masque parfois la lame ou la cabine.
+- Les distances affichées proviennent des cartes. Les décors, ouvrages, haltes et horaires sont compressés et procéduraux. Le trafic est visuel, sans simulation de collisions. La météo et la lumière suivent la distance. La marche et le vélo empruntent un chemin partagé, sans trafic motorisé.
+- Les stations, parkings et péages se présentent à l’approche des exercices adaptés. Le panneau pédagogique reste indépendant. Les raccordements ultérieurs sont décrits dans [INTEGRATION.md](INTEGRATION.md).
+- Les trajets parcourus à nouveau profitent de la mémoire des questions pendant la séance. Un rechargement complet réinitialise cette mémoire. L’état de maîtrise et les récompenses restent sauvegardés.
+- Les tests Chromium utilisent un rendu logiciel. Mesurer la fluidité sur tablette physique et contrôler le mixage à l’écoute. Le plein écran dépend des autorisations du navigateur. Les cartes postales ont un dessin de repli quand la photo externe est inaccessible.

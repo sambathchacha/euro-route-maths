@@ -6,7 +6,7 @@ const { typeAnswer } = require('./helpers');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'] });
   try {
-    const p = await b.newPage({ viewport: { width: 640, height: 480 } });
+    const p = await b.newPage({ ignoreHTTPSErrors: !!process.env.PROXY_TEST, viewport: { width: 640, height: 480 } });
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
     p.on('console', m => { if (/INVALID_OPERATION/.test(m.text())) errors.push(m.text()); });
@@ -14,7 +14,7 @@ const { typeAnswer } = require('./helpers');
     await p.goto(process.env.TEST_URL || 'http://localhost:3000/');
     const click = selector => p.locator(selector).first().click();
     const skip = () => p.evaluate(() => document.getElementById('travel-skip').click());
-    const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('euroRouteMaths.v1')));
+    const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem(location.pathname.startsWith('/euro-route-maths-demo/') ? 'euroRouteMathsDemo.v1' : 'euroRouteMaths.v1')));
     const drive = () => p.waitForSelector('#travel-skip');
     const europe = () => click('.free-card[data-map="europe"]');
     await p.evaluate(() => { ERM.App.skills().focus = 'add'; });
@@ -34,8 +34,8 @@ const { typeAnswer } = require('./helpers');
     console.log('Départ 3D et garage');
     const prompts = new Set();
     for (let i = 0; i < 3; i++) {
-      await drive();
-      await skip();
+      // Lors du chargement des vignettes du garage, le premier arrêt peut déjà être atteint.
+      if (i > 0) { await drive(); await skip(); }
       await p.waitForSelector('.keypad');
       assert(await p.isVisible('#travel-canvas'));
       assert(await p.isHidden('#travel-skip'));
@@ -58,6 +58,7 @@ const { typeAnswer } = require('./helpers');
       assert.deepEqual(s.skills.tracks.add.win, ['H','F','F'].slice(0,i + 1));
       if (!i) {
         await p.reload();
+        prompts.clear(); // Historique volontairement limité à la séance.
         await europe();
         await click('#btn-continue');
       }

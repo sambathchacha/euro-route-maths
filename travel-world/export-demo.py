@@ -1,0 +1,61 @@
+"""Build the isolated Pages tree from one committed revision. No network access."""
+import argparse
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = {
+    "css/style.css", "css/travel.css", "travel-world/public/travel.js",
+    *("js/" + name + ".js" for name in (
+        "app", "arith", "europeData", "mathGenerator", "problems", "progression",
+        "soundEngine", "travel-ui", "travel",
+    )),
+}
+
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", ROOT, *args])
+
+
+def export(dest, ref):
+    rev = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
+    prefix = "v-" + git("rev-parse", "--short", rev).decode().strip()
+
+    def read(name):
+        return git("show", rev + ":" + name)
+
+    html = read("index.html").decode()
+    if set(re.findall(r'(?:src|href)="([^"]+\.(?:css|js))"', html)) != FILES:
+        raise ValueError("Revoir la liste des ressources du jeu")
+    assets = set(re.findall(r"'(assets/(?:vehicules|cockpits)/[a-zA-Z0-9_]+\.(?:png|jpg))'",
+                            read("js/europeData.js").decode()))
+    if len(assets) != 32:
+        raise ValueError("Revoir les images du garage")
+    dest.mkdir(parents=True, exist_ok=False)
+    for name in sorted(FILES | assets):
+        data = read(name)
+        if name in FILES:
+            html = html.replace('"'+name+'"', '"'+prefix+'/'+name+'"')
+            if name in ("js/app.js", "js/soundEngine.js"):
+                data = data.replace(b'euroRouteMaths.', b'euroRouteMathsDemo.')
+            if b'euroRouteMaths.' in data:
+                raise ValueError("Stockage non isolé dans " + name)
+            if name == "js/europeData.js":
+                for asset in assets:
+                    data = data.replace(asset.encode(), (prefix+'/'+asset).encode())
+        file = dest / prefix / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+    (dest / "index.html").write_text(html, encoding="utf-8")
+    (dest / "THREE-LICENSE.txt").write_bytes(read("travel-world/public/THREE-LICENSE.txt"))
+    (dest / ".nojekyll").touch()
+    print(prefix)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("destination", type=Path)
+    parser.add_argument("--ref", default="HEAD")
+    args = parser.parse_args()
+    export(args.destination, args.ref)

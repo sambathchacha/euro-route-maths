@@ -1,56 +1,29 @@
 #!/bin/sh
-# From a reviewed checkout, export only the five static assets.
+# Only the pre-existing demo remote is allowed. No changes to Pages settings.
 set -eu
 cd "$(dirname "$0")"
-repo=sambathchacha/euro-route-maths-demo
-origin=https://github.com/$repo.git
-site=https://sambathchacha.github.io/euro-route-maths-demo/
-test "$(git branch --show-current)" = feature/travel-world
-git diff --exit-code HEAD -- public
-files="index.html demo.css demo.js travel.js THREE-LICENSE.txt"
-for f in $files; do
-  test -f "public/$f" && test ! -L "public/$f" || exit 1
-  git ls-files --error-unmatch "public/$f" >/dev/null
-  if grep -Eq 'localStorage|sessionStorage|indexedDB|document\.cookie' "public/$f"; then
-    echo "Vérifier le stockage dans $f"; exit 1
-  fi
+test "$(git branch --show-current)" = feature/integration-3d-pedagogie
+case "${1:---check}" in --check|--publish) ;; *) exit 2 ;; esac
+git diff --exit-code HEAD -- ../index.html ../assets ../js ../css public/travel.js
+dir=$(mktemp -d)
+version=$(python3 export-demo.py "$dir/site")
+echo "Export $version dans $dir/site"
+test "${1:-}" = --publish || exit 0
+remote=https://github.com/sambathchacha/euro-route-maths-demo.git
+git clone --depth 1 --branch main "$remote" "$dir/demo"
+cd "$dir/demo"
+for path in .nojekyll index.html THREE-LICENSE.txt "$version"; do
+  test ! -L "$path"
 done
-if test "${1:-}" = --check; then echo "$files"; exit 0; fi
-test "$(gh api user --jq .login)" = sambathchacha
-if ! gh api "repos/$repo" --silent; then
-  gh api user/repos -X POST -f name=euro-route-maths-demo -F private=false --silent
-fi
-test "$(gh api "repos/$repo" --jq .visibility)" = public
-mkdir -p .cache
-d=$(mktemp -d .cache/pages.XXXXXX)
-git clone --single-branch "$origin" "$d"
-if git -C "$d" rev-parse --verify HEAD >/dev/null 2>&1; then
-  test "$(git -C "$d" branch --show-current)" = main
-  test -z "$(git -C "$d" ls-files | grep -vxE '(index\.html|demo\.css|demo\.js|travel\.js|THREE-LICENSE\.txt|\.nojekyll)' || true)"
+if test -e "$version"; then
+  diff -qr "$version" "../site/$version"
 else
-  git -C "$d" symbolic-ref HEAD refs/heads/main
+  cp -R "../site/$version" .
 fi
-for f in $files; do test ! -L "$d/$f"; cp "public/$f" "$d/$f"; done
-test ! -L "$d/.nojekyll"
-: > "$d/.nojekyll"
-git -C "$d" add -- $files .nojekyll
-if ! git -C "$d" diff --cached --quiet; then
-  git -C "$d" -c user.name=TravelWorld -c user.email=travel-world@users.noreply.github.com commit -m "Travel World $(git rev-parse --short HEAD)"
-  git -C "$d" push origin HEAD:main
+cp ../site/index.html ../site/THREE-LICENSE.txt ../site/.nojekyll .
+git add -- .nojekyll index.html THREE-LICENSE.txt "$version"
+if ! git diff --cached --quiet; then
+  git -c user.name=TravelWorld -c user.email=travelworld@users.noreply.github.com commit -m "Euro-Route Maths V4 · $version"
+  git push "$remote" HEAD:main
 fi
-if ! gh api "repos/$repo/pages" --silent; then
-  gh api "repos/$repo/pages" -X POST -f 'source[branch]=main' -f 'source[path]=/' --silent
-fi
-verify(){
-  for f in $files; do
-    path=$f
-    if test "$f" = index.html; then path=''; fi
-    curl -q -fsS --max-time 15 "$site$path" -o "$d/response" && cmp -s "$d/response" "public/$f" || return 1
-  done
-}
-for attempt in $(seq 1 30); do
-  if verify; then echo "$site"; exit 0; fi
-  sleep 10
-done
-echo "Publication non vérifiée" >&2
-exit 1
+echo 'Vérifier le déploiement sur https://sambathchacha.github.io/euro-route-maths-demo/'

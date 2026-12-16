@@ -1,4 +1,4 @@
-# Travel World 0.3 — contrat d’intégration
+# Travel World — contrat du jeu intégré V4
 
 ## Chargement
 
@@ -8,12 +8,20 @@ Le fichier `public/demo.js` est un exemple d’hôte autonome. Il gère les ques
 
 ## Choisir une route
 
-- `TravelWorld.maps` expose les cartes alsace, france et europe. Chaque carte contient travel, cities (index par identifiant) et routes (a, b, km, road). Filtrer par travel === "road" et proposer les deux sens.
-- `TravelWorld.plan({map,from,to})` donne les villes a (départ) et b (arrivée), km, road, seed et les 15 portions parts. Chaque portion indique son paysage name, sa zone et son code pays indicatif. Une liaison absente ou locale lève RangeError avant tout changement de trajet.
+- `TravelWorld.maps` expose les cartes alsace, france et europe. Chaque carte contient travel, cities (index par identifiant) et routes (a, b, km, road). Les cartes routières utilisent le mode `car`. La carte Alsace utilise `walk` ou `bike` selon le chapitre ou le mode libre. La carte et les accès sont contrôlés par le jeu.
+- `TravelWorld.plan({map,from,to,mode})` donne les villes a (départ) et b (arrivée), km, road, seed et les 15 portions parts. Chaque portion indique son paysage name, sa zone et son code pays indicatif. Une liaison absente ou un mode incompatible lève RangeError avant tout changement de trajet.
 - `monde.startJourney({map:"france",from:"nice",to:"marseille"})` réinitialise le décor et les distances. Le format numérique historique utilise Strasbourg–Zurich et la distance fournie. Un départ remplace le trajet précédent et conserve le véhicule. Ignorer les promesses annulées et invalider les rappels de l’ancien exercice.
 - `TravelWorld.vehicles` contient les identifiants de garage pris en charge. La sélection et les droits de déblocage restent chez l’hôte.
 
-## Exemple d’adaptateur à écrire côté hôte
+## Hôte intégré
+
+Le point d’entrée est `../index.html`. Dans `js/app.js`, `presentLeg` transmet la carte, les villes, le mode et `game` (route, station, peage ou parking), ainsi que le véhicule renvoyé par `currentVehicle()`. `js/travel.js` attend la promesse du moteur. Seul le jeu peut lancer la question suivante ou créditer l’arrivée. Pour raccorder un mini-jeu, conserver le passage par `onCorrect` pour la validation finale. Ne pas déclencher le départ au choix de la démarche ni à l’attribution d’une carte.
+
+La halte numéro q+1 est placée à (q+1)/4 pour les trois questions. La quatrième portion mène à la ville. La reprise utilise le nombre de réponses validées, sans restaurer une réponse en cours. Un changement de carte annule les promesses par AbortController. Le garage et le Mentor suspendent la conduite. La consultation du bonus diffère le départ. La perte du contexte revient au jeu classique. Les sons sont commandés depuis `js/travel-ui.js` avec le volume global de `js/soundEngine.js`.
+
+Les futures scènes peuvent utiliser `snapshot().site` et les cibles de progression dans `roadside.js`. Les lieux sont décoratifs. Aucun accès aux questions ou aux sauvegardes depuis Three.js.
+
+## Exemple minimal de séquence
 
 ```js
 async function voyage(canvas, presenterEtAttendreValidation, signal) {
@@ -51,7 +59,7 @@ Le callback de l’hôte doit gérer les erreurs et réessais en interne, se ter
 | `pause()` | Suspend le mouvement ou la caméra d’arrivée. La promesse reste en attente. Sans animation, aucun effet. |
 | `resume()` | Reprend une animation suspendue. Après une halte terminée, appeler **driveToCheckpoint** avec une nouvelle cible. |
 | `skip()` | Termine immédiatement l’animation active, même en pause. Résout sa promesse avec `completed`. Aucun effet à l’arrêt. |
-| `setVehicle(id)` | Change à chaud la variante du modèle. `city` est rouge, `sport` est bleue avec aileron. Les 16 identifiants du garage sont acceptés. course et porsche utilisent sport, les autres utilisent city en attendant les modèles dédiés. |
+| `setVehicle(id, color)` | Identifiant du garage et teinte CSS fournis par le jeu. Sans couleur, le catalogue généré fournit la valeur par défaut. Alias historiques city et sport. À pied et à vélo, utiliser pieton et velo. |
 | `arrive(seconds = 1.35)` | Après un arrêt à 1, anime la caméra autour de la voiture puis passe à `arrived`. Renvoie une promesse. Aucun écran de récompense dans le moteur. |
 | `snapshot()` | Copie synchrone de l’état, sans effet de bord. |
 | `dispose()` | Terminal et répétable. Annule les animations, détache les observateurs et libère géométries, matériaux, textures et renderer. L’hôte retire ses propres écouteurs et son canvas puis abandonne la référence à l’instance. |
@@ -71,6 +79,10 @@ Lire snapshot pendant l’animation avec requestAnimationFrame et une dernière 
 | remainingKm | Distance restante arrondie au kilomètre supérieur |
 | fuel | Pourcentage illustratif de 100 à 32, sans panne |
 | turn | Variation du cap en radians à 38 unités de scène, positive à gauche |
-| vehicle | Identifiant demandé par l’hôte |
+| vehicle, color | Identifiant et teinte de référence |
+| remainingMeters | Distance restante en mètres, notamment pour l’Alsace |
+| speed | Vitesse relative entre 0 et 1 pour le mixage |
+| weather, night, tunnel | Ambiance, nuit et traversée de galerie |
+| site | Identifiant du mini-jeu transmis par le jeu |
 
 Les animations ne bouclent pas pendant un exercice. Un redimensionnement ou un changement de véhicule peut redessiner une image fixe. Pour éviter une double consommation de ressources, quitter le moteur lors du retour au menu.
