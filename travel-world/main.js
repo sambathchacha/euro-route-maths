@@ -139,7 +139,8 @@ export function createTravelWorld(canvas) {
       ? 0.47 * sin(s / 23 + phase)
       : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
-  const atSite = (t) =>
+  const nearPump = t => journey.pump != null && abs(t - journey.pump) < 52;
+  const atSite = (t) => nearPump(t) ||
     journey.map !== "alsace" &&
     ["station", "parking", "peage"].includes(journey.game) &&
     [383, 758, 1133, 1508].some((n) => abs(n - t) < 15);
@@ -765,6 +766,7 @@ export function createTravelWorld(canvas) {
         for (let i = 0; i < 15; i++) {
           let t = s + 8 + (i % 5) * 18,
             u = d * (19 + Math.floor(i / 5) * 17 + rnd() * 3);
+          if (nearPump(t) && u>0 && u<26) continue;
           shadows.push([t - 1, u + 2, 9]);
           house(p, X(t) + u, ground(t, u), -t, i === 8, style);
         }
@@ -773,6 +775,7 @@ export function createTravelWorld(canvas) {
           for (let j = 0; j < 25; j++) {
             const t = s + row * 8 + 4,
               u = d * (10 + j * 1.52);
+            if(nearPump(t) && u>0 && u<21) continue;
             const vine = mesh(
               new T.PlaneGeometry(1.6, 1.48),
               vines,
@@ -794,6 +797,7 @@ export function createTravelWorld(canvas) {
           x = X(t) + u,
           y = ground(t, u),
           h = 5 + rnd() * 8;
+        if (nearPump(t) && u>0 && u<21) continue;
         if (village && abs(u) < 64) continue;
         if (
           abs(u) < 21 &&
@@ -1145,17 +1149,21 @@ export function createTravelWorld(canvas) {
   car.add(spoiler);
   spoiler.visible = false;
   const variants = new Map();
-  let active;
+  let active, fuelReading;
   function draw() {
     const yawNow = yaw(s),
       slope = (Y(s + 2) - Y(s - 2)) / 4;
     const local = active?.local,
       bike = active?.bike;
     active?.pose?.(s);
-    car.position.set(X(s) + (local ? 0.34 : 1.88), Y(s) + 0.015, -s);
+    const turnout = t => journey.pump == null ? 0 :
+      1 - T.MathUtils.smoothstep(abs(t - journey.pump), 6, 43);
+    const lane = t => X(t) + (local ? .34 : 1.88) + 5.18 * turnout(t);
+    const heading = t => -atan((lane(t + 1) - lane(t - 1)) / 2);
+    car.position.set(lane(s), Y(s) + .015 + .075 * turnout(s), -s);
     car.rotation.set(
       atan(slope * cos(yawNow)),
-      yawNow,
+      heading(s),
       (yaw(s + 5) - yaw(s - 5)) * 0.23,
       "YXZ",
     );
@@ -1164,7 +1172,7 @@ export function createTravelWorld(canvas) {
     const dist = local
         ? (bike ? 4.85 : 4.48) * (aspect < 1 ? 1.18 : 1)
         : (aspect < 1 ? 8.2 : 6.95) + (heavy ? active.half + 1.45 : 0),
-      a = yaw(s - 4) + arrival * 0.47;
+      a = heading(s - 4) + arrival * 0.47 - turnout(s)*.18;
     camera.position.set(
       car.position.x + sin(a) * dist,
       Y(s - dist * cos(a)) +
@@ -1172,10 +1180,10 @@ export function createTravelWorld(canvas) {
         arrival * 0.75,
       -s + cos(a) * dist,
     );
-    const b = yaw(s + 3);
+    const b = heading(s + 3);
     const halt =
       journey.map !== "alsace" &&
-      ["station", "parking"].includes(journey.game) &&
+      journey.game === "parking" &&
       s > 200
         ? 1 -
           T.MathUtils.smoothstep(Math.abs(s - 375 * Math.round(s / 375)), 0, 42)
@@ -1240,10 +1248,12 @@ export function createTravelWorld(canvas) {
       landscape: part(Math.floor(s / 100)).name,
       progress,
       vehicle,
+      pump: journey.pump,
+      offset: car.position.x - X(s),
       color: "#" + red.color.getHexString(),
       remainingMeters: Math.round(km * 1000 * (1 - progress)),
       remainingKm: Math.ceil(km * (1 - progress)),
-      fuel: Math.round(100 - 68 * progress),
+      fuel: fuelReading?.(progress) ?? 100,
       turn: yaw(s + 38) - yaw(s),
     };
   }
@@ -1369,7 +1379,7 @@ export function createTravelWorld(canvas) {
       stop("ready");
       next.game = game;
       if (
-        next.seed !== journey.seed ||
+        journey.pump != null || next.seed !== journey.seed ||
         km !== distanceKm ||
         next.game !== journey.game ||
         next.mode !== journey.mode
@@ -1382,6 +1392,17 @@ export function createTravelWorld(canvas) {
       s = arrival = 0;
       led.color.setHex(0xff4432);
       refresh();
+    },
+    bindFuel(read) { ensure(); fuelReading = read; },
+    serviceAt(fraction) {
+      ensure();
+      if (job || journey.map === "alsace" || !(fraction > 0 && fraction < 1)) throw RangeError("station");
+      const pump = Math.round(length * fraction);
+      if (journey.pump !== pump) {
+        journey.pump = pump;
+        clearSectors();
+        refresh();
+      }
     },
     driveToCheckpoint(fraction, seconds = 10) {
       if (!Number.isFinite(fraction) || fraction * length <= s || fraction > 1)
@@ -1434,6 +1455,7 @@ export function createTravelWorld(canvas) {
         }
       });
       resources.forEach((r) => r.dispose());
+      fuelReading = null;
       variants.clear();
       signs.clear();
       sectors.length = 0;

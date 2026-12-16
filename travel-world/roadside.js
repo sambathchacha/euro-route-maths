@@ -118,29 +118,31 @@ export function roadside({
     signs.add(m);
     mesh(new T.PlaneGeometry(w, h), m, p, x, y, z);
   }
-  function site(p, t, game, final) {
+  function site(p, t, game, final, service = false) {
     const g = new T.Group();
     p.add(g);
     g.position.set(X(t), Y(t), -t);
-    g.rotation.y = yaw(t);
+    g.rotation.y = service ? 0 : yaw(t);
     g.rotation.x = (Y(t + 2) - Y(t - 2)) / 4;
     const station = game === "station",
       toll = game === "peage";
     const title = station ? "STATION" : toll ? "PÉAGE" : "P   PARKING";
-    for (let i = -12; i <= 12; i += 2) {
-      const roadY = Y(t + i);
-      const pad = box(
-        p,
-        asphalt,
-        X(t + i) + 10,
-        roadY + 0.042,
-        -t - i,
-        12,
-        0.055,
-        2.1,
-      );
-      pad.rotation.x = (Y(t + i + 1) - Y(t + i - 1)) / 2;
+    const extent = service ? 38 : 12;
+    // Continuous apron following the road edges, including through bends.
+    const vertices=[], indices=[], uv=[];
+    for (let i = -extent; i <= extent; i+=2) {
+      const n = vertices.length / 3;
+      for (const edge of [4,16]) {
+        vertices.push(X(t+i)+edge,Y(t+i)+.052,-t-i);
+        uv.push(edge,i);
+      }
+      if(n) indices.push(n-2,n-1,n,n-1,n+1,n);
     }
+    const pad = new T.BufferGeometry();
+    pad.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+    pad.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+    pad.setIndex(indices); pad.computeVertexNormals();
+    mesh(pad,asphalt,p);
     for (let i = 0; i < 6; i++)
       box(g, stripe, 12, 0.07, 10 - i * 4, 6, 0.02, 0.1);
     if (station || toll) {
@@ -172,14 +174,22 @@ export function roadside({
           ).rotation.x = Math.PI / 2;
       }
     }
+    if (service) {
+      // Keep bollards and signs clear of the entry lane and the chase camera.
+      box(g,steel,13.8,1.55,10,.12,3.1,.12);
+      panel(g,title,13.8,3.2,10,3.2,.9,"#12548c");
+      return;
+    }
     box(g, steel, 5.6, 1.55, 8, 0.12, 3.1, 0.12);
     panel(g, final ? "ARRIVÉE" : title, 5.6, 3.2, 8, 2.85, 0.85, "#12548c");
   }
   return function decorate(p, start, style, journey) {
     const local = journey.map === "alsace";
+    if (journey.pump != null && start === Math.floor(journey.pump / 100) * 100)
+      site(p, journey.pump, "station", false, true);
     for (const t of [375, 750, 1125, 1500]) {
       if (start !== Math.floor((t + 8) / 100) * 100) continue;
-      if (!local && ["station", "peage", "parking"].includes(journey.game))
+      if (!local && ["peage", "parking"].includes(journey.game))
         site(p, t + 8, journey.game, t === 1500);
       else if (t === 1500)
         panel(

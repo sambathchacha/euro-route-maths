@@ -10,6 +10,7 @@ test('Trajet répété : variété sans changement de palier ni validation impli
   app.world().current = 'strasbourg';
   const recent = [];
   for (let i = 0; i < 30; i++) {
+    app.state().fuel = 100; // Chaque tirage simule un nouveau départ à plein.
     app.world().leg = { from: 'strasbourg', to: 'zurich', q: 0, game: 'route' };
     app.startLeg();
     const q = app.current();

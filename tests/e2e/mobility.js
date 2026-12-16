@@ -1,4 +1,5 @@
 "use strict";
+const { typeAnswer } = require("./helpers");
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 (async () => {
@@ -45,6 +46,16 @@ const assert = require("node:assert/strict");
       assert(await p.isVisible("#travel-canvas"));
       assert(await p.isVisible(".game-banner"));
       assert.equal(await p.evaluate(() => ERM.App.world().leg.q), 0);
+      if (mode === "car") {
+        assert(await p.isVisible(".mt-pump"));
+        const question = await p.evaluate(() => ERM.App.current());
+        await p.tap(".mt-keys .plus");
+        assert.match(await p.textContent(".mt-level"), new RegExp((question.a + 1) + " L"));
+        assert.match(await p.evaluate(() => ERM.App.questionSpeech()), /réservoir/);
+        await typeAnswer(p, question);
+        assert.equal(await p.evaluate(() => ERM.App.world().leg.q), 1);
+      }
+      assert.equal(await p.evaluate(() => +ERM.App.state().fuel.toFixed(3)), mode === "car" ? 77.245 : 100);
       await p.tap("#btn-welcome");
       console.log(mode, "OK");
     }

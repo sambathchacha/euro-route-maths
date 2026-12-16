@@ -21,7 +21,26 @@
       else await root.requestFullscreen();
     } catch { full.title = 'Plein écran indisponible dans ce navigateur'; }
   };
+  const meter = byId('travel-tank').parentElement;
+  const warning = byId('fuel-warning');
+  function gauge(value, preview = false) {
+    byId('travel-tank').value = value;
+    byId('travel-percent').textContent = Math.floor(value + 1e-7) + ' %';
+    meter.classList.toggle('low', value < 25);
+    warning.hidden = value >= 25 || preview;
+  }
+  function refilling(on, fuel) {
+    document.body.classList.toggle('refilling', on);
+    if (on) {
+      byId('screen-game').prepend(meter);
+      meter.hidden = false;
+      gauge(fuel, true);
+    } else if (meter.parentElement !== byId('screen-drive')) {
+      byId('screen-drive').append(meter);
+    }
+  }
   function screen(name) {
+    if (name !== 'game') refilling(false);
     if (active && name !== 'game' && name !== 'drive' && document.fullscreenElement === root) {
       document.exitFullscreen().catch(() => {});
     }
@@ -34,7 +53,7 @@
     if (stopped) byId('screen-game').scrollTop = 0;
     syncFull();
   }
-  function track(world, signal) {
+  function track(world, signal, plan) {
     // Une lecture par dixième de seconde suffit pour les instruments.
     const local = world.snapshot().map === 'alsace';
     byId('travel-skip').firstChild.nodeValue = local ? 'Passer le trajet ' : 'Passer la conduite ';
@@ -47,7 +66,8 @@
       if (time - last >= 100) {
         last = time;
         const snap = world.snapshot();
-        const { progress, remainingKm, fuel, state } = snap;
+        const { state } = snap;
+        const { progress, remainingKm, fuel } = plan ? plan.sample(snap.progress) : snap;
         try {
           if (!sound && !ERM.Sound.isMuted()) sound = ERM.Sound.ambience();
           sound?.update(snap);
@@ -56,8 +76,7 @@
         byId('travel-km').textContent = !local ? remainingKm + ' km' :
           snap.remainingMeters < 1000 ? snap.remainingMeters + ' m' :
           (Math.ceil(snap.remainingMeters / 100) / 10).toLocaleString('fr-FR') + ' km';
-        byId('travel-tank').value = fuel;
-        byId('travel-percent').textContent = fuel + ' %';
+        if (plan && !document.body.classList.contains('refilling')) gauge(fuel);
         if (state !== 'driving' && state !== 'paused') {
           signal.removeEventListener('abort', silence);
           silence();
@@ -68,5 +87,5 @@
     }
     frame(performance.now());
   }
-  window.ERM.TravelUI = { screen, track };
+  window.ERM.TravelUI = { screen, track, gauge, refilling };
 })();

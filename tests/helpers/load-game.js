@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPTS = ['js/europeData.js', 'js/mathGenerator.js', 'js/soundEngine.js', 'js/progression.js', 'js/arith.js', 'js/problems.js', 'js/app.js'];
+const SCRIPTS = ['js/europeData.js', 'js/mathGenerator.js', 'js/soundEngine.js', 'js/progression.js', 'js/arith.js', 'js/problems.js', 'js/fuel.js', 'js/app.js'];
 
 /* Élément factice : accepte n'importe quel accès, n'écrit rien nulle part. */
 function makeElement() {

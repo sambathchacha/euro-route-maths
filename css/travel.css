@@ -121,3 +121,11 @@
   .immersive .garage-btn .gb-label { display: flex; }
 }
 .at-stop .bonus-toast { position: sticky; bottom: 0; z-index: 4; }
+.travel-fuel.low { --meter: #ff9a61; border: 2px solid #ff9a61; }
+#fuel-warning { position:absolute; bottom: calc(100% + 8px); left:0; color:white; background:#8a300e; padding:9px 13px; border-radius:12px; width:max-content; max-width:42vw; }
+.refilling #screen-game .travel-fuel { display:flex; position:sticky; top:0; left:auto; bottom:auto; width:fit-content; margin:0 auto 8px; z-index:6; background:#142f46; }
+.refilling .fuel-actions { position:static; justify-content:center; margin-top:10px; }
+.refilling #cockpit-slot { display:none; }
+.mt-pump { position:relative; }
+@media (max-width:540px) { .mt-keys .ctrl { min-width:46px; padding:6px; } }
+@media (prefers-reduced-motion: reduce) { .mt-fill { transition: none; } }

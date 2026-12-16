@@ -9,6 +9,7 @@ const RUN = `(n, forceGame) => {
   const out = [];
   for (let i = 0; i < n; i++) {
     const game = forceGame || ERM.App.chooseGame();
+    S.fuel = 100; // Tirages indépendants, sans simuler 600 voyages.
     ERM.App.world().leg = { from: leg0.from, to: leg0.to, game, q: 0 };
     ERM.App.startLeg();
     const c = ERM.App.current();

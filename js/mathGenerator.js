@@ -225,16 +225,19 @@
   }
 
   /* ---------- La Station-Service : compléments ---------- */
-  function stationQuestion(cityIndex, local) {
+  function stationQuestion(cityIndex, local, refill = false) {
     const level = levelFor(cityIndex);
     // À pied ou à vélo, on remplit une gourde : 10 ou 20 (pas 100 !).
-    const target = level === 1 ? 10 : level === 2 || local ? pick([10, 20]) : pick([20, 100]);
+    const target = refill ? (level === 1 ? 10 : level === 2 ? 20 : pick([20, 100])) :
+      level === 1 ? 10 : level === 2 || local ? pick([10, 20]) : pick([20, 100]);
+    const capacity = target === 100 ? 100 : 20;
     const unit = target === 100 ? 5 : 1;
-    const known = target === 100 ? rnd(2, 18) * 5 : rnd(1, target - 1);
+    const known = refill ? capacity * ERM.Fuel.reserve / 100 : target === 100 ? rnd(2, 18) * 5 : rnd(1, target - 1);
     return {
       notion: 'complements',
       consigne: 'Remplis le réservoir jusqu’au trait !',
       target, known, unit,
+      ...(refill ? { refill, capacity } : {}),
       answer: target - known,
       steps: target === 100 ? [10, 5] : [1, 5].filter((s) => s < target),
       hint: { type: 'complement', target, known, hops: hops(known, target) }
@@ -314,7 +317,7 @@
     const T = THEMED[theme];
     let q;
     switch (game) {
-      case 'station': q = stationQuestion(cityIndex, !!T); break;
+      case 'station': q = stationQuestion(cityIndex, !!T, o?.refill && !T); break;
       case 'peage': q = peageQuestion(cityIndex); break;
       case 'parking': q = parkingQuestion(notion, cityIndex, o); break;
       default: q = routeQuestion(notion, cityIndex, o);

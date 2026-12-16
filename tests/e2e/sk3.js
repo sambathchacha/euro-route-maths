@@ -6,7 +6,7 @@ const sk = (p) => p.evaluate(() => JSON.parse(JSON.stringify(ERM.App.skills())))
 const cur = (p) => p.evaluate(() => JSON.parse(JSON.stringify(ERM.App.current())));
 async function start(p, pos, wanted) {
   for (let i = 0; i < 60; i++) {
-    await p.evaluate((pp) => { const sk = ERM.App.skills(); sk.focus = 'prob'; sk.tracks.prob.pos = pp; sk.tracks.prob.win = []; sk.tracks.prob.rec = []; const W = ERM.App.world(); W.leg = { from: W.leg ? W.leg.from : 'strasbourg', to: W.leg ? W.leg.to : 'metz', game: 'route', q: 0 }; ERM.App.startLeg(); }, pos);
+    await p.evaluate((pp) => { ERM.App.state().fuel = 100; const sk = ERM.App.skills(); sk.focus = 'prob'; sk.tracks.prob.pos = pp; sk.tracks.prob.win = []; sk.tracks.prob.rec = []; const W = ERM.App.world(); W.leg = { from: W.leg ? W.leg.from : 'strasbourg', to: W.leg ? W.leg.to : 'metz', game: 'route', q: 0 }; ERM.App.startLeg(); }, pos);
     const c = await cur(p);
     if (!wanted || wanted(c)) return c;
   }

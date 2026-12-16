@@ -46,6 +46,7 @@
       km: 0,
       stars: 0,
       vehicle: 'citadine',
+      fuel: 100,
       seenVehicles: ['citadine'],
       legCount: 0,
       mentorNotion: null,
@@ -115,6 +116,7 @@
         try { localStorage.setItem(SKILLS_BACKUP_KEY, JSON.stringify(rawSkills)); } catch (e) { /* ignoré */ }
       }
     }
+    d.fuel = ERM.Fuel.clean(d.fuel);
     const worlds = d.worlds || {};
     d.worlds = {};
     ['story', 'free'].forEach((mode) => {
@@ -1250,15 +1252,26 @@
   function startLeg() {
     if (!S.leg) return renderMap();
     endLegView();
-    if (S.leg.q >= QUESTIONS_PER_LEG) return arrive();
+    if (S.leg.q >= QUESTIONS_PER_LEG && mountKind() !== 'car') return arrive();
     Sound.go(mountKind());
     presentLeg();
   }
 
   function presentLeg() {
+    ERM.TravelUI?.refilling(false);
     const leg = S.leg;
+    const plan = mountKind() === 'car' ? ERM.Fuel.plan(S, leg, routeBetween(leg.from, leg.to).km, currentVehicle().id, QUESTIONS_PER_LEG + 1) : null;
     const checkpoint = () => {
       if (leg !== S.leg) return;
+      if (plan) {
+        plan.commit(plan.target);
+        save();
+        if (plan.stop) {
+          show('game');
+          nextQuestion(true);
+          return;
+        }
+      }
       if (leg.q >= QUESTIONS_PER_LEG) return arrive();
       show('game');
       nextQuestion();
@@ -1268,17 +1281,19 @@
     cur = numericKeys = routeKeys = null;
     $('travel-title').textContent = cityById(leg.from).name + ' → ' + cityById(leg.to).name;
     show('drive');
-    ERM.Travel.drive({ map: mapId(), from: leg.from, to: leg.to, mode: mountKind(), game: leg.game }, currentVehicle(), leg.q, QUESTIONS_PER_LEG, checkpoint);
+    ERM.Travel.drive({ map: mapId(), from: leg.from, to: leg.to, mode: mountKind(), game: leg.game }, currentVehicle(), leg.q, QUESTIONS_PER_LEG, checkpoint, plan, save);
   }
 
-  function nextQuestion() {
+  function nextQuestion(refill = false) {
     document.querySelector('.bonus-toast')?.remove();
     finishPending();
     attempts = 0;
     locked = false;
     revealFn = null;
     numericKeys = null;
-    cur = makeQuestion();
+    cur = refill ? MathGen.question('station', 'complements', levelIndex(), 'car', { refill: true }) : makeQuestion();
+    const game = refill ? 'station' : S.leg.game;
+    ERM.TravelUI?.refilling(refill, S.fuel);
     qState = cur.track ? { errors: 0, errType: null, interacted: false, done: false } : null;
     $('feedback').textContent = '';
     $('feedback').className = 'feedback';
@@ -1289,21 +1304,22 @@
     liveCockpit = null;
     const slot = $('cockpit-slot');
     slot.innerHTML = '';
-    slot.classList.toggle('fullbleed', S.leg.game === 'station' || S.leg.game === 'peage');
+    slot.classList.toggle('fullbleed', game === 'station' || game === 'peage');
     stationKeys = null;
-    const onRoad = S.leg.game === 'route' && !cur.kind; // les questions à saisie numérique n'ont pas de voies
+    const onRoad = game === 'route' && !cur.kind; // les questions à saisie numérique n'ont pas de voies
     if (!onRoad) { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); } }
     $('screen-game').classList.toggle('with-cockpit', !onRoad);
-    renderLegHeader();
-    renderStepBar();
+    $('leg-header').hidden = $('step-bar').hidden = refill;
+    if (!refill) { renderLegHeader(); renderStepBar(); }
     $('consigne').textContent = cur.consigne;
     const play = $('play');
     play.innerHTML = '';
-    play.className = 'play play-' + (cur.kind ? 'typed' : S.leg.game);
+    play.className = 'play play-' + (cur.kind ? 'typed' : game);
     if (cur.kind) { const banner = gameBanner(); if (banner) play.append(banner); }
-    if (cur.kind === 'arith') renderArith(play);
+    if (cur.kind === 'arith' && game === 'station' && mountKind() === 'car') renderTankSum(play);
+    else if (cur.kind === 'arith') renderArith(play);
     else if (cur.kind === 'problem') renderProblem(play);
-    else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[S.leg.game](play);
+    else ({ route: renderRoute, station: renderStation, peage: renderPeage, parking: renderParking })[game](play);
   }
 
   /* ================= Parcours additions / soustractions / problèmes =================
@@ -1441,6 +1457,38 @@
   }
 
   /* ---------- Écran d'une opération à calculer ---------- */
+  // Station interactive de Claude, da5f277. La pompe d’essai reste indépendante du plein réel.
+  const SCENES = {
+    station: { add: (a, b) => [`Le réservoir contient ${a} L.`, `Tu ajoutes ${b} L. Quel niveau maintenant ?`], sub: (a, b) => [`Le réservoir contient ${a} L.`, `Tu en utilises ${b} L. Combien reste-t-il ?`] },
+  };
+  function sceneIntro(game) {
+    const [l1, l2] = SCENES[game][cur.op](cur.a, cur.b);
+    cur.sceneText = `${l1} ${l2}`;
+    return h('div', { class: 'scene-text' }, h('p', { text: l1 }), h('p', { class: 'scene-q', text: l2 }));
+  }
+  /* ----- Station-service : réservoir gradué et pompe d'essai ----- */
+  function renderTankSum(play) {
+    const max = cur.a + cur.b > 50 || cur.a > 50 ? 100 : cur.a + cur.b > 20 ? 50 : 20, step = max <= 20 ? 5 : 10;
+    let test = cur.a;
+    const fill = h('div', { class: 'mt-fill' }), mark = h('div', { class: 'mt-known' }, h('span', { text: `${cur.a} L` }));
+    const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(h('div', { class: 'mt-tick', style: `bottom:${(v / max) * 100}%` }, h('span', { text: v })));
+    const tank = h('div', { class: 'mt-tank', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, h('div', { class: 'mt-glass' }, fill, mark, ...ticks));
+    const lvl = h('output', { class: 'mt-level', 'aria-live': 'polite' });
+    const kp = buildKeypad(checkArith);
+    numericKeys = kp;
+    const refresh = () => {
+      fill.style.height = `${(test / max) * 100}%`; mark.style.bottom = `${(cur.a / max) * 100}%`;
+      fill.classList.toggle('drain', test < cur.a);
+      lvl.textContent = `Pompe d’essai : ${test} L`;
+    };
+    const pump = (d) => { if (locked) return; qState.interacted = true; const n = Math.max(0, Math.min(max, test + d)); if (n === test) { Sound.soft(); return; } test = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(); };
+    const keys = [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].map(([d, t]) => h('button', { type: 'button', class: 'ctrl pk' + (d > 0 ? ' plus' : ' minus'), text: t, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => pump(d) }));
+    const panel = h('div', { class: 'mt-pump' }, h('div', { class: 'pump-logo', 'aria-hidden': 'true', text: '⛽' }), lvl, h('div', { class: 'mt-keys' }, keys), h('small', { text: 'Essaie avec la pompe, puis écris le niveau.' }));
+    play.append(sceneIntro('station'), h('div', { class: 'mt-scene' }, tank, panel), h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el);
+    revealFn = () => { if (attempts >= 3) showGuided(); };
+    refresh();
+  }
+
   function renderArith(play) {
     const kp = buildKeypad(checkArith);
     numericKeys = kp;
@@ -1656,6 +1704,7 @@
     else if (cur.notion === 'complements' && cur.target) more = cur.basket ? `La gourde contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.` : `Le réservoir contient ${cur.known} litres. Il faut aller jusqu’à ${cur.target}.`;
     else if (cur.notion === 'reperage' && cur.target) more = `Case ${cur.target[0]} ${cur.target.slice(1)}.`;
     else if (cur.kind === 'problem') more = cur.text;
+    else if (cur.sceneText) more = cur.sceneText;
     else if (cur.prompt) more = spokenMath(cur.prompt) + '.';
     return `${cur.consigne} ${more}`.replace(/\s+/g, ' ').trim();
   }
@@ -1730,6 +1779,21 @@
   function onCorrect(explain) {
     if (locked) return;
     locked = true;
+    if (cur.refill) {
+      // Un service supplémentaire ne valide aucune des trois questions de parcours.
+      S.fuel = cur.target * 100 / cur.capacity;
+      S.leg.motion.waiting = false;
+      save();
+      Sound.success();
+      ERM.TravelUI?.gauge(S.fuel);
+      ERM.Travel?.showFuel(S.fuel);
+      $('feedback').className = 'feedback ok';
+      $('feedback').textContent = 'Bravo ! ' + explain + ' L. On repart !';
+      $('hint').hidden = true;
+      clearTimeout(pendingAdvance);
+      pendingAdvance = setTimeout(advance, 1300);
+      return;
+    }
     recordMainResult();
     Sound.success();
     if (liveCockpit) liveCockpit.nudge();
@@ -1762,6 +1826,11 @@
   }
   function resumeLegView() {
     if (mentorOpen || garageOpen || albumOpen) return;
+    if (currentScreen === 'drive' && ERM.Travel?.changed(currentVehicle().id)) {
+      // Débiter la distance déjà roulée avec l’ancien modèle, puis recalculer la suite.
+      ERM.Travel.stop();
+      return presentLeg();
+    }
     if (currentScreen === 'drive' || currentScreen === 'game') ERM.Travel?.resume(currentVehicle());
     if (deferredAdvance) { deferredAdvance = false; advance(); }
   }
@@ -1771,8 +1840,7 @@
     if (locked) return;
     attempts++;
     Sound.soft();
-    stat(cur.notion, false);
-    sessionRecord(cur, 'err');
+    if (!cur.refill) { stat(cur.notion, false); sessionRecord(cur, 'err'); }
     save();
     const fb = $('feedback');
     fb.className = 'feedback ko';
@@ -2197,7 +2265,7 @@
     const local = !!cur.basket;
     const electric = !local && !!veh && veh.kind === 'ev';
     const target = cur.target, known = cur.known;
-    const scaleMax = target <= 20 ? 20 : target;
+    const scaleMax = cur.capacity || (target <= 20 ? 20 : target);
     const tickStep = scaleMax <= 20 ? 5 : 20;
     const minusStep = target === 100 ? 5 : 1;
     let added = 0, lastDelta = 0;
@@ -2209,6 +2277,11 @@
       ajoute.textContent = `${lastDelta < 0 ? '−' : '+'}${Math.abs(lastDelta)} L`;
       pompe.textContent = fmtL(added);
       tank.set(added);
+      if (cur.refill) {
+        const preview = Math.min(100, (known + added) * 100 / cur.capacity);
+        ERM.TravelUI?.gauge(preview, true);
+        ERM.Travel?.showFuel(preview);
+      }
     };
     /* Un appui : ajoute ou enlève, avec un tic sonore (plus long pour +5) ; en butée, juste un son doux. */
     const press = (delta) => {
@@ -2269,7 +2342,7 @@
     scene.addEventListener('load', placeHose, true); // l'image du véhicule peut arriver après le premier calcul
 
     const ok = h('button', { type: 'button', class: 'ctrl go fuel-validate', text: 'Valider ✓', onclick: () => {
-      if (locked) return;
+      if (locked || stationKeys?.press !== press) return;
       if (added === cur.answer) {
         tank.done();
         onCorrect(`${cur.known} + ${cur.answer} = ${cur.target}`);
@@ -3080,6 +3153,7 @@
       const sv = document.querySelector('.sb-veh');
       if (sv) sv.innerHTML = vehicleSide(currentVehicle());
       rebuildCockpit();
+      if (cur?.refill) return;
       const mini = $('leg-map');
       if (mini) mini.innerHTML = mapSVG({ mode: 'mini', t: S.leg.q / QUESTIONS_PER_LEG });
       document.querySelectorAll('.park-car, .cell.parked').forEach((el) => { el.innerHTML = vehicleTop(currentVehicle()); });
@@ -3420,7 +3494,7 @@
     // Si l'étape en cours n'est pas compatible, on change de mini-jeu sans perdre la progression.
     if (S.leg && !MathGen.gamesFor(key).includes(S.leg.game)) {
       S.leg.game = MathGen.gamesFor(key)[0];
-      if (currentScreen === 'game' && !locked) nextQuestion();
+      if (currentScreen === 'game' && !locked && !cur?.refill) nextQuestion();
     }
     save();
   }
@@ -3465,7 +3539,7 @@
       else if (e.key === 'Enter' && !onBtn) { e.preventDefault(); numericKeys.submit(); }
       return;
     }
-    if (currentScreen === 'game' && S.leg && S.leg.game === 'station' && stationKeys && !locked) {
+    if (currentScreen === 'game' && S.leg && (S.leg.game === 'station' || cur?.refill) && stationKeys && !locked) {
       const onBtn = e.target && e.target.tagName === 'BUTTON';
       if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); stationKeys.plus(); }
       else if (e.key === '-' || e.key === '−' || e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); stationKeys.minus(); }

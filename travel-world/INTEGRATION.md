@@ -77,7 +77,7 @@ Lire snapshot pendant l’animation avec requestAnimationFrame et une dernière 
 | state | idle, ready, driving, paused, stopped, arriving, arrived ou disposed |
 | progress | Fraction visuelle de 0 à 1, indépendante des acquis |
 | remainingKm | Distance restante arrondie au kilomètre supérieur |
-| fuel | Pourcentage illustratif de 100 à 32, sans panne |
+| fuel | Pourcentage donné par bindFuel dans le jeu intégré, réserve protégée à 15 % |
 | turn | Variation du cap en radians à 38 unités de scène, positive à gauche |
 | vehicle, color | Identifiant et teinte de référence |
 | remainingMeters | Distance restante en mètres, notamment pour l’Alsace |
@@ -86,3 +86,15 @@ Lire snapshot pendant l’animation avec requestAnimationFrame et une dernière 
 | site | Identifiant du mini-jeu transmis par le jeu |
 
 Les animations ne bouclent pas pendant un exercice. Un redimensionnement ou un changement de véhicule peut redessiner une image fixe. Pour éviter une double consommation de ressources, quitter le moteur lors du retour au menu.
+
+### Carburant du jeu intégré
+
+Le jeu possède le réservoir commun aux véhicules, cartes et voyages dans `fuel` (pourcentage de la sauvegarde V4, initialisé à 100 si absent). Seule la conduite motorisée le débite. `js/fuel.js` calcule le coût à partir des kilomètres et du véhicule équipé. Chaque tronçon utilise le même calcul au saut, à la fin de la conduite et en mode classique.
+
+- `world.bindFuel(progress => percent)` relie la jauge de la scène au calcul du jeu. Le HUD utilise aussi `plan.sample(progress).remainingKm` pour tenir compte de la distance logique jusqu’à la réserve.
+- `world.serviceAt(progress)` place la station et sa voie d’accès avant le déplacement vers ce point. La scène s’arrête au niveau de la pompe et attend la commande suivante.
+- `leg.motion` conserve le numéro de question, la position visuelle, la fraction de distance débitée et l’attente à la pompe. Une reprise ne doit jamais facturer deux fois la même distance.
+
+Sous 25 %, le HUD avertit le joueur. À 15 %, le jeu demande un complément au générateur de station existant avec `{refill: true}`. La pompe modifie seulement la prévisualisation avant validation. La cible validée fixe le pourcentage selon la capacité de l’exercice. Au premier palier, passer de 3 à 10 litres sur 20 redonne 50 %. Cette halte ne compte ni comme question de progression ni comme récompense. Les trois validations V4 restent nécessaires. La pompe d’essai pour les calculs de Claude (da5f277) reste indépendante du réservoir réel.
+
+Lancer `node --test tests/fuel.test.js` puis, avec le jeu servi sur le port 3000, `node tests/e2e/fuel.js` depuis la racine.
