@@ -7,8 +7,8 @@ import { maps, vehicles, plan } from "./regions.mjs";
 export { maps, vehicles, plan };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-export function createTravelWorld(canvas) {
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+export function createTravelWorld(canvas, showroom = false) {
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: showroom });
   if (!gl) {
     throw Error("WebGL 2");
   }
@@ -23,6 +23,7 @@ export function createTravelWorld(canvas) {
     return seed / 2147483647;
   }
   function tex(w, h, draw) {
+    if (showroom && w >= 1024) return new T.Texture();
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
@@ -1150,7 +1151,30 @@ export function createTravelWorld(canvas) {
   spoiler.visible = false;
   const variants = new Map();
   let active, fuelReading;
+  // Studio transparent. La route et le trafic ne sont jamais générés ici.
+  let angle = .94, bounds;
+  function studio() {
+    if (!active || !canvas.clientWidth || !canvas.clientHeight) return;
+    if (!bounds) {
+      bounds = new T.Box3();
+      car.updateMatrixWorld(true);
+      car.traverseVisible(o => {
+        if (!o.isMesh || o.material === shade) return;
+        o.geometry.computeBoundingBox();
+        bounds.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+      });
+    }
+    const size = bounds.getSize(new V()), center = bounds.getCenter(new V());
+    const half = Math.max(.39 * size.y + .115 * size.z, .54 * Math.hypot(size.x,size.z) / camera.aspect, .68 * size.y);
+    const d = 3.2 * size.z;
+    camera.fov = 2 * Math.atan(half / d) * 180 / PI;
+    camera.updateProjectionMatrix();
+    camera.position.copy(center).add(new V(d*sin(angle), d*.18, d*cos(angle)));
+    camera.lookAt(center);
+    renderer.render(scene, camera);
+  }
   function draw() {
+    if (showroom) return studio();
     const yawNow = yaw(s),
       slope = (Y(s + 2) - Y(s - 2)) / 4;
     const local = active?.local,
@@ -1351,6 +1375,7 @@ export function createTravelWorld(canvas) {
       variants.set(model, item);
       car.add(item.root);
     }
+    bounds = null;
     active = variants.get(model);
     active.root.visible = true;
     body.visible = !active.long && !active.local;
@@ -1367,7 +1392,15 @@ export function createTravelWorld(canvas) {
     );
     draw();
   }
+  if (showroom) {
+    for (const child of scene.children) child.visible = child === car || !!child.isLight;
+    scene.background = scene.fog = null;
+    sun.position.set(4,6,2);
+    renderer.setClearColor(0,0);
+    resize();
+  }
   return {
+    studioAngle(value) { if (showroom) { angle = value; studio(); } },
     snapshot,
     startJourney(distanceKm = 220) {
       ensure();
@@ -1461,6 +1494,7 @@ export function createTravelWorld(canvas) {
       sectors.length = 0;
       scene.clear();
       renderer.dispose();
+      if (showroom) renderer.forceContextLoss();
     },
   };
 }
