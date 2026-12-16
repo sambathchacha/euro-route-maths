@@ -37,7 +37,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await openMentor();
   ok((await p.textContent('#plan-state')).includes('Séance en cours'), 'séance toujours en cours après réouverture');
   const det = await p.textContent('#session-detail');
-  ok(/Exercices terminés : 6/.test(det) && /Réussis seul : 6/.test(det) && /Soustractions \(6\/6\)/.test(det), 'bilan : 6 exercices, 6 seuls, soustractions');
+  ok(/Exercices terminés : 6/.test(det) && /Réussis seul \(sans matériel\) : 6/.test(det) && /Soustractions \(6\/6\)/.test(det), 'bilan : 6 exercices, 6 seuls, soustractions');
   ok(/Pistes pour la prochaine séance/.test(det), 'pistes pour la prochaine séance');
   ok((await p.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /erm|euro/i.test(k)))).plan.done)) >= 6, 'séance enregistrée dans la sauvegarde');
   await p.click('#plan-stop'); await p.waitForSelector('#plan-go');

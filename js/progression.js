@@ -65,9 +65,10 @@
     return sk.days[date];
   }
   /* Compte une question dans les statistiques d'un parcours (jamais dans la fenêtre). */
-  function countStat(stat, outcome, errors) {
+  function countStat(stat, outcome, errors, manip) {
     stat.n++; if (outcome === 'F') stat.f++; else stat.h++;
     stat.e += errors;
+    if (manip) stat.m = (stat.m || 0) + 1;      // questions où l'enfant a utilisé le matériel à manipuler (champ facultatif)
   }
   function countDay(sk, cat, outcome, errors, errType, date) {
     const d = dayEntry(sk, date);
@@ -88,7 +89,7 @@
     const t = sk.tracks[track];
     const recall = !!opt.recall && t.pos > 0;
     const p = recall ? t.pos - 1 : t.pos;
-    countStat(t.stat[p], outcome, errors);
+    countStat(t.stat[p], outcome, errors, opt.manip);
     if (opt.err) bump(t.err, errKey(opt.err));
     countDay(sk, DAY_CAT[track], outcome, errors, opt.err, date);
     t.last = date;
@@ -403,7 +404,7 @@
     if (isObj(x)) return '{' + Object.keys(x).sort().map((k) => JSON.stringify(k) + ':' + stable(x[k])).join(',') + '}';
     return JSON.stringify(x);
   }
-  function cleanStat(s) { const o = isObj(s) ? s : {}; return { n: nat(o.n, 1e6), f: nat(o.f, 1e6), h: nat(o.h, 1e6), e: nat(o.e, 1e6), ab: nat(o.ab, 1e6) }; }
+  function cleanStat(s) { const o = isObj(s) ? s : {}; const r = { n: nat(o.n, 1e6), f: nat(o.f, 1e6), h: nat(o.h, 1e6), e: nat(o.e, 1e6), ab: nat(o.ab, 1e6) }; if (nat(o.m, 1e6) > 0) r.m = nat(o.m, 1e6); return r; }
   function cleanErr(e) {
     const out = {};
     if (isObj(e)) Object.keys(e).slice(0, 40).forEach((k) => { if (/^[a-z_:0-9]{1,40}$/.test(k) && Number.isFinite(e[k])) out[k] = nat(e[k], 1e6); });

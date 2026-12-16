@@ -979,3 +979,87 @@ img.veh-img {
 .guided-in:disabled{background:#eef0f3;border-color:#c5cad3}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media (prefers-reduced-motion: reduce){.guided-step.bad .guided-in{animation:none}}
+
+/* ===== Mini-jeux immersifs : décors (assets/scenes) et éléments (assets/elements) ===== */
+.stage{position:relative;width:100%;box-sizing:border-box;border-radius:20px;padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:10px;background-color:#8fbfe6;background-size:cover;background-position:center;box-shadow:0 6px 18px #0003}
+.stage-station{background-image:linear-gradient(#0000,#0000),url(../assets/scenes/station.webp);background-position:center 70%}
+.stage-peage{background-image:linear-gradient(#0000,#0000),url(../assets/scenes/peage.webp);background-position:center 60%}
+.stage-parking{background-image:linear-gradient(#0000,#0000),url(../assets/scenes/parking.webp);background-position:center 55%}
+.stage .scene-text{background:#fffffff0;border:3px solid var(--ink);border-radius:16px;padding:6px 14px;max-width:none;margin:0 auto;width:auto;align-self:center}
+.stage .scene-text p{font-size:1.2rem}
+.stage .arith-card,.stage .question-card{background:#fffffff0;border-radius:16px;margin:0}
+/* Station */
+.st-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:center}
+.st-left{display:flex;flex-direction:column;align-items:center;gap:8px}
+.st-row{display:flex;align-items:flex-end;gap:10px}
+.st-pump{width:150px;flex:none}
+.st-pump-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 4px #0004)}
+.st-nozzle{transform-origin:160px 243px;transition:transform .25s}
+.stage.pumping .st-nozzle{animation:nozzle .4s ease-in-out 2}
+@keyframes nozzle{50%{transform:rotate(-14deg) translateY(-4px)}}
+.stage-station .mt-tank{width:190px;height:auto;padding:6px 6px 6px 40px}
+.stage-station .mt-glass{height:290px;background:#ffffffc8;border-radius:14px 14px 22px 22px;box-shadow:inset 0 0 14px #fff, 0 4px 10px #0004}
+.mt-fill,.mt-add,.mt-drain{position:absolute;left:0;right:0;transition:height .7s cubic-bezier(.3,.7,.3,1),bottom .7s cubic-bezier(.3,.7,.3,1)}
+.mt-fill{bottom:0;background:linear-gradient(#ffb703,#f08c00);border-radius:0 0 18px 18px}
+.mt-add{background:repeating-linear-gradient(135deg,#ffd166,#ffd166 10px,#ffb703 10px,#ffb703 20px);box-shadow:inset 0 3px 0 #fff8}
+.mt-drain{background:repeating-linear-gradient(45deg,#ffd27a66,#ffd27a66 8px,#ffe9bf66 8px,#ffe9bf66 16px);border-top:2px dashed #c1121f}
+.mt-stream{position:absolute;top:-6px;left:50%;width:10px;margin-left:-5px;background:linear-gradient(#ffb703,#f08c00);border-radius:5px;opacity:0;height:0;transition:opacity .15s;z-index:3}
+.stage.pumping .mt-stream{opacity:1;animation:stream .35s linear infinite}
+@keyframes stream{50%{filter:brightness(1.25)}}
+.st-side{display:flex;flex-direction:column;gap:8px;align-items:center;flex:1 1 260px;max-width:380px}
+.st-read{background:#0b3d2ef2;color:#d7ffe8;border-radius:14px;padding:8px 14px;width:100%;box-sizing:border-box;border:3px solid #1d3557}
+.st-read p{display:flex;justify-content:space-between;align-items:baseline;margin:2px 0;font-size:1.1rem}
+.st-read b{font-family:monospace;font-size:1.3rem;color:#7dffb2}
+.st-read .st-now{border-top:2px dashed #7dffb255;margin-top:4px;padding-top:4px;font-size:1.25rem}
+.st-read .mt-now{font-size:1.8rem}
+.stage-station .mt-keys{background:#fffffff0;padding:6px 10px;border-radius:14px}
+.stage-station .mt-level{display:none}
+.stage .st-answer{width:100%;box-sizing:border-box}
+/* Péage */
+.ps-grid{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:12px}
+.ps-borne{flex:none;width:130px;align-self:flex-end}
+.ps-borne img{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 4px #0005)}
+.ps-borne-fallback{font-size:5rem;text-align:center}
+.stage-peage .tp-machine{flex:1 1 320px;max-width:520px;margin:0;background:#e8f1fbee;border:3px solid #1d5fa8;border-radius:18px;padding:10px;width:auto;box-sizing:border-box}
+.ps-led{background:#101820;color:#ffb703;border-radius:10px;padding:6px 14px;margin-bottom:8px;font-family:monospace;border:3px solid #333}
+.ps-led p{display:flex;justify-content:space-between;margin:2px 0;font-size:1.05rem}
+.ps-led b{font-size:1.2rem;color:#ffd166}
+.ps-led p.last{border-top:1px dashed #ffb70380;padding-top:3px;margin-top:4px}
+.ps-led p.last b{font-size:1.5rem;color:#7dffb2}
+.stage-peage .tp-src{min-width:60px;min-height:60px;background:#fff;border:2px solid #1d5fa8;border-radius:12px;padding:3px}
+.mimg{display:inline-block;line-height:0}
+.mimg img{display:block;height:46px;width:auto;pointer-events:none;-webkit-user-drag:none}
+.mimg.m5 img,.mimg.m10 img,.mimg.m20 img{height:40px}
+.tp-zone .mimg img{height:38px}
+.tp-zone .tp-piece.drop{animation:drop .35s ease-out}
+@keyframes drop{from{transform:translateY(-26px) scale(1.3);opacity:0}}
+.ps-barrier{flex:none;width:220px;align-self:flex-end}
+.ps-barrier-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 4px #0004);overflow:visible}
+.ps-arm{transition:transform 1s cubic-bezier(.3,.7,.3,1)}
+.ps-lamp-r,.ps-lamp-g{transition:opacity .4s}
+.stage.paid .ps-arm{transform:rotate(-72deg)}
+.stage.paid .ps-lamp-r{opacity:.2}.stage.paid .ps-lamp-g{opacity:1;filter:drop-shadow(0 0 6px #2a9d8f)}
+.stage.paid .tp-zone .tp-piece{animation:pay .9s ease-in forwards}
+@keyframes pay{to{transform:translate(-140px,40px) scale(.25);opacity:0}}
+/* Parking */
+.stage-parking .pk-lot{background:#2f353dd9;border:3px solid #fff;border-radius:16px;max-width:760px;margin:0 auto;padding:10px;box-sizing:border-box;width:100%}
+.stage-parking .pk-spot,.pk-bay{background:#4a525dcc;border:2px solid #fff;border-radius:6px}
+.pk-bay{position:relative;min-height:50px;overflow:hidden}
+.pk-bays{gap:4px}
+.pk-car.arrive{animation:pkin .55s cubic-bezier(.2,.8,.3,1)}
+.pk-car.leave{animation:pkout .45s ease-in forwards}
+@keyframes pkin{from{transform:translateY(-60px) scale(1.2);opacity:0}}
+@keyframes pkout{to{transform:translateX(70px);opacity:0}}
+.pk-controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:10px}
+.pk-count{background:#fffffff0;border-radius:12px;padding:8px 14px;font-weight:700;font-size:1.2rem;color:#1d3557}
+.stage .controls{background:none}
+@media (max-width:700px){.st-pump{width:110px}.stage-station .mt-tank{width:150px}.stage-station .mt-glass{height:240px}.ps-borne{width:90px}.ps-barrier{width:170px}}
+@media (prefers-reduced-motion:reduce){.stage.pumping .st-nozzle,.stage.pumping .mt-stream,.pk-car.arrive,.pk-car.leave,.tp-zone .tp-piece.drop{animation:none}.mt-fill,.mt-add,.mt-drain,.ps-arm{transition:none}.stage.paid .tp-zone .tp-piece{animation:none;opacity:.4}}
+@media (orientation:landscape) and (max-height:820px){.stage-station .mt-glass{height:240px}.st-pump{width:120px}}
+.mt-tick span{background:#ffffffd9;border-radius:6px;padding:0 4px;font-weight:700}
+.stage-station .mt-glass{height:250px}
+.stage-parking .pk-spot,.pk-bay{min-height:66px}
+.pk-car{inset:6px 2px 2px 2px;display:flex;justify-content:center}
+.pk-car svg{height:100%;width:auto;max-width:100%}
+.pk-num{text-shadow:0 1px 2px #000a}
+@media (orientation:landscape) and (max-height:820px){.stage-station .mt-glass{height:230px}.st-pump{width:130px}}

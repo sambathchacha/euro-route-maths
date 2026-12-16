@@ -311,3 +311,14 @@ test('conseils de séance : prudents, jamais de conclusion hâtive', () => {
   assert.ok(adv.some((t) => /soustractions.*premier coup/i.test(t)));
   assert.ok(adv.some((t) => /problèmes/.test(t)));   // non travaillé et jamais pratiqué
 });
+
+test('matériel à manipuler : champ facultatif conservé, jamais obligatoire', () => {
+  const sk = fresh();
+  P.recordMain(sk, 'add', 'H', { errors: 0, manip: true, date: D(10) });
+  P.recordMain(sk, 'add', 'F', { errors: 0, date: D(10) });
+  const st = sk.tracks.add.stat[0];
+  assert.equal(st.m, 1); assert.equal(st.h, 1); assert.equal(st.f, 1);
+  const back = P.inspect(plain(sk));
+  assert.equal(back.skills.tracks.add.stat[0].m, 1);
+  assert.equal(fresh().tracks.add.stat[0].m, undefined);   // la forme d'origine ne change pas
+});
