@@ -649,3 +649,159 @@
 .landing .art-creatif:before {
   background-position: 30% 60%;
 }
+
+/* Présentation sur l'aire panoramique et dans le showroom. */
+.car-stage canvas {
+  mask-image: linear-gradient(to bottom, #000 86%, transparent);
+}
+.car-stage::before {
+  display: none;
+}
+.garage-stage {
+  height: clamp(280px, 43vh, 465px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(#10233b, #526786 60%, #24384f 61%, #0a1a31);
+}
+.garage-stage canvas {
+  mask-image: none;
+}
+.showroom {
+  grid-template-columns: 52px minmax(0, 2.4fr) minmax(195px, 1fr) 52px;
+}
+@media (max-width: 720px) {
+  .lobby #menu-settings,
+  .lobby #menu-album,
+  .lobby #btn-mentor,
+  .lobby #btn-garage {
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 5px;
+    font-size: 11px;
+    line-height: 1.1;
+    min-width: 46px;
+    min-height: 50px;
+  }
+  .lobby #btn-garage:after {
+    content: "Garage";
+  }
+  .lobby .gb-brand {
+    display: none;
+  }
+  .lobby #btn-mentor {
+    font-size: 19px;
+  }
+  .lobby .mentor-lbl {
+    display: block;
+    font-size: 11px;
+  }
+  .lobby .top-actions {
+    gap: 4px;
+  }
+  .lobby .landing {
+    padding: 72px 12px 16px;
+  }
+  .landing .hero {
+    min-height: clamp(268px, 39svh, 352px);
+    flex: none;
+  }
+  .landing .wordmark {
+    padding-top: 4px;
+    max-width: 100%;
+  }
+  .landing .wordmark h1 {
+    font-size: min(11vw, 49px);
+  }
+  .landing .wordmark p {
+    font-size: 15px;
+    margin: 6px 0;
+  }
+  .landing .car-stage {
+    width: 88%;
+    height: 57%;
+    bottom: -4%;
+    right: -2%;
+  }
+  .landing .trip-tile {
+    min-height: clamp(94px, 13.8svh, 135px);
+    padding: 12px;
+  }
+  .landing .tiles {
+    gap: 9px;
+  }
+  .landing .tile-icon {
+    top: 12px;
+  }
+  .landing .tile-copy small {
+    font-size: 14px;
+  }
+  #garage .garage-box {
+    padding: 12px;
+  }
+  .showroom {
+    grid-template-columns: 46px 1fr 46px;
+    gap: 6px;
+  }
+  .garage-stage {
+    grid-row: 1;
+    grid-column: 1/-1;
+    height: clamp(185px, 31svh, 300px);
+  }
+  .garage-arrow {
+    grid-row: 2;
+    height: 46px;
+    background: #203956;
+  }
+  .garage-arrow:last-child {
+    grid-column: 3;
+  }
+  .garage-info {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .garage-info p {
+    margin: 4px 0;
+  }
+  .garage-info h3 {
+    font-size: 24px;
+  }
+}
+.car-stage canvas {
+  mask-image:
+    linear-gradient(to right, transparent, #000 12% 89%, transparent),
+    linear-gradient(to bottom, #000 80%, transparent);
+  mask-composite: intersect;
+}
+.car-stage:has(img:not([hidden]))::before {
+  display: block;
+  inset: 62% 0 0;
+  background: radial-gradient(
+    ellipse,
+    #292e36 22%,
+    #565e62aa 46%,
+    transparent 71%
+  );
+  transform: none;
+}
+@media (max-width: 720px) {
+  .landing .hero:has(#resume-trip) {
+    min-height: clamp(335px, 46svh, 410px);
+  }
+  .landing #resume-trip {
+    font-size: 16px;
+    padding: 8px 14px;
+    min-height: 44px;
+  }
+  .landing .car-stage {
+    width: 98%;
+  }
+}
+@media (min-width:721px) and (max-width:1024px) and (orientation:portrait) {
+  .showroom { grid-template-columns:58px 1fr 58px; gap:8px; }
+  .garage-stage { grid-area:1/1/2/-1; height:min(37svh,51vw); }
+  .garage-arrow { grid-row:2; }
+  .garage-arrow:last-child { grid-column:3; }
+  .garage-info { grid-area:2/2; text-align:center; }
+  .garage-info h3 { font-size:32px; }
+  .garage-info p { margin:5px 0; }
+}

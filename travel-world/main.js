@@ -1,3 +1,4 @@
+import { studioSet } from "./studio.js";
 import { traveller } from "./mobility.js";
 import { traffic, roadside } from "./roadside.js";
 import { climate } from "./climate.js";
@@ -8,7 +9,10 @@ export { maps, vehicles, plan };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export function createTravelWorld(canvas, showroom = false) {
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: showroom });
+  const gl = canvas.getContext("webgl2", {
+    antialias: true,
+    alpha: !!showroom,
+  });
   if (!gl) {
     throw Error("WebGL 2");
   }
@@ -105,9 +109,9 @@ export function createTravelWorld(canvas, showroom = false) {
         c.fillRect(x, y, 1, 600);
       }
     }
-    const haze = c.createLinearGradient(0, 414, 0, 521);
-    haze.addColorStop(0, "#abbab000");
-    haze.addColorStop(1, "#abbab0");
+    const haze = c.createLinearGradient(0, 414, 0, 505);
+    haze.addColorStop(0, "#84999b00");
+    haze.addColorStop(1, "#84999b");
     c.fillStyle = haze;
     c.fillRect(0, 414, w, 610);
   });
@@ -116,6 +120,18 @@ export function createTravelWorld(canvas, showroom = false) {
     basic(0xffffff, skyTex),
   );
   sky.material.fog = false;
+  // Horizon and fog must converge to the same colour, including at dusk.
+  if (!showroom)
+    sky.material.onBeforeCompile = (shader) => {
+      shader.uniforms.hazeTint = { value: scene.fog.color };
+      shader.fragmentShader =
+        "uniform vec3 hazeTint;\n" +
+        shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>
+       diffuseColor.rgb = mix(hazeTint, diffuseColor.rgb, smoothstep(.50, .618, vMapUv.y));`,
+        );
+    };
   sky.material.depthWrite = false;
   sky.renderOrder = -2;
 
@@ -140,11 +156,12 @@ export function createTravelWorld(canvas, showroom = false) {
       ? 0.47 * sin(s / 23 + phase)
       : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
-  const nearPump = t => journey.pump != null && abs(t - journey.pump) < 52;
-  const atSite = (t) => nearPump(t) ||
-    journey.map !== "alsace" &&
-    ["station", "parking", "peage"].includes(journey.game) &&
-    [383, 758, 1133, 1508].some((n) => abs(n - t) < 15);
+  const nearPump = (t) => journey.pump != null && abs(t - journey.pump) < 52;
+  const atSite = (t) =>
+    nearPump(t) ||
+    (journey.map !== "alsace" &&
+      ["station", "parking", "peage"].includes(journey.game) &&
+      [383, 758, 1133, 1508].some((n) => abs(n - t) < 15));
   function ground(s, u) {
     if (atSite(s) && u > 0 && u < 18) return Y(s);
     const hill = relief(s);
@@ -767,7 +784,7 @@ export function createTravelWorld(canvas, showroom = false) {
         for (let i = 0; i < 15; i++) {
           let t = s + 8 + (i % 5) * 18,
             u = d * (19 + Math.floor(i / 5) * 17 + rnd() * 3);
-          if (nearPump(t) && u>0 && u<26) continue;
+          if (nearPump(t) && u > 0 && u < 26) continue;
           shadows.push([t - 1, u + 2, 9]);
           house(p, X(t) + u, ground(t, u), -t, i === 8, style);
         }
@@ -776,7 +793,7 @@ export function createTravelWorld(canvas, showroom = false) {
           for (let j = 0; j < 25; j++) {
             const t = s + row * 8 + 4,
               u = d * (10 + j * 1.52);
-            if(nearPump(t) && u>0 && u<21) continue;
+            if (nearPump(t) && u > 0 && u < 21) continue;
             const vine = mesh(
               new T.PlaneGeometry(1.6, 1.48),
               vines,
@@ -798,7 +815,7 @@ export function createTravelWorld(canvas, showroom = false) {
           x = X(t) + u,
           y = ground(t, u),
           h = 5 + rnd() * 8;
-        if (nearPump(t) && u>0 && u<21) continue;
+        if (nearPump(t) && u > 0 && u < 21) continue;
         if (village && abs(u) < 64) continue;
         if (
           abs(u) < 21 &&
@@ -1025,9 +1042,30 @@ export function createTravelWorld(canvas, showroom = false) {
         trim,
         wheel,
       ).rotation.z = PI / 2;
+      mesh(
+        new T.TorusGeometry(0.212, 0.016, 6, 32),
+        chrome,
+        wheel,
+        d * 0.101,
+        0,
+        0,
+      ).rotation.y = PI / 2;
       for (let k = 0; k < 5; k++)
-        box(wheel, chrome, d * 0.096, 0, 0, 0.01, 0.41, 0.026).rotation.x =
-          (k * PI) / 5;
+        for (const t of [-1, 1])
+          box(wheel, chrome, d * 0.106, 0, 0, 0.018, 0.408, 0.017).rotation.x =
+            (k * PI) / 5 + t * 0.071;
+      mesh(
+        new T.CylinderGeometry(0.062, 0.062, 0.025, 16),
+        black,
+        wheel,
+        d * 0.117,
+        0,
+        0,
+      ).rotation.z = PI / 2;
+      const anchor = wheel.position.clone();
+      wheel.position.set(0, 0, 0);
+      batch(wheel);
+      wheel.position.copy(anchor);
     }
     let path = [
       [d * 0.31, 0.89, 2.154],
@@ -1143,34 +1181,48 @@ export function createTravelWorld(canvas, showroom = false) {
   let s = 0,
     slow = 0,
     arrival = 0;
-  const spoiler = new T.Group();
-  box(spoiler, trim, 0, 1.21, 2.02, 1.88, 0.055, 0.22);
-  for (const x of [-0.61, 0.61])
-    box(spoiler, trim, x, 1.125, 2.02, 0.054, 0.17, 0.13);
-  car.add(spoiler);
-  spoiler.visible = false;
   const variants = new Map();
   let active, fuelReading;
   // Studio transparent. La route et le trafic ne sont jamais générés ici.
-  let angle = .94, bounds;
+  const garage = showroom === "garage";
+  let angle = 2.26,
+    bounds,
+    turn,
+    mount;
   function studio() {
     if (!active || !canvas.clientWidth || !canvas.clientHeight) return;
     if (!bounds) {
+      turn.rotation.y = 0;
+      mount.scale.setScalar(1);
+      car.position.set(0, 0, 0);
+      turn.updateMatrixWorld(true);
       bounds = new T.Box3();
       car.updateMatrixWorld(true);
-      car.traverseVisible(o => {
+      car.traverseVisible((o) => {
         if (!o.isMesh || o.material === shade) return;
         o.geometry.computeBoundingBox();
-        bounds.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));
+        bounds.union(
+          o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld),
+        );
       });
     }
-    const size = bounds.getSize(new V()), center = bounds.getCenter(new V());
-    const half = Math.max(.39 * size.y + .115 * size.z, .54 * Math.hypot(size.x,size.z) / camera.aspect, .68 * size.y);
-    const d = 3.2 * size.z;
-    camera.fov = 2 * Math.atan(half / d) * 180 / PI;
+    const size = bounds.getSize(new V()),
+      center = bounds.getCenter(new V());
+    const scale = 4.5 / size.z;
+    mount.scale.setScalar(scale);
+    car.position.set(-center.x, -bounds.min.y, -center.z);
+    turn.rotation.y = -angle;
+    const height = size.y * scale,
+      width = size.x * scale;
+    const half = Math.max(
+      0.56 * height + (garage ? 0.48 : 0.39),
+      ((garage ? 0.545 : 0.582) * Math.hypot(width, 4.5)) / camera.aspect,
+    );
+    const d = garage ? 8.85 : 10;
+    camera.fov = (2 * Math.atan(half / d) * 180) / PI;
     camera.updateProjectionMatrix();
-    camera.position.copy(center).add(new V(d*sin(angle), d*.18, d*cos(angle)));
-    camera.lookAt(center);
+    camera.position.set(0, height * 0.425 + d * (garage ? 0.19 : 0.24), d);
+    camera.lookAt(0, height * 0.425, 0);
     renderer.render(scene, camera);
   }
   function draw() {
@@ -1180,11 +1232,13 @@ export function createTravelWorld(canvas, showroom = false) {
     const local = active?.local,
       bike = active?.bike;
     active?.pose?.(s);
-    const turnout = t => journey.pump == null ? 0 :
-      1 - T.MathUtils.smoothstep(abs(t - journey.pump), 6, 43);
-    const lane = t => X(t) + (local ? .34 : 1.88) + 5.18 * turnout(t);
-    const heading = t => -atan((lane(t + 1) - lane(t - 1)) / 2);
-    car.position.set(lane(s), Y(s) + .015 + .075 * turnout(s), -s);
+    const turnout = (t) =>
+      journey.pump == null
+        ? 0
+        : 1 - T.MathUtils.smoothstep(abs(t - journey.pump), 6, 43);
+    const lane = (t) => X(t) + (local ? 0.34 : 1.88) + 5.18 * turnout(t);
+    const heading = (t) => -atan((lane(t + 1) - lane(t - 1)) / 2);
+    car.position.set(lane(s), Y(s) + 0.015 + 0.075 * turnout(s), -s);
     car.rotation.set(
       atan(slope * cos(yawNow)),
       heading(s),
@@ -1196,7 +1250,7 @@ export function createTravelWorld(canvas, showroom = false) {
     const dist = local
         ? (bike ? 4.85 : 4.48) * (aspect < 1 ? 1.18 : 1)
         : (aspect < 1 ? 8.2 : 6.95) + (heavy ? active.half + 1.45 : 0),
-      a = heading(s - 4) + arrival * 0.47 - turnout(s)*.18;
+      a = heading(s - 4) + arrival * 0.47 - turnout(s) * 0.18;
     camera.position.set(
       car.position.x + sin(a) * dist,
       Y(s - dist * cos(a)) +
@@ -1206,9 +1260,7 @@ export function createTravelWorld(canvas, showroom = false) {
     );
     const b = heading(s + 3);
     const halt =
-      journey.map !== "alsace" &&
-      journey.game === "parking" &&
-      s > 200
+      journey.map !== "alsace" && journey.game === "parking" && s > 200
         ? 1 -
           T.MathUtils.smoothstep(Math.abs(s - 375 * Math.round(s / 375)), 0, 42)
         : 0;
@@ -1378,29 +1430,52 @@ export function createTravelWorld(canvas, showroom = false) {
     bounds = null;
     active = variants.get(model);
     active.root.visible = true;
-    body.visible = !active.long && !active.local;
-    for (const w of wheels) w.visible = body.visible;
-    spoiler.visible = model === "course";
-    car.scale.set(
-      ...(model === "course"
-        ? [1.06, 0.81, 1.08]
-        : model === "porsche"
-          ? [1.03, 0.86, 1.03]
-          : model === "quatrequatre"
-            ? [1.04, 1.12, 1.04]
-            : [1, 1, 1]),
-    );
+    body.visible = model === "citadine";
+    for (const w of wheels) {
+      w.visible = !active.long && !active.local;
+      w.position.x =
+        Math.sign(w.position.x) * (model === "citadine" ? 0.939 : 0.965);
+      const r = model === "quatrequatre" ? 1.22 : 1;
+      w.scale.setScalar(r);
+      w.position.y = 0.35 * r;
+    }
     draw();
   }
   if (showroom) {
-    for (const child of scene.children) child.visible = child === car || !!child.isLight;
+    for (const child of scene.children)
+      child.visible = child === car || !!child.isLight;
     scene.background = scene.fog = null;
-    sun.position.set(4,6,2);
-    renderer.setClearColor(0,0);
+    ({ turn, mount } = studioSet({
+      garage,
+      scene,
+      car,
+      mesh,
+      tex,
+      basic,
+      lit,
+      batch,
+    }));
+    sun.position.set(4, 6, 2);
+    renderer.setClearColor(0, 0);
     resize();
   }
   return {
-    studioAngle(value) { if (showroom) { angle = value; studio(); } },
+    // A decoded local image is borrowed. The generated canvas stays the fallback.
+    setBackdrop(image) {
+      ensure();
+      if (showroom || !image?.width || image.width !== 4 * image.height)
+        return false;
+      skyTex.image.getContext("2d").drawImage(image, 0, 0, 4096, 1024);
+      skyTex.needsUpdate = true;
+      draw();
+      return true;
+    },
+    studioAngle(value) {
+      if (showroom) {
+        angle = value;
+        studio();
+      }
+    },
     snapshot,
     startJourney(distanceKm = 220) {
       ensure();
@@ -1412,7 +1487,8 @@ export function createTravelWorld(canvas, showroom = false) {
       stop("ready");
       next.game = game;
       if (
-        journey.pump != null || next.seed !== journey.seed ||
+        journey.pump != null ||
+        next.seed !== journey.seed ||
         km !== distanceKm ||
         next.game !== journey.game ||
         next.mode !== journey.mode
@@ -1426,10 +1502,14 @@ export function createTravelWorld(canvas, showroom = false) {
       led.color.setHex(0xff4432);
       refresh();
     },
-    bindFuel(read) { ensure(); fuelReading = read; },
+    bindFuel(read) {
+      ensure();
+      fuelReading = read;
+    },
     serviceAt(fraction) {
       ensure();
-      if (job || journey.map === "alsace" || !(fraction > 0 && fraction < 1)) throw RangeError("station");
+      if (job || journey.map === "alsace" || !(fraction > 0 && fraction < 1))
+        throw RangeError("station");
       const pump = Math.round(length * fraction);
       if (journey.pump !== pump) {
         journey.pump = pump;

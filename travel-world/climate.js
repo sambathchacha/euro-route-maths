@@ -24,8 +24,8 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
   const dawn = new T.Color(0xffaf7d),
     night = new T.Color(0x293d68),
     day = new T.Color(0xffffff);
-  const clear = new T.Color(0xabbab0),
-    mist = new T.Color(0xc3cdd3);
+  const clear = new T.Color(0x84999b),
+    mist = new T.Color(0x909fa7);
   const lamp = { value: 0 };
   road.onBeforeCompile = (shader) => {
     shader.uniforms.beam = lamp;
@@ -80,7 +80,7 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
       .lerp(mist, cloud)
       .lerp(night, darkness);
     scene.fog.density =
-      0.0053 + 0.0028 * cloud + 0.009 * fog + (zone === "alpes" ? 0.0007 : 0);
+      0.0044 + 0.0016 * cloud + 0.005 * fog + (zone === "alpes" ? 0.0007 : 0);
     for (const m of terrain)
       m.color
         .copy((m.userData.dayColor ||= m.color.clone()))

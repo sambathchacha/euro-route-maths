@@ -1,3 +1,4 @@
+import { passenger } from "./passenger.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -42,7 +43,7 @@ export function coachwork(id, kit) {
         c.fillText(text, 256, 74, 485);
       }),
     );
-    mesh(new T.PlaneGeometry(w, h), m, root, x, y, z);
+    return mesh(new T.PlaneGeometry(w, h), m, root, x, y, z);
   }
   function lights(y, z, w, m) {
     piece(black, 0, y, z, w, 0.06, 0.24);
@@ -50,10 +51,22 @@ export function coachwork(id, kit) {
       piece(m, d * w * 0.34, y + 0.085, z, w * 0.3, 0.14, 0.21);
   }
   function axle(z, r, x) {
+    if (!tractor) x = bus ? 1.128 : 1.074;
     for (const d of [-1, 1]) {
       tube(black, d * x, r, z, r, 0.32).rotation.z = Math.PI / 2;
       tube(chrome, d * (x + 0.17), r, z, r * 0.57, 0.04).rotation.z =
         Math.PI / 2;
+      for (let j = 0; j < 8; j++) {
+        const a = (j * Math.PI) / 4;
+        tube(
+          black,
+          d * (x + 0.196),
+          r + r * 0.434 * Math.cos(a),
+          z + r * 0.434 * Math.sin(a),
+          0.029,
+          0.026,
+        ).rotation.z = Math.PI / 2;
+      }
       tube(paint, d * (x + 0.2), r, z, r * 0.3, 0.04).rotation.z = Math.PI / 2;
     }
   }
@@ -82,30 +95,17 @@ export function coachwork(id, kit) {
           ? 4.15
           : 3.1;
   if (!long) {
-    if (id === "police") {
-      lights(1.59, 0, 1.31, blue);
-      label("POLICE", 0, 0.93, 2.185, 1, 0.19, "#174391");
-      for (const d of [-1, 1]) piece(blue, d * 0.973, 0.79, 0, 0.03, 0.19, 2.4);
-    }
-    if (id === "taxi" || id === "quatrequatre") {
-      piece(paint, 0, 1.36, 0.41, 1.8, 0.89, 2.83, 0.21);
-      piece(glass, 0, 1.4, 0.42, 1.82, 0.54, 2.86, 0.13);
-      for (const d of [-1, 1])
-        piece(paint, d * 0.91, 1.4, 0.53, 0.06, 0.61, 0.09);
-      if (id === "taxi") {
-        piece(amber, 0, 1.91, 0.1, 0.79, 0.24, 0.31);
-        label("TAXI", 0, 1.91, 0.261, 0.68, 0.19, "#b57108");
-      } else {
-        for (const z of [-0.6, 0.6, 1.42])
-          piece(black, 0, 1.84, z, 1.84, 0.085, 0.12);
-        tube(black, 0, 1.02, 2.26, 0.46, 0.32).rotation.x = Math.PI / 2;
-        tube(chrome, 0, 1.02, 2.43, 0.28, 0.05).rotation.x = Math.PI / 2;
-      }
-    }
-    if (id === "porsche") piece(led, 0, 0.909, 2.17, 1.46, 0.055, 0.022);
-    if (id === "course")
-      for (const d of [-1, 1])
-        piece(black, d * 0.51, 0.32, 2.14, 0.24, 0.11, 0.14);
+    passenger(id, {
+      ...kit,
+      root,
+      piece,
+      tube,
+      color,
+      blue,
+      amber,
+      ivory,
+      label,
+    });
   } else {
     const z = half,
       cab = 1 - half;
@@ -232,6 +232,147 @@ export function coachwork(id, kit) {
           );
         }
         if (fire || ambulance) lights(height + 0.04, z - 0.24, 2.14, blue);
+      }
+    }
+    // Front modules are fitted to the actual cabin, not the cargo envelope.
+    const nose = tractor ? -1.92 : -z,
+      face = tractor ? 0.64 : 1.04;
+    const lamps = basic(0xfff7dc),
+      grey = color(0x46525e);
+    const grill = bus
+      ? 0.96
+      : tractor
+        ? 0.83
+        : id === "poidslourd"
+          ? 1.63
+          : 1.31;
+    piece(black, 0, 1.08, nose, grill, 0.65, 0.085);
+    for (let i = 0; i < 5; i++)
+      piece(grey, 0, 0.84 + i * 0.119, nose - 0.055, grill * 0.94, 0.038, 0.03);
+    piece(chrome, 0, 0.57, nose, 2 * face, 0.18, 0.18);
+    if (bus) {
+      const board = basic(
+        0xffffff,
+        tex(512, 80, (c) => {
+          c.fillStyle = "#151d2b";
+          c.fillRect(0, 0, 512, 80);
+          c.fillStyle = "#ffc341";
+          c.font = "bold 60px sans-serif";
+          c.fillText("EURO EXPRESS", 12, 62, 490);
+        }),
+      );
+      mesh(
+        new T.PlaneGeometry(1.95, 0.31),
+        board,
+        root,
+        0,
+        2.77,
+        nose - 0.03,
+      ).rotation.y = Math.PI;
+    }
+    if (tractor) {
+      tube(black, 0.56, 1.98, -0.7, 0.076, 1.35);
+      tube(chrome, 0.56, 1.8, -0.7, 0.09, 0.63);
+    }
+    if (id === "poidslourd")
+      piece(paint, 0, 2.8, cab + 0.24, 2.15, 0.85, 1.57, 0.25).rotation.x =
+        -0.38;
+    if (id === "citerne")
+      for (const a of [-0.4, 0.84, 2.1]) tube(grey, 0, 3.11, a, 0.24, 0.14);
+    if (plow)
+      piece(black, 0, 0.14, -z - 0.59, 3.19, 0.13, 0.097).rotation.y = 0.26;
+    if (id === "depanneuse")
+      tube(chrome, 0.33, 1.48, 0.76, 0.081, 1.38).rotation.x = 0.94;
+    const fireEngine = id === "pompiers",
+      medic = id === "ambulance";
+    if (fireEngine || medic) lights(2.64, cab, 1.59, blue);
+    for (const d of [-1, 1]) {
+      const x = tractor ? 0.755 : bus ? 1.26 : 1.15;
+      const door = tractor ? 0.57 : cab;
+      piece(black, d * face * 0.834, 1, nose - 0.049, 0.32, 0.294, 0.13);
+      piece(lamps, d * face * 0.834, 1.044, nose - 0.124, 0.277, 0.108, 0.022);
+      piece(amber, d * face * 0.834, 0.923, nose - 0.124, 0.241, 0.049, 0.022);
+      piece(black, d * x, 1.56, door + 0.42, 0.045, 0.086, 0.261);
+      piece(grey, d * x, 1.448, door + 0.73, 0.026, 1.82, 0.044);
+      piece(
+        black,
+        d * x,
+        2.061,
+        door - 0.677,
+        0.048,
+        tractor ? 1.4 : bus ? 1.7 : 0.77,
+        0.08,
+      );
+      piece(black, d * (x + 0.105), 2.02, door - 0.67, 0.251, 0.068, 0.107);
+      piece(black, d * (x + 0.24), 2.05, door - 0.67, 0.154, 0.426, 0.16);
+      piece(chrome, d * (x + 0.25), 2.05, door - 0.588, 0.127, 0.37, 0.025);
+      if (tractor) continue;
+      if (!bus) piece(chrome, d * 1.142, 0.59, cab + 0.754, 0.14, 0.088, 0.54);
+      if (fireEngine) {
+        for (const a of [-0.18, 1.09, 2.36]) {
+          piece(chrome, d * 1.199, 1.79, a, 0.035, 1.35, 1.14);
+          for (let j = 0; j < 7; j++)
+            piece(grey, d * 1.22, 1.22 + j * 0.18, a, 0.018, 0.02, 1.13);
+        }
+        piece(amber, d * 1.198, 0.974, 1.07, 0.04, 0.113, 3.88);
+      }
+      if (medic || id === "campingcar") {
+        for (const a of [0.04, 1.89])
+          piece(glass, d * 1.198, 2.178, a, 0.05, 0.69, 1.42, 0.09);
+        if (medic)
+          for (const vertical of [true, false])
+            piece(
+              blue,
+              d * 1.222,
+              2.09,
+              1,
+              0.04,
+              vertical ? 0.69 : 0.213,
+              vertical ? 0.22 : 0.68,
+            );
+        else piece(chrome, d * 1.218, 2.802, 1.07, 0.12, 0.143, 3.84);
+      }
+      if (id === "livraison" || id === "poidslourd") {
+        const trailer = id === "poidslourd";
+        piece(
+          trailer ? ivory : amber,
+          d * 1.194,
+          1.45,
+          1.05,
+          0.029,
+          0.21,
+          2 * z - 2.27,
+        );
+        if (trailer)
+          for (let i = 0; i < 13; i++)
+            piece(paint, d * 1.2, 2.38, i * 0.46 - 1.77, 0.04, 1.55, 0.048);
+        else
+          for (let j = 0; j < 3; j++)
+            piece(
+              blue,
+              d * 1.213,
+              2.11,
+              j * 0.48 + 0.48,
+              0.039,
+              0.86,
+              0.27,
+            ).rotation.x = 0.45;
+      }
+      if (id === "depanneuse" || plow)
+        for (let j = 0; j < 5; j++)
+          piece(
+            black,
+            d * 1.172,
+            0.992,
+            0.13 + j * 0.45,
+            0.025,
+            0.25,
+            0.18,
+          ).rotation.x = 0.48;
+      if (bus) {
+        piece(ivory, d * 1.24, 1.37, 0, 0.035, 0.15, 8.85);
+        for (const a of [-3.02, 1.1])
+          piece(glass, d * 1.262, 1.54, a, 0.027, 2.15, 0.84);
       }
     }
     piece(chrome, 0, 0.49, z, 2.31, 0.2, 0.16);

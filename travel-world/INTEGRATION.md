@@ -112,3 +112,13 @@ Le studio de `js/menus.js` crée une instance `TravelWorld.createTravelWorld(can
 Les images Gemini sont regroupées dans `assets/accueil`. Pour les remplacer, conserver les noms `home_background.webp`, `home_aventure.webp`, `home_libre.webp` et `home_creatif.webp`. Les points de cadrage sont dans `css/menus.css`. Le fond fait 2304 × 1296 px et chaque carte 1080 × 608 px. Le fichier OFL.txt accompagne la police Barlow Condensed. Aucun chargement depuis Drive.
 
 La section 15 du plan pédagogique décrit les scènes et le compteur facultatif `m`. Une sauvegarde antérieure reste valide sans ce champ. Le changement de voiture dans une station conserve la quantité préparée et attend la validation. Le parking réaffiche le véhicule sur sa place sans rejouer la question. Les fichiers de `assets/scenes` et `assets/elements` font partie de la liste de publication. Les CSS les résolvent relativement à leur propre répertoire et les scripts utilisent le préfixe de version de la démo.
+
+## Aires de présentation et prochains panoramas
+
+Le second argument de `createTravelWorld(canvas, vue)` vaut `true` pour l’accueil et `"garage"` pour le plateau tournant. En conduite, omettre cet argument. Utiliser `setVehicle(id, color)` puis `studioAngle(radians)` pour le plateau. Appeler `dispose()` en quittant la vue. La scène utilise les mêmes géométries que la conduite. Les ombres de contact utilisent des textures légères et le décor reste fixe pendant la rotation.
+
+Pour remplacer le ciel généré, fournir un panorama WebP local sans texte, raccordable horizontalement, de rapport 4:1 (4096 × 1024 recommandé), avec l’horizon à mi-hauteur. Après `await image.decode()`, appeler `world.setBackdrop(image)` sur le trajet initialisé. La méthode copie l’image et renvoie un booléen. Une dimension incompatible conserve le ciel existant. En cas d’échec du décodage, garder le rendu procédural. Ajouter le chemin local à la liste explicite de l’export et utiliser le préfixe de version de la démo. Aucun téléchargement externe au démarrage.
+
+### Évaluation GLB
+
+Le parc actuel est généré localement. Un GLB candidat doit avoir une provenance traçable, une licence permettant la redistribution du fichier et de ses textures dans le dépôt public, et les crédits requis. Vérifier séparément les droits sur les marques. Conserver la licence avec le fichier. Préférer CC0 ou CC BY avec attribution. Écarter les licences réservées au rendu ou interdisant le partage du modèle. Pour un essai, viser moins de 30 000 triangles et quatre matériaux, avant vers −Z, roues séparées, sol à Y=0. Charger un modèle à la demande et mesurer mémoire et temps de rendu sur tablette avant de remplacer le modèle procédural.

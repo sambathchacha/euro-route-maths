@@ -54,13 +54,13 @@
       ) {
         const t = (performance.now() - start) / 1000;
         world.studioAngle(
-          garage ? 0.94 + t * 0.22 : 0.91 + 0.14 * Math.sin(t * 0.28),
+          garage ? 2.26 + t * 0.22 : 2.22 + 0.14 * Math.sin(t * 0.28),
         );
       }
       timer = setTimeout(animate, garage ? 50 : 67);
     }
     try {
-      world = TravelWorld.createTravelWorld(canvas, true);
+      world = TravelWorld.createTravelWorld(canvas, garage ? "garage" : true);
       world.setVehicle(v.id, v.color);
       fallback.hidden = true;
       stop.slot = slot;
