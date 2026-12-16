@@ -1,3 +1,4 @@
+import { modelSlot } from "./models.js";
 import { studioSet } from "./studio.js";
 import { traveller } from "./mobility.js";
 import { traffic, roadside } from "./roadside.js";
@@ -1182,6 +1183,10 @@ export function createTravelWorld(canvas, showroom = false) {
     slow = 0,
     arrival = 0;
   const variants = new Map();
+  const contact = mesh(new T.PlaneGeometry(5, 8), shade, car, 0, 0.052, 0);
+  contact.rotation.x = -PI / 2;
+  contact.visible = false;
+  const slot = modelSlot();
   let active, fuelReading;
   // Studio transparent. La route et le trafic ne sont jamais générés ici.
   const garage = showroom === "garage";
@@ -1232,6 +1237,7 @@ export function createTravelWorld(canvas, showroom = false) {
     const local = active?.local,
       bike = active?.bike;
     active?.pose?.(s);
+    slot.spin(s);
     const turnout = (t) =>
       journey.pump == null
         ? 0
@@ -1324,6 +1330,11 @@ export function createTravelWorld(canvas, showroom = false) {
       landscape: part(Math.floor(s / 100)).name,
       progress,
       vehicle,
+      model: {
+        ...slot.stats(),
+        triangles: renderer.info.render.triangles,
+        calls: renderer.info.render.calls,
+      },
       pump: journey.pump,
       offset: car.position.x - X(s),
       color: "#" + red.color.getHexString(),
@@ -1439,6 +1450,17 @@ export function createTravelWorld(canvas, showroom = false) {
       w.scale.setScalar(r);
       w.position.y = 0.35 * r;
     }
+    contact.visible = false;
+    slot.select(model, paint, (root) => {
+      contact.visible = !showroom;
+      contact.scale.set(active.long ? 1.35 : 1, active.long ? 1.48 : 1, 1);
+      active.root.visible = false;
+      body.visible = false;
+      for (const wheel of wheels) wheel.visible = false;
+      car.add(root);
+      bounds = null;
+      draw();
+    });
     draw();
   }
   if (showroom) {
@@ -1555,6 +1577,7 @@ export function createTravelWorld(canvas, showroom = false) {
     dispose() {
       if (state === "disposed") return;
       stop("disposed");
+      slot.dispose();
       observer.disconnect();
       document.removeEventListener("visibilitychange", visible);
       const resources = new Set(sharedMaterials);

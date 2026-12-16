@@ -1,0 +1,19 @@
+Véhicules 3D • Euro-Route Maths
+Sources Sketchfab distribuées via Objaverse (AllenAI).
+Licence Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Adaptations pour cette démonstration : réduction des maillages, suppression des textures, nouveaux matériaux et couleurs, normalisation des axes et dimensions, séparation des roues.
+Aucun soutien des auteurs ou des marques n’est revendiqué. La licence porte sur les modèles et n’accorde aucun droit sur les marques.
+
+citadine.glb — Renault-clio
+Sxi.Sai (https://sketchfab.com/Sxi.Sai)
+https://sketchfab.com/3d-models/renault-clio-67b8d2229a474282959af3358e2e44e7
+
+course.glb — ferrari 458 italia
+Antonis_zks (https://sketchfab.com/Antonis_zks)
+https://sketchfab.com/3d-models/ferrari-458-italia-9fc3bebac5ee4ad1a7fb1d743e0db7d3
+
+poidslourd.glb — Scania truck
+PAndras (https://sketchfab.com/PusztaiAndras)
+https://sketchfab.com/3d-models/scania-truck-59889032d0ad457c81d7e058c79eedf8

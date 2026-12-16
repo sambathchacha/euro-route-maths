@@ -32,6 +32,9 @@ def export(dest, ref):
                             read("js/europeData.js").decode()))
     if len(assets) != 32:
         raise ValueError("Revoir les images du garage")
+    models = "travel-world/public/models/"
+    assets.update(models + name for name in ("citadine.glb", "course.glb", "poidslourd.glb", "CREDITS.txt"))
+    html = html.replace('href="' + models, 'href="' + prefix + '/' + models)
     assets.update("assets/accueil/home_" + key + ".webp" for key in ("background","aventure","libre","creatif"))
     assets.update({"assets/accueil/BarlowCondensed-ExtraBoldItalic.ttf","assets/accueil/OFL.txt"})
     assets.update("assets/scenes/" + key + ".webp" for key in ("station","parking","peage"))

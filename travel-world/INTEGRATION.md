@@ -119,6 +119,18 @@ Le second argument de `createTravelWorld(canvas, vue)` vaut `true` pour l’accu
 
 Pour remplacer le ciel généré, fournir un panorama WebP local sans texte, raccordable horizontalement, de rapport 4:1 (4096 × 1024 recommandé), avec l’horizon à mi-hauteur. Après `await image.decode()`, appeler `world.setBackdrop(image)` sur le trajet initialisé. La méthode copie l’image et renvoie un booléen. Une dimension incompatible conserve le ciel existant. En cas d’échec du décodage, garder le rendu procédural. Ajouter le chemin local à la liste explicite de l’export et utiliser le préfixe de version de la démo. Aucun téléchargement externe au démarrage.
 
-### Évaluation GLB
+### Prototype GLB
 
-Le parc actuel est généré localement. Un GLB candidat doit avoir une provenance traçable, une licence permettant la redistribution du fichier et de ses textures dans le dépôt public, et les crédits requis. Vérifier séparément les droits sur les marques. Conserver la licence avec le fichier. Préférer CC0 ou CC BY avec attribution. Écarter les licences réservées au rendu ou interdisant le partage du modèle. Pour un essai, viser moins de 30 000 triangles et quatre matériaux, avant vers −Z, roues séparées, sol à Y=0. Charger un modèle à la demande et mesurer mémoire et temps de rendu sur tablette avant de remplacer le modèle procédural.
+Le fichier `public/travel.js` embarque GLTFLoader. Servir sur HTTP(S) avec le dossier `public/models/` adjacent et son fichier CREDITS.txt. Les trois fichiers GLB sont autonomes, sans dépendance de texture distante. Le jeu conserve les modèles procéduraux pendant le chargement et en cas d’erreur. Les autres véhicules restent inchangés.
+
+| Identifiant | Modèle | Longueur normalisée | Pivots |
+| --- | --- | --- | --- |
+| citadine | Renault Clio | 4,06 m | 4 |
+| course | Ferrari 458 Italia | 4,527 m | 4 |
+| poidslourd | Tracteur Scania | 6,99 m | 6 |
+
+Les positions sont en mètres, sol à Y=0, avant vers −Z, pivot central au sol. Les groupes Wheel* tournent autour de X. La hauteur du moyeu fournit le rayon de roulement. Les roues arrière jumelées du camion tournent par paire. Le matériau Paint prend la teinte du véhicule équipé. Les reflets sont calculés dans le shader sans carte HDR. Les modèles ont été réduits dans Blender, avec simplification séparée par matériau, suppression des textures, reconstruction des normales et regroupement par pivot. Les fichiers contiennent les attributions et les modifications dans asset.extras. Pour un ajout futur, contrôler séparément la licence de la géométrie, des textures et des marques.
+
+Une seule sélection GLB est conservée par scène. Un changement de véhicule annule le téléchargement précédent. Le moteur libère un résultat de décodage tardif sans l’afficher. Les commandes de conduite restent synchrones. Pour le diagnostic, lire `snapshot().model` (format, durée de chargement en ms hors première image, nombre de pivots, rotation du premier pivot en radians, triangles et appels de dessin de la scène).
+
+Lancer `node tests/e2e/glb.js` avec TEST_URL pointant sur le serveur et CHROMIUM sur le navigateur. Le test compare le repli forcé aux GLB, après quatre images de chauffe et sur seize images de rotation. Il vérifie également les changements rapides, les roues en déplacement et la libération. Définir SHOTS pour sauvegarder les captures. Mesurer sur tablette réelle avant toute extension au reste du garage.
