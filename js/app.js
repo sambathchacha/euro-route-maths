@@ -50,6 +50,8 @@
       seenVehicles: ['citadine'],
       legCount: 0,
       mentorNotion: null,
+      disc: null,         // séance de découverte : réponses gardées à part (jamais dans `skills`) — voir Progress.cleanDisc
+      notes: [],          // observations du Mentor, sur l'appareil seulement (jamais dans le code de transfert)
       plan: null,         // séance préparée par l'adulte (durée indicative, compétences) ; voir Progress.cleanPlan
       stats: {},
       skills: Progress.defaultSkills() // progression pédagogique (parcours, fenêtres, mélange) — voir js/progression.js
@@ -118,6 +120,9 @@
       }
     }
     d.plan = Progress.cleanPlan(d.plan);
+    d.disc = Progress.cleanDisc(d.disc);
+    d.notes = Progress.cleanNotes(d.notes);
+    if (d.plan && d.plan.disc && !d.disc) d.plan = null;   // séance de découverte sans ses réponses : on ne la reprend pas
     const worlds = d.worlds || {};
     d.worlds = {};
     ['story', 'free'].forEach((mode) => {
@@ -1293,7 +1298,9 @@
    * En mode Créatif, les exercices se déroulent normalement mais ne touchent ni aux compétences, ni aux statistiques,
    * ni au bilan de séance (`skillsRec` remplace `skillsNow` partout où l'on ÉCRIT). L'état n'est pas sauvegardé : l'hôte le décide à chaque visite. */
   let creative = false;
-  const skillsRec = () => (creative ? null : skillsNow());
+  /* Séance de découverte en cours : les exercices ne touchent ni aux fenêtres ni aux étapes (aucun changement de niveau d'après quelques réponses). */
+  const discActive = () => !!(S.plan && S.plan.disc && S.disc && !S.disc.done);
+  const skillsRec = () => (creative || discActive() ? null : skillsNow());
   const refuelListeners = [];
   let refuelSeq = 0;
   /* Après un ravitaillement réussi (exercice de la station), l'hôte reçoit la quantité de carburant ajoutée (ou consommée). */
@@ -1312,8 +1319,26 @@
    * - Notion « Additions et soustractions » du Mentor : la route sert seulement les parcours additions / soustractions.
    * - Aucune notion (« Tout mélanger ») : mélange automatique des parcours (poids, garde-fous, détente ≈ 20 %, exercices hérités).
    * - Autre notion : exercices d'origine, inchangés. Les multiplications ne sortent jamais d'elles-mêmes tant que options.tables vaut 0. */
+  /* Séance de découverte : scénario fixe de 16 exercices, du plus accessible au plus exigeant ; chaque réponse est notée à part (S.disc). */
+  function discQuestion() {
+    const st = Progress.discStep(S.disc);
+    if (!st) return null;
+    let q;
+    if (st.k === 'prob') {
+      q = Problems.build(st.pos, st.i % 2 ? 'sub' : 'add', Math.min(st.pos, 1), null, { recent: recentTemplates, addPos: 0, game: S.leg && S.leg.game });
+      recentTemplates.push(q.templateId); if (recentTemplates.length > 6) recentTemplates.shift();
+      q.notion = 'problemes'; q.stage = 'choose';
+    } else {
+      q = Arith.make(st.k, st.pos, null, recentPairs);
+      recentPairs.push(`${q.op}:${q.a},${q.b}`); if (recentPairs.length > 10) recentPairs.shift();
+      q.notion = 'addsub';
+    }
+    q.disc = { k: st.k, pos: st.pos };
+    return q;
+  }
   function makeQuestion() {
     const sk = skillsNow(), game = S.leg.game, theme = mountKind();
+    if (sk && !creative && discActive() && S.mentorNotion === null) { const dq = discQuestion(); if (dq) return dq; }
     if (sk && game === 'route' && S.mentorNotion === 'addsub') return trackQuestion(Progress.pickSource(sk, { add: true, sub: true }) || 'add', sk);
     if (sk && S.mentorNotion === null) {
       const ps = Progress.planSources(S.plan, Object.assign({}, Progress.gameSources(ADAPTED)[game]));
@@ -1620,7 +1645,21 @@
     const card = h('div', { class: 'question-card problem-card' }, textBox);
     const ops = h('div', { class: 'op-row' }, ...opBtns);
     const actions = h('div', { class: 'controls' }, clearBtn, okBtn);
-    play.append(card, ops, preview, actions, h('div', { class: 'manip-row' }, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }), iconFor(cur.text))));
+    const lines = textBox.querySelectorAll('.problem-line'), askLine = lines[lines.length - 1];
+    /* « Que cherche-t-on ? » : relire la question puis dire ce qu'elle demande. Aide facultative : la réussite n'est alors plus « autonome » (sans pénalité). */
+    const lookBtn = h('button', { type: 'button', class: 'ctrl manip-btn look-btn', 'aria-expanded': 'false', text: '🔍 Que cherche-t-on ?', onclick: (e) => {
+      const box = $('hint'), btn = e.currentTarget;
+      if (locked) return;
+      qState.interacted = true; qState.manip = true;
+      if (btn.getAttribute('aria-expanded') === 'true') { box.hidden = true; box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); askLine.classList.remove('ask'); return; }
+      askLine.classList.add('ask');
+      box.innerHTML = ''; box.hidden = false;
+      const say = `${askLine.textContent} ${cur.look}`;
+      box.append(h('div', { class: 'hint-title', text: '🔍 Que cherche-t-on ?' }), h('div', { class: 'hint-body' }, h('p', { class: 'hint-text look-q', text: askLine.textContent }), h('p', { class: 'hint-text look-a', text: cur.look }), Sound.canSpeak() ? listenButton(() => say) : null));
+      if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+      btn.setAttribute('aria-expanded', 'true');
+    } });
+    play.append(card, ops, preview, actions, h('div', { class: 'manip-row' }, lookBtn, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }), iconFor(cur.text))));
     function toggle(chip) {
       if (busy || locked) return;
       qState.interacted = true;
@@ -1646,6 +1685,7 @@
       qState.errors++;
       if (!qState.errType) qState.errType = j.type;
       onWrong(Problems.MESSAGES[j.type] || Arith.NEUTRAL);
+      askLine.classList.add('ask');                                  // dès la 1re erreur : la question est mise en valeur (« relis ce qu'on cherche »)
       setTimeout(() => { busy = false; okBtn.disabled = false; }, 450);
     }
     /* Démarche correcte. */
@@ -1693,6 +1733,7 @@
     // Aide renforcée (2e erreur) : les nombres utiles sont soulignés ; 3e : le modèle de la démarche.
     revealFn = () => {
       chips.forEach((c) => c.classList.toggle('hl', Number(c.dataset.v) === cur.a || Number(c.dataset.v) === cur.b));
+      if (cur.look && !$('hint').querySelector('.look-a')) $('hint').append(h('p', { class: 'hint-text look-a', text: '🔍 ' + cur.look }));
       if (attempts >= 3 && !$('hint').querySelector('.guided')) {
         const model = cur.main === '+' ? fmtCalc('+', [cur.a, cur.b]) : fmtCalc('−', [cur.a, cur.b]);
         $('hint').append(h('div', { class: 'guided' }, h('div', { class: 'hint-title', text: '👣 Le calcul' }), h('p', { class: 'hint-text big-calc', text: model })));
@@ -2179,14 +2220,17 @@
     if (liveCockpit) liveCockpit.nudge();
     S.stars++;
     stat(cur.notion, true);
-    sessionRecord(cur, 'ok', attempts === 0);
-    sessionNote(cur, attempts === 0);
-    emitRefuel(cur, attempts === 0);
+    // Du premier coup = aucune erreur depuis le début de la question (dans un problème, `attempts` repart à 0 à l'étape du calcul : on compte aussi les erreurs de compréhension).
+    const firstTry = attempts === 0 && !(qState && qState.errors);
+    if (cur.disc && !creative && S.disc && Progress.discNote(S.disc, { k: cur.disc.k, pos: cur.disc.pos, ok: firstTry && !(qState && qState.manip) ? 1 : 0, m: qState && qState.manip ? 1 : 0, e: qState ? qState.errors : 0 })) save();
+    sessionRecord(cur, 'ok', firstTry);
+    sessionNote(cur, firstTry);
+    emitRefuel(cur, firstTry);
     save();
     updateStars(true);
     const fb = $('feedback');
     fb.className = 'feedback ok';
-    fb.textContent = praise(attempts === 0) + ' ' + (explain || '');
+    fb.textContent = praise(firstTry) + ' ' + (explain || '');
     $('hint').hidden = true;
     if (qState && qState.reward) {
       showBonusToast(qState.reward);
@@ -2229,6 +2273,52 @@
     fb.textContent = !msg || msg === Arith.NEUTRAL ? fmtWrong() : msg;
     renderHint(cur.hint, attempts);
     if (attempts >= 2 && revealFn) revealFn();
+    if (attempts >= 3) offerEasier();
+  }
+
+  /* ---------- Exemple plus simple (à partir de la 3ᵉ erreur) ----------
+   * Même type d'exercice avec de petits nombres, sans pénalité ni enregistrement ; réussi, l'enfant revient à son exercice, qui reste en place. */
+  function easierFor(q) {
+    const r = Math.random;
+    if (q.kind === 'problem') { const e = Problems.simpler(q, r); return { story: e.sentences, a: e.a, b: e.b, op: e.op === 'add' ? '+' : '-', answer: e.answer, speech: e.text }; }
+    if (q.kind === 'fmt' && q.answerType === 'num' && q.prompt && q.fmt !== 'decomp') {
+      const e = Formats.make(q.fmt, 0, { carry: false, borrow: false, game: S.leg && S.leg.game });
+      if (e.answerType === 'num' && e.prompt) return { prompt: e.prompt, answer: e.answer, speech: e.speech || e.prompt, hint: e.hint && e.hint.type === 'blocks' ? e.hint : null };
+    }
+    const op = q.op === 'sub' ? 'sub' : 'add', e = Arith.make(op, 0, r);
+    return { prompt: e.prompt, a: e.a, b: e.b, op: op === 'add' ? '+' : '-', answer: e.answer, speech: e.prompt, hint: e.hint };
+  }
+  function offerEasier() {
+    const box = $('hint');
+    if (!cur || !cur.kind || locked || box.querySelector('.easier, .easier-btn')) return;
+    box.hidden = false;
+    const btn = h('button', { type: 'button', class: 'ctrl manip-btn easier-btn', text: '🧩 Un exemple plus simple', onclick: () => { btn.remove(); showEasier(); } });
+    box.append(btn);
+  }
+  function showEasier() {
+    const box = $('hint'), e = easierFor(cur);
+    if (qState) { qState.interacted = true; qState.guidedUsed = true; }
+    const input = h('input', { class: 'guided-in easier-in', type: 'text', inputmode: 'numeric', maxlength: String(e.answer.length), 'aria-label': 'Ta réponse à l’exemple plus simple', autocomplete: 'off' });
+    const msg = h('p', { class: 'hint-text easier-msg', 'aria-live': 'polite', text: 'Essaie avec de plus petits nombres.' });
+    const body = h('div', { class: 'hint-body' });
+    if (e.story) e.story.forEach((x, i) => body.append(h('p', { class: 'hint-text' + (i ? ' look-q' : ''), text: x })));
+    else body.append(h('p', { class: 'hint-text big-calc', text: e.prompt }));
+    if (e.a !== undefined && e.a <= 20) body.append(h('div', { class: 'row' }, blocks(e.a), h('b', { class: 'op', text: e.op === '+' ? '+' : '−' }), blocks(e.b)));
+    body.append(h('div', { class: 'easier-row' }, e.story ? h('span', { text: 'Réponse :' }) : null, input), msg);
+    if (Sound.canSpeak()) body.append(listenButton(() => (e.story ? e.speech + ' Combien ?' : e.speech)));
+    const back = h('button', { type: 'button', class: 'ctrl go easier-back', text: '↩ Revenir à mon exercice', hidden: true, onclick: () => { box.hidden = true; box.innerHTML = ''; $('play').scrollIntoView && $('play').scrollIntoView({ block: 'nearest' }); } });
+    body.append(back);
+    box.innerHTML = '';   // l'exemple prend toute la place : les autres aides reviendront avec l'exercice initial
+    box.hidden = false;
+    const card = h('div', { class: 'easier' }, h('div', { class: 'hint-title', text: '🧩 Un exemple plus simple' }), body);
+    box.append(card);
+    if (card.scrollIntoView) card.scrollIntoView({ block: 'nearest' });
+    input.addEventListener('input', () => {
+      if (input.value.length < e.answer.length) return;
+      if (input.value === e.answer) { input.disabled = true; msg.textContent = 'Bravo ! Maintenant, retourne à ton exercice. Tu peux le faire !'; msg.classList.add('ok'); back.hidden = false; Sound.success && Sound.success(); }
+      else { input.value = ''; msg.textContent = e.hint ? 'Pas tout à fait. Regarde les dessins et compte.' : 'Pas tout à fait. Essaie encore, tu peux compter sur tes doigts.'; Sound.soft(); }
+    });
+    setTimeout(() => input.focus(), 60);
   }
 
   /* ---------- Vue intérieure : tableau de bord en vue subjective ----------
@@ -3861,9 +3951,11 @@
     const table = h('table', { class: 'stats' }, h('thead', null, h('tr', null, h('th', { text: 'Notion' }), h('th', { text: '✓' }), h('th', { text: 'Aides' }))), h('tbody', null, rows));
     body.append(
       skillsSection(),
+      discSection(),
       planSection(),
       h('h3', { text: 'Notion à travailler' }), list,
       bilanSection(),
+      notesSection(),
       h('h3', { text: 'Suivi' }),
       h('p', { class: 'mentor-info', text: `${S.mode === 'story' ? `Mode Histoire, chapitre ${S.storyCh}` : 'Mode Libre'} · Carte : ${MAP.name} · Lieu : ${S.current ? cityById(S.current).name : '—'} · ${exploredText()} · Trajets : ${S.trips} · ${Math.round(S.km)} km · Étoiles : ${S.stars} · Chapitre débloqué : ${Math.max(S.chapter, chapterFor(S.stars))} / 4` }),
       table,
@@ -3963,6 +4055,51 @@
     if (sk.log.length) box.append(h('details', { class: 'skill-log' }, h('summary', { text: 'Dernières décisions' }), h('ul', null, sk.log.slice(-8).reverse().map((e) => h('li', { text: `${e.d} · ${e.t} : ${e.from} → ${e.to}` })))));
     return box;
   }
+  /* 🌱 Séance de découverte (facultative) : 16 exercices du plus accessible au plus exigeant, sans aucun changement automatique de niveau. */
+  function discSection() {
+    const sk = skillsNow();
+    const box = h('section', { class: 'plan-box disc-box', id: 'disc-box' }, h('h3', { text: '🌱 Séance de découverte (facultatif)' }));
+    if (!sk) { box.append(h('p', { class: 'mentor-info', text: 'Indisponible : progression d’une version plus récente.' })); return box; }
+    const redo = () => { save(); const y = $('mentor-body').scrollTop; renderMentor(); $('mentor-body').scrollTop = y; };
+    const total = Progress.DISC_SCRIPT.length, d = S.disc;
+    if (S.plan && S.plan.disc && d && !d.done) {
+      box.append(h('p', { class: 'mentor-info', id: 'disc-state', text: `Découverte en cours : ${d.log.length} exercice${d.log.length > 1 ? 's' : ''} sur ${total} (environ 15 à 20 minutes, sans chronomètre pour l’enfant).` }),
+        h('p', { class: 'skill-info', text: 'Aucune étape ni fenêtre de maîtrise n’est modifiée pendant la découverte.' }),
+        h('button', { type: 'button', class: 'skill-btn', id: 'disc-stop', text: 'Arrêter la découverte', onclick: () => { S.plan = null; S.disc = null; redo(); } }));
+      return box;
+    }
+    if (d && d.done) {
+      const sm = Progress.discSummary(d), names = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes' };
+      box.append(h('p', { class: 'mentor-info', text: `Découverte terminée le ${d.at.slice(8)}/${d.at.slice(5, 7)}. Résultats par étape (réussites seul / exercices) :` }));
+      const list = h('ul', { class: 'bilan-list', id: 'disc-rows' });
+      Progress.TRACKS.forEach((k) => {
+        const t = sk.tracks[k], rows = sm.rows[k].map((r) => `${Progress.LABELS[k][r.pos]} : ${r.f}/${r.n}${r.m ? ` (matériel ${r.m})` : ''}`).join(' · ') || 'pas testé';
+        const st = sm.start[k], lab = Progress.LABELS[k][st];
+        const li = h('li', { class: 'bilan-row' }, h('b', { text: names[k] + ' : ' }), h('span', { text: rows }));
+        li.append(h('p', { class: 'skill-info', text: `Départ suggéré : étape ${lab}${st > t.pos ? '' : st === t.pos ? ' (c’est déjà l’étape en cours)' : ' (l’enfant est déjà plus loin)'}.` }));
+        if (st > t.pos) {
+          const b = h('button', { type: 'button', class: 'skill-btn', 'data-track': k, text: `Commencer à l’étape ${lab}`, onclick: (e) => {
+            const x = e.currentTarget;
+            if (!x.dataset.armed) { x.dataset.armed = '1'; x.textContent = 'Sûr ? Toucher encore'; setTimeout(() => { if (x.isConnected) { delete x.dataset.armed; x.textContent = `Commencer à l’étape ${lab}`; } }, 4000); return; }
+            Progress.unlock(sk, k, st); redo();
+          } });
+          li.append(b);
+        }
+        list.append(li);
+      });
+      box.append(list, h('p', { class: 'skill-info', text: 'Lecture indicative : 16 réponses ne suffisent pas à décider. Rien n’est appliqué sans ton accord ; la progression normale (8 réussites sur 10) reste la référence.' }),
+        S.plan && S.plan.disc ? h('button', { type: 'button', class: 'skill-btn', id: 'disc-end', text: 'Terminer la découverte (garder le résultat)', onclick: () => { S.plan = null; redo(); } }) : null,
+        h('button', { type: 'button', class: 'skill-btn', id: 'disc-redo', text: 'Effacer ce résultat', onclick: () => { S.disc = null; if (S.plan && S.plan.disc) S.plan = null; redo(); } }));
+      return box;
+    }
+    box.append(h('p', { class: 'skill-info', text: 'Pour une première séance : 16 exercices (additions, soustractions, petits problèmes), en commençant très facilement. L’enfant peut s’arrêter quand il veut. Rien ne change dans ses niveaux ; tu lis le bilan ensuite.' }),
+      h('button', { type: 'button', class: 'skill-btn go', id: 'disc-go', text: 'Lancer la découverte (15 à 20 min)', onclick: () => {
+        S.disc = Progress.newDisc();
+        S.plan = Progress.cleanPlan({ minutes: 20, skills: ['add', 'sub', 'prob'], disc: true, done: 0, at: Progress.todayStr() });
+        sessionReset(); redo();
+      } }));
+    return box;
+  }
   /* 🗓️ Préparer une séance : durée indicative (jamais de chronomètre pour l'enfant) et compétences à travailler. */
   const PLAN_LABELS = { add: 'Additions', sub: 'Soustractions', prob: 'Problèmes', detente: 'Détente' };
   const PLAN_OBJ_L = { decouvrir: 'Découvrir (matériel en avant)', consolider: 'S’entraîner', revoir: 'Revoir (plus de rappels)' };
@@ -3973,6 +4110,7 @@
     const box = h('section', { class: 'plan-box', id: 'plan-box' }, h('h3', { text: '🗓️ Préparer une séance' }));
     if (!sk) { box.append(h('p', { class: 'mentor-info', text: 'Indisponible : progression d’une version plus récente.' })); return box; }
     const plan = Progress.cleanPlan(S.plan);
+    if (plan && plan.disc) { box.append(h('p', { class: 'skill-info', text: 'Une séance de découverte est en cours ou à clore (voir « Séance de découverte » ci-dessus).' })); return box; }
     if (plan && plan.done <= plan.target * 3) {
       const pct = Math.min(100, Math.round(100 * plan.done / plan.target));
       box.append(h('p', { class: 'mentor-info', id: 'plan-state', text: `Séance en cours : ${plan.minutes} min environ · ${plan.skills.map((k) => PLAN_LABELS[k]).join(', ')}${plan.obj ? ' · ' + PLAN_OBJ_L[plan.obj].split(' (')[0] : ''}${plan.types ? ' · ' + plan.types.map((k) => PLAN_TYPE_L[k]).join(', ') : ''}${plan.games ? ' · ' + plan.games.map((k) => PLAN_GAME_L[k]).join(', ') : ''}` }),
@@ -4021,9 +4159,29 @@
     const errs = Object.keys(sm.errs).filter((k) => sm.errs[k] >= 2).sort((a, b) => sm.errs[b] - sm.errs[a]);
     box.append(h('p', { class: 'skill-info', text: errs.length ? 'Difficultés qui reviennent (hypothèses) : ' + errs.map((k) => `${ERR_FR(k)} (${sm.errs[k]} fois)`).join(' ; ') : 'Pas de difficulté récurrente repérée (il faut au moins 2 fois la même erreur).' }));
     if (sk) box.append(h('h4', { text: 'Pistes pour la prochaine séance' }), h('ul', { class: 'skill-sug' }, Progress.sessionAdvice(sk, sm).map((t) => h('li', { text: t }))));
+    if (sk) { const off = Progress.offlineActivities(sk, sm); if (off.length) box.append(h('h4', { text: '🎲 À faire ensemble, hors du jeu' }), h('ul', { class: 'skill-sug', id: 'offgame-list' }, off.map((t) => h('li', { text: t })))); }
     return box;
   }
   const ERR_FR = (k) => (Progress.errLabel ? Progress.errLabel(k) : k);
+  /* 📝 Observations du Mentor : notes libres après une séance, gardées sur l'appareil seulement (jamais dans le code de transfert ni dans `skills`). */
+  function notesSection() {
+    const box = h('section', { class: 'notes-box', id: 'notes-box' }, h('h3', { text: '📝 Observations du mentor' }),
+      h('p', { class: 'skill-info', text: 'Après la séance, note ce que tu as remarqué (ce qui l’a aidé, ce qui l’a bloqué). Ces notes restent sur cet appareil : elles ne sont ni envoyées, ni dans le code de transfert.' }));
+    const input = h('textarea', { id: 'note-text', rows: '3', maxlength: '500', 'aria-label': 'Observation du mentor', placeholder: 'Ex. : a compté sur ses doigts pour 8 + 5, a bien aimé la droite numérique.' });
+    const list = h('ul', { class: 'notes-list', id: 'notes-list' });
+    const paint = () => {
+      list.innerHTML = '';
+      S.notes.slice().reverse().forEach((n, i) => {
+        const idx = S.notes.length - 1 - i;
+        list.append(h('li', { class: 'note-item' }, h('b', { text: n.d ? `${n.d.slice(8)}/${n.d.slice(5, 7)} · ` : '' }), h('span', { text: n.t }),
+          h('button', { type: 'button', class: 'link-btn small note-del', 'aria-label': 'Supprimer cette observation', text: 'Supprimer', onclick: () => { S.notes.splice(idx, 1); save(); paint(); } })));
+      });
+      if (!S.notes.length) list.append(h('li', { class: 'skill-info', text: 'Aucune observation pour le moment.' }));
+    };
+    box.append(input, h('button', { type: 'button', class: 'skill-btn', id: 'note-add', text: 'Ajouter l’observation', onclick: () => { if (Progress.addNote(S.notes, input.value)) { input.value = ''; save(); paint(); } } }), list);
+    paint();
+    return box;
+  }
   /* 📊 Bilan de la séance : réussites au premier essai / questions menées à bout, par grande compétence. */
   function bilanSection() {
     const rows = SESSION_CATS.map(([key, label]) => {

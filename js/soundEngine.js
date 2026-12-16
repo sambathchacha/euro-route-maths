@@ -184,12 +184,24 @@
     },
     /* ---------- Lecture vocale (API native du navigateur, aucune dépendance) ---------- */
     canSpeak: () => !!synth,
+    /* Texte prêt à être prononcé : signes lus comme à l'école, unités en toutes lettres (« 7 L » → « 7 litres »), pluriels justes. Fonction pure. */
+    speakable(text) {
+      const plural = (n, one, many) => `${n} ${Number(n) > 1 ? many : one}`;
+      return String(text)
+        .replace(/(\d+)\s*km\b/g, (_, n) => plural(n, 'kilomètre', 'kilomètres'))
+        .replace(/(\d+)\s*L\b/g, (_, n) => plural(n, 'litre', 'litres'))
+        .replace(/(\d+)\s*m\b/g, (_, n) => plural(n, 'mètre', 'mètres'))
+        .replace(/(\d+)\s*(?:€|EUR)/g, (_, n) => plural(n, 'euro', 'euros'))
+        .replace(/([+−=])\s*\?/g, '$1 combien').replace(/\?\s*(?=[+−=])/g, 'combien ')
+        .replace(/\s*\+\s*/g, ' plus ').replace(/\s*[−–]\s*/g, ' moins ').replace(/\s*[×x]\s*(?=\d)/g, ' fois ')
+        .replace(/\s*=\s*/g, ' égale ').replace(/[()]/g, ' ').replace(/\s+([,.])/g, '$1').replace(/\s+/g, ' ').trim();
+    },
     /* Lit le texte en français, posément. onState('start' | 'end') permet d'éclairer le bouton. Sans synthèse vocale : ne fait rien. */
     speak(text, onState) {
       if (!synth || !text) return false;
       try {
         synth.cancel();
-        const u = new window.SpeechSynthesisUtterance(String(text));
+        const u = new window.SpeechSynthesisUtterance(Sound.speakable(text));
         u.lang = 'fr-FR';
         u.rate = 0.95;
         if (!frVoice) pickVoice();

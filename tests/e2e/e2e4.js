@@ -15,6 +15,7 @@ async function answer(page, wrongFirst) {
     else await page.evaluate((t) => [...document.querySelectorAll('button.cell')].find((b) => b.getAttribute('aria-label') !== 'Case ' + t).click(), c.target);
     await page.waitForSelector('#hint:not([hidden])');
     check((await page.evaluate(() => ERM.App.state().stars)) === stars, 'no star lost on error');
+    await page.waitForTimeout(700);   // la scène se remet en place (retry) avant la correction
   }
   if (c.kind) await typeAnswer(page, c, false);
   else if (game === 'route') {

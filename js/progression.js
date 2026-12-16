@@ -375,6 +375,7 @@
     if (types.length) out.types = types;
     if (games.length && games.length < PLAN_GAMES.length) out.games = games;
     if (PLAN_OBJ.includes(p.obj) && p.obj !== 'consolider') out.obj = p.obj;
+    if (p.disc === true) out.disc = true;
     return out;
   }
   /* Sources et formats d'une séance préparée : { mask, formats } ; formats = liste de formats autorisés (null = comportement habituel).
@@ -531,9 +532,90 @@
     return { status: r.changed ? 'repaired' : 'ok', skills: r.skills };
   }
 
+
+  /* ---------- Séance de découverte (facultative, 15 à 20 minutes) ----------
+   * Le jeu parcourt un petit scénario de 16 exercices, du plus accessible au plus exigeant, SANS rien écrire dans les compétences : aucune fenêtre, aucune étape
+   * n'est touchée. Les réponses sont gardées à part (`S.disc`, hors bloc `skills` et hors code de transfert) ; à la fin, le Mentor lit un bilan et décide seul. */
+  const DISC_SCRIPT = [
+    ['add', 0], ['add', 0], ['sub', 0], ['sub', 0], ['prob', 0], ['add', 1], ['sub', 1], ['prob', 0],
+    ['add', 1], ['sub', 1], ['add', 2], ['prob', 1], ['sub', 2], ['add', 2], ['prob', 1], ['sub', 2]
+  ];
+  const DISC_KEPT = 40;
+  function cleanDisc(d) {
+    if (!isObj(d)) return null;
+    const log = (Array.isArray(d.log) ? d.log : []).filter(isObj).slice(0, DISC_KEPT)
+      .filter((e) => TRACKS.includes(e.k) && Number.isInteger(e.pos) && e.pos >= 0 && e.pos <= 5)
+      .map((e) => ({ k: e.k, pos: e.pos, ok: e.ok ? 1 : 0, m: e.m ? 1 : 0, e: nat(e.e, 99) }));
+    return { log, at: cleanDate(d.at), done: log.length >= DISC_SCRIPT.length };
+  }
+  const newDisc = (date) => ({ log: [], at: date || todayStr(), done: false });
+  /* Étape à servir : { k, pos } ou null quand le scénario est terminé. */
+  function discStep(disc) { const d = cleanDisc(disc); return d && d.log.length < DISC_SCRIPT.length ? { k: DISC_SCRIPT[d.log.length][0], pos: DISC_SCRIPT[d.log.length][1], i: d.log.length } : null; }
+  function discNote(disc, entry) {
+    if (!isObj(disc) || !Array.isArray(disc.log) || disc.log.length >= DISC_SCRIPT.length) return false;
+    const e = cleanDisc({ log: [entry] }).log[0];
+    if (!e) return false;
+    disc.log.push(e); disc.done = disc.log.length >= DISC_SCRIPT.length;
+    return true;
+  }
+  /* Lecture du scénario : par parcours et par étape testée, nombre d'exercices et de réussites seules ; départ SUGGÉRÉ (jamais appliqué seul) =
+   * dernière étape testée dont toutes les précédentes (et elle) ont été réussies seules, sans dépasser la plus haute étape testée. Indicatif : très peu de réponses. */
+  function discSummary(disc) {
+    const d = cleanDisc(disc) || { log: [], done: false }, rows = {}, start = {};
+    TRACKS.forEach((k) => {
+      const by = {};
+      d.log.filter((e) => e.k === k).forEach((e) => { const r = (by[e.pos] = by[e.pos] || { pos: e.pos, n: 0, f: 0, m: 0 }); r.n++; if (e.ok) r.f++; if (e.m) r.m++; });
+      rows[k] = Object.keys(by).map(Number).sort((a, b) => a - b).map((p) => by[p]);
+      let lead = 0; while (rows[k].some((r) => r.pos === lead) && rows[k].find((r) => r.pos === lead).f === rows[k].find((r) => r.pos === lead).n) lead++;
+      start[k] = rows[k].length ? Math.min(lead, rows[k][rows[k].length - 1].pos) : 0;
+    });
+    return { done: d.done, count: d.log.length, total: DISC_SCRIPT.length, rows, start };
+  }
+
+  /* ---------- Observations du Mentor (sur l'appareil seulement : jamais dans le code de transfert ni dans `skills`) ---------- */
+  const NOTES_KEPT = 30, NOTE_MAX = 500;
+  function cleanNotes(a) {
+    return (Array.isArray(a) ? a : []).filter((n) => isObj(n) && typeof n.t === 'string' && n.t.trim()).slice(-NOTES_KEPT)
+      .map((n) => ({ d: cleanDate(n.d), t: n.t.trim().replace(/\s+/g, ' ').slice(0, NOTE_MAX) }));
+  }
+  function addNote(notes, text, date) {
+    const t = String(text || '').trim().replace(/\s+/g, ' ').slice(0, NOTE_MAX);
+    if (!t) return false;
+    notes.push({ d: date || todayStr(), t }); while (notes.length > NOTES_KEPT) notes.shift();
+    return true;
+  }
+
+  /* ---------- Activités à faire ensemble, hors du jeu (sans écran) ---------- */
+  const OFF_TRACK = {
+    add: ['Avec 10 jetons, fais deux tas et dis combien on en a en tout.', 'Compte de 10 en 10 avec des pièces de 10 centimes, puis ajoute 1, 2, 3 pièces.', 'Jeu du « complément à 10 » : cache des jetons dans ta main, trouve combien il en manque.', 'Additionne deux nombres à un chiffre avec les doigts, puis avec une bande de 20 cases.', 'Place des nombres sur une bande de 100 : « 37 + 20, où arrive-t-on ? »', 'Pose 34 + 28 avec des barres de 10 et des cubes, puis échange 10 cubes contre une barre.'],
+    sub: ['Pose 8 jetons, retires-en 3 et dis combien il en reste.', 'Sur une bande de 20 cases, recule d’un pas à la fois : « 12 − 4 ».', 'Jeu du marchand : « J’ai 10 euros, j’en dépense 3. Combien me reste-t-il ? »', 'Trouve la différence entre deux piles de cartes en les alignant une à une.', 'Soustrais 20, 30 puis 5 sur une bande de 100 cases.', 'Pose 52 − 17 avec des barres et des cubes : on casse une barre pour avoir 10 cubes.'],
+    prob: ['Invente une petite histoire avec des jouets : « j’en ai 3, on m’en donne 2 ».', 'Raconte une histoire de voyage avec deux nombres, puis dis ce qu’on cherche.', 'Joue la scène avec des objets : le sac, les billets, les voitures.', 'Lis un énoncé à voix haute et souligne ce qu’on cherche, avant de calculer.', 'Invente un problème avec une information inutile et barre-la.', 'Écris un problème à partir d’un calcul donné, puis échange-le avec un autre joueur.']
+  };
+  const OFF_ERR = {
+    h_carry_forgot: 'Retenue : fais l’addition avec des barres et des cubes ; quand il y a 10 cubes, on les échange contre une barre.',
+    h_carry_block: 'Retenue : écris la dizaine gagnée au-dessus de la colonne des dizaines, puis ajoute-la.',
+    h_swap_col: 'Soustraction : fais-la avec de vrais objets ; on ne peut pas enlever 7 à 3 sans casser une barre de 10.',
+    h_tens_not_reduced: 'Soustraction avec échange : après avoir cassé une barre, barre le chiffre des dizaines et écris-le diminué de 1.',
+    h_op_inverse: 'Choisir + ou − : joue l’histoire avec des jouets ; si on en ajoute, il y en a plus, sinon il y en a moins.',
+    h_op_wrong: 'Choisir le calcul : demande « est-ce que j’en ai plus ou moins à la fin ? »',
+    h_keyword_trap: 'Mots qui trompent (« en tout », « reste ») : redis l’histoire avec tes mots avant de calculer.',
+    h_num_unused: 'Nombre inutile : surligne les nombres, puis barre celui qui ne sert pas à répondre.',
+    h_off1: 'Presque juste : recompte sur la bande numérique, un pas à la fois, en touchant chaque case.'
+  };
+  /* Au plus 4 pistes : une par parcours travaillé à l'étape actuelle (celles qui posent le plus de difficulté d'abord), puis les erreurs récurrentes. */
+  function offlineActivities(sk, summary, today) {
+    const sm = summary || {}, out = [], worked = sm.worked || {};
+    const order = TRACKS.slice().sort((a, b) => { const r = (k) => (worked[k] && worked[k].done ? worked[k].first / worked[k].done : 0.75); return r(a) - r(b); });
+    order.slice(0, 2).forEach((k) => out.push(`${TRACK_NAME[k][0].toUpperCase() + TRACK_NAME[k].slice(1)} (étape ${LABELS[k][sk.tracks[k].pos]}) : ${OFF_TRACK[k][sk.tracks[k].pos]}`));
+    const keys = Object.keys(sm.errs || {}).filter((k) => sm.errs[k] >= 2).map(errKey).concat(topErrors(sk, today, 2).map((x) => errKey(x.type)));
+    Array.from(new Set(keys)).filter((k) => OFF_ERR[k]).slice(0, 2).forEach((k) => out.push(OFF_ERR[k]));
+    return out.slice(0, 4);
+  }
+
   ERM.Progress = {
     errLabel: (k) => ERR_LABEL[errKey(k)] || k,
     weekSummary, topErrors, PLAN_MINUTES, PLAN_SKILLS, PLAN_TYPES, PLAN_GAMES, PLAN_OBJ, TYPE_FORMAT, planTarget, cleanPlan, planMask, planSources, planGames, childProgress, sessionAdvice, sessionReview,
+    DISC_SCRIPT, cleanDisc, newDisc, discStep, discNote, discSummary, cleanNotes, addNote, offlineActivities,
     WINDOW, THRESHOLD, SUPPORTED_V, TRACKS, LABELS,
     todayStr, daysBetween, defaultSkills, sanitize, inspect,
     recordMain, recordCalc, recordAbandon, isComplete, needsConfirm,

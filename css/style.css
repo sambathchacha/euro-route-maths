@@ -1317,3 +1317,21 @@ body:has(#play .stage, #play.compact-land) #feedback:not(:empty){position:fixed;
 }
 @media (max-width:480px){.st2-key{white-space:nowrap;font-size:1.05rem;padding:0 2px}}
 .st2-key{white-space:nowrap}
+
+/* Problèmes : « Que cherche-t-on ? » — la question est mise en valeur */
+.problem-line.ask{background:#fff4c2;border-radius:10px;box-shadow:0 0 0 3px #f4c20d inset;padding:2px 8px}
+.look-btn{min-height:56px}
+.look-a{font-weight:700}
+.easier-btn{min-height:56px;margin-top:8px}
+.easier{margin-top:8px;padding:10px;border-radius:14px;background:#eef7ff;border:2px dashed #4a90d9}
+.easier-row{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0}
+.easier-in{width:4.5em;min-height:56px;font-size:1.6rem;text-align:center}
+.easier-msg.ok{color:#1b7a3a;font-weight:700}
+.easier-back{min-height:56px;width:100%}
+
+/* Mentor : observations, découverte */
+.notes-box textarea{width:100%;box-sizing:border-box;min-height:84px;font:inherit;padding:8px;border:2px solid #1d3557;border-radius:10px}
+.notes-list{list-style:none;padding:0;margin:8px 0}
+.note-item{padding:8px;border-bottom:1px solid #ccd;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note-del{min-height:44px}
+.disc-box .skill-btn{margin:4px 4px 0 0}

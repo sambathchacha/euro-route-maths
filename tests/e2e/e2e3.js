@@ -19,7 +19,8 @@ async function answer(page, { wrongFirst = false, wrong2 = false, shot = null, s
     await page.waitForSelector('#hint:not([hidden])');
   };
   if (wrongFirst) {
-    await doWrong(); if (wrong2) { await page.waitForTimeout(450); await doWrong(); }
+    await doWrong(); if (wrong2) { await page.waitForTimeout(700); await doWrong(); }
+    await page.waitForTimeout(700);   // la scène se remet en place (retry) avant la correction
     check((await st(page)).stars === stars, 'stars unchanged after error');
     const kind = c.hint.type;
     if (kind === 'blocks' || kind === 'complement') check(await page.$('#hint .ten, #hint .cube'), 'blocks hint ' + kind);
