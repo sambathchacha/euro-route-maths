@@ -108,7 +108,7 @@
       fact: 'Des tours de verre très hautes !' },
     { id: 'hambourg', name: 'Hambourg', country: 'Allemagne', code: 'DE', lon: 9.99, lat: 53.55, label: 'left',
       fact: 'Un port géant plein de bateaux !' },
-    { id: 'copenhague', name: 'Copenhague', country: 'Danemark', code: 'DK', lon: 12.57, lat: 55.68, label: 'right',
+    { id: 'copenhague', name: 'Copenhague', country: 'Danemark', code: 'DK', lon: 12.565, lat: 55.676, label: 'right',
       fact: 'La statue de la Petite Sirène !' },
     { id: 'varsovie', name: 'Varsovie', country: 'Pologne', code: 'PL', lon: 21.01, lat: 52.23, label: 'above',
       fact: 'Une vieille ville toute colorée !' },
@@ -141,11 +141,11 @@
     // v8 : 38ᵉ ville.
     { id: 'luxembourg', name: 'Luxembourg', country: 'Luxembourg', code: 'LU', lon: 6.13, lat: 49.61, label: 'left',
       fact: 'Un petit pays où le bus est gratuit !' },
-    // v10 : 39ᵉ ville. Kehl est à 5 km de Strasbourg : on la dessine un peu plus à l'est (disp) pour que les deux
+    // v10 : 39ᵉ ville. Kehl est à 5 km de Strasbourg : seule la mini-carte la décale (disp) pour que les deux
     // noms restent lisibles, toujours du côté allemand du Rhin.
     { id: 'kehl', name: 'Kehl', country: 'Allemagne', code: 'DE', lon: 7.815, lat: 48.573, disp: [8.75, 48.62], label: 'below',
       fact: 'Une passerelle relie la France à l’Allemagne !' }
-  ].map((c) => Object.assign(c, toPct(...(c.disp || [c.lon, c.lat]))));
+  ].map((c) => Object.assign(c, toPct(...(c.disp || [c.lon, c.lat])), c.disp ? { geo: toPct(c.lon, c.lat) } : {}));
 
   /* Liaisons autoroutières réelles (dans les deux sens).
    * roads = numéros nationaux (cartouche rouge), euro = itinéraires européens (cartouche vert).
@@ -565,10 +565,10 @@
     // Ville voisine, juste au nord de Metz : on passe la frontière.
     { id: 'luxembourg', name: 'Luxembourg', lon: 6.13, lat: 49.61, label: 'above', icon: '🇱🇺', fact: EU_FACT('luxembourg'),
       country: 'Luxembourg', code: 'LU' },
-    // Ville voisine en face de Strasbourg, de l'autre côté du Rhin (dessinée un peu plus à l'est pour rester lisible).
+    // Ville voisine en face de Strasbourg, de l'autre côté du Rhin (décalée uniquement sur la mini-carte).
     { id: 'kehl', name: 'Kehl', lon: 7.815, lat: 48.573, disp: [8.45, 48.58], label: 'right', icon: '🌉', fact: EU_FACT('kehl'),
       country: 'Allemagne', code: 'DE' }
-  ].map((c) => Object.assign({ country: 'France', code: 'FR' }, c, frPct(...(c.disp || [c.lon, c.lat]))));
+  ].map((c) => Object.assign({ country: 'France', code: 'FR' }, c, frPct(...(c.disp || [c.lon, c.lat])), c.disp ? { geo: frPct(c.lon, c.lat) } : {}));
   /* Autoroutes réelles. 4 au plus par ville (5 pour le grand carrefour de Lyon) ; seuls le Luxembourg et Kehl,
    * villes frontières, sont en bout de ligne. */
   const FR_ROUTES = [

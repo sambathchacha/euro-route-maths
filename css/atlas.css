@@ -9,19 +9,11 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
 .atlas #map,.atlas #map .map{height:100%;width:100%;max-height:none;max-width:none;touch-action:none;user-select:none;background:transparent;border-radius:0}
 .atlas #map{background-image:linear-gradient(#8ed6ff08 1px,transparent 1px),linear-gradient(90deg,#8ed6ff08 1px,transparent 1px);background-size:45px 45px}
 #map .map>rect:first-of-type{fill:transparent}
-#map .land polygon{fill:#265965}
-#map .country,#map .coast polygon{stroke:#9bcdc6;stroke-width:1}
 #map .terrain{opacity:.68;pointer-events:none}
 #map .map>path[stroke="#a7afb8"]{stroke:#a8cee4;opacity:.65}
-#map .map>path[stroke="#fff"]{stroke:#031c35}
-#map .route-lit{stroke:#65deff}
-#map .route-lit.picked,#map .map>path[stroke="#f4a261"]:not(.route-lit){stroke:#ffd044;stroke-width:17}
 #map .city-label{fill:white;stroke:#051932;stroke-width:6;paint-order:stroke;stroke-linejoin:round}
 #map .reachable .city-label{cursor:pointer;pointer-events:auto}
 #map .distant{opacity:.76}
-#map .visited .city-label{fill:#87ffdb}
-#map .picked .city-label{fill:#ffdc51}
-#map .picked>circle{fill:gold}
 #map .locked{opacity:.7}
 .padlock{stroke:#172539;stroke-width:2}
 #map .decor-label{display:none}
@@ -69,11 +61,6 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
  .atlas #map-panel .atlas-go{margin:0;min-height:44px;font-size:18px}
  .atlas-actions{margin-top:auto}
 }
-#map .country{fill:#234959}
-#map .main-country{fill:#35686b}
-#map .hills{fill:#204b48}
-#map .peak{fill:#779c9e}
-#map .terrain{mask-image:radial-gradient(ellipse 66% 69% at center,black 56%,transparent 100%);opacity:.86}
 #map .town.distant{opacity:.9}
 #map .town.locked{opacity:.8}
 #map .map-car{filter:drop-shadow(0 2px 3px #000)}
@@ -92,3 +79,53 @@ body.atlas{display:flex;flex-direction:column;height:100dvh;overflow:hidden;back
  #atlas-tools{position:static;order:-1;align-content:center;padding:0 3px}
  #map{min-width:0}
 }
+/* Fond local Natural Earth, frontières administratives 1:10m et relief SR_50M.
+   Le fondu commence en dehors du cadre de la carte. */
+#map .terrain{pointer-events:none;opacity:.94;mask-image:linear-gradient(to right,transparent,#000 14% 86%,transparent),linear-gradient(to bottom,transparent,#000 14% 86%,transparent);mask-composite:intersect}
+#map .map>path{vector-effect:non-scaling-stroke;stroke-width:1.55px}
+#map .map>path[stroke="#fff"]{stroke:#071e39;stroke-width:6px}
+#map .map>.route-lit{stroke:#99c9dd;stroke-width:2px}
+#map .map>.route-lit.picked,#map .map>path[stroke="#f4a261"]:not(.route-lit){stroke:#ffd044;stroke-width:4px}
+#map .map>.route-done{stroke-width:4px;stroke:#ffcf42}
+#map .halo,#map .start-ring{display:none}
+#map .city-btn .ring{animation:none;filter:none;stroke-width:2;stroke:#5be3ff}
+#map .city-btn.picked .ring{stroke:#ffdc4c}
+#map .city-btn:focus-visible .ring{stroke:white;stroke-width:3}
+#map .town>circle{vector-effect:non-scaling-stroke;stroke-width:1.8px;stroke:#051828;fill:#b5cddd;cursor:pointer}
+#map .town.reachable>circle{fill:#63ddff}
+#map .town.visited>circle{fill:#65f0bf}
+#map .town.picked>circle{fill:#ffcf42}
+#map .town.current>circle{fill:white}
+#map .town .city-label{font-family:Arial,sans-serif;vector-effect:non-scaling-stroke;stroke-width:3.6px;stroke:#03162c}
+#map .town.visited .city-label{pointer-events:auto;cursor:pointer}
+#map .town.current .city-label{fill:white}
+#map .town.picked .city-label{fill:#ffdf61}
+#map .leader{stroke:#aed2df;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+#map .leader.selected{stroke:#ffd044;stroke-width:3px}
+#map .river{stroke-width:2px;vector-effect:non-scaling-stroke}
+#map .padlock{pointer-events:none}
+.atlas .brand{min-width:45px}
+.atlas .shield-a{flex:none}
+.atlas-field{display:flex}
+#atlas-tools{display:flex;flex-direction:column;justify-content:center;position:static;order:-1;padding:0 4px;flex-shrink:0}
+#map{min-width:0;min-height:0}
+.atlas-key span:first-child{color:#69ddff}
+@media(orientation:portrait){
+ .atlas-field{flex-direction:column}
+ #atlas-tools{flex-direction:row;order:1;padding:2px}
+}
+@media(max-width:500px){
+ .atlas .topbar,.atlas .top-actions{gap:4px}
+ .atlas .topbar button{padding:3px;min-width:40px}
+ .atlas .topbar .stars{padding:3px 6px;font-size:16px}
+ .atlas .mentor-lbl,.atlas .home-lbl,.atlas .brand-name{display:none}
+ .atlas .topbar .brand{min-width:42px}
+ .atlas .atlas-heading{padding:3px 6px}
+ .atlas #map-title{font-size:18px}
+}
+#map .leader.guide{stroke:#dbefff;stroke-width:1px}
+#map .city-btn .ring{fill:none}
+#map .town.current .city-label{fill:#fff}
+#map .town.distant .city-label{fill:#d7eafa}
+#map .town.visited:not(.current) .city-label{fill:#8ff7ce}
+#map .town.picked .city-label{fill:#ffde57}

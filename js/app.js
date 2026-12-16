@@ -744,8 +744,8 @@
   const f1 = (n) => n.toFixed(1);
 
   /* Tracé d'une autoroute : courbe quadratique, orientée de la ville `fromId` vers l'autre. */
-  function routeGeom(route, fromId) {
-    const A = pt(cityById(route.a)), B = pt(cityById(route.b));
+  function routeGeom(route, fromId, project = pt) {
+    const A = project(cityById(route.a)), B = project(cityById(route.b));
     const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy);
     const c = { x: (A.x + B.x) / 2 - (dy / len) * route.bend * len, y: (A.y + B.y) / 2 + (dx / len) * route.bend * len };
     return fromId === route.b ? { p0: B, c, p1: A } : { p0: A, c, p1: B };
@@ -877,11 +877,13 @@
    * 'travel' (trajet en cours), 'mini' (petite carte du trajet pendant les questions). */
   function mapSVG(opts) {
     const { mode } = opts;
+    const atlas = mode !== 'mini' && ERM.Atlas;
+    const project = c => pt(atlas && c.geo || c);
     const here = S.current;
     const near = mode === 'choose' ? neighbors(here) : [];
     const nearIds = new Set(near.map((n) => n.city.id));
     const legRoute = S.leg ? routeBetween(S.leg.from, S.leg.to) : null;
-    const legGeom = legRoute ? routeGeom(legRoute, S.leg.from) : null;
+    const legGeom = legRoute ? routeGeom(legRoute, S.leg.from, project) : null;
     let vb = `0 0 ${VB_W} ${VB_H}`;
     let miniFont = 38, miniCar = 46; // tailles adaptées à la zone affichée sur la petite carte
     let frame = [0, 0, VB_W, VB_H];
@@ -897,41 +899,34 @@
       miniFont = Math.round(Math.max(38, w / 20));
       miniCar = Math.round(Math.max(46, w / 16));
     }
-    // Petit écran : la carte de choix se cadre sur la ville actuelle et ses voisines (tout reste lisible).
-    if (mode === 'choose' && near.length && window.matchMedia && window.matchMedia('(max-width: 700px), (max-height: 520px)').matches) {
-      const ps = [pt(cityById(here))].concat(near.map((n) => pt(n.city)));
-      const xs = ps.map((q) => q.x), ys = ps.map((q) => q.y);
-      const padX = 190, padY = 80;
-      let w = Math.max(...xs) - Math.min(...xs) + padX * 2, hh = Math.max(...ys) - Math.min(...ys) + padY * 2;
-      w = Math.min(VB_W, Math.max(w, hh * MAP_RATIO, 560)); hh = w / MAP_RATIO;
-      const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
-      const x0 = Math.max(0, Math.min(VB_W - w, cx - w / 2)), y0 = Math.max(0, Math.min(VB_H - hh, cy - hh / 2));
-      vb = `${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(hh)}`;
-      frame = [x0, y0, w, hh];
-    }
     let m = `<svg class="map map-${mode} map-of-${MAP.id}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><title>Carte : ${MAP.name}</title>`;
     m += `<rect x="-2000" y="-2000" width="${VB_W + 4000}" height="${VB_H + 4000}" fill="#d6ebf7"/>`;
-    // Pays : teintes douces et frontières fines, découpés par le contour des terres ; puis le trait de côte.
-    const pts = (poly) => poly.map((c) => { const q = pt(c); return f1(q.x) + ',' + f1(q.y); }).join(' ');
-    const clipId = 'land-clip-' + mode + '-' + MAP.id;
-    if (MAP.clip) m += `<defs><clipPath id="${clipId}">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</clipPath></defs>`;
-    if (MAP.landFill) m += `<g class="land">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
-    m += `<g class="countries"${MAP.clip ? ` clip-path="url(#${clipId})"` : ''}>`;
-    COUNTRIES.forEach((c) => { m += `<polygon class="country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
-    m += '</g>';
-    // Carte de France : la France, aux côtes détaillées, par-dessus ses voisins grisés.
-    (MAP.overlay || []).forEach((c) => { m += `<polygon class="country main-country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
-    if (MAP.coast) m += `<g class="coast">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
-    if (mode !== 'mini' && ERM.Atlas) {
-      const clip = MAP.clip ? 'clip-path="url(#' + clipId + ')"' : '';
-      m += `<image class="terrain" href="${ERM.Atlas.background(MAP.id)}" width="${VB_W}" height="${VB_H}" preserveAspectRatio="none" ${clip}/>`;
+    if (atlas) {
+      // La marge de 20 % permet de fondre les bords hors du territoire utile.
+      m += `<image class="terrain" href="${atlas.background(MAP.id)}" x="${-.2*VB_W}" y="-200" width="${1.4*VB_W}" height="1400" preserveAspectRatio="none"/>`;
+      for (const river of MAP.decor?.rivers || []) {
+        const points = river.points.map(c => project(c)).map(p => f1(p.x)+','+f1(p.y)).join(' ');
+        m += `<polyline class="river" points="${points}" fill="none" stroke-width="${river.width/2}"/>`;
+      }
+    } else {
+      // Pays : teintes douces et frontières fines, découpés par le contour des terres ; puis le trait de côte.
+      const pts = (poly) => poly.map((c) => { const q = pt(c); return f1(q.x) + ',' + f1(q.y); }).join(' ');
+      const clipId = 'land-clip-' + mode + '-' + MAP.id;
+      if (MAP.clip) m += `<defs><clipPath id="${clipId}">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</clipPath></defs>`;
+      if (MAP.landFill) m += `<g class="land">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
+      m += `<g class="countries"${MAP.clip ? ` clip-path="url(#${clipId})"` : ''}>`;
+      COUNTRIES.forEach((c) => { m += `<polygon class="country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
+      m += '</g>';
+      // Carte de France : la France, aux côtes détaillées, par-dessus ses voisins grisés.
+      (MAP.overlay || []).forEach((c) => { m += `<polygon class="country main-country" data-country="${c.code}" points="${pts(c.points)}" fill="${c.fill}"/>`; });
+      if (MAP.coast) m += `<g class="coast">${LAND.map((poly) => `<polygon points="${pts(poly)}"/>`).join('')}</g>`;
+      // Décor calme (Alsace) : massif des Vosges, Rhin et Ill ; puis les noms des mers, pays et reliefs.
+      const D = MAP.decor || {};
+      (D.hills || []).forEach((hl) => { m += `<polygon class="hills" points="${pts(hl.points)}" fill="${hl.fill}"/>`; });
+      (D.peaks || []).forEach((pk) => { const q = pt(pk); m += `<path class="peak" d="M${f1(q.x - 22)} ${f1(q.y + 14)} L${f1(q.x)} ${f1(q.y - 16)} L${f1(q.x + 22)} ${f1(q.y + 14)} Z"/>`; });
+      (D.rivers || []).forEach((rv) => { m += `<polyline class="river" points="${pts(rv.points)}" fill="none" stroke="#9fcbe8" stroke-width="${rv.width}" stroke-linecap="round" stroke-linejoin="round"/>`; });
+      (D.labels || []).forEach((lb) => { const q = pt(lb); m += `<text class="decor-label" x="${f1(q.x)}" y="${f1(q.y)}" text-anchor="middle">${lb.text}</text>`; });
     }
-    // Décor calme (Alsace) : massif des Vosges, Rhin et Ill ; puis les noms des mers, pays et reliefs.
-    const D = MAP.decor || {};
-    (D.hills || []).forEach((hl) => { m += `<polygon class="hills" points="${pts(hl.points)}" fill="${hl.fill}"/>`; });
-    (D.peaks || []).forEach((pk) => { const q = pt(pk); m += `<path class="peak" d="M${f1(q.x - 22)} ${f1(q.y + 14)} L${f1(q.x)} ${f1(q.y - 16)} L${f1(q.x + 22)} ${f1(q.y + 14)} Z"/>`; });
-    (D.rivers || []).forEach((rv) => { m += `<polyline class="river" points="${pts(rv.points)}" fill="none" stroke="#9fcbe8" stroke-width="${rv.width}" stroke-linecap="round" stroke-linejoin="round"/>`; });
-    (D.labels || []).forEach((lb) => { const q = pt(lb); m += `<text class="decor-label" x="${f1(q.x)}" y="${f1(q.y)}" text-anchor="middle">${lb.text}</text>`; });
     // Les traversées en ferry sont en pointillés (la voiture monte sur un bateau).
     const dash = (r, w) => (r.ferry ? ` stroke-dasharray="${w * 1.6} ${w * 1.4}"` : '');
     // Toutes les autoroutes, discrètes.
@@ -940,17 +935,17 @@
       if (mode === 'choose' && near.some((n) => n.route === r)) return;
       // Chemins pas encore accessibles (chapitre 1) : très estompés.
       const open = allowed(r.a) && allowed(r.b);
-      m += `<path d="${qPath(routeGeom(r, r.a))}" fill="none" stroke="#a7afb8" stroke-width="7" stroke-linecap="round"${dash(r, 7)} opacity="${!open ? 0.22 : mode === 'choose' ? 0.45 : 0.7}"/>`;
+      m += `<path d="${qPath(routeGeom(r, r.a, project))}" fill="none" stroke="#a7afb8" stroke-width="7" stroke-linecap="round"${dash(r, 7)} opacity="${!open ? 0.22 : mode === 'choose' ? 0.45 : 0.7}"/>`;
     });
     // Autoroutes qui partent de la ville actuelle : elles s'illuminent.
     near.forEach(({ route }) => {
-      const g = routeGeom(route, here);
+      const g = routeGeom(route, here, project);
       m += `<path d="${qPath(g)}" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>`;
       m += `<path data-target="${route.a===here?route.b:route.a}" class="route-lit" d="${qPath(g)}" fill="none" stroke="#f4a261" stroke-width="14" stroke-linecap="round"${dash(route, 14)}/>`;
     });
     // Placement sans chevauchement des noms de villes et des coches. Pas de cartouches sur la carte :
     // les numéros d'autoroute sont sur les grands panneaux bleus sous la carte (anti-distraction).
-    const layout = layoutMap(mode, here, near, mode === 'mini' ? miniFont : 27, legGeom, opts.t || 0, frame);
+    const layout = atlas ? null : layoutMap(mode, here, near, mode === 'mini' ? miniFont : 27, legGeom, opts.t || 0, frame);
     // Trajet en cours : partie parcourue en bleu.
     if (legGeom && (mode === 'travel' || mode === 'mini')) {
       m += `<path d="${qPath(legGeom)}" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>`;
@@ -959,24 +954,24 @@
     }
     // Villes.
     CITIES.forEach((c) => {
-      const p = pt(c);
+      const p = project(c);
       const visited = S.visited.includes(c.id);
       const isHere = c.id === here && mode !== 'start';
       const onLeg = S.leg && (c.id === S.leg.from || c.id === S.leg.to);
       const locked = !allowed(c.id);
       const dim = locked || (mode === 'choose' && !nearIds.has(c.id) && !isHere) || (mode === 'mini' && !onLeg);
       const selectable = (mode === 'start' && !locked) || (mode === 'choose' && nearIds.has(c.id)) || (mode === 'travel' && S.leg && c.id === S.leg.to);
-      let g = `<g class="town ${locked ? 'locked' : selectable ? 'reachable' : isHere ? 'origin' : 'distant'}${visited ? ' visited' : ''}" data-id="${c.id}" opacity="${locked ? 0.35 : dim ? 0.45 : 1}">`;
+      let g = `<g class="town ${isHere ? 'current ' : ''}${locked ? 'locked' : selectable ? 'reachable' : isHere ? 'origin' : 'distant'}${visited ? ' visited' : ''}" data-id="${c.id}" opacity="${locked ? 0.35 : dim ? 0.45 : 1}">`;
       // Ville de départ : anneau bleu fixe (le halo jaune pulsant est réservé aux voisines accessibles).
       const isStart = mode !== 'start' && c.id === (S.leg ? S.leg.from : here);
       if (isStart) g += `<circle class="start-ring" cx="${f1(p.x)}" cy="${f1(p.y)}" r="25" fill="none" stroke="#0055a4" stroke-width="6"/>`;
       g += `<circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${isHere ? 16 : 11}" fill="${visited ? '#0055a4' : '#fff'}" stroke="#1d3557" stroke-width="4"/>`;
-      if (visited) {
+      if (visited && !atlas) {
         const ck = layout.checks[c.id]; // la coche reste visible à côté de la voiture garée
         g += `<g transform="translate(${f1(ck.x)} ${f1(ck.y)}) scale(.82)"><circle r="13" fill="#2a9d8f" stroke="#fff" stroke-width="3"/><path d="M-6 0 l4 5 l8 -10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
       }
       if (locked && mode !== 'mini') g += `<path class="padlock" transform="translate(${f1(p.x)} ${f1(p.y)})" d="M-5 0v-4a5 5 0 0 1 10 0v4M-7 0h14v8h-14Z"/>`;
-      const lab = layout.labels[c.id];
+      const lab = atlas ? { x:p.x, y:p.y, font:14, anchor:'middle' } : layout.labels[c.id];
       if (lab) {
         g += `<text class="city-label" data-city="${c.id}" x="${f1(lab.x)}" y="${f1(lab.y)}" font-size="${lab.font}" font-weight="bold" text-anchor="${lab.anchor}" font-family="Trebuchet MS, Arial, sans-serif" fill="#1d3557" paint-order="stroke" stroke="#fff" stroke-width="8" stroke-linejoin="round">${c.name}</text>`;
       }
@@ -1005,7 +1000,7 @@
       const t = opts.t || 0;
       m += carMarkup(qAt(legGeom, t), qAngle(legGeom, t), mode === 'mini' ? miniCar : 38, false, mode === 'mini' ? 1.9 : 3.4);
     } else if (here && mode !== 'start') {
-      m += carMarkup(pt(cityById(here)), 0, 30, true, 2.3);
+      m += carMarkup(project(cityById(here)), 0, 30, true, 2.3);
     }
     return m + '</svg>';
   }
