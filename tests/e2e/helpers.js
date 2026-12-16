@@ -29,3 +29,18 @@ async function typeAnswer(page, c, wrong) {
   await page.click('.kp-key.ok');
 }
 module.exports = { ROOT, INDEX_URL: pathToFileURL(path.join(ROOT, 'index.html')).href, typeAnswer };
+
+async function service(page) {
+  await page.waitForFunction(() => !document.querySelector('#arrival').hidden ||
+    (ERM.App.current() && !document.querySelector('#feedback.ok')));
+  if (!await page.evaluate(() => ERM.App.current()?.refill && document.querySelector('#arrival').hidden)) return;
+  const c = await page.evaluate(() => ERM.App.current());
+  let rest = c.answer;
+  for (const step of [...c.steps].sort((a,b) => b-a)) while (rest >= step) {
+    await page.getByRole('button', {name: 'Ajouter ' + step + ' litre' + (step > 1 ? 's' : ''), exact:true}).click();
+    rest -= step;
+  }
+  await page.click('.fuel-validate');
+  await page.waitForSelector('#feedback.ok');
+}
+module.exports.service = service;

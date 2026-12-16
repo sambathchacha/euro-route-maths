@@ -130,3 +130,10 @@
 @media (max-width:540px) { .mt-keys .ctrl { min-width:46px; padding:6px; } }
 @media (prefers-reduced-motion: reduce) { .mt-fill { transition: none; } }
 .home-btn.sandbox::after { content: "🎨 Créatif"; font-weight: bold; }
+/* Le décor V5 remplit le panneau, le HUD conserve ses commandes. */
+.at-stop #screen-game:has(.stage){width:min(1120px,97vw);padding:10px 12px}
+.at-stop #screen-game:has(.stage) .play{width:100%;max-width:none}
+.at-stop .stage{min-height:min(56dvh,600px);justify-content:center}
+.at-stop .stage .scene-text{width:auto}
+.at-stop #screen-game:has(.stage) .ask-row{margin-block:4px}
+.refilling .fuel-scene{background:linear-gradient(#09192e15,#112b4566),url(../assets/scenes/station.webp) center 70%/cover}

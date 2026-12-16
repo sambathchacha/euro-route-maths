@@ -73,7 +73,7 @@
 .garage-info button:disabled{background:#dbe4f3;box-shadow:none}
 #garage .garage-grid{display:flex;overflow:auto;gap:10px;padding:8px 4px 16px;scroll-snap-type:x proximity}
 #garage .veh-card{flex:0 0 145px;scroll-snap-align:center;display:grid;justify-items:center;gap:6px;border:2px solid #ffffff3b;background:#ffffff0c;color:white;opacity:1;padding:10px 4px;font-size:15px}
-#garage .veh-card img{width:124px;height:60px;object-fit:contain}
+#garage .veh-card img{width:124px;height:58px;object-fit:contain}
 #garage .veh-card small{color:#ffdc6a;font-size:14px}
 #garage .veh-card[aria-pressed=true]{border-color:var(--gold);background:#ffcc251a}
 #garage .badge-sm{color:var(--navy)}
@@ -127,3 +127,6 @@
 .chapters [data-ch="2"]:before{background-position:95% center}
 .chapters [data-ch="1"]:before{background-position:20% center}
 .car-stage canvas,.garage-stage canvas{mask-image:radial-gradient(ellipse 66% 64%,#000 68%,transparent 93%)}
+.car-stage::before{content:'';position:absolute;inset:58% 1% 0;background:radial-gradient(ellipse,#061121d9,transparent 69%);transform:rotate(-7deg);z-index:-1}
+.wordmark p{max-width:18em;text-wrap:balance}
+.landing .art-creatif:before{background-position:30% 60%}

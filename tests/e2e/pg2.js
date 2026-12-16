@@ -4,7 +4,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const mk = async (w, h) => { const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, body: '{}' })); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); await p.goto(INDEX_URL); return p; };
-  const start = (p, v, n = 'monnaie') => p.evaluate(([v, n]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.vehicle = v; S.mentorNotion = n; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'peage', q: 0 }; ERM.App.startLeg(); }, [v, n]);
+  const start = (p, v, n = 'monnaie') => p.evaluate(([v, n]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = n; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'peage', q: 0 }; ERM.App.startLeg(); }, [v, n]);
   const p = await mk(1100, 900);
   await start(p, 'citadine'); await p.waitForTimeout(500);
   const q = await p.evaluate(() => ERM.App.current());

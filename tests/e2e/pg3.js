@@ -9,7 +9,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
     await p.goto(INDEX_URL);
     const ids = await p.evaluate(() => ERM.Data.VEHICLES.map((v) => v.id));
     for (const id of ids) {
-      await p.evaluate((v) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.vehicle = v; S.mentorNotion = 'monnaie'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'peage', q: 0 }; ERM.App.startLeg(); }, id);
+      await p.evaluate((v) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = 'monnaie'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'peage', q: 0 }; ERM.App.startLeg(); }, id);
       await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
         const sc = document.querySelector('.toll-scene').getBoundingClientRect(), pz = document.querySelector('.toll-plaza').getBoundingClientRect(), vi = document.querySelector('.tp-veh'), v = vi.getBoundingClientRect();
@@ -21,7 +21,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
       for (const [k, val] of Object.entries(r)) ok(val || (k === 'billsRow' && name === 'phone'), `${name} ${id}: ${k}`);
     }
     for (const id of ['citadine', 'poidslourd', 'tracteur', 'porsche']) {
-      await p.evaluate((v) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.vehicle = v; S.mentorNotion = 'monnaie'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'peage', q: 0 }; ERM.App.startLeg(); }, id);
+      await p.evaluate((v) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = 'monnaie'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'peage', q: 0 }; ERM.App.startLeg(); }, id);
       await p.waitForTimeout(400); await p.click('.pl-bills .money-btn'); await p.click('.pl-coins .money-btn'); await p.waitForTimeout(500);
       if (['tablet', 'phone', 'tabletland'].includes(name)) await p.screenshot({ path: `pg3-${name}-${id}.png`, fullPage: name === 'phone' });
     }

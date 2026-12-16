@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
     const ids = await p.evaluate(() => ERM.Data.VEHICLES.map((v) => v.id));
     for (const id of ids) {
       for (const notion of ['complements']) {
-        await p.evaluate(([v, n]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.vehicle = v; S.mentorNotion = n; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, [id, notion]);
+        await p.evaluate(([v, n]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = n; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, [id, notion]);
         await p.waitForTimeout(350);
         const r = await p.evaluate(() => {
           const sc = document.querySelector('.fuel-scene').getBoundingClientRect(), t = document.querySelector('.fuel-tank').getBoundingClientRect();
@@ -28,7 +28,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
       }
     }
     for (const id of ['citadine', 'poidslourd', 'tracteur', 'porsche']) {
-      await p.evaluate((v) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.vehicle = v; S.mentorNotion = 'complements'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, id);
+      await p.evaluate((v) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = 'complements'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, id);
       await p.waitForTimeout(400); await p.click('.pk.plus'); await p.click('.pk.five').catch(() => {}); await p.waitForTimeout(500);
       if (name === 'tablet' || name === 'phone' || name === 'desktop') await p.screenshot({ path: `fs3-${name}-${id}.png`, fullPage: name === 'phone' });
     }

@@ -1,3 +1,4 @@
+const {service} = require('./helpers');
 const { chromium, devices } = require('playwright');
 const { INDEX_URL: URL, typeAnswer } = require('./helpers');
 const errors = [];
@@ -5,6 +6,7 @@ const check = (c, msg) => { if (!c) errors.push('ASSERT ' + msg); };
 const st = (p) => p.evaluate(() => JSON.parse(JSON.stringify(Object.assign({}, ERM.App.state(), ERM.App.world()))));
 
 async function answer(page, { wrongFirst = false, wrong2 = false, shot = null, shotHint = null } = {}) {
+  await service(page);
   await page.waitForFunction(() => ERM.App.current() && !document.querySelector('#feedback.ok'));
   const { c, game, stars } = await page.evaluate(() => ({ c: ERM.App.current(), game: ERM.App.state().leg.game, stars: ERM.App.state().stars }));
   const doWrong = async () => {
@@ -29,6 +31,7 @@ async function answer(page, { wrongFirst = false, wrong2 = false, shot = null, s
     if (wrong2 && (kind === 'blocks' || kind === 'complement')) check(await page.$('#hint .numline'), 'number line at 2nd error');
     if (shotHint) { await page.waitForTimeout(400); await page.locator('#hint').screenshot({ path: shotHint }); }
   }
+  if (wrongFirst) await page.waitForTimeout(500);
   if (c.kind) await typeAnswer(page, c, false);
   else if (game === 'route') {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
@@ -53,6 +56,7 @@ async function answer(page, { wrongFirst = false, wrong2 = false, shot = null, s
 async function trip(page, opts = {}) {
   const out = [];
   for (let k = 0; k < 3; k++) out.push(await answer(page, { wrongFirst: k === 0 && opts.wrong, wrong2: opts.wrong2, shot: opts.shot, shotHint: k === 0 ? opts.shotHint : null }));
+  await service(page);
   await page.waitForSelector('#arrival:not([hidden])', { timeout: 5000 });
   return out;
 }

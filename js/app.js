@@ -1102,6 +1102,7 @@
       }
     }
     show('home');
+    refreshTopVehicle();
   }
 
   function pickStart(id) {
@@ -1283,7 +1284,7 @@
     const play = $('play');
     play.innerHTML = '';
     play.className = 'play play-' + (cur.kind ? 'typed' : game);
-    if (cur.kind) { const gb = gameBanner(); if (gb) play.append(gb); }
+    if (cur.kind === 'problem' || (cur.kind && game === 'station' && mountKind() !== 'car')) { const gb = gameBanner(); if (gb) play.append(gb); }
     if (cur.kind === 'arith') {
       const scene = { station: mountKind() === 'car' ? renderTankSum : null, peage: renderTollSum, parking: renderParkSum }[game];
       (scene || renderArith)(play);
@@ -1410,7 +1411,7 @@
     if (!sk || !qState || !cur.track) { if (qState) qState.done = true; return; } // même sans enregistrement : question terminée (jamais un « abandon » plus tard)
     if (qState.done) return;
     qState.done = true;
-    const res = Progress.recordMain(sk, cur.track, attempts === 0 ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall });
+    const res = Progress.recordMain(sk, cur.track, attempts === 0 && !qState.manip ? 'F' : 'H', { errors: qState.errors, err: qState.errType, recall: cur.recall, manip: qState.manip });
     if (res.validated) { qState.reward = `${res.validated.track}:${res.validated.pos}`; session.validated.push(`${TRACK_TITLE[res.validated.track]} : étape ${Progress.LABELS[res.validated.track][res.validated.pos]}`); }
   }
 
@@ -1629,59 +1630,138 @@
   function tankScale(q) {
     return q.a + q.b > 50 ? 100 : q.a + q.b > 20 ? 50 : 20;
   }
+  /* ================= Mini-jeux immersifs (décors et éléments : assets/scenes, assets/elements) ================= */
+  /* Décor : image en fond du `.stage` ; si elle manque, le dégradé du CSS prend le relais (jamais de blocage). */
+  const stageEl = (game, ...kids) => h('div', { class: `stage stage-${game}` }, ...kids);
+  const sceneBanner = (game, override) => {
+    const t = override || SCENES[game][cur.op](cur.a, cur.b).join(' ');
+    cur.sceneText = t;
+    const [l1, l2] = override ? [t, ''] : SCENES[game][cur.op](cur.a, cur.b);
+    return h('div', { class: 'scene-text' }, h('p', { text: l1 }), l2 ? h('p', { class: 'scene-q', text: l2 }) : null);
+  };
+  /* Pièces et billets : images découpées (assets/elements) ; élément dynamique si l'image manque. */
+  const MONEY_FILE = { 1: 'piece1', 2: 'piece2', 5: 'billet5', 10: 'billet10', 20: 'billet20' };
+  function moneyImg(v) {
+    const wrap = h('span', { class: `mimg m${v}`, role: 'img', 'aria-label': v >= 5 ? `Billet de ${v} euros` : `Pièce de ${v} euro${v > 1 ? 's' : ''}` });
+    const img = new Image(); img.alt = ''; img.draggable = false; img.src = `assets/elements/${MONEY_FILE[v]}.webp`;
+    img.onerror = () => { wrap.innerHTML = ''; wrap.append(moneyEl(v)); };
+    wrap.append(img);
+    return wrap;
+  }
+  const pumpSVG = () => `<svg class="st-pump-svg" viewBox="0 0 190 300" aria-hidden="true">
+    <ellipse cx="80" cy="288" rx="74" ry="9" fill="#0003"/>
+    <rect x="18" y="26" width="124" height="258" rx="16" fill="#f4f6f9" stroke="#1d3557" stroke-width="4"/>
+    <path d="M18 42a16 16 0 0 1 16-16h92a16 16 0 0 1 16 16v26H18z" fill="#e63946" stroke="#1d3557" stroke-width="4"/>
+    <rect x="18" y="68" width="124" height="14" fill="#1d5fa8"/>
+    <rect x="34" y="94" width="92" height="56" rx="8" fill="#0b3d2e" stroke="#1d3557" stroke-width="3"/>
+    <text x="80" y="110" font-size="11" text-anchor="middle" fill="#7dffb2" font-family="Arial" font-weight="bold">LITRES</text>
+    <text class="st-disp" x="80" y="140" font-size="28" text-anchor="middle" fill="#7dffb2" font-family="monospace" font-weight="bold">0</text>
+    <rect x="34" y="164" width="92" height="26" rx="6" fill="#dfe6ee" stroke="#1d3557" stroke-width="2"/>
+    <circle cx="52" cy="177" r="6" fill="#2a9d8f"/><circle cx="80" cy="177" r="6" fill="#f4a261"/><circle cx="108" cy="177" r="6" fill="#e63946"/>
+    <rect x="30" y="208" width="100" height="62" rx="8" fill="#cfd8e3" stroke="#1d3557" stroke-width="3"/>
+    <path d="M142 120 q40 6 36 70 t-18 60" fill="none" stroke="#222" stroke-width="7" stroke-linecap="round"/>
+    <g class="st-nozzle"><rect x="146" y="236" width="30" height="14" rx="5" fill="#222" transform="rotate(-18 160 243)"/><rect x="132" y="238" width="22" height="8" rx="3" fill="#f77f00" transform="rotate(-18 143 242)"/></g>
+  </svg>`;
+  const barrierSVG = () => `<svg class="ps-barrier-svg" viewBox="0 0 240 150" aria-hidden="true">
+    <ellipse cx="36" cy="140" rx="34" ry="7" fill="#0003"/>
+    <rect x="10" y="40" width="52" height="98" rx="8" fill="#f77f00" stroke="#7a3b00" stroke-width="3"/>
+    <rect x="42" y="40" width="20" height="98" rx="6" fill="#1d5fa8"/>
+    <rect x="18" y="64" width="26" height="12" rx="3" fill="#0b3d2e"/>
+    <g class="ps-arm" style="transform-origin:48px 54px"><rect x="48" y="46" width="188" height="16" rx="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+      <path d="M72 46h18l-10 16H62zM112 46h18l-10 16h-18zM152 46h18l-10 16h-18zM192 46h18l-10 16h-18z" fill="#d62828"/><circle cx="48" cy="54" r="9" fill="#9aa5b1" stroke="#333" stroke-width="2"/></g>
+    <rect x="76" y="20" width="6" height="118" fill="#9aa5b1"/><rect x="68" y="6" width="22" height="46" rx="6" fill="#222"/>
+    <circle class="ps-lamp-r" cx="79" cy="18" r="7" fill="#e63946"/><circle class="ps-lamp-g" cx="79" cy="40" r="7" fill="#2a9d8f" opacity=".25"/>
+  </svg>`;
+
+  /* ----- Station-service : vraie pompe, grand réservoir qui se remplit, litres présents / ajoutés / restants ----- */
   function renderTankSum(play) {
     const max = tankScale(cur), step = max <= 20 ? 5 : 10;
     let test = cur.a, busy = false;
-    const fill = h('div', { class: 'mt-fill' }), mark = h('div', { class: 'mt-known' }, h('span', { text: `${cur.a} L` }));
+    const base = h('div', { class: 'mt-fill' }), plus = h('div', { class: 'mt-add' }), minus = h('div', { class: 'mt-drain' });
+    const mark = h('div', { class: 'mt-known' }, h('span', { text: `${cur.a} L` }));
+    const stream = h('div', { class: 'mt-stream', 'aria-hidden': 'true' });
     const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(h('div', { class: 'mt-tick', style: `bottom:${(v / max) * 100}%` }, h('span', { text: v })));
-    const tank = h('div', { class: 'mt-tank', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, h('div', { class: 'mt-glass' }, fill, mark, ...ticks));
+    const tank = h('div', { class: 'mt-tank', role: 'img', 'aria-label': `Réservoir de ${max} litres` }, h('div', { class: 'mt-glass' }, base, plus, minus, mark, stream, ...ticks));
+    const rd = { start: h('b'), delta: h('b'), now: h('b', { class: 'mt-now' }) }, dLabel = h('span');
     const lvl = h('output', { class: 'mt-level', 'aria-live': 'polite' });
+    const read = h('div', { class: 'st-read' },
+      h('p', null, h('span', { text: 'Au départ' }), rd.start), h('p', null, dLabel, rd.delta), h('p', { class: 'st-now' }, h('span', { text: 'Maintenant' }), rd.now));
+    const pumpEl = h('div', { class: 'st-pump', html: pumpSVG() });
+    const disp = pumpEl.querySelector('.st-disp');
     const kp = buildKeypad((typed) => { busy = true; if (!answerScene(typed, () => { busy = false; kp.clear(); kp.release(); })) kp.clear(); });
     numericKeys = kp;
-    const refresh = () => {
-      fill.style.height = `${(test / max) * 100}%`; mark.style.bottom = `${(cur.a / max) * 100}%`;
-      fill.classList.toggle('drain', test < cur.a);
-      lvl.textContent = `Pompe d’essai : ${test} L`;
+    let flowTimer = null;
+    const refresh = (flow) => {
+      const lo = Math.min(test, cur.a);
+      base.style.height = `${(lo / max) * 100}%`;
+      plus.style.bottom = `${(cur.a / max) * 100}%`; plus.style.height = `${(Math.max(0, test - cur.a) / max) * 100}%`;
+      minus.style.bottom = `${(test / max) * 100}%`; minus.style.height = `${(Math.max(0, cur.a - test) / max) * 100}%`;
+      mark.style.bottom = `${(cur.a / max) * 100}%`;
+      const d = test - cur.a;
+      rd.start.textContent = `${cur.a} L`; rd.delta.textContent = `${d >= 0 ? '+' : '−'}${Math.abs(d)} L`; dLabel.textContent = d >= 0 ? 'Ajoutés' : 'Enlevés';
+      rd.now.textContent = `${test} L`; lvl.textContent = `Pompe d’essai : ${test} L`;
+      disp.textContent = String(Math.abs(d));
+      if (flow) { stream.style.height = `${100 - (test / max) * 100}%`; stage.classList.add('pumping'); clearTimeout(flowTimer); flowTimer = setTimeout(() => stage.classList.remove('pumping'), 800); }
     };
-    const pump = (d) => { if (locked) return; qState.interacted = true; const n = Math.max(0, Math.min(max, test + d)); if (n === test) { Sound.soft(); return; } test = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(); };
+    const pump = (d) => { if (locked) return; qState.interacted = true; const n = Math.max(0, Math.min(max, test + d)); if (n === test) { Sound.soft(); return; } test = n; Sound.pump(d > 0, Math.abs(d) >= 10); refresh(d > 0); };
     const keys = [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].map(([d, t]) => h('button', { type: 'button', class: 'ctrl pk' + (d > 0 ? ' plus' : ' minus'), text: t, 'aria-label': `${d > 0 ? 'Ajouter' : 'Enlever'} ${Math.abs(d)} litre${Math.abs(d) > 1 ? 's' : ''}`, onclick: () => pump(d) }));
-    const panel = h('div', { class: 'mt-pump' }, h('div', { class: 'pump-logo', 'aria-hidden': 'true', text: '⛽' }), lvl, h('div', { class: 'mt-keys' }, keys), h('small', { text: 'Essaie avec la pompe, puis écris le niveau.' }));
-    play.append(sceneIntro('station'), h('div', { class: 'mt-scene' }, tank, panel), h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el);
+    const stage = stageEl('station', sceneBanner('station'),
+      h('div', { class: 'st-grid' },
+        h('div', { class: 'st-left' }, h('div', { class: 'st-row' }, pumpEl, tank), h('div', { class: 'mt-keys' }, keys), lvl),
+        h('div', { class: 'st-side' }, read, h('div', { class: 'arith-card question-card st-answer' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el)));
+    play.append(stage);
     revealFn = () => { if (attempts >= 3) showGuided(); };
-    refresh();
+    refresh(false);
   }
 
-  /* ----- Péage : pièces et billets ----- */
+  /* ----- Péage : borne, barrière, vraies pièces et billets à poser, tarif et sommes versées en direct ----- */
   function renderTollSum(play) {
-    const PIECES = [10, 5, 2, 1], tray = [];
+    const PIECES = [20, 10, 5, 2, 1], tray = [];
     let busy = false;
     const total = () => tray.reduce((x, y) => x + y, 0);
-    const out = h('output', { class: 'tp-total', 'aria-live': 'polite' }), zone = h('div', { class: 'tp-zone', 'aria-label': 'Ton paiement' });
+    const add = cur.op === 'add';
+    const led = h('div', { class: 'ps-led', role: 'status', 'aria-live': 'polite' });
+    const zone = h('div', { class: 'tp-zone', 'aria-label': 'Ton paiement' });
+    const ledLines = () => (add
+      ? [['Ticket 1', `${cur.a} €`], ['Ticket 2', `${cur.b} €`], ['Dans la caisse', `${total()} €`]]
+      : [['Tarif', `${cur.b} €`], ['Tu donnes', `${cur.a} €`], ['Monnaie rendue', `${total()} €`]]);
     const refresh = () => {
       zone.innerHTML = '';
-      tray.forEach((v, i) => zone.append(h('button', { type: 'button', class: 'tp-piece', 'aria-label': `Reprendre ${v} euros`, onclick: () => { if (busy || locked) return; tray.splice(i, 1); refresh(); } }, moneyEl(v))));
+      tray.forEach((v, i) => zone.append(h('button', { type: 'button', class: 'tp-piece', 'aria-label': `Reprendre ${v} euros`, onclick: () => { if (busy || locked) return; tray.splice(i, 1); refresh(); } }, moneyImg(v))));
       if (!tray.length) zone.append(h('span', { class: 'tp-hint', text: 'Touche les pièces et les billets' }));
-      out.textContent = `Total : ${total()} €`;
+      led.innerHTML = '';
+      ledLines().forEach(([k, v], i) => led.append(h('p', { class: i === 2 ? 'last' : '' }, h('span', { text: k }), h('b', { text: v }))));
     };
-    const add = (v) => { if (busy || locked) return; qState.interacted = true; if (tray.length >= 24) { Sound.soft(); return; } tray.push(v); Sound.click(); refresh(); };
-    const bank = h('div', { class: 'tp-bank' }, PIECES.map((v) => h('button', { type: 'button', class: 'money-btn tp-src', 'aria-label': `Prendre ${v} euros`, onclick: () => add(v) }, moneyEl(v))));
+    const addP = (v) => { if (busy || locked) return; qState.interacted = true; if (tray.length >= 24) { Sound.soft(); return; } tray.push(v); Sound.click(); refresh(); zone.lastElementChild && zone.lastElementChild.classList.add('drop'); };
+    const bank = h('div', { class: 'tp-bank' }, PIECES.map((v) => h('button', { type: 'button', class: 'money-btn tp-src', 'aria-label': `Prendre ${v} euros`, onclick: () => addP(v) }, moneyImg(v))));
     const ok = validateBtn(() => {
       if (busy || locked) return;
       busy = true; ok.disabled = true;
-      if (!answerScene(total(), () => { busy = false; ok.disabled = false; })) { tray.length = 0; refresh(); }
+      if (answerScene(total(), () => { busy = false; ok.disabled = false; })) {
+        stage.classList.add('paid');                        // paiement + barrière qui s'ouvre
+        led.innerHTML = ''; led.append(h('p', { class: 'last' }, h('b', { text: add ? 'Merci ! Bonne route 🚗' : 'Monnaie rendue. Bonne route 🚗' })));
+      } else { tray.length = 0; refresh(); }
     });
     const clear = h('button', { type: 'button', class: 'ctrl', text: 'Effacer ↺', onclick: () => { if (busy || locked) return; tray.length = 0; refresh(); } });
-    play.append(sceneIntro('peage'), h('div', { class: 'tp-machine' }, h('div', { class: 'tp-screen' }, h('span', { text: cur.op === 'add' ? 'Caisse du péage' : 'Monnaie à rendre' }), out), bank, zone), h('div', { class: 'controls' }, clear, ok));
+    const borne = h('div', { class: 'ps-borne' }, h('img', { src: 'assets/elements/borne.webp', alt: '', draggable: false, onerror: (e) => { e.target.replaceWith(h('div', { class: 'ps-borne-fallback', text: '🏧' })); } }));
+    const stage = stageEl('peage', sceneBanner('peage'),
+      h('div', { class: 'ps-grid' }, borne, h('div', { class: 'tp-machine' }, led, bank, zone, h('div', { class: 'controls' }, clear, ok)), h('div', { class: 'ps-barrier', html: barrierSVG() })));
+    play.append(stage);
     revealFn = () => { if (attempts >= 3) showGuided(); };
     refresh();
   }
 
-  /* ----- Parking : places numérotées, la voiture se déplace ----- */
+  /* ----- Parking : places numérotées, véhicules à déplacer, arrivées et départs animés ----- */
+  const PK_COLORS = ['#e63946', '#2b6cb0', '#2a9d8f', '#f77f00', '#6c757d', '#8e44ad', '#f4d35e'];
   function renderParkSum(play) {
+    const eligible = cur.a <= 30 && (cur.op === 'sub' || cur.a + cur.b <= 30);
+    if (eligible && S.leg.q % 2 === 1) return renderParkCount(play);
+    return renderParkMove(play);
+  }
+  function renderParkMove(play) {
     const cols = window.innerWidth < 560 ? 5 : 10, lo = Math.min(cur.a, cur.result), hi = Math.max(cur.a, cur.result);
     let r0 = Math.floor((lo - 1) / cols), r1 = Math.floor((hi - 1) / cols);
     if (r1 - r0 < 1) { if (r0 > 0) r0--; else r1++; }
-    if (r1 - r0 > 1 || cur.a <= 20) { /* fenêtre : rangées utiles seulement */ }
     let at = cur.a, busy = false;
     const grid = h('div', { class: 'pk-grid', style: `--cols:${cols}`, role: 'group', 'aria-label': 'Places du parking' });
     const cells = new Map();
@@ -1692,16 +1772,50 @@
       cells.set(v, b); grid.append(b);
     }
     const carHtml = () => vehicleTop(currentVehicle());
-    const mark = () => cells.forEach((b, v) => { b.classList.toggle('has-car', v === at); b.classList.toggle('start', v === cur.a && v !== at); let car = b.querySelector('.pk-car'); if (v === at) { if (!car) b.append(h('span', { class: 'pk-car', html: carHtml() })); } else if (car) car.remove(); });
-    const go = (v) => { if (busy || locked) return; qState.interacted = true; at = v; Sound.move(mountKind()); mark(); };
+    const mark = (anim) => cells.forEach((b, v) => { b.classList.toggle('has-car', v === at); b.classList.toggle('start', v === cur.a && v !== at); let car = b.querySelector('.pk-car'); if (v === at) { if (!car) b.append(h('span', { class: 'pk-car' + (anim ? ' arrive' : ''), html: carHtml() })); } else if (car) car.remove(); });
+    const go = (v) => { if (busy || locked) return; qState.interacted = true; if (v === at) return; at = v; Sound.move(mountKind()); mark(true); };
     const ok = validateBtn(() => {
       if (busy || locked) return;
       busy = true; ok.disabled = true;
-      if (!answerScene(at, () => { busy = false; ok.disabled = false; at = cur.a; mark(); })) { /* la voiture revient à son point de départ après l'aide */ }
+      answerScene(at, () => { busy = false; ok.disabled = false; at = cur.a; mark(false); });
     });
-    play.append(sceneIntro('parking'), h('div', { class: 'pk-lot' }, grid), h('div', { class: 'controls' }, ok));
+    play.append(stageEl('parking', sceneBanner('parking'), h('div', { class: 'pk-lot' }, grid), h('div', { class: 'controls' }, ok)));
     revealFn = () => { if (attempts >= 3) showGuided(); };
-    mark();
+    mark(false);
+  }
+  /* Arrivées / départs : on fait entrer ou sortir des voitures, puis on écrit combien il y en a. */
+  function renderParkCount(play) {
+    const add = cur.op === 'add', cars = [];
+    let busy = false;
+    const grid = h('div', { class: 'pk-grid pk-bays', style: '--cols:10', role: 'group', 'aria-label': 'Places du parking' });
+    const bays = []; for (let v = 1; v <= 30; v++) { const b = h('div', { class: 'pk-bay' }, h('span', { class: 'pk-num', text: v })); bays.push(b); grid.append(b); }
+    const count = h('output', { class: 'pk-count', 'aria-live': 'polite' });
+    const park = (arrive, own) => {
+      const i = cars.length;
+      if (arrive) {
+        if (i >= 30) return;
+        const col = PK_COLORS[(i * 3 + cur.a) % PK_COLORS.length];
+        const el = h('span', { class: 'pk-car arrive', html: own ? vehicleTop(currentVehicle()) : vehicleTop({ kind: 'car', color: col }) });
+        if (own) el.dataset.own = '1';
+        bays[i].append(el); cars.push(el);
+      } else {
+        if (!i) { Sound.soft(); return; }
+        const el = cars.pop(); el.classList.add('leave'); setTimeout(() => el.remove(), 450);
+      }
+      count.textContent = `Voitures garées : ${cars.length}`;
+    };
+    for (let i = 0; i < cur.a; i++) { const col = PK_COLORS[(i * 3 + cur.a) % PK_COLORS.length]; const el = h('span', { class: 'pk-car', html: vehicleTop({ kind: 'car', color: col }) }); bays[i].append(el); cars.push(el); }
+    count.textContent = `Voitures garées : ${cars.length}`;
+    const act = (arrive) => { if (busy || locked) return; qState.interacted = true; Sound.move(mountKind()); park(arrive, arrive && !cars.some((c) => c.dataset.own)); };
+    const inB = h('button', { type: 'button', class: 'ctrl pk-in-btn', text: '➕ Une voiture arrive', onclick: () => act(true) });
+    const outB = h('button', { type: 'button', class: 'ctrl pk-out-btn', text: '➖ Une voiture part', onclick: () => act(false) });
+    const kp = buildKeypad((typed) => { busy = true; if (!answerScene(typed, () => { busy = false; kp.clear(); kp.release(); })) kp.clear(); });
+    numericKeys = kp;
+    const override = add ? `Le parking a ${cur.a} voitures. ${cur.b} arrivent. Combien de voitures en tout ?` : `Le parking a ${cur.a} voitures. ${cur.b} partent. Combien en reste-t-il ?`;
+    play.append(stageEl('parking', sceneBanner('parking', override),
+      h('div', { class: 'pk-lot' }, grid, h('div', { class: 'pk-controls' }, inB, outB, count)),
+      h('div', { class: 'arith-card question-card' }, h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display)), kp.el));
+    revealFn = () => { if (attempts >= 3) showGuided(); };
   }
 
   /* 3e erreur : le modèle pas à pas (1 à 4 petites étapes). */
@@ -1709,6 +1823,7 @@
   function showGuided() {
     const box = $('hint');
     if (!cur.guided || box.querySelector('.guided')) return;
+    if (qState) qState.guidedUsed = true;
     box.hidden = false;
     const list = h('ol', { class: 'guided-list' });
     const items = cur.guided.map((st, i) => {
@@ -1859,21 +1974,25 @@
    * Gardé seulement en mémoire pendant la séance (rien n'est écrit dans la sauvegarde) :
    * par grande compétence, questions menées à bout, réussites au premier essai et erreurs. */
   const SESSION_CATS = [['add', 'Additions'], ['sub', 'Soustractions / Compléments'], ['mul', 'Multiplications'], ['money', 'Monnaie & Péage'], ['prob', 'Problèmes']];
-  let session = { trips: 0, cats: {}, t0: 0, t1: 0, ex: 0, first: 0, ab: 0, errs: {}, worked: {}, validated: [] };
+  let session = { trips: 0, cats: {}, t0: 0, t1: 0, ex: 0, first: 0, manip: 0, guided: 0, ab: 0, errs: {}, worked: {}, validated: [] };
   /* Séance « pédagogique » (bilan détaillé du Mentor) : exercices menés à bout, réussites seules / avec aide, abandons, erreurs probables, compétences travaillées et validées. */
   function sessionNote(q, firstTry) {
     if (creative || !q) return;
     const now = Date.now();
     if (!session.t0) session.t0 = now;
     session.t1 = now;
-    session.ex++; if (firstTry) session.first++;
+    const manip = !!(qState && qState.manip), guided = !!(qState && qState.guidedUsed);
+    session.ex++;
+    if (firstTry && !manip) session.first++;                  // réussi seul, sans matériel
+    else if (firstTry && manip) session.manip++;              // réussi du premier coup avec le matériel à manipuler
+    if (guided) session.guided++;                             // pas à pas guidé affiché
     const key = q.track || (q.kind === 'problem' ? 'prob' : null);
-    if (key) { const w = (session.worked[key] = session.worked[key] || { done: 0, first: 0 }); w.done++; if (firstTry) w.first++; }
+    if (key) { const w = (session.worked[key] = session.worked[key] || { done: 0, first: 0 }); w.done++; if (firstTry && !manip) w.first++; }
     if (qState && qState.errType) session.errs[qState.errType] = (session.errs[qState.errType] || 0) + 1;
     if (S.plan) { S.plan.done = Math.min(999, (S.plan.done || 0) + 1); }
   }
   function sessionSummary() {
-    return { ex: session.ex, first: session.first, ab: session.ab, errs: session.errs, worked: session.worked, validated: session.validated,
+    return { ex: session.ex, first: session.first, manip: session.manip, guided: session.guided, ab: session.ab, errs: session.errs, worked: session.worked, validated: session.validated,
       minutes: session.t0 ? Math.max(1, Math.round((session.t1 - session.t0) / 60000)) : 0 };
   }
   function sessionCat(q) {
@@ -1897,7 +2016,7 @@
   function sessionReset() {
     session.trips = 0;
     session.cats = {};
-    Object.assign(session, { t0: 0, t1: 0, ex: 0, first: 0, ab: 0, errs: {}, worked: {}, validated: [] });
+    Object.assign(session, { t0: 0, t1: 0, ex: 0, first: 0, manip: 0, guided: 0, ab: 0, errs: {}, worked: {}, validated: [] });
   }
 
   /* Félicitations variées (jamais deux fois de suite la même) ; plus chaleureuses quand l'enfant a su persévérer. */
@@ -2853,7 +2972,7 @@
   function manipButton(getHint, icon) {
     return h('button', { type: 'button', class: 'ctrl manip-btn', id: 'manip-btn', 'aria-expanded': 'false', text: '🧱 Je manipule', onclick: (e) => {
       const box = $('hint'), btn = e.currentTarget;
-      if (qState) qState.interacted = true;
+      if (qState) { qState.interacted = true; qState.manip = true; }   // matériel utilisé : la réussite n'est plus « autonome » (sans aucune pénalité)
       if (btn.getAttribute('aria-expanded') === 'true') { box.hidden = true; box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); return; }
       const hi = getHint();
       box.innerHTML = ''; box.hidden = false; box.classList.add('manip');
@@ -3381,6 +3500,9 @@
     if (currentScreen === 'home') renderMap();
     if (currentScreen === 'welcome') return;
     if (currentScreen === 'game' && S.leg) {
+      document.querySelectorAll('.pk-spot .pk-car, .pk-car[data-own]').forEach(node => {
+        node.innerHTML = vehicleTop(currentVehicle());
+      });
       const car = document.querySelector('.player-car');
       if (car) car.innerHTML = vehicleTop(currentVehicle());
       const sv = document.querySelector('.sb-veh');
@@ -3684,7 +3806,7 @@
     }));
     const winText = (t, st) => {
       const F = t.win.filter((x) => x === 'F').length, H = t.win.length - F, ab = st.ab;
-      return `${F} réussites seules sur ${t.win.length} (il en faut 8 sur 10)` + (H ? ` · ${H} avec aide` : '') + (ab ? ` · ${ab} abandon${ab > 1 ? 's' : ''}` : '');
+      return `${F} réussites seules sur ${t.win.length} (il en faut 8 sur 10)` + (H ? ` · ${H} avec aide ou matériel` : '') + (st.m ? ` · matériel utilisé ${st.m} fois` : '') + (ab ? ` · ${ab} abandon${ab > 1 ? 's' : ''}` : '');
     };
     Progress.TRACKS.forEach((k) => {
       const t = sk.tracks[k], labs = Progress.LABELS[k];
@@ -3757,11 +3879,10 @@
     const sm = sessionSummary(), sk = skillsNow();
     const box = h('div', { class: 'session-detail', id: 'session-detail' });
     if (!sm.ex) { box.append(h('p', { class: 'mentor-info', text: 'Aucun exercice terminé pour le moment dans cette séance.' })); return box; }
-    const helped = sm.ex - sm.first;
     box.append(h('ul', { class: 'bilan-list' },
       h('li', { text: `Durée : environ ${sm.minutes} min (du premier au dernier exercice)` }),
       h('li', { text: `Exercices terminés : ${sm.ex}` }),
-      h('li', { text: `Réussis seul : ${sm.first} · avec aide : ${helped}${sm.ab ? ` · laissés en route : ${sm.ab}` : ''}` }),
+      h('li', { text: `Réussis seul (sans matériel) : ${sm.first} · avec manipulation : ${sm.manip} · avec aide ou erreurs : ${Math.max(0, sm.ex - sm.first - sm.manip)}${sm.guided ? ` (dont pas à pas guidé : ${sm.guided})` : ''}${sm.ab ? ` · laissés en route : ${sm.ab}` : ''}` }),
       h('li', { text: 'Compétences travaillées : ' + (Object.keys(sm.worked).map((k) => `${PLAN_LABELS[k]} (${sm.worked[k].first}/${sm.worked[k].done})`).join(', ') || '—') }),
       h('li', { text: 'Compétences validées : ' + (sm.validated.length ? sm.validated.join(' ; ') : 'aucune étape validée aujourd’hui') })));
     const errs = Object.keys(sm.errs).filter((k) => sm.errs[k] >= 2).sort((a, b) => sm.errs[b] - sm.errs[a]);

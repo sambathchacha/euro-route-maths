@@ -14,7 +14,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m
     let n = 0;
     for (const id of ids) {
       for (const game of ['route', 'station', 'peage', 'parking']) {
-        await p.evaluate(([v, g]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.vehicle = v; S.mentorNotion = null; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: g, q: 0 }; ERM.App.startLeg(); }, [id, game]);
+        await p.evaluate(([v, g]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = null; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: g, q: 0 }; ERM.App.startLeg(); }, [id, game]);
         await p.waitForTimeout(game === 'route' ? 250 : 120);
         const r = await p.evaluate(() => {
           const ck = document.querySelector('.cockpit'); const img = document.querySelector('.ck-photo');

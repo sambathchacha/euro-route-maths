@@ -1,9 +1,11 @@
+const {service} = require('./helpers');
 const { chromium, devices } = require('playwright');
 const { INDEX_URL: URL, typeAnswer } = require('./helpers');
 const errors = [];
 const check = (c, msg) => { if (!c) errors.push('ASSERT ' + msg); };
 
 async function answer(page, { wrongFirst = false, shot = null } = {}) {
+  await service(page);
   await page.waitForFunction(() => ERM.App.current() && !document.querySelector('#feedback.ok'));
   const { c, game, stars } = await page.evaluate(() => ({ c: ERM.App.current(), game: ERM.App.state().leg.game, stars: ERM.App.state().stars }));
   if (wrongFirst) {
@@ -20,6 +22,7 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
     check(st.stars === stars, 'stars unchanged after error');
   }
   const tBefore = await page.getAttribute('#leg-map .map-car', 'transform');
+  if (wrongFirst) await page.waitForTimeout(500);
   if (c.kind) await typeAnswer(page, c, false);
   else if (game === 'route') {
     const loc = page.locator('.lane-sign').nth(c.options.indexOf(c.answer));
@@ -45,6 +48,7 @@ async function answer(page, { wrongFirst = false, shot = null } = {}) {
 async function trip(page, opts = {}) {
   const games = [];
   for (let k = 0; k < 3; k++) games.push(await answer(page, { wrongFirst: k === 0 && opts.wrong, shot: k === 1 ? opts.shot : null }));
+  await service(page);
   await page.waitForSelector('#arrival:not([hidden])', { timeout: 5000 });
   return games;
 }
@@ -92,6 +96,7 @@ async function trip(page, opts = {}) {
   console.log('before continue', JSON.stringify(st.leg), errors);
   await page.click('#btn-continue');
   await answer(page); console.log('q', await page.evaluate(() => JSON.stringify(ERM.App.state().leg))); await answer(page); console.log('q', await page.evaluate(() => JSON.stringify(ERM.App.state().leg)));
+  await service(page);
   await page.waitForSelector('#arrival:not([hidden])');
   await page.click('#btn-next-dest');
   // Ré-emprunter une autoroute : revenir à Lyon

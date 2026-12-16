@@ -34,6 +34,8 @@ def export(dest, ref):
         raise ValueError("Revoir les images du garage")
     assets.update("assets/accueil/home_" + key + ".webp" for key in ("background","aventure","libre","creatif"))
     assets.update({"assets/accueil/BarlowCondensed-ExtraBoldItalic.ttf","assets/accueil/OFL.txt"})
+    assets.update("assets/scenes/" + key + ".webp" for key in ("station","parking","peage"))
+    assets.update("assets/elements/" + key + ".webp" for key in ("borne","piece1","piece2","billet5","billet10","billet20"))
     dest.mkdir(parents=True, exist_ok=False)
     for name in sorted(FILES | assets):
         data = read(name)
@@ -43,6 +45,8 @@ def export(dest, ref):
                 data = data.replace(b'euroRouteMaths.', b'euroRouteMathsDemo.')
             if b'euroRouteMaths.' in data:
                 raise ValueError("Stockage non isolé dans " + name)
+            if name == "js/app.js":
+                data = data.replace(b'assets/elements/', (prefix+'/assets/elements/').encode())
             if name == "js/europeData.js":
                 for asset in assets:
                     data = data.replace(asset.encode(), (prefix+'/'+asset).encode())

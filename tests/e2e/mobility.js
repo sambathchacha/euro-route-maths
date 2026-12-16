@@ -44,10 +44,10 @@ const assert = require("node:assert/strict");
       await p.tap("#travel-skip");
       await p.waitForSelector(".keypad");
       assert(await p.isVisible("#travel-canvas"));
-      assert(await p.isVisible(".game-banner"));
+      assert(await p.isVisible(mode === "car" ? ".stage-station" : ".game-banner"));
       assert.equal(await p.evaluate(() => ERM.App.world().leg.q), 0);
       if (mode === "car") {
-        assert(await p.isVisible(".mt-pump"));
+        assert(await p.isVisible(".st-pump"));
         const question = await p.evaluate(() => ERM.App.current());
         await p.tap(".mt-keys .plus");
         assert.match(await p.textContent(".mt-level"), new RegExp((question.a + 1) + " L"));
