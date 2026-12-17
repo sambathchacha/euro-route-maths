@@ -91,6 +91,7 @@ export function roadside({
   Y,
   ground,
   yaw,
+  pilotInfra = () => null,
 }) {
   const steel = lit(0x82919c),
     wall = lit(0xbab5a8),
@@ -215,18 +216,25 @@ export function roadside({
       box(g, steel, -5, 1.48, 5, 0.12, 3, 0.12);
       panel(g, local ? "← Parc" : "← Centre", -5, 3, 5, 2.76, 0.81, "#155185");
     }
+    // V6.2 : béton texturé partagé sur le trajet pilote (null ailleurs : rendu inchangé).
+    const infra = pilotInfra(journey),
+      slab = (q, m, x, y, z, w, hh, dd) => {
+        const b = box(q, infra ? (m === dark ? infra.concreteDark : infra.concrete) : m, x, y, z, w, hh, dd);
+        if (infra) infra.tile(b, w, hh, dd, 3);
+        return b;
+      };
     if (start === 500) {
       // A viaduct across the route, with beams and railings.
       const t = start + 48,
         h = Y(t);
       for (const d of [-1, 1]) {
-        box(p, wall, X(t) + d * 7, h + 2, -t, 2.5, 10, 7);
+        slab(p, wall, X(t) + d * 7, h + 2, -t, 2.5, 10, 7);
         box(p, steel, X(t), h + 9, -t + d * 4.4, 108, 0.18, 0.19);
         for (let i = -43; i < 44; i += 3)
           box(p, steel, X(t) + i, h + 8.37, -t + d * 4.4, 0.13, 1.29, 0.13);
       }
-      box(p, wall, X(t), h + 7, -t, 108, 1.5, 9);
-      box(p, dark, X(t), h + 6.32, -t, 95, 0.5, 6);
+      slab(p, wall, X(t), h + 7, -t, 108, 1.5, 9);
+      slab(p, dark, X(t), h + 6.32, -t, 95, 0.5, 6);
       panel(
         p,
         journey.road || "↑",
@@ -248,12 +256,12 @@ export function roadside({
         g.rotation.y = yaw(t);
         g.rotation.x = (Y(t + 2) - Y(t - 2)) / 4;
         for (const d of [-1, 1]) {
-          box(g, wall, d * 5.61, 1.45, 0, 1, 6, 5.6);
+          slab(g, wall, d * 5.61, 1.45, 0, 1, 6, 5.6);
           box(g, stripe, d * 5.08, 1.26, 0, 0.08, 0.19, 5.6);
-          box(g, dark, d * 4.46, 5.45, 0, 1.4, 4, 5.6).rotation.z = d * 0.72;
+          slab(g, dark, d * 4.46, 5.45, 0, 1.4, 4, 5.6).rotation.z = d * 0.72;
           if (t % 12 === 0) box(g, light, d * 3.22, 5.57, 0, 0.26, 0.23, 2.4);
         }
-        box(g, wall, 0, 7.24, 0, 8.5, 1.88, 5.6);
+        slab(g, wall, 0, 7.24, 0, 8.5, 1.88, 5.6);
       }
     }
     if (style.kind === "coast") {

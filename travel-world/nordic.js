@@ -63,3 +63,113 @@ export function density(t, side, seed) {
     b = Math.sin(t * 0.0061 + side * 0.7 + (seed % 13));
   return Math.min(1, Math.max(0, 0.5 + 0.38 * a + 0.3 * b));
 }
+
+/* V6.2 : sols, transitions et infrastructures du trajet pilote (textures Drive optimisées dans assets/terrain, 12 à 97 Ko).
+ * Chaque image est chargée une seule fois et partagée ; les sols opaques s'affichent d'abord dans une couleur moyenne,
+ * les recouvrements (bords irréguliers, touffes) n'apparaissent qu'une fois l'image prête. */
+const tbase = new URL(
+  "../../assets/terrain/",
+  document.currentScript?.src || document.baseURI,
+);
+let terr = null;
+export function terrainMaterials(anisotropy = 4) {
+  if (terr) return terr;
+  const loader = new T.TextureLoader(),
+    cache = new Map();
+  function texture(file, done) {
+    if (!cache.has(file)) {
+      const waiting = [];
+      cache.set(file, waiting);
+      loader.load(
+        new URL(file + ".webp", tbase).href,
+        (t) => {
+          t.colorSpace = T.SRGBColorSpace;
+          t.wrapS = t.wrapT = T.RepeatWrapping;
+          t.anisotropy = anisotropy;
+          cache.set(file, t);
+          waiting.forEach((f) => f(t));
+        },
+        undefined,
+        () => waiting.forEach((f) => f(null)),
+      );
+    }
+    const c = cache.get(file);
+    if (Array.isArray(c)) c.push(done);
+    else done(c);
+  }
+  // Sol opaque : couleur moyenne tout de suite, texture teintée ensuite (repli sur la couleur si l'image manque).
+  function solid(file, tint, average, lit = false) {
+    const m = new (lit ? T.MeshLambertMaterial : T.MeshBasicMaterial)({
+      color: average,
+      side: T.DoubleSide,
+    });
+    texture(file, (t) => {
+      if (!t) return;
+      m.map = t;
+      m.color.setHex(tint);
+      m.needsUpdate = true;
+    });
+    return m;
+  }
+  // Recouvrement découpé (alphaTest, sans tri de transparence), légèrement avancé pour éviter le scintillement.
+  function cutout(file, alphaTest, offset = true) {
+    const m = new T.MeshBasicMaterial({
+      color: 0xffffff,
+      side: T.DoubleSide,
+      alphaTest,
+      visible: false,
+      polygonOffset: offset,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -4,
+    });
+    texture(file, (t) => {
+      if (!t) return;
+      m.map = t;
+      m.visible = true;
+      m.needsUpdate = true;
+    });
+    return m;
+  }
+  terr = {
+    meadow: solid("herbe", 0xffffff, 0x5f8a34), // teintes de prairie : couleurs de sommet
+    gravel: solid("gravier", 0xffffff, 0x9d907c),
+    concrete: solid("beton", 0xffffff, 0x8d8d8a, true),
+    concreteDark: solid("beton", 0x8c8c90, 0x5e5e60, true),
+    rock: solid("roche", 0xffffff, 0x7d7871, true),
+    edgeGravel: cutout("bord", 0.35),
+    edgeGrass: cutout("lisiere", 0.35),
+    tufts: cutout("touffes", 0.4, false),
+  };
+  return terr;
+}
+/* Tunnel du trajet (même portion que l'éclairage de climate.js) : entrée, sortie et voûte enterrée sous une colline. */
+export const TUNNEL = { from: 812, to: 884, top: 10 };
+export function mound(s) {
+  const out =
+    s < TUNNEL.from ? TUNNEL.from - s : s > TUNNEL.to ? s - TUNNEL.to : 0;
+  if (out >= 44) return 0;
+  const k = 1 - out / 44;
+  return k * k * (3 - 2 * k);
+}
+/* Contact : répète une texture tous les `size` mètres sur chaque face d'une boîte (au lieu d'une image étirée). */
+export function tileBox(m, w, h, d, size = 4) {
+  const uv = m.geometry.attributes.uv,
+    faces = [
+      [d, h],
+      [d, h],
+      [w, d],
+      [w, d],
+      [w, h],
+      [w, h],
+    ];
+  for (let f = 0; f < 6; f++)
+    for (let i = 0; i < 4; i++) {
+      const k = f * 4 + i;
+      uv.setXY(
+        k,
+        (uv.getX(k) * faces[f][0]) / size,
+        (uv.getY(k) * faces[f][1]) / size,
+      );
+    }
+  return m;
+}

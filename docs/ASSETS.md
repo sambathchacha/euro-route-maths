@@ -48,6 +48,10 @@ Cartes postales Gemini présentes (préfixe `carte_postale_`, extension `.jpg`) 
 
 Source Drive `04_Vegetation_Decors_3D` (pack pilote V6, voir `13_Guide_Integration/README_V6.txt`) → `assets/vegetation/` : `veg_sapin_01`, `veg_bouleau_01` (1024² → recadrés au contenu, 512 px de haut) et `veg_fleurs_sauvages_01` (512² → 256 px de large), WebP RGBA, 59, 85 et 19 Ko. Pixels transparents recolorés par diffusion des couleurs voisines (pas de liseré clair avec les mipmaps). Les autres sprites du pack (cyprès, lavande, vignes, chêne, olivier, panorama) ne sont pas intégrés. Ajoutés à la liste de `travel-world/export-demo.py`.
 
+### Terrains V6.2 (trajet Stockholm–Oslo)
+
+Textures Drive (dossier des textures du pack V6 : `tex_02_herbe`, `tex_gravier`, `tex_beton_tunnel`, `tex_roche_montagne`) → `assets/terrain/`, 512², WebP : `herbe` (saturation ×0,85), `gravier`, `beton`, `roche` ; dérivés à alpha bruité pour les transitions `lisiere` (herbe) et `bord` (gravier) ; `touffes` (512×128, brins dessinés). 393 Ko au total, listés dans `travel-world/export-demo.py`.
+
 ### Règles de reprise
 
 GitHub reste la référence pour les ressources effectivement intégrées ; Drive conserve les sources graphiques. Pour une mission validée, sélectionner les variantes utiles, vérifier provenance/licence, qualité et transparence, optimiser les images, documenter leur correspondance source → actif local et vérifier l'export. Ne supprimer aucune variante sans autorisation. Ne pas lancer de génération en masse ni d'audit redondant.

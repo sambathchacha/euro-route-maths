@@ -4,6 +4,13 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V6.2 · terrains, reliefs et infrastructures Stockholm–Oslo, branche d’intégration, sans publication
+
+- Trajet pilote seul (`isNordicRoute`, les deux sens) ; autres trajets, marche, vélo, Créatif, véhicules, eau, architecture inchangés. Bandes d’herbe jaune remplacées par des touffes basses irrégulières (`lowGrowth`). Sol texturé : accotement de gravier, prairie d’une seule matière teintée par sommet (`meadowTint`, plus de limites de parcelles), recouvrements à bord bruité asphalte→gravier et gravier→herbe.
+- Relief : collines douces loin de la route (`ground`, |u| > 11 m). Le tunnel (`TUNNEL`, s 812–884) est enterré dans une colline (`mound`) avec une voûte herbeuse, des portails de roche et un cadre de béton (`tunnelShell`). La galerie et le viaduc (`roadside.js`, `pilotInfra`) utilisent un béton texturé de Lambert, qui reste sombre dans le tunnel. Aucun arbre ni aucune fleur dans le tunnel, devant les portails ou à travers la voûte (`nearTunnel`).
+- Ombres de contact : carré radial partagé (`shade`), fusionné par secteur, sous les arbres à moins de 48 m et sous les maisons ; véhicules déjà équipés.
+- Performances (SwiftShader logiciel, 832×384, mêmes scripts et mêmes conditions) : avant 17,8–18 i/s et 101 appels de rendu par image ; après 14,8–16,3 i/s et 110 appels (filtrage anisotrope 2, 7 textures de 393 Ko chargées une fois). Unitaires 157/157, `routes.test.mjs`, e2e `travel`, `creative`, `fuel`, `continuity`, `mobility`, `journey-map` réussis. Limites : aucun essai sur un S24+ physique ; le trajet pilote n’a pas de montagne, donc le tunnel traverse une colline créée pour lui ; la roche n’apparaît qu’aux portails.
+
 ## V6 phase 1 · végétation scandinave Stockholm–Oslo, branche d’intégration, sans publication
 
 - `travel-world/nordic.js` et `nordicForest` (`main.js`) : uniquement si le trajet est Stockholm–Oslo (dans un sens ou l’autre) ; autres trajets, marche, vélo et Créatif inchangés. Sapins et bouleaux photographiques en plans croisés, fleurs sauvages dans les clairières et au bord des accotements ; densité variable par bosquets de 150 à 400 m (forêts serrées / clairières), bouleaux plus nombreux en lisière ; hauteurs 7 à 19 m. Bord de chaque arbre à plus de 6 m de l’axe : rien sur la chaussée ni les accotements ; stations, sites, panneaux et villages gardent leurs dégagements.

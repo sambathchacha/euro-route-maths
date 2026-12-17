@@ -6,7 +6,7 @@ import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
-import { isNordicRoute, nordicMaterials, density, NORDIC } from "./nordic.js";
+import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL, mound, tileBox } from "./nordic.js";
 export { maps, vehicles, plan };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -158,6 +158,7 @@ export function createTravelWorld(canvas, showroom = false) {
       ? 0.47 * sin(s / 23 + phase)
       : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
+  const pilot = () => isNordicRoute(journey);
   const nearPump = (t) => journey.pump != null && abs(t - journey.pump) < 52;
   const atSite = (t) =>
     nearPump(t) ||
@@ -172,7 +173,25 @@ export function createTravelWorld(canvas, showroom = false) {
       const coast = (j) => part(j).kind === "coast";
       if (coast(i) || (s % 100 === 0 && coast(i - 1))) return Y(s) - 0.55;
     }
+    let extra = 0;
+    if (pilot()) {
+      // V6.2 : collines douces loin de la route, colline du tunnel (la voûte est enterrée).
+      const a = abs(u),
+        m = mound(s),
+        far = Math.min(1, Math.max(0, (a - 11) / 35));
+      extra = 
+        far *
+        (1 - m) *
+        (6 * sin(s / 173 + u / 97 + phase) * sin(s / 61 - phase) +
+          4 * sin(s / 89 - u / 53) +
+          4);
+      if (m > 0 && a > 5.9) {
+        const fade = 1 - Math.min(1, Math.max(0, (a - 25) / 55));
+        extra += m * TUNNEL.top * Math.min(1, (a - 5.9) / 1.6) * fade * fade * (3 - 2 * fade);
+      }
+    }
     return (
+      extra +
       Y(s) +
       Math.max(0, abs(u) - 6) *
         hill *
@@ -258,7 +277,7 @@ export function createTravelWorld(canvas, showroom = false) {
     gravel = basic(0xb9ac8e),
     grass = fields[0];
   let sector, shadows;
-  function strip(s0, s1, a, b, m, repeat, width = 1) {
+  function strip(s0, s1, a, b, m, repeat, width = 1, lift = 0, height = ground, tint = [1, 1, 1]) {
     const pts = [],
       uv = [],
       idx = [],
@@ -267,10 +286,10 @@ export function createTravelWorld(canvas, showroom = false) {
     for (let s = s0, i = 0; s <= s1; s += 2, i++) {
       for (let j = 0; j <= cols; j++) {
         const u = a + ((b - a) * j) / cols;
-        pts.push(X(s) + u, ground(s, u), -s);
+        pts.push(X(s) + u, height(s, u) + lift, -s);
         uv.push((width * j) / cols, s / repeat);
         let light =
-          journey.map !== "alsace" && s > 810 && s < 883 && abs(u) < 6
+          height === ground && journey.map !== "alsace" && s > 810 && s < 883 && abs(u) < 6
             ? 0.43
             : 1;
         for (const [t, v, r] of shadows) {
@@ -278,7 +297,8 @@ export function createTravelWorld(canvas, showroom = false) {
           const q = ((t - s) ** 2 + (u - v) ** 2) / (r * r);
           if (q < 1) light = Math.min(light, 0.42 + 0.58 * q * q);
         }
-        colors.push(light, light, light);
+        const c = typeof tint === "function" ? tint(s, u) : tint;
+        colors.push(light * c[0], light * c[1], light * c[2]);
         let k = i * (cols + 1) + j;
         if (i && j)
           idx.push(k - cols - 2, k - cols - 1, k, k - cols - 2, k, k - 1);
@@ -514,8 +534,9 @@ export function createTravelWorld(canvas, showroom = false) {
         u = d * (near + (dens > 0.6 && i % 3 ? rnd() * 14 : rnd() * 120)),
         x = X(t) + u,
         y = ground(t, u);
-      if (blocked(t, u) || (kind === "coast" && abs(u) > 90)) continue;
+      if (blocked(t, u) || (kind === "coast" && abs(u) > 90) || nearTunnel(t, u, w)) continue;
       shadows.push([t - 1, u + 2, h * 0.4]);
+      if (abs(u) < 48) contactShadow(p, x, t, u, w * 0.75);
       const turn = rnd() * PI;
       for (const a of [0, 1.57])
         mesh(new T.PlaneGeometry(w, h), birch ? m.birch : m.pine, p, x, y + h * 0.5 - 0.15, -t).rotation.y = a + turn;
@@ -527,8 +548,88 @@ export function createTravelWorld(canvas, showroom = false) {
       const w = 1.4 + rnd() * 1.6, h = w / NORDIC.flowers.ratio,
         u = d * (6.4 + w / 2 + rnd() * (i < 5 ? 4 : 40)),
         x = X(t) + u;
-      if (blocked(t, u)) continue;
+      if (blocked(t, u) || nearTunnel(t, u, w)) continue;
       mesh(new T.PlaneGeometry(w, h), m.flowers, p, x, ground(t, u) + h * 0.5 - 0.05, -t).rotation.y = rnd() * PI;
+    }
+  }
+  /* V6.2 (trajet pilote) : accotement de gravier, herbe, prairies de trois teintes, et des recouvrements à bord irrégulier
+   * qui cassent les lignes droites (asphalte → gravier, gravier → herbe, entre les parcelles). Mêmes textures pour tout le trajet. */
+  const MEADOW = [[1, 1, 1], [0.87, 0.9, 0.79], [0.79, 0.83, 0.68]];
+  const meadowTint = (s, u) => {
+    const k = Math.min(1, Math.max(0, 0.5 + 0.55 * sin(s / 57 + u / 31 + phase) * sin(u / 23 - s / 91))) * 2,
+      a = MEADOW[Math.floor(k) > 1 ? 1 : Math.floor(k)],
+      b = MEADOW[Math.min(2, Math.floor(k) + 1)],
+      f = k - Math.floor(k);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  };
+  function pilotGround(p, s, kind) {
+    const tm = terrainMaterials(2);
+    if (s === 800) tunnelShell(p);
+    for (const d of [-1, 1]) {
+      strip(s, s + 100, d * 4, d * 6.2, tm.gravel, 3, 2.2 / 3);
+      strip(s, s + 100, d * 3.92, d * 4.9, tm.edgeGravel, 3, 1, 0.012);
+      strip(s, s + 100, d * 6.2, d * 9, tm.meadow, 8, 2.8 / 8);
+      strip(s, s + 100, d * 5.4, d * 7.6, tm.edgeGrass, 4, 1, 0.02);
+      if (kind === "coast" && d === journey.side) {
+        strip(s, s + 100, d * 9, d * 14, sand, 12);
+        strip(s, s + 100, d * 14, d * 330, water, 16, 14);
+        continue;
+      }
+      // Une seule bande de prairie : la teinte varie doucement par sommet (pas de limite de parcelle ni de matériau en plus).
+      strip(s, s + 100, d * 9, d * 209, tm.meadow, 9, 200 / 9, 0, ground, meadowTint);
+    }
+  }
+  /* V6.2 (trajet pilote) : ni arbre ni fleur dans le tunnel, devant les portails ou à travers la voûte. */
+  function nearTunnel(t, u, w = 0) {
+    const a = abs(u) - w / 2;
+    if (t > TUNNEL.from - 6 && t < TUNNEL.to + 6 && a < 9) return true;
+    return [TUNNEL.from, TUNNEL.to].some((n) => abs(t - n) < 5 + w / 2) && abs(u) < 34;
+  }
+  /* Ombre de contact économique : un carré au dégradé radial (matériau partagé, fusionné par secteur), posé sur la pente. */
+  function contactShadow(p, x, t, u, size) {
+    const slope = abs(ground(t, u + 1) - ground(t, u - 1)) + abs(ground(t + 1, u) - ground(t - 1, u));
+    mesh(new T.PlaneGeometry(size, size), shade, p, x, ground(t, u) + 0.06 + (slope * size) / 4, -t).rotation.x = -PI / 2;
+  }
+  /* Végétation basse : touffes d'herbe irrégulières au bord de l'accotement et quelques-unes dans la prairie (remplace les bandes jaunes). */
+  function lowGrowth(p, s, d) {
+    const tm = terrainMaterials(2);
+    for (let i = 0; i < 70; i++) {
+      const t = s + rnd() * 100,
+        near = i < 50,
+        u = d * (near ? 6.3 + rnd() * 2.6 : 9 + rnd() * 22),
+        w = 0.7 + rnd() * (near ? 1.1 : 1.6),
+        h = w * (0.18 + rnd() * 0.16);
+      if (rnd() < 0.28 || nearTunnel(t, u, w) || (atSite(t) && abs(u) < 26)) continue;
+      mesh(new T.PlaneGeometry(w, h), tm.tufts, p, X(t) + u, ground(t, u) + h / 2 - 0.04, -t).rotation.y = rnd() * PI;
+    }
+  }
+  /* Tunnel du trajet pilote : voûte recouverte d'herbe, portails de roche taillée avec un cadre de béton. */
+  function tunnelShell(p) {
+    const tm = terrainMaterials(2);
+    strip(TUNNEL.from, TUNNEL.to, -7.6, 7.6, tm.meadow, 8, 2, 0, (t, u) => ground(t, 7.6 * Math.sign(u || 1)) + 0.1, MEADOW[1]);
+    for (const t of [TUNNEL.from, TUNNEL.to]) {
+      const face = new T.Shape();
+      face.moveTo(-34, -1.5);
+      face.lineTo(34, -1.5);
+      face.lineTo(34, TUNNEL.top + 1.2);
+      face.lineTo(-34, TUNNEL.top + 1.2);
+      const arch = new T.Path();
+      arch.moveTo(-5.05, -0.2);
+      arch.lineTo(5.05, -0.2);
+      arch.lineTo(5.05, 5);
+      arch.quadraticCurveTo(5.05, 6.9, 0, 6.9);
+      arch.quadraticCurveTo(-5.05, 6.9, -5.05, 5);
+      face.holes.push(arch);
+      const g = new T.ShapeGeometry(face, 8),
+        uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 6, uv.getY(i) / 6);
+      const q = new T.Group();
+      p.add(q);
+      q.position.set(X(t), Y(t), -t);
+      q.rotation.y = yaw(t);
+      mesh(g, tm.rock, q);
+      tileBox(box(q, tm.concrete, 0, 7.55, 0.25, 13.4, 1.3, 0.7), 13.4, 1.3, 0.7, 3);
+      for (const k of [-1, 1]) tileBox(box(q, tm.concrete, k * 6.1, 3.2, 0.25, 1.3, 7.4, 0.7), 1.3, 7.4, 0.7, 3);
     }
   }
   // Merge static scenery per sector to limit draw calls
@@ -722,6 +823,7 @@ export function createTravelWorld(canvas, showroom = false) {
     Y,
     ground,
     yaw,
+    pilotInfra: (j) => (isNordicRoute(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
   const moveTraffic = traffic({
     scene,
@@ -799,7 +901,8 @@ export function createTravelWorld(canvas, showroom = false) {
         part(s / 100 - 1).kind === "mountain"
       )
         ridge(s, d);
-      for (let i = 0; kind !== "urban" && i < 100; i++) {
+      if (pilot()) lowGrowth(p, s, d);
+      for (let i = 0; kind !== "urban" && !pilot() && i < 100; i++) {
         let t = s + i,
           u = d * (5.1 + 1.6 * abs(sin(t * 374.37)));
         if (d > 0 && atSite(t)) continue;
@@ -831,6 +934,7 @@ export function createTravelWorld(canvas, showroom = false) {
           if (nearPump(t) && u > 0 && u < 26) continue;
           shadows.push([t - 1, u + 2, 9]);
           house(p, X(t) + u, ground(t, u), -t, i === 8, style);
+          if (pilot()) contactShadow(p, X(t) + u, t, u, 13);
         }
       if (kind === "vines" && d === (s % 200 ? 1 : -1)) {
         for (let row = 0; row < 12; row++)
@@ -895,6 +999,11 @@ export function createTravelWorld(canvas, showroom = false) {
       strip(s, s + 100, -2.36, 2.36, footpath, 4.72);
       for (const d of [-1, 1]) strip(s, s + 100, 2.36 * d, 4 * d, grass, 5);
     } else strip(s, s + 100, -4, 4, road, 12);
+    if (pilot() && !local) {
+      pilotGround(p, s, kind);
+      batch(p);
+      return;
+    }
     for (let d of [-1, 1]) {
       strip(s, s + 100, d * 4, d * 4.5, gravel, 10);
       strip(s, s + 100, d * 4.5, d * 9, kind === "urban" ? pavement : grass, 5);
