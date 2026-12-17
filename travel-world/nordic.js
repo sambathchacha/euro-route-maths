@@ -1,5 +1,18 @@
 import * as T from "three";
 
+/* V6.5.2 : toutes les textures du décor nordique passent par ce gestionnaire. Le trafic GLB (roadside.js) attend
+ * qu'il soit inactif avant de partir : en HTTP/2 lent, les six fetch() prioritaires des véhicules passaient avant les
+ * images du décor (restées « Pending » sur Chrome PC en V6.5.1), dont les matériaux restaient invisibles. */
+const decor = new T.LoadingManager();
+let decorBusy = false;
+const decorWaiting = [];
+decor.onStart = () => (decorBusy = true);
+decor.onLoad = () => {
+  decorBusy = false; // aussi après un échec : l'image manquante garde son repli
+  decorWaiting.splice(0).forEach((done) => done());
+};
+export const afterDecor = () => new Promise((done) => (decorBusy ? decorWaiting.push(done) : done()));
+
 /* V6, phase 1 : végétation photographique du trajet Stockholm–Oslo (sapin, bouleau, fleurs sauvages).
  * Trois textures (assets/vegetation, 19 à 85 Ko) chargées une seule fois, au premier trajet concerné, puis partagées
  * par tous les secteurs. Le matériau reste invisible tant que l'image n'est pas prête ; en cas d'échec, il reprend la
@@ -22,7 +35,7 @@ export const isNordicRoute = (j) =>
 let mats = null;
 export function nordicMaterials(fallback, anisotropy = 4) {
   if (mats) return mats;
-  const loader = new T.TextureLoader();
+  const loader = new T.TextureLoader(decor);
   mats = {};
   for (const [key, v] of Object.entries(NORDIC)) {
     const m = new T.MeshBasicMaterial({
@@ -74,7 +87,7 @@ const tbase = new URL(
 let terr = null;
 export function terrainMaterials(anisotropy = 4) {
   if (terr) return terr;
-  const loader = new T.TextureLoader(),
+  const loader = new T.TextureLoader(decor),
     cache = new Map();
   function texture(file, done) {
     if (!cache.has(file)) {
@@ -185,7 +198,7 @@ const abase = new URL(
 let arch = null;
 export function architectureMaterials(anisotropy = 2) {
   if (arch) return arch;
-  const loader = new T.TextureLoader();
+  const loader = new T.TextureLoader(decor);
   function wood(file, average, tint = 0xffffff) {
     const m = new T.MeshLambertMaterial({ color: average });
     loader.load(new URL(file + ".webp", abase).href, (t) => {
@@ -242,7 +255,7 @@ const WATER = {
 };
 export function shoreMaterials(anisotropy = 4) {
   if (shore) return shore;
-  const loader = new T.TextureLoader();
+  const loader = new T.TextureLoader(decor);
   function load(file, m, tint, repeat = true) {
     loader.load(
       new URL(file + ".webp", wbase).href,

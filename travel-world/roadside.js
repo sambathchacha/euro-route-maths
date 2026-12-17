@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { isNordicRoute } from "./nordic.js";
+import { isNordicRoute, afterDecor } from "./nordic.js";
 
 /* V6.5.1 : trafic du trajet pilote (Stockholm–Oslo). Six véhicules du « Low Poly Cars Pack » (matisosanimation, CC BY),
  * extraits, quantifiés et texturés en WebP (public/models/trafic, 446 Ko). Chargés une seule fois au premier trajet
@@ -148,7 +148,13 @@ export function traffic({
   }
   return (s, journey, light = {}) => {
     const nordic = isNordicRoute(journey);
-    if (nordic && !fleet) fleet = (pilotFleet ||= loadPilotFleet()).then(equip);
+    // V6.5.2 : véhicules chargés après les textures du décor, y compris celles de l'eau demandées plus loin dans la
+    // même image (d'où le setTimeout) ; le décor passe ainsi en premier, même voiture arrêtée à une question.
+    if (nordic && !fleet)
+      fleet = new Promise((next) => setTimeout(next))
+        .then(afterDecor)
+        .then(() => (pilotFleet ||= loadPilotFleet()))
+        .then(equip);
     cars.forEach((g, i) => {
       const model = g.userData.model,
         modern = !!(nordic && model);

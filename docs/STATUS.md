@@ -7,7 +7,7 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 ## État au 17 décembre (reprise)
 
 - Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `7c80cad` (V6.5.1, Pages `19051c2`).
-- **Bloquant :** décor du trajet pilote absent sur Chrome PC depuis V6.5.1, textures WebP bloquées en *Pending*. Diagnostic, hypothèses et mission de correction : [BUGS.md](BUGS.md#v651-publiée-7c80cad-démo-19051c2--décor-absent-sur-pc--diagnostic-ouvert).
+- **Bloquant :** décor du trajet pilote absent sur Chrome PC depuis V6.5.1, textures WebP bloquées en *Pending*. Corrigé sur la branche en V6.5.2 (trafic GLB chargé après les textures du décor), non publié, à vérifier sur le PC : [BUGS.md](BUGS.md).
 - Non publié : crédits Fab du pack de trafic (`79c15f2`), vérification de licence (`d98c58f`, « CC-BY » sans version affichée).
 
 ## V6.5.1 · trafic modernisé Stockholm–Oslo, publiée sur la démo (`7c80cad`), régression sur PC en cours
