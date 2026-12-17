@@ -4,6 +4,7 @@ Sélection de jalons Git, du plus récent au plus ancien. Les identifiants Pages
 
 | Source du jeu | Commit de démo | Contenu |
 |---|---|---|
+| 7fe5668 | d6ed386 | V6.2 : terrains, reliefs et tunnel Stockholm–Oslo. Pages réussi ; index `v-7fe5668`, `herbe.webp` et `travel.js` en HTTP 200 (17 décembre). |
 | af0b6c2 | 1d424bd | V6 phase 1 : végétation scandinave Stockholm–Oslo. Pages réussi ; index `v-af0b6c2`, sapin WebP et `travel.js` en HTTP 200 (17 décembre). |
 | 4bbc0dc | En attente | Mini-carte commune à l’atlas, progression animée et reprise après exercice, garage ou rechargement. Gel et audit documentaire à la suite. |
 | ea0505a | a75c1d0 | Autocar longue distance de Claude. Dernière démo vérifiée. |
