@@ -52,6 +52,15 @@ Source Drive `04_Vegetation_Decors_3D` (pack pilote V6, voir `13_Guide_Integrati
 
 Textures Drive (dossier des textures du pack V6 : `tex_02_herbe`, `tex_gravier`, `tex_beton_tunnel`, `tex_roche_montagne`) → `assets/terrain/`, 512², WebP : `herbe` (saturation ×0,85), `gravier`, `beton`, `roche` ; dérivés à alpha bruité pour les transitions `lisiere` (herbe) et `bord` (gravier) ; `touffes` (512×128, brins dessinés en touffe bombée depuis V6.2.1). 431 Ko au total, listés dans `travel-world/export-demo.py`.
 
+### Architecture V6.3 (trajet Stockholm–Oslo)
+
+Textures Gemini du dossier Drive `V6.3_Architecture_Scandinave` (2048², JPEG, raccords vérifiés) → `assets/architecture/`, WebP qualité 82 :
+- `falun`, `blanc`, `ocre`, `naturel`, `toit_noir`, `toit_rouge`, `pierre` en 512² ; `enduit` en 256² ;
+- `blanc` recadré sur 15 lames exactes, car son raccord vertical était décalé ;
+- `naturel` garde un léger raccord vertical.
+
+202 Ko au total, listés dans `travel-world/export-demo.py`.
+
 ### Règles de reprise
 
 GitHub reste la référence pour les ressources effectivement intégrées ; Drive conserve les sources graphiques. Pour une mission validée, sélectionner les variantes utiles, vérifier provenance/licence, qualité et transparence, optimiser les images, documenter leur correspondance source → actif local et vérifier l'export. Ne supprimer aucune variante sans autorisation. Ne pas lancer de génération en masse ni d'audit redondant.

@@ -6,7 +6,7 @@ import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
-import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL, mound, tileBox } from "./nordic.js";
+import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL, mound, tileBox, architectureMaterials, scaleUV } from "./nordic.js";
 export { maps, vehicles, plan };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -536,17 +536,152 @@ export function createTravelWorld(canvas, showroom = false) {
       mesh(new T.ConeGeometry(3.4, 12, 8), slate, q, 0, 24, 3);
     }
   }
+  /* V6.3 (trajet pilote) : bâtiments scandinaves modélisés. Maisons en bois (rouge de Falun, blanc, ocre, brun), granges,
+   * église blanche à clocher. Soubassement de pierre qui suit la pente : posé sous le point le plus bas de l'emprise,
+   * plancher au-dessus du point le plus haut (ni flottant ni enterré). Matériaux et textures partagés ; tout est fusionné
+   * par secteur comme le reste du décor. Retourne le rayon occupé (dégagement des arbres). */
+  function nordicHouse(p, t, u, type, palette = [0, 1, 2, 3]) {
+    const A = architectureMaterials(2),
+      pick = (a) => a[Math.floor(rnd() * a.length)],
+      church = type === "church",
+      barn = type === "barn",
+      W = church ? 8.5 : barn ? 9 + rnd() * 3 : 5.6 + rnd() * 3.4,
+      D = church ? 15 : barn ? 13 + rnd() * 5 : 7 + rnd() * 3.5,
+      storeys = church || barn ? 1 : rnd() < 0.4 ? 2 : 1,
+      H = church ? 6.4 : barn ? 4.6 + rnd() : storeys === 2 ? 5.7 : 3.1 + rnd() * 0.4,
+      slope = barn ? 0.62 : 0.68 + rnd() * 0.12,
+      wall = church ? A.render : barn ? A.walls[rnd() < 0.7 ? 0 : 3] : A.walls[pick(palette)],
+      roof = church || barn ? A.roofs[0] : A.roofs[palette.roof || 0],
+      turn = yaw(t) + (church ? 0 : rnd() < 0.45 ? PI / 2 : 0) + (rnd() - 0.5) * 0.5,
+      c = Math.cos(turn),
+      sn = Math.sin(turn);
+    // Emprise au sol (avec débord du soubassement), dans le repère du terrain.
+    let lo = Infinity,
+      hi = -Infinity;
+    for (const a of [-1, -0.33, 0.33, 1])
+      for (const b of [-1, -0.33, 0.33, 1]) {
+        const lx = (a * (W + 0.6)) / 2,
+          lz = (b * (D + 0.6 + (church ? 9 : 0))) / 2 - (church ? 2.2 : 0),
+          g = ground(t - (-lx * sn + lz * c), u + (lx * c + lz * sn));
+        lo = Math.min(lo, g);
+        hi = Math.max(hi, g);
+      }
+    const floor = hi + 0.35,
+      q = new T.Group();
+    p.add(q);
+    q.position.set(X(t) + u, floor, -t);
+    q.rotation.y = turn;
+    const tiled = (mat, x, y, z, w, h, d) => tileBox(box(q, mat.m, x, y, z, w, h, d), w, h, d, mat.size);
+    // Soubassement de pierre, de 0,4 m sous le point bas jusqu'au plancher.
+    const plinth = floor - lo + 0.4;
+    tiled(A.stone, 0, -plinth / 2 + 0.05, 0, W + 0.3, plinth, D + 0.3);
+    tiled(wall, 0, H / 2, 0, W, H, D);
+    // Pignons (triangles) et toit à deux pans avec débord.
+    const rise = (W / 2) * Math.tan(slope),
+      gable = new T.Shape();
+    gable.moveTo(-W / 2, 0);
+    gable.lineTo(W / 2, 0);
+    gable.lineTo(0, rise);
+    for (const k of [-1, 1]) {
+      const g = mesh(scaleUV(new T.ShapeGeometry(gable), wall.size), wall.m, q, 0, H, (k * D) / 2);
+      if (k < 0) g.rotation.y = PI;
+      const run = W / 2 / Math.cos(slope) + 0.55,
+        r = tiled(roof, (k * W) / 4 + k * 0.05, H + rise / 2 + 0.12, 0, run, 0.18, D + 0.9);
+      r.rotation.z = -k * slope;
+      // Planches de rive blanches et planches d'angle.
+      for (const z of [-1, 1]) {
+        const b = box(q, A.trim, (k * W) / 4, H + rise / 2 + 0.05, z * (D / 2 + 0.47), run, 0.22, 0.06);
+        b.rotation.z = -k * slope;
+        box(q, A.trim, (k * W) / 2, H / 2, (z * D) / 2, 0.2, H, 0.2);
+      }
+    }
+    // Fenêtres à encadrement blanc sur les longs pans et les pignons ; porte sur un long pan.
+    const pane = (x, y, z, ry, w, h) => {
+      const g = new T.Group();
+      q.add(g);
+      g.position.set(x, y, z);
+      g.rotation.y = ry;
+      box(g, A.trim, 0, 0, 0.03, w + 0.24, h + 0.24, 0.08);
+      box(g, A.glass, 0, 0, 0.06, w, h, 0.05);
+    };
+    const rows = church ? [3.2] : barn ? [] : storeys === 2 ? [1.6, 4.2] : [1.65],
+      wh = church ? [1.1, 2.6] : [0.95, 1.15],
+      doorAt = (rnd() - 0.5) * (D - 3);
+    for (const k of [-1, 1]) {
+      const n = Math.max(1, Math.floor((D - 1.5) / 2.6));
+      for (const y of rows)
+        for (let i = 0; i < n; i++) {
+          const z = -D / 2 + (D / n) * (i + 0.5);
+          if (k > 0 && y === rows[0] && Math.abs(z - doorAt) < 1.4) continue;
+          pane((k * W) / 2, y, z, (k * PI) / 2, wh[0], wh[1]);
+        }
+      if (!church && !barn) pane(0, storeys === 2 ? 4.2 : H + rise * 0.35, (k * D) / 2, k > 0 ? 0 : PI, 0.8, 0.9);
+    }
+    if (barn) {
+      // Grande porte de grange à croix blanche au milieu d'un long pan.
+      const g = new T.Group();
+      q.add(g);
+      g.position.set(W / 2, 1.6, 0);
+      g.rotation.y = PI / 2;
+      box(g, A.trim, 0, 0, 0.03, 3.8, 3.4, 0.08);
+      tiled({ m: wall.m, size: wall.size }, 0, 0, 0.06, 3.4, 3.1, 0.05);
+      for (const k of [-1, 1]) box(g, A.trim, 0, 0, 0.1, 4.4, 0.16, 0.04).rotation.z = k * 0.74;
+    } else {
+      const g = new T.Group();
+      q.add(g);
+      g.position.set(W / 2, church ? 1.3 : 1.12, church ? D / 2 - 1.6 : doorAt);
+      g.rotation.y = PI / 2;
+      box(g, A.trim, 0, 0, 0.03, church ? 1.9 : 1.3, church ? 2.8 : 2.35, 0.08);
+      box(g, A.glass, 0, -0.06, 0.06, church ? 1.5 : 1.0, church ? 2.6 : 2.15, 0.05);
+      if (rnd() < 0.5 && !church) box(q, A.stone.m, W * 0.18, H + rise * 0.7, -D * 0.2, 0.6, 1.6, 0.6); // cheminée
+    }
+    if (church) {
+      // Clocher : tour enduite, beffroi sombre et flèche noire à quatre pans, à l'extrémité côté route.
+      const z = -D / 2 - 2.1;
+      tiled(A.render, 0, 6.5, z, 4.2, 13, 4.2);
+      box(q, A.glass, 0, 11.3, z, 4.26, 1.4, 1.2);
+      box(q, A.glass, 0, 11.3, z, 1.2, 1.4, 4.26);
+      const spire = mesh(new T.ConeGeometry(3.2, 9, 4), A.roofs[0].m, q, 0, 17.5, z);
+      spire.rotation.y = PI / 4;
+      box(q, A.trim, 0, 22.4, z, 0.12, 1.4, 0.12);
+      box(q, A.trim, 0, 22.6, z, 0.7, 0.12, 0.12);
+    }
+    contactShadow(p, X(t) + u, t, u, Math.max(W, D) + 3);
+    return Math.max(W, D) / 2 + (church ? 6 : 2);
+  }
+  /* Grange isolée : position déterministe par secteur et par côté, hors des stations, sites, panneaux, tunnel et eau. */
+  function barnSpot(s, d) {
+    const h = (v) => {
+      const x = Math.sin(v) * 43758.5453;
+      return x - Math.floor(x);
+    };
+    const a = h(s * 12.9898 + d * 78.233 + journey.seed);
+    if (a > 0.38) return null;
+    const t = s + 22 + h(a * 91.7) * 56,
+      u = d * (30 + h(a * 37.1) * 24);
+    if (
+      (nearPump(t) && u > 0 && u < 40) ||
+      (d > 0 && atSite(t)) ||
+      [383, 758, 1133, 1508, 156, 1056, 548].some((n) => abs(n - t) < 30) ||
+      wet(t, u) ||
+      nearTunnel(t, u, 30) ||
+      mound(t) > 0
+    )
+      return null;
+    return [t, u];
+  }
   /* Stockholm–Oslo : sapins et bouleaux photographiques, fleurs dans les clairières. Même budget d'arbres que le paysage
    * habituel (style.trees par côté et par secteur de 100 m), réparti en forêts serrées et en clairières. Chaque arbre est
    * gardé hors de la chaussée, des accotements et des bornes : son bord le plus proche reste à plus de 6 m de l'axe. */
-  function nordicForest(p, s, d, style, kind, village) {
+  function nordicForest(p, s, d, style, kind, village, keep = []) {
     const m = nordicMaterials({ pine, birch: foliage, flowers: null }, 4);
     const blocked = (t, u) =>
       (nearPump(t) && u > 0 && u < 21) ||
       (village && abs(u) < 64) ||
       (d > 0 && atSite(t) && abs(u) < 26) ||
       (abs(u) < 21 && [383, 758, 1133, 1508, 156, 1056, 548].some((n) => abs(n - t) < 19)) ||
-      (d === 1 && s % 300 === 0 && abs(t - s - 42) < 11 && abs(u) < 13);
+      (d === 1 && s % 300 === 0 && abs(t - s - 42) < 11 && abs(u) < 13) ||
+      keep.some(([a, b, r]) => (a - t) ** 2 + (b - u) ** 2 < r * r);
     const n = Math.round(style.trees * 1.15);
     for (let i = 0; i < n; i++) {
       const t = s + rnd() * 100,
@@ -581,6 +716,21 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   /* V6.2 (trajet pilote) : accotement de gravier, herbe, prairies de trois teintes, et des recouvrements à bord irrégulier
    * qui cassent les lignes droites (asphalte → gravier, gravier → herbe, entre les parcelles). Mêmes textures pour tout le trajet. */
+  /* Voies d'accès asphaltées à droite de la route (roadside.js, site) : station ±38 m, péage et parking ±12 m. */
+  const aprons = () => [
+    ...(journey.pump != null ? [[journey.pump - 40, journey.pump + 40]] : []),
+    ...(["peage", "parking"].includes(journey.game) ? [383, 758, 1133, 1508].map((t) => [t - 14, t + 14]) : []),
+  ];
+  // Parties de [a, b] hors des intervalles donnés (bornes paires, pas de 2 m des bandes).
+  function clearOf(a, b, cuts) {
+    let out = [[a, b]];
+    for (const [c0, c1] of cuts) {
+      const lo = Math.floor(c0 / 2) * 2,
+        hi = Math.ceil(c1 / 2) * 2;
+      out = out.flatMap(([x, y]) => (hi <= x || lo >= y ? [[x, y]] : [[x, lo], [hi, y]].filter(([m, n]) => n - m >= 2)));
+    }
+    return out;
+  }
   const MEADOW = [[1, 1, 1], [0.87, 0.9, 0.79], [0.79, 0.83, 0.68]];
   const meadowTint = (s, u) => {
     const k = Math.min(1, Math.max(0, 0.5 + 0.55 * sin(s / 57 + u / 31 + phase) * sin(u / 23 - s / 91))) * 2,
@@ -594,9 +744,13 @@ export function createTravelWorld(canvas, showroom = false) {
     if (s === 800) tunnelShell(p);
     for (const d of [-1, 1]) {
       strip(s, s + 100, d * 4, d * 6.2, tm.gravel, 3, 2.2 / 3);
-      strip(s, s + 100, d * 3.92, d * 4.9, tm.edgeGravel, 3, 1, 0.012);
+      // V6.3 : pas de bord irrégulier sous une voie d'accès (station, péage, parking) : avec leur décalage de profondeur,
+      // ces bandes passaient devant l'asphalte et le détachaient de la route (rectangle gris isolé dans l'herbe).
+      for (const [a, b] of d > 0 ? clearOf(s, s + 100, aprons()) : [[s, s + 100]])
+        strip(a, b, d * 3.92, d * 4.9, tm.edgeGravel, 3, 1, 0.012);
       strip(s, s + 100, d * 6.2, d * 9, tm.meadow, 8, 2.8 / 8);
-      strip(s, s + 100, d * 5.1, d * 7.6, tm.edgeGrass, 4, 1, 0.02);
+      for (const [a, b] of d > 0 ? clearOf(s, s + 100, aprons()) : [[s, s + 100]])
+        strip(a, b, d * 5.1, d * 7.6, tm.edgeGrass, 4, 1, 0.02);
       if (kind === "coast" && d === journey.side) {
         strip(s, s + 100, d * 9, d * 14, sand, 12);
         strip(s, s + 100, d * 14, d * 330, water, 16, 14);
@@ -956,16 +1110,32 @@ export function createTravelWorld(canvas, showroom = false) {
         kind === "urban" ||
         kind === "village" ||
         (kind === "coast" && s % 300 === 100);
-      if (village)
+      const keep = [];
+      if (village && pilot())
+        // V6.3 : maisons scandinaves, alignement cassé (décalages, orientations, lacunes), église au centre.
+        // Deux couleurs de façade par village et par côté (variété d'un village à l'autre, peu de matériaux par secteur).
+        for (let i = 0, f = Math.floor(s / 100) * 7 + (d > 0 ? 3 : 0), palette = Object.assign([f % 4, (f + 1 + (f % 3)) % 4], { roof: f % 5 < 2 ? 1 : 0 }); i < 15; i++) {
+          const t = s + 8 + (i % 5) * 18 + (rnd() - 0.5) * 6,
+            u = d * (20 + Math.floor(i / 5) * 17 + rnd() * 4),
+            church = i === 8;
+          if ((!church && rnd() < 0.18) || (nearPump(t) && u > 0 && u < 26) || nearTunnel(t, u, 12)) continue;
+          shadows.push([t - 1, u + 2, 9]);
+          keep.push([t, u, nordicHouse(p, t, u, church ? "church" : "house", palette)]);
+        }
+      else if (pilot() && !local && kind !== "urban") {
+        const spot = barnSpot(s, d);
+        if (spot) {
+          shadows.push([spot[0] - 1, spot[1] + 2, 10]);
+          keep.push([...spot, nordicHouse(p, spot[0], spot[1], "barn")]);
+        }
+      }
+      if (village && !pilot())
         for (let i = 0; i < 15; i++) {
           let t = s + 8 + (i % 5) * 18,
             u = d * (19 + Math.floor(i / 5) * 17 + rnd() * 3);
           if (nearPump(t) && u > 0 && u < 26) continue;
           shadows.push([t - 1, u + 2, 9]);
-          // V6.2.1 : ancrage au point le plus bas de l'emprise (pas de maison suspendue sur une pente).
-          const base = pilot() ? Math.min(...[-5, 5].flatMap((a) => [-5, 5].map((b) => ground(t + a, u + b)))) - 0.15 : ground(t, u);
-          house(p, X(t) + u, base, -t, i === 8, style);
-          if (pilot()) contactShadow(p, X(t) + u, t, u, 13);
+          house(p, X(t) + u, ground(t, u), -t, i === 8, style);
         }
       if (kind === "vines" && d === (s % 200 ? 1 : -1)) {
         for (let row = 0; row < 12; row++)
@@ -985,7 +1155,7 @@ export function createTravelWorld(canvas, showroom = false) {
           }
       }
       if (isNordicRoute(journey) && !local) {
-        nordicForest(p, s, d, style, kind, village);
+        nordicForest(p, s, d, style, kind, village, keep);
         continue;
       }
       for (let i = 0; i < style.trees; i++) {

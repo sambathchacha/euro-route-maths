@@ -173,3 +173,55 @@ export function tileBox(m, w, h, d, size = 4) {
     }
   return m;
 }
+
+/* V6.3 : architecture scandinave du trajet pilote (textures Drive V6.3_Architecture_Scandinave, assets/architecture,
+ * 1 à 87 Ko). Chargées au premier village ou à la première grange du trajet, une seule fois, puis partagées.
+ * Matériaux Lambert (jour et nuit) : couleur moyenne dès la construction, texture ensuite ; si l'image manque,
+ * la couleur reste (rendu de secours). Les surfaces non texturées (encadrements, vitres, portes) sont des couleurs. */
+const abase = new URL(
+  "../../assets/architecture/",
+  document.currentScript?.src || document.baseURI,
+);
+let arch = null;
+export function architectureMaterials(anisotropy = 2) {
+  if (arch) return arch;
+  const loader = new T.TextureLoader();
+  function wood(file, average, tint = 0xffffff) {
+    const m = new T.MeshLambertMaterial({ color: average });
+    loader.load(new URL(file + ".webp", abase).href, (t) => {
+      t.colorSpace = T.SRGBColorSpace;
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.anisotropy = anisotropy;
+      m.map = t;
+      m.color.setHex(tint);
+      m.needsUpdate = true;
+    });
+    return m;
+  }
+  const plain = (c) => new T.MeshLambertMaterial({ color: c });
+  arch = {
+    // Taille réelle d'une répétition de texture (m) : lames de 20 à 25 cm, tuiles de 35 cm, moellons de 30 à 60 cm.
+    walls: [
+      { m: wood("falun", 0x843c2f), size: 2.6 },
+      { m: wood("blanc", 0xd7d4c8), size: 2.2 },
+      { m: wood("ocre", 0xca9b52), size: 2.6 },
+      { m: wood("naturel", 0x77624d), size: 2.4 },
+    ],
+    roofs: [
+      { m: wood("toit_noir", 0x424344), size: 2.4 },
+      { m: wood("toit_rouge", 0x89523d), size: 2.4 },
+    ],
+    stone: { m: wood("pierre", 0x848077), size: 2.2 },
+    render: { m: wood("enduit", 0xe6e3db), size: 3 },
+    trim: plain(0xf2efe6),
+    glass: plain(0x2b3a48),
+  };
+  return arch;
+}
+/* Mise à l'échelle des UV d'une géométrie dont les UV sont en mètres (ShapeGeometry, ExtrudeGeometry). */
+export function scaleUV(g, size) {
+  const uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(i, uv.getX(i) / size, uv.getY(i) / size);
+  return g;
+}

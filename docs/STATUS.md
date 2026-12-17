@@ -4,6 +4,28 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V6.3 · architecture scandinave et correction de la station, branche d’intégration, sans publication
+
+- Trajet pilote seul (les deux sens). Les maisons à colombages sont remplacées par des bâtiments modélisés (`nordicHouse`, `main.js`) :
+  - façades en bois rouge de Falun, blanc, ocre ou brun ; deux couleurs par village et par côté ;
+  - toits à deux pans, noirs ou rouges, avec débord ; planches de rive et d’angle blanches ;
+  - fenêtres à encadrement blanc, porte, cheminée en pierre ;
+  - un ou deux niveaux, largeurs, profondeurs, pentes et orientations variées ; décalages et lacunes dans le plan des villages.
+- Granges isolées hors des villages (`barnSpot`, environ un côté de secteur sur trois), à l’écart des stations, sites, panneaux, du tunnel et de l’eau. Les arbres s’écartent des bâtiments.
+- Église blanche enduite, avec clocher et flèche noire à quatre pans.
+- Ancrage : soubassement de pierre sous le point le plus bas de l’emprise ; plancher 35 cm au-dessus du point le plus haut.
+- Matériaux : Lambert partagés (`architectureMaterials`, `nordic.js`), répétition en mètres réels (`tileBox`, `scaleUV`). Chargés au premier village ou à la première grange ; couleur moyenne si une image manque.
+- Station à 92 km de l’arrivée (Oslo → Stockholm). La voie d’accès de `site()` (u 4–16 m, 5 cm au-dessus du sol) était recouverte par les bandes de transition V6.2, dont le décalage de profondeur (`polygonOffset`) les fait passer devant. Elle apparaissait détachée de la route, comme un rectangle gris dans l’herbe. Ces bandes ne sont plus tracées sous les voies d’accès de la station, du péage et du parking (`aprons`, `clearOf`). La voie est désormais raccordée à la chaussée.
+- Performances (SwiftShader, 832×384, départ de Stockholm dans un village, mêmes conditions) :
+  - V6.2.1 : 16,3–17,3 i/s, 110–111 appels de rendu ;
+  - V6.3 : 15,5–16,5 i/s, 118–119 appels de rendu.
+- Tests et captures : unitaires, `routes.test.mjs` et e2e 3D réussis ; captures avant/après dans les deux sens, de jour et de nuit (la nuit tombe à mi-parcours).
+- Limites :
+  - aucun essai sur un S24+ physique ;
+  - environ 6 % de coût dans les vues de village en rendu logiciel ;
+  - la texture `naturel` garde un léger raccord vertical ;
+  - fenêtres sans éclairage nocturne.
+
 ## V6.2.1 · corrections graphiques Stockholm–Oslo, branche d’intégration, sans publication
 
 - V6.2 (`7fe5668`) validée sur PC et Galaxy S24+ par le propriétaire (deux sens, sans ralentissement). Corrections, toujours limitées au trajet pilote :
