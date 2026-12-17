@@ -6,6 +6,7 @@ import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
+import { isNordicRoute, nordicMaterials, density, NORDIC } from "./nordic.js";
 export { maps, vehicles, plan };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -488,6 +489,48 @@ export function createTravelWorld(canvas, showroom = false) {
       mesh(new T.ConeGeometry(3.4, 12, 8), slate, q, 0, 24, 3);
     }
   }
+  /* Stockholm–Oslo : sapins et bouleaux photographiques, fleurs dans les clairières. Même budget d'arbres que le paysage
+   * habituel (style.trees par côté et par secteur de 100 m), réparti en forêts serrées et en clairières. Chaque arbre est
+   * gardé hors de la chaussée, des accotements et des bornes : son bord le plus proche reste à plus de 6 m de l'axe. */
+  function nordicForest(p, s, d, style, kind, village) {
+    const m = nordicMaterials({ pine, birch: foliage, flowers: null }, 4);
+    const blocked = (t, u) =>
+      (nearPump(t) && u > 0 && u < 21) ||
+      (village && abs(u) < 64) ||
+      (d > 0 && atSite(t) && abs(u) < 26) ||
+      (abs(u) < 21 && [383, 758, 1133, 1508, 156, 1056, 548].some((n) => abs(n - t) < 19)) ||
+      (d === 1 && s % 300 === 0 && abs(t - s - 42) < 11 && abs(u) < 13);
+    const n = Math.round(style.trees * 1.15);
+    for (let i = 0; i < n; i++) {
+      const t = s + rnd() * 100,
+        dens = density(t, d, journey.seed),
+        r = rnd();
+      if (r > 0.12 + 0.88 * dens) continue;                     // clairières : la plupart des arbres sautent
+      const birch = rnd() < (dens < 0.45 ? 0.55 : 0.22),           // bouleaux plus nombreux en lisière et dans les clairières
+        spec = birch ? NORDIC.birch : NORDIC.pine,
+        h = (birch ? 7 : 8.5) + rnd() * (birch ? 6 : 9) * (0.7 + 0.5 * dens),
+        w = h * spec.ratio,
+        near = 6.2 + w / 2,
+        u = d * (near + (dens > 0.6 && i % 3 ? rnd() * 14 : rnd() * 120)),
+        x = X(t) + u,
+        y = ground(t, u);
+      if (blocked(t, u) || (kind === "coast" && abs(u) > 90)) continue;
+      shadows.push([t - 1, u + 2, h * 0.4]);
+      const turn = rnd() * PI;
+      for (const a of [0, 1.57])
+        mesh(new T.PlaneGeometry(w, h), birch ? m.birch : m.pine, p, x, y + h * 0.5 - 0.15, -t).rotation.y = a + turn;
+    }
+    // Fleurs sauvages : touffes basses au bord des clairières et des accotements, jamais sur la chaussée.
+    for (let i = 0; i < 14; i++) {
+      const t = s + rnd() * 100, dens = density(t, d, journey.seed);
+      if (dens > 0.55 && rnd() > 0.25) continue;
+      const w = 1.4 + rnd() * 1.6, h = w / NORDIC.flowers.ratio,
+        u = d * (6.4 + w / 2 + rnd() * (i < 5 ? 4 : 40)),
+        x = X(t) + u;
+      if (blocked(t, u)) continue;
+      mesh(new T.PlaneGeometry(w, h), m.flowers, p, x, ground(t, u) + h * 0.5 - 0.05, -t).rotation.y = rnd() * PI;
+    }
+  }
   // Merge static scenery per sector to limit draw calls
   const sectors = [],
     black = lit(0x171b22);
@@ -805,6 +848,10 @@ export function createTravelWorld(canvas, showroom = false) {
             );
             vine.rotation.z = atan(ground(t, u + 0.5) - ground(t, u - 0.5));
           }
+      }
+      if (isNordicRoute(journey) && !local) {
+        nordicForest(p, s, d, style, kind, village);
+        continue;
       }
       for (let i = 0; i < style.trees; i++) {
         let t = s + rnd() * 100,

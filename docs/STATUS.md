@@ -4,6 +4,12 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V6 phase 1 · végétation scandinave Stockholm–Oslo, branche d’intégration, sans publication
+
+- `travel-world/nordic.js` et `nordicForest` (`main.js`) : uniquement si le trajet est Stockholm–Oslo (dans un sens ou l’autre) ; autres trajets, marche, vélo et Créatif inchangés. Sapins et bouleaux photographiques en plans croisés, fleurs sauvages dans les clairières et au bord des accotements ; densité variable par bosquets de 150 à 400 m (forêts serrées / clairières), bouleaux plus nombreux en lisière ; hauteurs 7 à 19 m. Bord de chaque arbre à plus de 6 m de l’axe : rien sur la chaussée ni les accotements ; stations, sites, panneaux et villages gardent leurs dégagements.
+- Performances : même budget d’arbres que le paysage habituel (`style.trees` × 1,15 tirés, une partie sautée en clairière), fusion par secteur (une géométrie par matériau), trois textures chargées une fois au premier trajet concerné puis partagées (162 Ko au total, jamais demandées ailleurs). Matériau invisible jusqu’au chargement ; en cas d’échec, retour aux textures dessinées.
+- Contrôles locaux (Chromium SwiftShader, 832×384 et 384×832, format Galaxy S24+) : 3 requêtes HTTP 200, aucune erreur ; contours sans halo ; fréquence d’images comparable à Strasbourg–Zurich (18–25 i/s logiciel contre 19). Unitaires 157/157, `routes.test.mjs`, e2e `travel`, `creative`, `fuel`, `continuity`, `mobility`, `journey-map` réussis. Limite : aucun essai sur un Galaxy S24+ physique.
+
 ## Parking mobile et lecture CE1 · branche d’intégration, sans publication
 
 - Sur les petits écrans, une règle de la scène classique repositionnait le parking pendant l’arrêt 3D. La page étant verrouillée, Valider pouvait se retrouver hors écran. Le panneau reste maintenant fixe, limité à la hauteur visible et défilable au doigt. La grille et les commandes sont plus compactes. Les numéros blancs sur fond bleu nuit restent dégagés au-dessus des véhicules.

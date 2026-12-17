@@ -44,6 +44,10 @@ Cartes postales Gemini présentes (préfixe `carte_postale_`, extension `.jpg`) 
 - Variantes thématiques sous des noms différents : asphalte urbain/autoroutier, herbe sèche, gravier, chemin forestier, blé, vignoble, roche montagneuse, façades alsaciennes. Comparaison visuelle et sélection nécessaires avant tout nettoyage.
 - `elem_05_places_parking_numerotees.png` absent du dossier ; sprites de végétation et panoramas absents de leurs dossiers respectifs. Ces absences ne constituent pas des bugs du jeu ni une autorisation de production.
 
+### Végétation V6 intégrée (trajet Stockholm–Oslo)
+
+Source Drive `04_Vegetation_Decors_3D` (pack pilote V6, voir `13_Guide_Integration/README_V6.txt`) → `assets/vegetation/` : `veg_sapin_01`, `veg_bouleau_01` (1024² → recadrés au contenu, 512 px de haut) et `veg_fleurs_sauvages_01` (512² → 256 px de large), WebP RGBA, 59, 85 et 19 Ko. Pixels transparents recolorés par diffusion des couleurs voisines (pas de liseré clair avec les mipmaps). Les autres sprites du pack (cyprès, lavande, vignes, chêne, olivier, panorama) ne sont pas intégrés. Ajoutés à la liste de `travel-world/export-demo.py`.
+
 ### Règles de reprise
 
 GitHub reste la référence pour les ressources effectivement intégrées ; Drive conserve les sources graphiques. Pour une mission validée, sélectionner les variantes utiles, vérifier provenance/licence, qualité et transparence, optimiser les images, documenter leur correspondance source → actif local et vérifier l'export. Ne supprimer aucune variante sans autorisation. Ne pas lancer de génération en masse ni d'audit redondant.
