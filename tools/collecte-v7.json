@@ -1,0 +1,22 @@
+[
+  {"id":"grass_ground","group":"Commun","kind":"pbr","source":"https://polyhaven.com/a/grass_ground"},
+  {"id":"asphalt_02","group":"Commun","kind":"pbr","source":"https://polyhaven.com/a/asphalt_02"},
+  {"id":"gravel_road","group":"Commun","kind":"pbr","source":"https://polyhaven.com/a/gravel_road"},
+  {"id":"brown_mud_leaves_01","group":"Commun","kind":"pbr","source":"https://polyhaven.com/a/brown_mud_leaves_01"},
+  {"id":"rural_asphalt_road","group":"Commun","kind":"hdri","source":"https://polyhaven.com/a/rural_asphalt_road"},
+  {"id":"grasslands_sunset","group":"Commun","kind":"hdri","source":"https://polyhaven.com/a/grasslands_sunset"},
+  {"id":"kloofendal_38d_partly_cloudy","group":"Commun","kind":"hdri","source":"https://polyhaven.com/a/kloofendal_38d_partly_cloudy"},
+  {"id":"concrete_road_barrier","group":"Commun","kind":"gltf","source":"https://polyhaven.com/a/concrete_road_barrier"},
+  {"id":"fern_02","group":"Commun","kind":"gltf","source":"https://polyhaven.com/a/fern_02"},
+  {"id":"pine_tree_01","group":"Scandinavie","kind":"gltf","source":"https://polyhaven.com/a/pine_tree_01"},
+  {"id":"fir_sapling_medium","group":"Scandinavie","kind":"gltf","source":"https://polyhaven.com/a/fir_sapling_medium"},
+  {"id":"tree_small_02","group":"Scandinavie","kind":"gltf","source":"https://polyhaven.com/a/tree_small_02"},
+  {"id":"boulder_01","group":"Scandinavie","kind":"gltf","source":"https://polyhaven.com/a/boulder_01"},
+  {"id":"rock_face_01","group":"Scandinavie","kind":"gltf","source":"https://polyhaven.com/a/rock_face_01"},
+  {"id":"mossy_rock","group":"Scandinavie","kind":"pbr","source":"https://polyhaven.com/a/mossy_rock"},
+  {"id":"rock_face","group":"Scandinavie","kind":"pbr","source":"https://polyhaven.com/a/rock_face"},
+  {"id":"Grass004","group":"Commun","kind":"zip","source":"https://ambientcg.com/a/Grass004"},
+  {"id":"Asphalt001","group":"Commun","kind":"zip","source":"https://ambientcg.com/view?id=Asphalt001"},
+  {"id":"Gravel018","group":"Commun","kind":"zip","source":"https://ambientcg.com/view?id=Gravel018"},
+  {"id":"RoofingTiles012C","group":"Scandinavie","kind":"zip","source":"https://ambientcg.com/view?id=RoofingTiles012C"}
+]
