@@ -26,6 +26,11 @@
       { id: 'r10', s: ['Le coffre a {a} valises et on en ajoute {b}.', 'Combien de valises y a-t-il ?'] },
       { id: 'r11', s: ['Sami voit {a} vélos rouges et {b} vélos bleus.', 'Combien de vélos voit-il ?'] },
       { id: 'r12', s: ['Au musée, {a} filles et {b} garçons entrent.', 'Combien d’enfants entrent ?'] },
+      { id: 'r13', s: ['Papa paie {a} euros d’essence et {b} euros de péage.', 'Combien paie-t-il en tout ?'] },
+      { id: 'r14', s: ['Le car roule {a} km jusqu’à Metz, puis {b} km jusqu’à Nancy.', 'Combien de km a-t-il roulé ?'] },
+      { id: 'r15', s: ['À la cantine, {a} enfants mangent et {b} arrivent en retard.', 'Combien d’enfants mangent en tout ?'] },
+      { id: 'r16', s: ['Le marchand vend {a} glaces le matin et {b} le soir.', 'Combien de glaces a-t-il vendues ?'] },
+      { id: 'r17', s: ['Mamie donne {b} euros à Lou, qui en avait {a}.', 'Combien d’euros Lou a-t-elle maintenant ?'] },
       { id: 'rs2', g: 'station', s: ['Papa met {a} L d’essence, puis encore {b} L.', 'Combien de litres a-t-il mis ?'] },
       { id: 'rp3', g: 'peage', s: ['Au péage, {a} voitures passent, puis {b} camions.', 'Combien de véhicules passent ?'] },
       { id: 'rk2', g: 'parking', s: ['{a} motos sont garées et {b} motos arrivent.', 'Combien de motos sont garées ?'] },
@@ -46,6 +51,10 @@
       { id: 't10', s: ['Il y avait {a} bonbons et {b} sont mangés.', 'Combien sont encore dans le sac ?'] },
       { id: 't11', s: ['Il y avait {a} oiseaux et {b} s’envolent.', 'Combien sont encore sur le toit ?'] },
       { id: 't12', s: ['Tom a {a} images et en offre {b} à Zoé.', 'Combien d’images garde-t-il ?'] },
+      { id: 't13', s: ['Le trajet fait {a} km et on a déjà roulé {b} km.', 'Combien de km reste-t-il à faire ?'] },
+      { id: 't14', s: ['Sami a {a} euros et paie un livre à {b} euros.', 'Combien d’euros a-t-il encore ?'] },
+      { id: 't15', s: ['La boulangère a {a} croissants et en vend {b}.', 'Combien de croissants lui reste-t-il ?'] },
+      { id: 't16', s: ['Le bateau part avec {a} passagers et {b} descendent sur l’île.', 'Combien de passagers sont encore à bord ?'] },
       { id: 'ts2', g: 'station', s: ['Le réservoir a {a} L et le voyage en utilise {b} L.', 'Combien de litres y a-t-il encore ?'] },
       { id: 'tk2', g: 'parking', s: ['{a} places sont prises et {b} voitures s’en vont.', 'Combien de places sont prises maintenant ?'] },
       { id: 'ts1', g: 'station', s: ['Le réservoir a {a} L et la voiture en utilise {b} L.', 'Combien de litres restent ?'] },
@@ -61,6 +70,9 @@
       { id: 'c6', s: ['Le train A a {a} voyageurs, le train B en a {b}.', 'Combien de voyageurs en moins dans le train B ?'] },
       { id: 'c7', s: ['Nina a roulé {a} km et Sami {b} km.', 'Combien de km de moins pour Sami ?'] },
       { id: 'c8', s: ['Hugo a {a} billes et Léa en a {b}.', 'Combien Léa en a-t-elle de moins ?'] },
+      { id: 'c9', s: ['Le vélo coûte {a} euros et la trottinette {b} euros.', 'De combien le vélo est-il plus cher ?'] },
+      { id: 'c10', s: ['Paris est à {a} km, Lyon à {b} km.', 'Combien de km de plus pour aller à Paris ?'] },
+      { id: 'c11', s: ['La tour A a {a} marches, la tour B {b}.', 'Combien de marches de plus dans la tour A ?'] },
       { id: 'ck1', g: 'parking', s: ['Le parking A a {a} places, le B en a {b}.', 'Combien de places de plus au parking A ?'] }
     ],
     manque: [
@@ -72,6 +84,8 @@
       { id: 'm6', s: ['Le jeu coûte {a} euros et Tom a {b} euros.', 'Combien d’euros doit-il encore trouver ?'] },
       { id: 'm7', s: ['Le groupe veut {a} places et il y en a {b}.', 'Combien de places faut-il encore trouver ?'] },
       { id: 'm8', s: ['Zoé veut coller {a} images et en a {b}.', 'Combien d’images lui manquent ?'] },
+      { id: 'm9', s: ['L’album a {a} cases et Noah a collé {b} images.', 'Combien de cases sont encore vides ?'] },
+      { id: 'm10', s: ['Il faut rouler {a} km et on en a déjà fait {b}.', 'Combien de km faut-il encore rouler ?'] },
       { id: 'mp0', g: 'peage', s: ['Le péage coûte {a} euros et Tom a {b} euros.', 'Combien d’euros lui manque-t-il ?'] },
       { id: 'mk1', g: 'parking', s: ['Le parking a {a} places et {b} sont occupées.', 'Combien de places sont libres ?'] }
     ]
@@ -79,10 +93,16 @@
   /* Variantes : mot-piège (le mot suggère l'autre opération) et donnée inutile {c}. */
   const TRAPS = {
     reunir: [{ id: 'rp1', trap: 'sub', s: ['Léa a {a} billets et Tom lui en donne {b}.', 'Combien lui en reste-t-il ?'] },
-      { id: 'rp2', trap: 'sub', s: ['Le bus a {a} voyageurs et {b} montent à la gare.', 'Combien en reste-t-il à bord ?'] }],
+      { id: 'rp2', trap: 'sub', s: ['Le bus a {a} voyageurs et {b} montent à la gare.', 'Combien en reste-t-il à bord ?'] },
+      { id: 'ri1', trap: 'sub', s: ['Tom a perdu {b} billes et il lui en reste {a}.', 'Combien de billes avait-il avant ?'] },
+      { id: 'ri2', trap: 'sub', s: ['{b} voyageurs sont descendus et il en reste {a} dans le bus.', 'Combien étaient dans le bus avant ?'] },
+      { id: 'ri3', trap: 'sub', s: ['Léa a dépensé {b} euros et il lui reste {a} euros.', 'Combien d’euros avait-elle avant ?'] },
+      { id: 'rc1', s: ['Nina a {a} cartes et Hugo en a {b} de plus.', 'Combien de cartes a Hugo ?'] }],
     retirer: [{ id: 'tp1', trap: 'add', s: ['Zoé a {a} billets et en donne {b}.', 'Combien en a-t-elle en tout maintenant ?'] }],
-    comparer: [],
-    manque: [{ id: 'mp1', trap: 'add', s: ['Le billet coûte {a} euros et Léa a {b} euros.', 'Combien de plus lui faut-il ?'] }]
+    comparer: [{ id: 'cc1', trap: 'add', s: ['Hugo a {a} images, c’est {b} de plus que Lou.', 'Combien d’images a Lou ?'] }],
+    manque: [{ id: 'mi1', trap: 'add', s: ['Zoé gagne {b} billes et maintenant elle en a {a}.', 'Combien de billes avait-elle avant ?'] },
+      { id: 'mi2', trap: 'add', s: ['{b} voitures arrivent et il y en a maintenant {a}.', 'Combien de voitures y avait-il avant ?'] },
+      { id: 'mp1', trap: 'add', s: ['Le billet coûte {a} euros et Léa a {b} euros.', 'Combien de plus lui faut-il ?'] }]
   };
   const EXTRAS = {
     reunir: [{ id: 'rd1', s: ['Le train de {c} places a {a} voyageurs et {b} montent.', 'Combien de voyageurs maintenant ?'] }],
@@ -145,6 +165,28 @@
     return { templateId: tpl.id, situation: p.situation, op, a, b, result, answer: String(result), sentences, text: sentences.join(' '), look: LOOKS[p.situation] };
   }
 
+  /* Vérifier la cohérence d'une réponse (aide après une erreur, jamais un verdict) : en ajoutant on obtient plus que chaque nombre,
+   * en enlevant on obtient moins que le nombre de départ. Renvoie une phrase courte, ou '' si la réponse est vraisemblable. */
+  function coherence(p, value) {
+    const v = Number(value);
+    if (!Number.isFinite(v) || String(value).trim() === '') return '';
+    const big = Math.max(p.a, p.b);
+    if (p.op === 'add' && v <= big) return `On ajoute : la réponse doit être plus grande que ${big}.`;
+    if (p.op === 'sub' && v >= p.a) return `La réponse doit être plus petite que ${p.a}. Est-ce possible ?`;
+    return '';
+  }
+  /* Ligne de vérification affichée après une bonne réponse : l'opération inverse confirme le résultat (ex. 12 − 5 = 7 car 7 + 5 = 12). */
+  function checkLine(p) {
+    return p.op === 'add' ? `Vérifie : ${p.result} − ${p.b} = ${p.a} ✔` : `Vérifie : ${p.result} + ${p.b} = ${p.a} ✔`;
+  }
+  /* Schéma en barres (représentation du problème) : le tout et ses parties, la partie cherchée vaut null.
+   * réunir : tout = ?, parties a et b ; retirer / manque : tout = a, parties b et ? ; comparer : barre a, barre b et l'écart ?. */
+  function schema(p) {
+    if (p.op === 'add') return { kind: 'parts', whole: null, parts: [p.a, p.b] };
+    if (p.situation === 'comparer') return { kind: 'compare', big: p.a, small: p.b, diff: null };
+    return { kind: 'parts', whole: p.a, parts: [p.b, null] };
+  }
+
   /* Opération de calcul de la démarche, pour la fenêtre de calcul : add, sub ou add.complement. */
   function calcOf(p, wayId) {
     if (wayId === 'complement') return { op: 'add', complement: true };
@@ -152,12 +194,14 @@
   }
 
   /* Phrases d'un gabarit, nombres insérés ; les prénoms des gabarits sont remplacés au hasard (toujours les mêmes pour tout le problème). */
-  const NAMES = ['Léa', 'Tom', 'Zoé', 'Hugo', 'Nina', 'Lou', 'Sami', 'Emma', 'Noah', 'Jade', 'Ali', 'Mia'];
+  // Un prénom est remplacé par un prénom du même genre (les phrases disent « elle » ou « il »).
+  const GIRLS = ['Léa', 'Zoé', 'Nina', 'Lou', 'Emma', 'Jade', 'Mia'], BOYS = ['Tom', 'Hugo', 'Sami', 'Noah', 'Ali'];
   const FIXED = ['Léa', 'Tom', 'Zoé', 'Hugo', 'Nina'];
   function renameAll(sentences, r) {
-    const used = FIXED.filter((n) => sentences.some((t) => new RegExp(`\\b${n}\\b`).test(t)));
-    const pool = NAMES.slice(); const map = {};
-    used.forEach((n) => { const i = Math.floor(r() * pool.length); map[n] = pool.splice(i, 1)[0]; });
+    const has = (n) => sentences.some((t) => new RegExp(`\\b${n}\\b`).test(t));
+    const used = FIXED.filter(has);
+    const pools = { g: GIRLS.filter((n) => !has(n) || used.includes(n)), b: BOYS.filter((n) => !has(n) || used.includes(n)) }; const map = {};
+    used.forEach((n) => { const pool = pools[GIRLS.includes(n) ? 'g' : 'b']; const i = Math.floor(r() * pool.length); map[n] = pool.splice(i, 1)[0]; });
     return sentences.map((t) => used.reduce((x, n) => x.replace(new RegExp(`\\b${n}\\b`, 'g'), '\u0001' + n), t)).map((t) => t.replace(/\u0001(\S+?)\b/g, (_, n) => map[n] || n));
   }
   const fill = (s, v) => s.map((x) => x.replace(/\{(a|b|c)\}/g, (_, k) => v[k]));
@@ -201,7 +245,7 @@
     // Pas un des 6 derniers gabarits : d'abord dans la variante tirée, sinon dans toute la situation, sinon sans contrainte.
     const whole = T[situation].concat(hasExtras(pos) ? TRAPS[situation].concat(EXTRAS[situation]) : []);
     let fresh = pool.filter((t) => !recent.includes(t.id));
-    if (o.game && Math.random() < 0.6) { const themed = fresh.filter((t) => t.g === o.game); if (themed.length) fresh = themed; }   // le décor du lieu quand il existe
+    if (o.game && r() < 0.6) { const themed = fresh.filter((t) => t.g === o.game); if (themed.length) fresh = themed; }   // le décor du lieu quand il existe
     else fresh = fresh.filter((t) => !t.g).length ? fresh.filter((t) => !t.g) : fresh;
     if (!fresh.length) fresh = whole.filter((t) => !recent.includes(t.id));
     if (!fresh.length) fresh = pool;
@@ -234,5 +278,5 @@
     return build(o.pos !== undefined ? o.pos : sk.tracks.prob.pos, op, sk.tracks[op].pos, r, { recent: (o.recent || []).slice(-6), addPos: sk.tracks.add.pos, game: o.game });
   }
 
-  ERM.Problems = { POS_IDS, ALL_IDS: ALL.map((x) => x.id), situationsAt, hasExtras, waysOf, judge, calcOf, build, make, simpler, lookOf, LOOKS, MESSAGES };
+  ERM.Problems = { coherence, checkLine, schema, POS_IDS, ALL_IDS: ALL.map((x) => x.id), situationsAt, hasExtras, waysOf, judge, calcOf, build, make, simpler, lookOf, LOOKS, MESSAGES };
 })();

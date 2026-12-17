@@ -93,3 +93,51 @@ test('problèmes : exemple plus simple = même situation, petits nombres, sans r
     const sents = e.text.split(/(?<=[.?!])\s+/); sents.forEach((s) => assert.ok(s.split(/\s+/).length <= 12, s));
   }
 });
+
+/* ---------- V4.1 : suivi dans le temps, familles d'erreurs, séance conseillée, aides des problèmes ---------- */
+function playedSkills() {
+  const s = P.defaultSkills();
+  const day = (d, cat, F, H, x) => { s.days[d] = { add: [0, 0, 0, 0], sub: [0, 0, 0, 0], comp: [0, 0, 0, 0], cadd: [0, 0, 0, 0], csub: [0, 0, 0, 0], x: x || {} }; s.days[d][cat] = [F, H, 0, 0]; };
+  day('2026-11-20', 'sub', 2, 3, { 'sub:h_swap_col': 2 });
+  day('2026-12-10', 'sub', 2, 4, { 'sub:h_swap_col': 3, 'comp:h_keyword_trap': 2 });
+  day('2026-12-15', 'add', 6, 0);
+  return s;
+}
+test('V4.1 suivi : jours joués, familles d’erreurs (hypothèses) et tendance, lecture seule', () => {
+  const s = playedSkills(), ref = JSON.stringify(s);
+  const tl = plain(P.timeline(s, '2026-12-17'));
+  assert.deepEqual(tl.map((d) => [d.date, d.F, d.H]), [['2026-11-20', 2, 3], ['2026-12-10', 2, 4], ['2026-12-15', 6, 0]]);
+  const fams = plain(P.errorFamilies(s, '2026-12-17'));
+  assert.equal(fams[0].fam, 'calc'); assert.equal(fams[0].n, 5); assert.equal(fams[0].trend, 'en hausse');
+  assert.equal(fams[1].fam, 'comp'); assert.equal(fams[1].trend, 'nouveau');
+  assert.equal(JSON.stringify(s), ref, 'rien n’est écrit');
+});
+test('V4.1 séance conseillée : parcours fragile à revoir, types liés aux difficultés, jamais de changement de palier', () => {
+  const s = playedSkills(), pos = JSON.stringify(['add', 'sub', 'prob'].map((k) => s.tracks[k].pos));
+  const np = plain(P.nextPlan(s, '2026-12-17'));
+  assert.ok(np.skills.includes('sub')); assert.equal(np.obj, 'revoir');
+  assert.ok(np.types.includes('calcul') && np.types.includes('probleme'));
+  const plan = P.cleanPlan(Object.assign({ minutes: 15, done: 0 }, np));
+  assert.ok(plan && plan.obj === 'revoir');
+  const src = P.planSources(plan, { add: 1, sub: 1, prob: 1, detente: 1, legacy: 1 });
+  assert.ok(src.mask.sub, 'le parcours conseillé reste servi');
+  assert.equal(JSON.stringify(['add', 'sub', 'prob'].map((k) => s.tracks[k].pos)), pos);
+  const quiet = plain(P.nextPlan(P.defaultSkills(), '2026-12-17'));
+  assert.equal(quiet.obj, 'consolider'); assert.ok(quiet.why.length >= 1);
+});
+test('V4.1 suivi : anciennes sauvegardes (sans champ « m », jours incomplets) lues sans erreur', () => {
+  const old = P.sanitize({ v: 1, tracks: { add: { pos: 2, stat: [{ n: 3, f: 2, h: 1, e: 1, ab: 0 }] } }, days: { '2026-12-01': { add: [1, 1, 0, 0] } } });
+  const sk = old.skills || old;
+  assert.doesNotThrow(() => { P.timeline(sk, '2026-12-17'); P.errorFamilies(sk, '2026-12-17'); P.autonomy(sk); P.nextPlan(sk, '2026-12-17'); });
+  assert.equal(P.autonomy(sk).add.m, 0);
+});
+test('V4.1 problèmes : cohérence, vérification, schéma ; nouvelles structures (état initial inconnu, comparaison inversée) justes', () => {
+  const r = seededRandom(5);
+  const add = Pb.build(3, 'add', 1, r, {});
+  assert.equal(Pb.coherence(add, add.answer), ''); assert.match(Pb.coherence(add, Math.max(add.a, add.b)), /plus grande/);
+  assert.equal(Pb.coherence(add, ''), '');
+  const ids = new Set();
+  for (let i = 0; i < 3000; i++) { const p = Pb.build(2 + (i % 4), i % 2 ? 'sub' : 'add', 2, r, {}); ids.add(p.templateId); }
+  ['ri1', 'ri2', 'ri3', 'rc1', 'cc1', 'mi1', 'mi2'].forEach((id) => assert.ok(ids.has(id), id + ' servi à partir de 5C'));
+  for (let i = 0; i < 400; i++) { const p = Pb.build(i % 2, i % 4 < 2 ? 'add' : 'sub', 1, r, {}); assert.ok(!['ri1', 'mi1', 'cc1', 'rc1'].includes(p.templateId), 'structure difficile avant 5C'); }
+});

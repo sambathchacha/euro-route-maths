@@ -1726,7 +1726,18 @@
       if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
       btn.setAttribute('aria-expanded', 'true');
     } });
-    play.append(card, ops, preview, actions, h('div', { class: 'manip-row' }, lookBtn, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }), iconFor(cur.text))));
+    /* « Schéma » : la situation dessinée en barres (le tout et ses parties, ou deux quantités comparées). Ne donne jamais la réponse. */
+    const schemaBtn = h('button', { type: 'button', class: 'ctrl manip-btn schema-btn', 'aria-expanded': 'false', text: '📊 Schéma', onclick: (e) => {
+      const box = $('hint'), btn = e.currentTarget;
+      if (locked) return;
+      qState.interacted = true; qState.manip = true;
+      if (btn.getAttribute('aria-expanded') === 'true') { box.hidden = true; box.innerHTML = ''; btn.setAttribute('aria-expanded', 'false'); return; }
+      box.innerHTML = ''; box.hidden = false;
+      box.append(h('div', { class: 'hint-title', text: '📊 Le schéma' }), h('div', { class: 'hint-body' }, schemaBox(Problems.schema(cur))));
+      if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+      btn.setAttribute('aria-expanded', 'true');
+    } });
+    play.append(card, ops, preview, actions, h('div', { class: 'manip-row' }, lookBtn, schemaBtn, manipButton(() => ({ a: cur.a, b: cur.b, op: cur.main === '+' ? '+' : '-' }), iconFor(cur.text))));
     function toggle(chip) {
       if (busy || locked) return;
       qState.interacted = true;
@@ -1758,7 +1769,7 @@
     /* Démarche correcte. */
     function chosen(way, nums) {
       const res = cur.result, shown = way === 'complement' ? fmtCalc('?', [Math.min(...nums), Math.max(...nums)], res) : fmtCalc(cur.main, [cur.a, cur.b], res);
-      if (cur.pos < 3) { onCorrect(shown); return; }              // étape 5 : le jeu affiche le calcul et le résultat
+      if (cur.pos < 3) { onCorrect(shown); addCheckLine(); return; }              // étape 5 : le jeu affiche le calcul et le résultat
       recordMainResult();
       save(); // La compréhension est acquise, le résultat reste à valider.
       const calc = Problems.calcOf(cur, way);
@@ -1780,7 +1791,9 @@
         const c = Arith.classify(cur.op, cur.a, cur.b, Number(typed));
         qState.calc.errors++;
         if (!qState.calc.errType && c) qState.calc.errType = c.type;
-        onWrong(c ? c.message : Arith.NEUTRAL);
+        // Réponse invraisemblable (plus petite qu'en ajoutant, plus grande qu'en enlevant) : on fait vérifier la cohérence plutôt que de corriger.
+        const coh = (!c || c.type === 'ambigu' || c.type === 'other' || c.type === 'op_inverse') ? Problems.coherence(cur, typed) : '';
+        onWrong(coh || (c ? c.message : Arith.NEUTRAL));
         kp.clear();
         setTimeout(() => { if (numericKeys === kp) kp.release(); }, 450);
       });
@@ -1797,6 +1810,12 @@
       c.pending = false;
       if (sk) Progress.recordCalc(sk, c.op, c.errors === 0 ? 'F' : 'H', { subtype: c.complement ? 'complement' : 'direct', classIdx: cur.classIdx, errors: c.errors, err: c.errType });
       onCorrect(way === 'complement' ? fmtCalc('?', [Math.min(cur.a, cur.b), Math.max(cur.a, cur.b)], cur.result) : fmtCalc(cur.main, [cur.a, cur.b], cur.result));
+      addCheckLine();
+    }
+    /* Après la bonne réponse : l'opération inverse vérifie le résultat (habitude de contrôle, sans rien demander de plus). */
+    function addCheckLine() {
+      const fb = $('feedback');
+      if (fb && fb.classList.contains('ok') && !fb.querySelector('.check-line')) fb.append(h('span', { class: 'check-line', text: Problems.checkLine(cur) }));
     }
     // Aide renforcée (2e erreur) : les nombres utiles sont soulignés ; 3e : le modèle de la démarche.
     revealFn = () => {
@@ -3187,36 +3206,74 @@
     const add = hint.op === '+';
     const sg = add ? 1 : -1;
     const objects = !!o.icon && Math.max(hint.a, hint.a + hint.b) <= 30;   // petits nombres : de vrais objets plutôt que des cubes
-    let v = hint.a;
+    /* Barres (T) et cubes (U) sont tenus à part : 10 cubes ne deviennent une barre que si l'enfant fait l'échange, et une barre ne s'ouvre que sur son geste
+     * (retenue et échange manipulés, pas automatiques). La valeur reste 10 × T + U. */
+    let T = Math.floor(hint.a / 10), U = hint.a % 10, v = hint.a;
     const wrap = h('div', { class: 'tb' });
     const area = h('div', { class: 'tb-area', 'aria-live': 'polite' });
     const total = h('b', { class: 'tb-total' });
     const msg = h('p', { class: 'tb-msg', 'aria-live': 'polite' });
     const ctl = h('div', { class: 'tb-ctl' });
+    const swap = h('button', { class: 'tb-btn tb-swap', type: 'button', hidden: true, onclick: () => {
+      if (add && U >= 10) { U -= 10; T++; msg.textContent = '10 cubes = 1 barre. Bien joué !'; }
+      else if (!add && U === 0 && T > 0) { T--; U += 10; msg.textContent = 'La barre est ouverte : 10 cubes.'; }
+      Sound.click(); draw();
+    } });
     const draw = () => {
+      v = objects ? v : 10 * T + U;
       area.innerHTML = '';
       if (objects) { for (let i = 0; i < v; i++) area.append(h('span', { class: 'tb-obj', 'aria-hidden': 'true', text: o.icon })); }
       else {
-        const tens = Math.floor(v / 10), units = v % 10;
-        for (let i = 0; i < tens; i++) area.append(tenBar());
-        const us = h('span', { class: 'units' });
-        for (let i = 0; i < units; i++) us.append(h('span', { class: 'cube' }));
-        if (units) area.append(us);
+        for (let i = 0; i < T; i++) area.append(tenBar());
+        const us = h('span', { class: 'units' + (U >= 10 ? ' full' : '') });
+        for (let i = 0; i < U; i++) us.append(h('span', { class: 'cube' }));
+        if (U) area.append(us);
       }
       total.textContent = String(v);
-      ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => { const nv = v + sg * Number(bt.dataset.d); bt.disabled = nv < 0 || nv > 100; });
+      const needSwap = !objects && (add ? U >= 10 : U === 0 && T > 0);
+      swap.hidden = !needSwap;
+      swap.textContent = add ? '🔁 10 cubes → 1 barre' : '🔓 Ouvrir une barre';
+      ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => {
+        const d = Number(bt.dataset.d), nv = v + sg * d;
+        let off = nv < 0 || nv > 100;
+        if (!objects && add && d === 1 && U >= 10) off = true;       // échanger d'abord les 10 cubes
+        if (!objects && !add && d === 1 && U === 0) off = true;      // ouvrir d'abord une barre
+        if (!objects && !add && d === 10 && T === 0) off = true;
+        bt.disabled = off;
+      });
     };
     const step = (d) => {
-      const before = v; v += sg * d;
       msg.textContent = '';
-      if (!objects && d === 1 && add && before % 10 === 9) msg.textContent = '10 cubes = 1 barre ! Ils se regroupent.';
-      if (!objects && d === 1 && !add && before % 10 === 0) msg.textContent = 'Plus de cube : on ouvre une barre, elle donne 10 cubes.';
+      if (objects) v += sg * d;
+      else if (d === 10) T += sg;
+      else U += sg;
+      if (!objects && add && U >= 10) msg.textContent = '10 cubes ! Échange-les contre 1 barre.';
+      if (!objects && !add && U === 0 && T > 0) msg.textContent = 'Plus de cube : ouvre une barre pour avoir 10 cubes.';
       draw();
     };
     [[10, 'dizaine'], [1, o.icon ? o.word || 'unité' : 'unité']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ ' : '− ') + (d === 10 ? '10' : '1') + (d === 10 ? '' : ' ' + t), onclick: () => step(d) })));
-    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; msg.textContent = ''; draw(); } }), total);
+    ctl.append(swap, h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { T = Math.floor(hint.a / 10); U = hint.a % 10; v = hint.a; msg.textContent = ''; draw(); } }), total);
     wrap.append(area, ctl, msg);
     draw();
+    return wrap;
+  }
+  /* Schéma en barres d'un problème : `null` = la quantité cherchée (« ? »). Les longueurs suivent les nombres (au moins 18 % pour rester lisibles). */
+  function schemaBox(sc) {
+    const seg = (v, w, cls) => h('div', { class: 'sb-seg' + (v === null ? ' sb-unknown' : '') + (cls ? ' ' + cls : ''), style: `flex-grow:${Math.max(w, 0.18)}`, text: v === null ? '?' : String(v) });
+    const row = (label, ...segs) => h('div', { class: 'sb-row' }, h('span', { class: 'sb-label', text: label }), h('div', { class: 'sb-bar' }, ...segs));
+    const wrap = h('div', { class: 'sb', role: 'img' });
+    if (sc.kind === 'compare') {
+      const r = sc.small / sc.big;
+      wrap.append(row('le plus', seg(sc.big, 1)), row('le moins', seg(sc.small, r), seg(null, 1 - r, 'sb-gap')));
+      wrap.append(h('p', { class: 'hint-text', text: 'L’écart entre les deux barres, c’est « ? ».' }));
+      wrap.setAttribute('aria-label', `Deux barres : ${sc.big} et ${sc.small}. On cherche l’écart.`);
+    } else {
+      const known = sc.parts.filter((v) => v !== null), total = sc.whole !== null ? sc.whole : known.reduce((x, y) => x + y, 0);
+      const missing = total - known.reduce((x, y) => x + y, 0);
+      wrap.append(row('le tout', seg(sc.whole, 1)), row('les parties', ...sc.parts.map((v) => seg(v, (v === null ? missing : v) / total))));
+      wrap.append(h('p', { class: 'hint-text', text: sc.whole === null ? 'On cherche le tout : les deux parties ensemble.' : 'On connaît le tout et une partie : on cherche l’autre partie.' }));
+      wrap.setAttribute('aria-label', sc.whole === null ? `Deux parties, ${sc.parts.join(' et ')}. On cherche le tout.` : `Le tout vaut ${sc.whole}, une partie vaut ${known[0]}. On cherche l’autre partie.`);
+    }
     return wrap;
   }
   /* L'objet de l'histoire (pour le matériel à manipuler), d'après le texte ; neutre sinon. */
@@ -4085,6 +4142,7 @@
     body.append(
       skillsSection(),
       discSection(),
+      followSection(),
       planSection(),
       h('h3', { text: 'Notion à travailler' }), list,
       bilanSection(),
@@ -4239,6 +4297,43 @@
   const PLAN_OBJ_L = { decouvrir: 'Découvrir (matériel en avant)', consolider: 'S’entraîner', revoir: 'Revoir (plus de rappels)' };
   const PLAN_TYPE_L = { calcul: 'Calculs directs', trous: 'Calculs à trous', manquant: 'Nombre manquant', decomp: 'Décomposition', comparer: 'Comparer des quantités', droite: 'Droite numérique', voyage: 'Problèmes du voyage', probleme: 'Problèmes (parcours)' };
   const PLAN_GAME_L = { route: 'Route', station: 'Station-service', peage: 'Péage', parking: 'Parking' };
+  /* Suivi dans le temps (lecture seule) : jours joués, réussites seules / accompagnées, difficultés récurrentes par famille, séance conseillée.
+   * La séance conseillée n'est lancée que par l'adulte et ne change aucun palier. */
+  function followSection() {
+    const sk = skillsNow();
+    const box = h('section', { class: 'follow-box', id: 'follow-box' }, h('h3', { text: '📈 Suivi dans le temps' }));
+    if (!sk) { box.append(h('p', { class: 'mentor-info', text: 'Indisponible : progression d’une version plus récente.' })); return box; }
+    const days = Progress.timeline(sk);
+    if (!days.length) box.append(h('p', { class: 'skill-info', text: 'Pas encore de séance enregistrée sur les 30 derniers jours.' }));
+    else {
+      const max = Math.max(...days.map((d) => d.F + d.H + d.ab), 1), W = 300, H = 90, bw = Math.min(24, Math.floor(W / days.length) - 2);
+      let svg = `<svg class="follow-chart" viewBox="0 0 ${W} ${H + 16}" role="img" aria-label="Réussites seules et accompagnées, par jour joué">`;
+      days.forEach((d, i) => {
+        const x = i * (bw + 2), hf = Math.round(H * d.F / max), hh = Math.round(H * d.H / max), ha = Math.round(H * d.ab / max);
+        svg += `<rect x="${x}" y="${H - hf}" width="${bw}" height="${hf}" fill="#2fb37c"><title>${d.date} : ${d.F} seul</title></rect>`;
+        svg += `<rect x="${x}" y="${H - hf - hh}" width="${bw}" height="${hh}" fill="#f2a33a"><title>${d.date} : ${d.H} avec aide</title></rect>`;
+        if (ha) svg += `<rect x="${x}" y="${H - hf - hh - ha}" width="${bw}" height="${ha}" fill="#b9c0cc"><title>${d.date} : ${d.ab} laissés</title></rect>`;
+      });
+      svg += `<text x="0" y="${H + 13}" font-size="10" fill="#556">${days[0].date.slice(5)}</text><text x="${W}" y="${H + 13}" font-size="10" fill="#556" text-anchor="end">${days[days.length - 1].date.slice(5)}</text></svg>`;
+      box.append(h('div', { html: svg }), h('p', { class: 'follow-legend' }, h('span', { class: 'lg lg-f', text: 'seul du premier coup' }), h('span', { class: 'lg lg-h', text: 'avec aide' }), h('span', { class: 'lg lg-a', text: 'laissé en route' })));
+    }
+    const au = Progress.autonomy(sk);
+    const rows = Progress.TRACKS.map((t) => { const v = au[t]; return h('tr', null, h('td', { text: PLAN_LABELS[t] }), h('td', { text: v.n }), h('td', { text: v.f }), h('td', { text: v.h }), h('td', { text: v.m })); });
+    box.append(h('table', { class: 'stats', id: 'follow-autonomy' }, h('thead', null, h('tr', null, h('th', { text: 'Parcours' }), h('th', { text: 'Questions' }), h('th', { text: 'Seul' }), h('th', { text: 'Avec aide' }), h('th', { text: 'Avec matériel' }))), h('tbody', null, rows)));
+    const fams = Progress.errorFamilies(sk);
+    box.append(h('h4', { text: 'Difficultés récurrentes (30 jours, hypothèses)' }));
+    box.append(fams.length ? h('ul', { class: 'follow-fams', id: 'follow-fams' }, ...fams.map((f) => h('li', { text: `Peut-être : ${f.name} — ${f.top.join(', ')} (${f.n} fois, ${f.trend}).` })))
+      : h('p', { class: 'skill-info', text: 'Aucune erreur répétée : rien à signaler.' }));
+    const plan = Progress.cleanPlan(S.plan), np = Progress.nextPlan(sk);
+    box.append(h('h4', { text: 'Prochaine séance conseillée' }), h('ul', { class: 'follow-why' }, ...np.why.map((t) => h('li', { text: t }))));
+    if (!(plan && (plan.disc || plan.done <= plan.target * 3))) {
+      box.append(h('button', { type: 'button', class: 'skill-btn go', id: 'follow-plan', text: 'Préparer cette séance (15 min)', onclick: () => {
+        S.plan = Progress.cleanPlan({ minutes: 15, skills: np.skills, types: np.types, obj: np.obj, done: 0, at: Progress.todayStr() });
+        sessionReset(); save(); renderMentor();
+      } }), h('p', { class: 'skill-info', text: 'Le conseil ne change aucun niveau : il prépare seulement les exercices proposés. Vous pouvez l’ajuster ci-dessous.' }));
+    }
+    return box;
+  }
   function planSection() {
     const sk = skillsNow();
     const box = h('section', { class: 'plan-box', id: 'plan-box' }, h('h3', { text: '🗓️ Préparer une séance' }));

@@ -459,6 +459,80 @@
     return out;
   }
 
+  /* ---------- Suivi dans le temps (V4.1, lecture seule : rien n'est écrit, aucun palier n'est modifié) ---------- */
+  /* Familles d'erreurs : HYPOTHÈSES sur la nature de la difficulté (compréhension de la situation, technique de calcul, écriture des nombres). */
+  const ERR_FAMILY = {
+    h_op_inverse: 'comp', h_op_wrong: 'comp', h_keyword_trap: 'comp', h_num_unused: 'comp', h_num_missing: 'comp', h_order_swapped: 'comp',
+    h_carry_forgot: 'calc', h_carry_block: 'calc', h_off1: 'calc', h_swap_col: 'calc', h_tens_not_reduced: 'calc', h_one_digit: 'calc', h_stop_at_ten: 'calc',
+    h_concat: 'repr', h_wrong_place: 'repr'
+  };
+  const FAMILY_NAME = { comp: 'comprendre la situation', calc: 'technique de calcul', repr: 'écrire et placer les nombres' };
+  /* Difficultés récurrentes sur 30 jours, groupées par famille ; tendance = 15 derniers jours comparés aux 15 précédents (indicative). */
+  function errorFamilies(sk, today) {
+    const now = today || todayStr(), fam = {};
+    Object.keys(sk.days).forEach((d) => {
+      const k = daysBetween(d, now); if (k === null || k < 0 || k >= 30) return;
+      Object.keys(sk.days[d].x).forEach((x) => {
+        const type = x.split(':')[1], f = ERR_FAMILY[type]; if (!f) return;
+        const e = fam[f] || (fam[f] = { fam: f, name: FAMILY_NAME[f], n: 0, recent: 0, older: 0, types: {} });
+        const n = sk.days[d].x[x];
+        e.n += n; if (k < 15) e.recent += n; else e.older += n;
+        e.types[type] = (e.types[type] || 0) + n;
+      });
+    });
+    return Object.values(fam).filter((e) => e.n >= 2).sort((a, b) => b.n - a.n).map((e) => ({
+      fam: e.fam, name: e.name, n: e.n, recent: e.recent, older: e.older,
+      trend: e.older === 0 ? 'nouveau' : e.recent < e.older ? 'en baisse' : e.recent > e.older ? 'en hausse' : 'stable',
+      top: Object.keys(e.types).sort((a, b) => e.types[b] - e.types[a]).slice(0, 2).map((t) => ERR_LABEL[t] || t)
+    }));
+  }
+  /* Jours joués des 30 derniers jours (du plus ancien au plus récent) : réussites autonomes F, accompagnées H, abandons ab, toutes catégories. */
+  function timeline(sk, today) {
+    const now = today || todayStr(), out = [];
+    Object.keys(sk.days).sort().forEach((d) => {
+      const k = daysBetween(d, now); if (k === null || k < 0 || k >= 30) return;
+      const e = sk.days[d], v = { date: d, F: 0, H: 0, ab: 0 };
+      ['add', 'sub', 'comp', 'cadd', 'csub'].forEach((c) => { v.F += e[c][0]; v.H += e[c][1]; v.ab += e[c][3]; });
+      if (v.F + v.H + v.ab > 0) out.push(v);
+    });
+    return out;
+  }
+  /* Réussite autonome / accompagnée par parcours, depuis le début (toutes positions) : n questions, f seul du premier coup, h après aide, m avec matériel. */
+  function autonomy(sk) {
+    const out = {};
+    TRACKS.forEach((t) => {
+      const v = { n: 0, f: 0, h: 0, m: 0, ab: 0 };
+      sk.tracks[t].stat.forEach((s) => { v.n += s.n; v.f += s.f; v.h += s.h; v.m += s.m || 0; v.ab += s.ab; });
+      out[t] = v;
+    });
+    return out;
+  }
+  /* Séance conseillée (jamais appliquée seule : l'adulte la lance d'un toucher). D'après les 14 derniers jours et les familles d'erreurs.
+   * → { skills, obj, types, why[] } prêt pour cleanPlan (durée choisie à part). */
+  const FAMILY_TYPES = { comp: ['probleme'], calc: ['calcul', 'droite'], repr: ['decomp', 'trous'] };
+  function nextPlan(sk, today) {
+    const now = today || todayStr(), why = [], weak = [], fresh = [];
+    TRACKS.forEach((track) => {
+      const cat = DAY_CAT[track]; let F = 0, H = 0;
+      Object.keys(sk.days).forEach((d) => { const k = daysBetween(d, now); if (k !== null && k >= 0 && k < 14) { F += sk.days[d][cat][0]; H += sk.days[d][cat][1]; } });
+      const lab = LABELS[track][sk.tracks[track].pos];
+      if (F + H >= 5 && F / (F + H) < 0.6) { weak.push(track); why.push(`${TRACK_NAME[track][0].toUpperCase() + TRACK_NAME[track].slice(1)} (étape ${lab}) : ${F} réussites seules sur ${F + H} en 14 jours.`); }
+      else if (F + H === 0) fresh.push(track);
+    });
+    const fams = errorFamilies(sk, now).filter((f) => f.recent >= 2);
+    const types = [];
+    fams.slice(0, 2).forEach((f) => { FAMILY_TYPES[f.fam].forEach((t) => { if (!types.includes(t)) types.push(t); }); why.push(`Piste possible (${f.name}) : ${f.top.join(', ')}.`); });
+    let skills = weak.slice();
+    fresh.forEach((t) => { if (skills.length < 2) { skills.push(t); why.push(`Pas pratiqué depuis 14 jours : ${TRACK_NAME[t]}.`); } });
+    if (!skills.length) skills = TRACKS.slice();
+    if (types.length) {                                  // les parcours choisis restent servis (sinon un type coché les masquerait)
+      if ((skills.includes('add') || skills.includes('sub')) && !types.includes('calcul')) types.push('calcul');
+      if (skills.includes('prob') && !types.includes('probleme')) types.push('probleme');
+    }
+    if (!why.length) why.push('Pas de difficulté marquée : séance habituelle sur les trois parcours.');
+    return { skills, obj: weak.length ? 'revoir' : 'consolider', types, why };
+  }
+
   /* ---------- Lecture sûre d'un bloc enregistré ---------- */
   const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   const nat = (x, max) => (Number.isFinite(x) ? Math.max(0, Math.min(max, Math.floor(x))) : 0);
@@ -614,7 +688,7 @@
 
   ERM.Progress = {
     errLabel: (k) => ERR_LABEL[errKey(k)] || k,
-    weekSummary, topErrors, PLAN_MINUTES, PLAN_SKILLS, PLAN_TYPES, PLAN_GAMES, PLAN_OBJ, TYPE_FORMAT, planTarget, cleanPlan, planMask, planSources, planGames, childProgress, sessionAdvice, sessionReview,
+    weekSummary, topErrors, errorFamilies, timeline, autonomy, nextPlan, ERR_FAMILY, PLAN_MINUTES, PLAN_SKILLS, PLAN_TYPES, PLAN_GAMES, PLAN_OBJ, TYPE_FORMAT, planTarget, cleanPlan, planMask, planSources, planGames, childProgress, sessionAdvice, sessionReview,
     DISC_SCRIPT, cleanDisc, newDisc, discStep, discNote, discSummary, cleanNotes, addNote, offlineActivities,
     WINDOW, THRESHOLD, SUPPORTED_V, TRACKS, LABELS,
     todayStr, daysBetween, defaultSkills, sanitize, inspect,

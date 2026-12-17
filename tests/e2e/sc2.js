@@ -23,7 +23,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   ok(Number(await p.textContent('.tb-total')) === c.a + 11, 'planche : +1 dizaine +1 unité');
   await p.click('.tb-reset');
   ok(Number(await p.textContent('.tb-total')) === c.a, 'planche : recommencer');
-  const sizes = await p.evaluate(() => [...document.querySelectorAll('.tb-btn')].filter((b) => !b.disabled).map((b) => b.getBoundingClientRect().height));
+  const sizes = await p.evaluate(() => [...document.querySelectorAll('.tb-btn')].filter((b) => !b.disabled && !b.hidden).map((b) => b.getBoundingClientRect().height));
   ok(sizes.every((h) => h >= 56), 'planche : boutons ≥ 56 px');
   await p.screenshot({ path: '/tmp/claude-0/s/451315613462/scratchpad/sc-board.png' });
   await enter(p, c.answer);
