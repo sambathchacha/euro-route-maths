@@ -14,6 +14,15 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 - Tests : 157 unitaires, `routes.test.mjs` ; e2e `balade` (nouveau), `travel creative fuel continuity journey-map menus atlas` réussis. Captures PC, tablette, mobile. `e2e4` attend désormais 4 modes (suite historique déjà en échec, voir [BUGS.md](BUGS.md)).
 - Limites : pas d’accès au garage pendant la balade (choix au départ) ; aucun essai sur appareil physique.
 
+## V7.0 · collecte graphique (préparation, jeu non modifié)
+
+- **État du projet :** démo publiée `8ee64f7` (V6.5.3 + vitesse de balade, Pages `44fc104`). Branche à `f99da8c` (cible [V7](PLAN_GRAPHIQUE_V7.md), [inventaire](INVENTAIRE_V7.md), `tools/collecte-v7.ps1`). Aucun code de jeu modifié pour V7, rien publié.
+- **Collecte :** dossier privé Google Drive `EuroRoute-V7`, 20 références, 2 rapports JSON. Le dernier (`controles-20261218-002405-984.json`) liste 78 fichiers, ≈ 1,51 Gio (dont `pine_tree_01.bin` ≈ 905 Mio). Contrôle par nom et taille : 78/78 présents, tailles conformes. Empreintes SHA-256 non recontrôlées.
+- **Incident :** le transfert vers Drive a été interrompu par une actualisation de la page. Un premier contrôle ne trouvait que 55/78 fichiers (23 fichiers « Commun » absents : PNG 2K, HDR, zips ambientCG, `concrete_road_barrier`, `fern_02`). Ils ont été renvoyés ; certains fichiers `fern_02` et `concrete_road_barrier` existent en double dans deux dossiers : garder un seul exemplaire.
+- **Manquant :** Ocean Normal Map (export manuel), bouleau (exclu, licence non prouvée ; `tree_small_02` n’en est pas un), HDRI de nuit, kit de façades scandinaves.
+- **Inutilisable tel quel (maîtres hors ligne) :** `pine_tree_01` (~17 M triangles), `tree_small_02` (~5 M), `fir_sapling_medium` (~2 M), `boulder_01` (124 k), `concrete_road_barrier` (81 k) ; textures PNG/HDR 2K à convertir ; familles en double (`asphalt_02`/`Asphalt001`, `gravel_road`/`Gravel018`, `grass_ground`/`Grass004`) : en retenir une par famille.
+- **Prochaines étapes :** 1) choisir une source par famille et exporter l’eau ; 2) textures WebP 1024 (élevé) / 512 (faible), ORM groupé, KTX2 seulement si la mémoire GPU dépasse le budget ; 3) Blender : décimation + normales cuites, puis gltf-transform (dedup, weld, quantize, resize, webp), Meshopt si gain, pas de Draco ; 4) LOD : barrière 300–500 triangles instanciée, rocher ~1,5 k/300, fougère ~600, conifères 2–3 k → plans croisés → imposteurs (seuils du plan V7) ; profil faible sans maillage d’arbre ; 5) HDRI `kloofendal` préfiltré (~0,4 Mio), `grasslands_sunset` en profil élevé ; 6) manifeste + script de contrôle des budgets ; 7) mesures de référence V6.5.3 sur PC et Galaxy S24+ (plafond ~1,5 M pixels, ≤ 2 téléchargements de décor simultanés, chargement prioritaire `afterDecor` conservé) ; 8) intégration par le chantier 3D, sans dépendance à Drive pendant le jeu.
+
 ## État au 17 décembre (reprise)
 
 - Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `8ee64f7` (V6.5.3 avec vitesse, Pages `44fc104`).
