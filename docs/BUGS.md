@@ -2,12 +2,14 @@
 
 [État de référence](STATUS.md) · [Ordre de reprise](ROADMAP.md)
 
-## V6.5.1 publiée (`7c80cad`, démo `19051c2`) : décor absent sur PC — corrigé en V6.5.2, publié (`34ec660`, démo `278f68d`), à vérifier sur PC
+## V6.5.1 publiée (`7c80cad`, démo `19051c2`) : décor absent sur PC — clos, corrigé en V6.5.2 (`34ec660`, démo `278f68d`)
+
+**Clôture (17 décembre).** V6.5.2 validée par le propriétaire sur PC et Galaxy S24+. Cause réelle : débit très faible du partage de connexion (environ 200 kb/s), sous lequel les GLB du trafic passaient avant les textures du décor ; en Wi-Fi, toutes les ressources graphiques se chargent immédiatement. Le chargement prioritaire des textures du décor (trafic GLB après la fin du `LoadingManager` de `nordic.js`) est conservé.
 
 **Correction V6.5.2 (hypothèse 1 retenue).** Les 23 textures du décor nordique passent par un `LoadingManager` dédié (`nordic.js`) ; `traffic()` (`roadside.js`) ne lance `loadPilotFleet()` qu’une fois ce gestionnaire inactif (succès ou échec), déclenché par événement donc aussi voiture arrêtée à une question. Véhicules, emplacements et repli inchangés.
 - Reproduction locale en HTTP/2 réel (serveur TLS h2, proxy TCP à 150 Ko/s et 120 ms, cache désactivé, Chromium headless) : V6.5.1 — les 6 GLB (fetch, priorité haute) partent avec les WebP et finissent en premier (≈2,3–4,6 s), les WebP n’arrivent qu’après 15,1–16,7 s ; V6.5.2 — les WebP finissent en 7,7–13,9 s, puis les GLB partent 2 ms après la dernière image. Sans limitation (h2 local), tout finit en moins d’une seconde dans les trois versions. Le blocage *définitif* vu sur Chrome Windows n’est pas reproduit ici : la cause est confirmée comme concurrence de priorité, pas l’état « Pending » sans fin.
 - Tests : 157 unitaires, `routes.test.mjs`, e2e `travel creative fuel continuity mobility journey-map atlas fleet glb` réussis ; captures en conduite (décor texturé et six GLB visibles). `run.js` : 29 suites historiques sur 34 en échec (TimeoutError, sélecteurs 2D antérieurs au voyage 3D) ; les 18 premières donnent le même résultat sur `a364839` (préexistant). Non rejouées sur la base, à la demande du propriétaire : les 16 dernières (`pc` à `ovmap`, sans rapport avec le chargement 3D).
-- Risques résiduels : sur réseau lent, véhicules du trafic dessinés (repli) jusqu’à la fin des textures du décor ; une texture du décor demandée plus tard (village, littoral) peut encore partir en même temps que les GLB ; à la reprise en milieu de trajet, l’ordre dépend des secteurs construits. À vérifier sur le PC du propriétaire.
+- Risques résiduels : sur réseau lent, véhicules du trafic dessinés (repli) jusqu’à la fin des textures du décor ; une texture du décor demandée plus tard (village, littoral) peut encore partir en même temps que les GLB ; à la reprise en milieu de trajet, l’ordre dépend des secteurs construits.
 
 
 **Symptôme (Chrome Windows, propriétaire, 17 décembre).** Sur tout Stockholm–Oslo (435 → 19 km), arbres, végétation, textures du terrain, maisons, eau et berges absents ; les six véhicules GLB du trafic sont visibles. Persiste en navigation privée, cache désactivé, sans limitation réseau.
