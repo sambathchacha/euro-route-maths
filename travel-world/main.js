@@ -1787,6 +1787,8 @@ export function createTravelWorld(canvas, showroom = false) {
       next === "stopped" || next === "arrived" ? "completed" : "cancelled",
     );
   }
+  // V6.5.3 · vitesse de la Balade libre : accélère l'horloge du trajet (position, roues et décor suivent s).
+  let pace = 1;
   function tick() {
     const t = performance.now();
     if (!job || state === "paused") return;
@@ -1798,7 +1800,7 @@ export function createTravelWorld(canvas, showroom = false) {
       resize();
       slow = 0;
     }
-    job.elapsed += dt;
+    job.elapsed += job.kind === "arriving" ? dt : dt * pace;
     const u = Math.min(1, job.elapsed / job.seconds);
     if (job.kind === "arriving") arrival = u * u * (3 - 2 * u);
     else {
@@ -1928,6 +1930,7 @@ export function createTravelWorld(canvas, showroom = false) {
       if (!Number.isFinite(distanceKm) || distanceKm <= 0)
         throw RangeError("distanceKm");
       stop("ready");
+      pace = 1;
       next.game = game;
       if (
         journey.pump != null ||
@@ -1964,6 +1967,11 @@ export function createTravelWorld(canvas, showroom = false) {
       if (!Number.isFinite(fraction) || fraction * length <= s || fraction > 1)
         throw RangeError("fraction");
       return run("driving", fraction * length, seconds);
+    },
+    setPace(value) {
+      ensure();
+      if (![1, 2, 5, 10].includes(value)) throw RangeError("pace");
+      pace = value;
     },
     pause() {
       ensure();

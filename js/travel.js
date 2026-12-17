@@ -85,6 +85,7 @@
     changed: id => !!session?.flush && session.equipped !== id,
     showFuel: value => command(w => w.bindFuel(() => value)),
     pause: () => command(w => w.pause()),
+    pace: value => command(w => w.setPace(value)),
     resume: vehicle => command(w => { w.setVehicle(vehicle.id || vehicle, vehicle.color); w.resume(); })
   };
 })();

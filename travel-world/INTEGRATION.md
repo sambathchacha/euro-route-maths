@@ -57,6 +57,7 @@ Le callback de l’hôte doit gérer les erreurs et réessais en interne, se ter
 | `startJourney(distanceKm = 220)` | Distance finie positive. Annule l’animation en cours, place le véhicule sélectionné au départ et passe à `ready`. |
 | `driveToCheckpoint(fraction, seconds = 10)` | Depuis `ready` ou `stopped`. Cible absolue dans ]progress, 1]. Accélère, roule, freine sur les derniers 18 % du temps et s’immobilise en `stopped`. Renvoie une promesse. |
 | `pause()` | Suspend le mouvement ou la caméra d’arrivée. La promesse reste en attente. Sans animation, aucun effet. |
+| `setPace(value)` | Balade libre seulement : multiplie l’horloge de la conduite par 1, 2, 5 ou 10, immédiatement et sans interrompre la promesse. L’arrivée reste à vitesse normale. `startJourney` remet 1. Autre valeur : `RangeError`. |
 | `resume()` | Reprend une animation suspendue. Après une halte terminée, appeler **driveToCheckpoint** avec une nouvelle cible. |
 | `skip()` | Termine immédiatement l’animation active, même en pause. Résout sa promesse avec `completed`. Aucun effet à l’arrêt. |
 | `setVehicle(id, color)` | Identifiant du garage et teinte CSS fournis par le jeu. Sans couleur, le catalogue généré fournit la valeur par défaut. Alias historiques city et sport. À pied et à vélo, utiliser pieton et velo. |

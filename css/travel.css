@@ -305,3 +305,10 @@ body.at-stop #screen-game:has(#play .stage-parking) {
   color: #10283b; background: #ffd35d; border: 0;
 }
 .balade-end button + button { color: white; background: #ffffff1f; border: 1px solid #ffffff60; }
+.balade-bar { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 2 * var(--edge)); }
+.balade-pace { position: static; gap: 2px; padding: 4px; }
+.balade-pace button {
+  min-width: 44px; min-height: 40px; padding: 0 6px; border: 0; border-radius: 12px; cursor: pointer;
+  font: inherit; font-weight: bold; color: white; background: none;
+}
+.balade-pace [aria-pressed="true"] { color: #10283b; background: #ffd35d; }

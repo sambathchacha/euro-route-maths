@@ -1160,6 +1160,7 @@
     $('balade-bar').hidden = false;
     $('balade-end').hidden = true;
     $('balade-pause').textContent = 'Pause';
+    setPace(1);
     // Une seule conduite continue, plus longue pour les grands trajets (45 s à 2 min 30).
     const seconds = Math.min(150, 45 + route.km / 4);
     ERM.Travel.drive({ map, from, to, mode, game: 'route' }, vehicle, 0, 0, () => {
@@ -1171,6 +1172,13 @@
     }, null, null, seconds);
     return true;
   }
+  // Vitesse ×1, ×2, ×5 ou ×10 : appliquée tout de suite par le moteur, sans interrompre la conduite.
+  function setPace(value) {
+    if (balade) balade.pace = value;
+    document.querySelectorAll('[data-pace]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.pace === value)));
+    if (balade) ERM.Travel.pace(value);
+  }
+  document.querySelectorAll('[data-pace]').forEach((b) => b.addEventListener('click', () => { if (balade) { Sound.click(); setPace(+b.dataset.pace); } }));
   function endBalade() {
     balade = null;
     document.body.classList.remove('balade');
