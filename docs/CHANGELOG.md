@@ -4,6 +4,7 @@ Sélection de jalons Git, du plus récent au plus ancien. Les identifiants Pages
 
 | Source du jeu | Commit de démo | Contenu |
 |---|---|---|
+| 8ee64f7 | 44fc104 | V6.5.3 : sélecteur de vitesse de la Balade libre (×1, ×2, ×5, ×10). Pages réussi ; index `v-8ee64f7` (sélecteur présent), `app.js`, `travel.js` (`setPace`), `herbe.webp` et `pickup.glb` en HTTP 200 (17 décembre). |
 | e9bcc84 | a50156b | V6.5.3 : mode Balade libre (conduite sans exercice, carburant illimité, pause et sortie). Pages réussi ; index `v-e9bcc84` (contrôles de balade), `menus.js`, `app.js`, `travel.js`, `herbe.webp` et `pickup.glb` en HTTP 200 (17 décembre). |
 | 34ec660 | 278f68d | V6.5.2 : trafic GLB chargé après les textures du décor (régression V6.5.1 sur PC) ; inclut les crédits Fab `79c15f2`, `d98c58f`. Pages réussi ; index `v-34ec660`, `travel.js`, `herbe.webp` et `pickup.glb` en HTTP 200 (17 décembre). |
 | 7c80cad | 19051c2 | V6.5.1 : trafic modernisé Stockholm–Oslo (Low Poly Cars Pack, matisosanimation, CC BY, fiche Fab https://www.fab.com/listings/4086178a-444f-4b74-8f34-28cb22386d58). Pages réussi ; index `v-7c80cad`, `travel.js`, `citadine.glb`, `pickup.glb` et `CREDITS.txt` en HTTP 200 (17 décembre). |

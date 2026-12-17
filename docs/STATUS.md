@@ -8,7 +8,7 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 
 - Quatrième mode à l’accueil (`#btn-balade`) : carte, départ, arrivée (routes voisines existantes) et véhicule (débloqués par les étoiles ; vélo en Alsace).
 - Conduite automatique continue jusqu’à l’arrivée (45 s à 2 min 30 selon la distance) par le moteur existant (`ERM.Travel.drive`, nouveau paramètre facultatif `seconds`). Aucun exercice, aucun arrêt, pas de bouton « Passer la conduite » ; carburant affiché « ∞ ». Trafic, paysages, tunnels, météo et jour/nuit inchangés (même monde 3D).
-- Vitesse ×1 (défaut), ×2, ×5, ×10 pendant la balade (V6.5.3 bis, non publiée) : `setPace` du monde 3D accélère l’horloge du trajet ; position, roues, décor et trafic suivent la distance parcourue, sans interruption ; arrivée à vitesse normale. Remise à ×1 à chaque trajet ; modes pédagogiques non concernés. Test `balade` étendu (×10 et arrivée), `travel` réussi.
+- Vitesse ×1 (défaut), ×2, ×5, ×10 pendant la balade (publiée : `8ee64f7`, Pages `44fc104`) : `setPace` du monde 3D accélère l’horloge du trajet ; position, roues, décor et trafic suivent la distance parcourue, sans interruption ; arrivée à vitesse normale. Remise à ×1 à chaque trajet ; modes pédagogiques non concernés. Test `balade` étendu (×10 et arrivée), `travel` réussi.
 - Pause / Reprendre, « Quitter la balade », bouton Accueil ; à l’arrivée « Nouvelle balade » ou « Accueil ». Étoiles, garage, album, Mentor et carte masqués pendant la balade.
 - Progression, étoiles, récompenses et sauvegardes : aucune lecture décisive ni écriture (contrôlé par comparaison du `localStorage` avant/après).
 - Tests : 157 unitaires, `routes.test.mjs` ; e2e `balade` (nouveau), `travel creative fuel continuity journey-map menus atlas` réussis. Captures PC, tablette, mobile. `e2e4` attend désormais 4 modes (suite historique déjà en échec, voir [BUGS.md](BUGS.md)).
@@ -16,7 +16,7 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 
 ## État au 17 décembre (reprise)
 
-- Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `e9bcc84` (V6.5.3, Pages `a50156b`).
+- Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `8ee64f7` (V6.5.3 avec vitesse, Pages `44fc104`).
 - **Clos :** décor du trajet pilote absent sur Chrome PC en V6.5.1 (textures WebP en *Pending* sur partage de connexion à environ 200 kb/s). V6.5.2 validée sur PC et Galaxy S24+ ; chargement prioritaire des textures du décor conservé : [BUGS.md](BUGS.md).
 - Crédits Fab (`79c15f2`, `d98c58f`) publiés avec V6.5.2.
 
