@@ -4,6 +4,7 @@ Sélection de jalons Git, du plus récent au plus ancien. Les identifiants Pages
 
 | Source du jeu | Commit de démo | Contenu |
 |---|---|---|
+| 34ec660 | 278f68d | V6.5.2 : trafic GLB chargé après les textures du décor (régression V6.5.1 sur PC) ; inclut les crédits Fab `79c15f2`, `d98c58f`. Pages réussi ; index `v-34ec660`, `travel.js`, `herbe.webp` et `pickup.glb` en HTTP 200 (17 décembre). |
 | 7c80cad | 19051c2 | V6.5.1 : trafic modernisé Stockholm–Oslo (Low Poly Cars Pack, matisosanimation, CC BY, fiche Fab https://www.fab.com/listings/4086178a-444f-4b74-8f34-28cb22386d58). Pages réussi ; index `v-7c80cad`, `travel.js`, `citadine.glb`, `pickup.glb` et `CREDITS.txt` en HTTP 200 (17 décembre). |
 | 5c6f995 | 837ded3 | V6.4 : eau, lacs et berges scandinaves (Stockholm–Oslo). Pages réussi ; index `v-5c6f995`, `travel.js`, `eau_lac.webp`, `roseaux.webp` et `berge_roche.webp` en HTTP 200 (17 décembre). |
 | 018058b | ff85f7b | V6.3 : architecture scandinave et voie d’accès de la station. Pages réussi ; index `v-018058b`, `travel.js`, `falun.webp` et `pierre.webp` en HTTP 200 (17 décembre). |
