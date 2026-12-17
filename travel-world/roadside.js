@@ -90,6 +90,7 @@ export function roadside({
   X,
   Y,
   ground,
+  waterLevel,
   yaw,
   pilotInfra = () => null,
 }) {
@@ -268,7 +269,7 @@ export function roadside({
       for (let k = 0; k < 3; k++) {
         const t = start + 18 + k * 28,
           x = X(t) + journey.side * (38 + k * 22),
-          y = ground(t, journey.side * 40);
+          y = waterLevel?.(t) ?? ground(t, journey.side * 40); // V6.4 : à flot sur le lac du trajet pilote
         box(p, blue, x, y + 0.48, -t, 5, 1, 1.6);
         box(p, steel, x, y + 4, -t, 0.08, 8, 0.08);
         const sail = new T.Shape();

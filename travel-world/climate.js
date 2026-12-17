@@ -40,7 +40,9 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
     `,
       );
   };
-  return (s, journey, camera) => {
+  // V6.4 : intensités brutes (teinte de l'eau du trajet pilote), hors de l'état public renvoyé.
+  const light = { darkness: 0, cloud: 0, rain: 0 };
+  const update = (s, journey, camera) => {
     const phase = s / 1500,
       local = journey.map === "alsace";
     const daylight = Math.cos(phase * Math.PI * 2);
@@ -87,10 +89,15 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
         .multiplyScalar(1 - 0.55 * darkness - 0.2 * cloud);
     road.color.copy(day).multiplyScalar(1 - 0.58 * darkness - 0.31 * cloud);
     lamp.value = Math.max(darkness, shadow);
+    light.darkness = darkness;
+    light.cloud = cloud;
+    light.rain = weather === 2 ? intensity : 0;
     return {
       weather: ["soleil", "nuages", "pluie", "brouillard"][weather],
       night: darkness > 0.5,
       tunnel,
     };
   };
+  update.light = light;
+  return update;
 }

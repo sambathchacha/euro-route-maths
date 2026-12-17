@@ -45,6 +45,7 @@ def export(dest, ref):
     assets.update("assets/vegetation/" + key + ".webp" for key in ("veg_sapin_01","veg_bouleau_01","veg_fleurs_sauvages_01"))
     assets.update("assets/terrain/" + key + ".webp" for key in ("herbe","gravier","beton","roche","lisiere","bord","touffes"))
     assets.update("assets/architecture/" + key + ".webp" for key in ("falun","blanc","ocre","naturel","toit_noir","toit_rouge","pierre","enduit"))
+    assets.update("assets/water/" + key + ".webp" for key in ("eau_lac","sable_humide","berge_gravier","berge_roche","roseaux"))
     dest.mkdir(parents=True, exist_ok=False)
     for name in sorted(FILES | assets):
         data = read(name)

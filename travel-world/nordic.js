@@ -225,3 +225,99 @@ export function scaleUV(g, size) {
     uv.setXY(i, uv.getX(i) / size, uv.getY(i) / size);
   return g;
 }
+/* V6.4 : rives du trajet pilote (assets/water, 250 Ko). Eau bleu-gris semi-opaque coupée par le relief (le rivage naît
+ * de l'intersection, sans reflet calculé) ; une seule texture d'eau partagée dont on décale les coordonnées à chaque image
+ * (ondulation économique). Sable humide, gravier et roche de berge : sols opaques posés en bandes irrégulières.
+ * Roseaux : découpe partagée, en petits groupes. Couleur moyenne tout de suite, image ensuite (repli si elle manque). */
+const wbase = new URL(
+  "../../assets/water/",
+  document.currentScript?.src || document.baseURI,
+);
+let shore = null;
+const WHITE = new T.Color(0xffffff);
+const WATER = {
+  day: new T.Color(0xe4eef1),
+  night: new T.Color(0x23324a),
+  rain: new T.Color(0xaab4b8),
+};
+export function shoreMaterials(anisotropy = 4) {
+  if (shore) return shore;
+  const loader = new T.TextureLoader();
+  function load(file, m, tint, repeat = true) {
+    loader.load(
+      new URL(file + ".webp", wbase).href,
+      (t) => {
+        t.colorSpace = T.SRGBColorSpace;
+        if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
+        t.anisotropy = anisotropy;
+        m.map = t;
+        if (tint != null) m.color.setHex(tint);
+        m.visible = true;
+        m.needsUpdate = true;
+      },
+      undefined,
+      undefined, // échec : sols et eau gardent leur couleur moyenne, les roseaux restent masqués
+    );
+    return m;
+  }
+  const ground = (file, average, lift) =>
+    load(
+      file,
+      new T.MeshBasicMaterial({
+        color: average,
+        side: T.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -lift,
+      }),
+      0xffffff,
+    );
+  const water = load(
+    "eau_lac",
+    new T.MeshBasicMaterial({
+      color: 0x5d7680,
+      transparent: true,
+      opacity: 0.9,
+      side: T.DoubleSide,
+    }),
+    null,
+  );
+  shore = {
+    water,
+    wetSand: ground("sable_humide", 0x9e917e, 2),
+    gravel: ground("berge_gravier", 0x5b5650, 4),
+    rock: ground("berge_roche", 0x6b6c64, 6),
+    reeds: load(
+      "roseaux",
+      new T.MeshBasicMaterial({
+        color: 0xd8dcc8,
+        side: T.DoubleSide,
+        alphaTest: 0.45,
+        visible: false,
+      }),
+      null,
+      false,
+    ),
+    // Appelé à chaque image : ondulation (décalage de la texture partagée) et teinte jour / nuit / pluie.
+    update(time, light = {}) {
+      const dark = light.darkness || 0,
+        cloud = light.cloud || 0,
+        rain = light.rain || 0;
+      if (water.map)
+        water.map.offset.set(
+          (time * 0.006) % 1,
+          (time * (0.018 + 0.02 * rain)) % 1,
+        );
+      water.color
+        .copy(WATER.day)
+        .lerp(WATER.rain, Math.max(rain, cloud * 0.5))
+        .lerp(WATER.night, dark * 0.85);
+      const k = 1 - 0.5 * dark - 0.18 * cloud;
+      for (const m of [shore.wetSand, shore.gravel, shore.rock, shore.reeds])
+        m.color
+          .copy(m.map ? WHITE : (m.userData.average ||= m.color.clone()))
+          .multiplyScalar(m === shore.reeds ? 0.85 * k : k);
+    },
+  };
+  return shore;
+}

@@ -6,7 +6,7 @@ import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
-import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL, mound, tileBox, architectureMaterials, scaleUV } from "./nordic.js";
+import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL, mound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
 export { maps, vehicles, plan };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -178,13 +178,36 @@ export function createTravelWorld(canvas, showroom = false) {
     const [a, b, t] = x < 30 ? [v(i - 1), v(i), (x + 30) / 60] : [v(i), v(i + 1), (x - 70) / 60];
     return a + (b - a) * t * t * (3 - 2 * t);
   }
+  /* V6.4 (trajet pilote) : poids du littoral, nul aux extrémités voisines d'un autre paysage (raccord sur 30 m, sans
+   * décrochement) ; rive irrégulière qui s'écarte de la route en baie à ces extrémités ; niveau d'eau. */
+  function coastWeight(s) {
+    const i = Math.floor(s / 100),
+      x = s - i * 100,
+      coast = (j) => part(j).kind === "coast",
+      ease = (v) => (v >= 1 ? 1 : v * v * (3 - 2 * v));
+    if (!coast(i)) return 0;
+    return (coast(i - 1) ? 1 : ease(x / 30)) * (coast(i + 1) ? 1 : ease((100 - x) / 30));
+  }
+  const shoreline = (s) => 20 + 3.2 * sin(s / 23 + 1.3) + 2.1 * sin(s / 9.7 + 4) + (1 - coastWeight(s)) * 35;
+  const waterLevel = (s) => Y(s) - 0.5;
   /* Côté eau d'un secteur littoral : ni arbre, ni fleur, ni touffe (rien ne flotte). */
   const wet = (t, u) =>
     u * journey.side >= 8 && [Math.floor(t / 100), Math.floor((t + 3) / 100), Math.floor((t - 3) / 100)].some((i) => part(i).kind === "coast");
   function ground(s, u) {
     if (atSite(s) && u > 0 && u < 18) return Y(s);
     const hill = relief(s);
-    if (u * journey.side >= 9) {
+    let bank = 0,
+      flat = 0;
+    if (pilot() && u * journey.side >= 8) {
+      // V6.4 : berge creusée en pente douce sous le plan d'eau, raccordée au relief voisin.
+      const c = coastWeight(s);
+      if (c > 0) {
+        flat = c;
+        const x = Math.min(1, Math.max(0, (abs(u) - shoreline(s) + 9) / 13)),
+          near = Math.min(1, (abs(u) - 8) / 4);
+        bank = c * near * near * 1.9 * x * x * (3 - 2 * x);
+      }
+    } else if (u * journey.side >= 9) {
       const i = Math.floor(s / 100);
       const coast = (j) => part(j).kind === "coast";
       if (coast(i) || (s % 100 === 0 && coast(i - 1))) return Y(s) - 0.55;
@@ -212,8 +235,10 @@ export function createTravelWorld(canvas, showroom = false) {
     }
     return (
       extra +
-      Y(s) +
+      Y(s) -
+      bank +
       Math.max(0, abs(u) - 6) *
+        (1 - flat) *
         hill *
         (0.081 +
           0.075 * sin(s / 59 + u / 53 + phase) +
@@ -302,11 +327,16 @@ export function createTravelWorld(canvas, showroom = false) {
       uv = [],
       idx = [],
       colors = [],
-      cols = Math.ceil(abs(b - a) / (abs(a) < 12 ? 1.6 : 6));
+      A = typeof a === "function" ? a : () => a,
+      B = typeof b === "function" ? b : () => b,
+      cols = Math.ceil(abs(B(s0) - A(s0)) / (abs(A(s0)) < 12 ? 1.6 : 6)) || 2;
     const arc = pilot();
     for (let s = s0, i = 0; s <= s1; s += 2, i++) {
       let run = 0,
         prev = 0;
+      // V6.4 : bornes variables (rive irrégulière) ; la texture garde la largeur nominale de la bande.
+      const a = A(s),
+        b = B(s);
       for (let j = 0; j <= cols; j++) {
         const u = a + ((b - a) * j) / cols,
           y = height(s, u);
@@ -314,7 +344,7 @@ export function createTravelWorld(canvas, showroom = false) {
         if (j) run += Math.hypot((b - a) / cols, y - prev);
         prev = y;
         pts.push(X(s) + u, y + lift, -s);
-        uv.push(arc ? (width * run) / abs(b - a) : (width * j) / cols, s / repeat);
+        uv.push(arc ? (abs(b - a) > 1e-3 ? (width * run) / abs(b - a) : 0) : (width * j) / cols, s / repeat);
         let light =
           height === ground && journey.map !== "alsace" && s > 810 && s < 883 && abs(u) < 6
             ? 0.43
@@ -752,12 +782,44 @@ export function createTravelWorld(canvas, showroom = false) {
       for (const [a, b] of d > 0 ? clearOf(s, s + 100, aprons()) : [[s, s + 100]])
         strip(a, b, d * 5.1, d * 7.6, tm.edgeGrass, 4, 1, 0.02);
       if (kind === "coast" && d === journey.side) {
-        strip(s, s + 100, d * 9, d * 14, sand, 12);
-        strip(s, s + 100, d * 14, d * 330, water, 16, 14);
+        shoreGround(p, s, d, tm);
         continue;
       }
       // Une seule bande de prairie : la teinte varie doucement par sommet (pas de limite de parcelle ni de matériau en plus).
       strip(s, s + 100, d * 9, d * 209, tm.meadow, 9, 200 / 9, 0, ground, meadowTint);
+    }
+  }
+  /* V6.4 (trajet pilote) : prairie creusée jusqu'au lac, bandes de berge irrégulières (sable humide au ras de l'eau,
+   * gravier, affleurements rocheux par endroits), plan d'eau partagé et quelques bouquets de roseaux. Les largeurs
+   * suivent le poids du littoral : tout s'efface en douceur aux extrémités du secteur. */
+  function shoreGround(p, s, d, tm) {
+    const w = shoreMaterials(2),
+      c = coastWeight,
+      edge = (t) => shoreline(t) - 4.3,
+      n = (t, k) => 0.6 * sin(t / 7.3 + k) + 0.4 * sin(t / 3.1 + 2 * k),
+      rocky = (t) => Math.max(0, Math.min(1, (sin(t / 31 + phase) - 0.15) / 0.45)) * c(t);
+    strip(s, s + 100, d * 9, d * 209, tm.meadow, 9, 200 / 9, 0, ground, meadowTint);
+    strip(s, s + 100, (t) => d * (edge(t) - (2 + 0.7 * n(t, 1)) * c(t)), (t) => d * (edge(t) + 3.5 * c(t)), w.wetSand, 4, 1.2);
+    strip(s, s + 100, (t) => d * (edge(t) - (5.2 + 1.6 * n(t, 2)) * c(t)), (t) => d * (edge(t) - (0.7 - 0.4 * n(t, 3)) * c(t)), w.gravel, 3, 1.6);
+    strip(s, s + 100, (t) => d * (edge(t) - (6.4 + 1.4 * n(t, 4)) * rocky(t)), (t) => d * (edge(t) + (1.2 + 0.6 * n(t, 5)) * rocky(t)), w.rock, 5, 1.4);
+    // Eau : plan semi-opaque au niveau du lac, que le relief coupe ; légèrement plus clair vers le large.
+    strip(s, s + 100, d * 9, d * 209, w.water, 14, 200 / 14, 0, waterLevel, (t, u) => {
+      const k = 0.9 + 0.18 * Math.min(1, abs(u) / 160);
+      return [k, k, k];
+    });
+    // Roseaux : trois ou quatre bouquets serrés au ras de l'eau, loin des extrémités.
+    for (let g = 0, groups = 3 + Math.floor(rnd() * 2); g < groups; g++) {
+      const t0 = s + 12 + rnd() * 76;
+      if (c(t0) < 0.8) continue;
+      for (let k = 0, stems = 4 + Math.floor(rnd() * 4); k < stems; k++) {
+        const t = t0 + (rnd() - 0.5) * 5,
+          u = d * (edge(t) + 0.3 + rnd() * 1.8),
+          h = 1.3 + rnd() * 0.9,
+          wd = h * (287 / 320),
+          y = Math.max(ground(t, u), waterLevel(t)) - 0.12,
+          a = rnd() * PI;
+        for (const r of [a, a + PI / 2]) mesh(new T.PlaneGeometry(wd, h), w.reeds, p, X(t) + u, y + h / 2, -t).rotation.y = r;
+      }
     }
   }
   /* V6.2 (trajet pilote) : ni arbre ni fleur dans le tunnel, devant les portails ou à travers la voûte. */
@@ -1005,6 +1067,7 @@ export function createTravelWorld(canvas, showroom = false) {
     X,
     Y,
     ground,
+    waterLevel: (t) => (pilot() ? waterLevel(t) : null),
     yaw,
     pilotInfra: (j) => (isNordicRoute(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
@@ -1656,6 +1719,7 @@ export function createTravelWorld(canvas, showroom = false) {
 
     moveTraffic(s, journey);
     conditions = illuminate(s, journey, camera);
+    if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light);
     renderer.render(scene, camera);
   }
   let state = "idle",

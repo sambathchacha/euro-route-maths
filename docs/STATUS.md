@@ -4,6 +4,18 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V6.4 · eau, lacs et berges scandinaves, branche d’intégration, sans publication
+
+- Trajet pilote seul (les deux sens), secteurs littoraux (0–300 m et 1200–1500 m). Le sable jaune et l’eau turquoise d’origine restent sur les autres trajets.
+- Rive : la prairie descend en pente douce sous un plan d’eau unique (`shoreGround`, `main.js`). Le rivage naît de leur intersection, tracé irrégulier (`shoreline`). Bandes de sable humide, de gravier et d’affleurements rocheux à bords variables (`strip` accepte des bornes fonctions de la distance).
+- Raccord : `coastWeight` s’annule sur 30 m aux extrémités voisines d’un autre paysage. Le rivage s’écarte alors en baie, sans décrochement ni coupure droite.
+- Eau : bleu-gris semi-opaque, plus claire vers le large ; ondulation par décalage d’une texture partagée ; teinte jour / nuit / pluie via `illuminate.light` (`climate.js`, hors de l’état public). Aucun reflet calculé.
+- Roseaux : 3 ou 4 bouquets par secteur, plans croisés au ras de l’eau, fusionnés par secteur. Bateaux conservés, posés au niveau de l’eau.
+- Matériaux partagés et chargés au premier littoral (`shoreMaterials`, `nordic.js`) ; couleur moyenne si une image manque, roseaux masqués.
+- Performances (SwiftShader, départ de Stockholm, 4 mesures chacune) : V6.3 12,8–16,8 i/s, 119 appels ; V6.4 13,3–15,8 i/s, 121–122 appels (écart dans le bruit de mesure).
+- Tests : 157 unitaires, `routes.test.mjs` et e2e 3D (`travel creative fuel continuity mobility journey-map`) réussis ; captures avant/après vers 1200 m (entrée du littoral, pluie), 1320 m et 1455 m (brouillard).
+- Limites : le littoral de ce trajet n’est jamais traversé de nuit (la nuit tombe à mi-parcours) ; teinte nocturne non vue en jeu. Aucun essai sur S24+ physique.
+
 ## V6.3 · architecture scandinave et correction de la station, branche d’intégration, sans publication
 
 - Trajet pilote seul (les deux sens). Les maisons à colombages sont remplacées par des bâtiments modélisés (`nordicHouse`, `main.js`) :

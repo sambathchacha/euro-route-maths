@@ -61,6 +61,10 @@ Textures Gemini du dossier Drive `V6.3_Architecture_Scandinave` (2048², JPEG, r
 
 202 Ko au total, listés dans `travel-world/export-demo.py`.
 
+### Eau et berges V6.4 (trajet Stockholm–Oslo)
+
+Textures du dossier Drive `V6.4_Eau_Berges_Scandinaves` (2048², JPEG) → `assets/water/`, WebP 512² : `eau_lac` (q80), `sable_humide` (q80), `berge_gravier` et `berge_roche` (q68). Roseaux : image fournie par le propriétaire dans la conversation (cinquième ressource absente du dossier), détourée, 287×320 RGBA, couleur prolongée sous la transparence → `roseaux`. 250 Ko au total, listés dans `travel-world/export-demo.py`.
+
 ### Règles de reprise
 
 GitHub reste la référence pour les ressources effectivement intégrées ; Drive conserve les sources graphiques. Pour une mission validée, sélectionner les variantes utiles, vérifier provenance/licence, qualité et transparence, optimiser les images, documenter leur correspondance source → actif local et vérifier l'export. Ne supprimer aucune variante sans autorisation. Ne pas lancer de génération en masse ni d'audit redondant.
