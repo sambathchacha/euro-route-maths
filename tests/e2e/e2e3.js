@@ -77,7 +77,7 @@ async function trip(page, opts = {}) {
   for (const mode of ['start', 'choose']) {
     const ids = await page.evaluate(() => ERM.Data.CITIES.map((c) => c.id));
     for (const id of (mode === 'start' ? [null] : ids)) {
-      await page.evaluate((id) => { const S = ERM.App.state(); S.current = id; S.leg = null; ERM.App.renderMap(); }, id);
+      await page.evaluate((id) => { const S = ERM.App.state(); S.current = id; S.leg = null; ERM.App.renderMap(); return new Promise(requestAnimationFrame); }, id);
       const res = await page.evaluate(() => {
         const r = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
         const items = [...document.querySelectorAll('#map text.city-label')].map((e) => ({ n: e.textContent, ...r(e) }))

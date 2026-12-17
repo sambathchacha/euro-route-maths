@@ -56,7 +56,8 @@ async function service(page) {
   if (!await page.evaluate(() => ERM.App.current()?.refill && document.querySelector('#arrival').hidden)) return;
   const c = await page.evaluate(() => ERM.App.current());
   let rest = c.answer;
-  for (const step of [...c.steps].sort((a,b) => b-a)) while (rest >= step) {
+  // La pompe de réserve a deux boutons positifs, y compris pour un réservoir de 100 L.
+  for (const step of [5, 1]) while (rest >= step) {
     await page.getByRole('button', {name: 'Ajouter ' + step + ' litre' + (step > 1 ? 's' : ''), exact:true}).click();
     rest -= step;
   }

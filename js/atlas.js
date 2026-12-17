@@ -81,6 +81,12 @@
       const parked = car && !compact && !svg.matches('.map-travel');
       if (car && !compact)
         car.setAttribute('transform', carTransform + ' scale(' + Math.min(1.05, Math.max(0.49, k)) / k + ')');
+      // Sur les cartes denses, réserver aussi le contour réel du véhicule à l’arrêt.
+      if (parked) {
+        const rect = car.getBoundingClientRect();
+        occupied.push({ x: rect.left - box.left + rect.width / 2, y: rect.top - box.top + rect.height / 2,
+          w: rect.width / 2, h: rect.height / 2 });
+      }
       for (const row of rows) {
         row.picked = row.town.classList.contains('picked');
         row.priority =

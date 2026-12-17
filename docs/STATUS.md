@@ -4,6 +4,14 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## Validation de la fusion `676d0c3` et des corrections de contrôle
+
+- Node 24, 157 tests unitaires réussis, dont sauvegardes anciennes, transfert, découverte, générateurs et formats. Export local isolé, contrôle de l’ordre des scripts et de l’identité de `formats.js`.
+- Les 34 suites de `tests/e2e/run.js` passent par lots après relances, dont les 49 trajets de `e2e2`. Chromium local sous Playwright, serveur HTTP sur 127.0.0.1 via `TEST_URL`, profils jetables. Les suites pédagogiques utilisent le repli sans WebGL pour démarrer chaque exercice directement. Les 144 cas de `sc9` et la découverte de `pd1` passent. La lecture de l’arrivée à Metz est contrôlée par synthèse simulée.
+- Les 11 suites complémentaires passent, dont réservoir, Créatif, garage, reprise après rechargement, conduite 3D et perte de contexte. Les tests de la pompe utilisent les boutons réels de 5 et 1 L, y compris au niveau 100 L.
+- L’atlas conserve le libellé « Mes progrès » et réserve le contour du véhicule à l’arrêt pour éviter le chevauchement à Kehl. Les contrôles attendent la mise en page avant de mesurer les étiquettes. Six combinaisons carte/écran sans chevauchement, 21 contrôles d’atlas et 9 parcours cartographiques réussis.
+- Limites du contrôle local — aucun essai sur appareil physique, aucune écoute de voix réelle ni validation des contenus par un enfant. La démo et le site officiel restent inchangés.
+
 ## Ce qui était en ligne au gel du 16 décembre 2026
 
 | Cible | Preuve |

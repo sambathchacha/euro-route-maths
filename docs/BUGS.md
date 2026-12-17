@@ -27,7 +27,7 @@ Même après résolution, contrôler les changements automatiques dans index.htm
 
 - Une écriture locale refusée ou hors quota peut échouer silencieusement. Tester stockage bloqué, sauvegarde ancienne sans m et schéma futur sur profils jetables. Une reprise par code ne restaure pas l’historique complet.
 - Les deux URL Pages sous sambathchacha.github.io partagent la même origine. Le chemin du dépôt n’isole pas localStorage. Vérifier les clés avant tout essai avec un vrai profil. Utiliser des contextes vierges. La protection arithmétique du Mentor est un contrôle parental local.
-- Le réservoir de `b4b8ff7` et celui de `1144998` sont deux implémentations concurrentes. Vérifier litres, capacité, seq, validation répétée et restauration du réservoir normal après Créatif avant toute publication combinée.
+- Le crédit unique, la capacité, la séquence, la double validation et le retour du Créatif sont couverts par les tests de fusion. Recontrôler le rendu et les interactions tactiles sur tablette réelle avant publication.
 
 ## P2 · Cohérence et maintenance
 

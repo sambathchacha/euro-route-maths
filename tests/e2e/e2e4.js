@@ -71,7 +71,7 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   check(await destIds(page) === 'illkirch,orangerie,sxb-gare', 'ch1: only Strasbourg neighbours ' + await destIds(page));
   check((await page.textContent('#story-goal')).includes('débloquer le Vélo (0 / 15 ⭐)'), 'goal bar text');
   check((await page.textContent('#gb-brand')) === 'Piéton', 'top bar shows walker');
-  check(await page.evaluate(() => document.activeElement.className) === 'dest-btn', 'focus on first destination');
+  check(await page.evaluate(() => document.activeElement.classList.contains('dest-btn')), 'focus on first destination');
   check((await page.$$('.sign-local')).length === 3 && (await page.textContent('.dest-list')).includes('1 300 m'), 'local signs in metres');
   // Garage verrouillé avant 35 étoiles en Mode Histoire.
   await page.click('#btn-garage');

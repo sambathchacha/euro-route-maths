@@ -81,7 +81,7 @@ async function trip(page, opts = {}) {
   await page.keyboard.press('Enter');
   check(await page.$eval('#arrival', (e) => e.hidden), 'arrival closed with keyboard');
   const focused = await page.evaluate(() => document.activeElement.className);
-  check(focused === 'dest-btn', 'focus on first destination: ' + focused);
+  check(focused.split(' ').includes('dest-btn'), 'focus on first destination: ' + focused);
   await page.screenshot({ path: 'm-choose2.png' });
   const target = await page.evaluate(() => document.activeElement.dataset.city);
   await page.keyboard.press('Enter');
