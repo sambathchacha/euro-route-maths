@@ -10,6 +10,8 @@
       "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zM13 10h4v4h-4zM7 16h4v4H7z",
     arrow: "M4 12h16m-7-7 7 7-7 7",
     lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3",
+    balade:
+      "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 6.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM3.3 10.5 9.6 11.4M14.4 11.4l6.3-.9M12 14.5V21",
   };
   const icon = (key) =>
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' +
@@ -88,6 +90,7 @@
     creative,
     album,
     resume,
+    balade,
   }) {
     const box = $("welcome");
     const btn = (id, text, fn, cls = "") =>
@@ -221,6 +224,74 @@
         ),
       );
     }
+    /* V6.5.3 · Balade libre : choix de la carte, du trajet et du véhicule, puis conduite sans exercice (App). */
+    function baladeView() {
+      if (ERM.App?.isCreative()) ERM.App.setCreative(false);
+      let map = "europe";
+      const select = (id, label) =>
+        h("label", { class: "balade-field" }, h("span", { text: label }), h("select", { id, class: "balade-select" }));
+      const fields = h(
+        "div",
+        { class: "balade-form" },
+        h(
+          "div",
+          { class: "balade-maps", role: "group", "aria-label": "Carte" },
+          ids.map((id, i) =>
+            h("button", {
+              type: "button",
+              class: "nav-action",
+              "data-balade-map": id,
+              text: ["Strasbourg et Alsace", "France", "Europe"][i],
+              onclick: () => {
+                ERM.Sound.pick();
+                map = id;
+                fill();
+              },
+            }),
+          ),
+        ),
+        select("balade-from", "Départ"),
+        select("balade-to", "Arrivée"),
+        select("balade-vehicle", "Véhicule"),
+        h("p", { class: "balade-note", id: "balade-note" }),
+        btn("balade-go", "Partir en balade", () => {
+          const ok = balade.start(map, $("balade-from").value, $("balade-to").value, $("balade-vehicle").value);
+          if (!ok) $("balade-note").textContent = "La conduite en 3D n’est pas disponible sur cet appareil.";
+        }, "gold-button"),
+      );
+      const options = (el, list, value) =>
+        el.replaceChildren(...list.map(([v, t]) => h("option", { value: v, text: t, selected: v === value || null })));
+      function destinations() {
+        const m = maps[map];
+        options(
+          $("balade-to"),
+          m.neighbors($("balade-from").value).map(({ city }) => [city.id, city.name]).sort((a, b) => a[1].localeCompare(b[1], "fr")),
+        );
+      }
+      function fill() {
+        const m = maps[map];
+        document.querySelectorAll("[data-balade-map]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.baladeMap === map));
+        options(
+          $("balade-from"),
+          m.cities.filter((c) => m.neighbors(c.id).length).map((c) => [c.id, c.name]).sort((a, b) => a[1].localeCompare(b[1], "fr")),
+          map === "europe" ? "stockholm" : null,
+        );
+        destinations();
+        const bike = map === "alsace";
+        options(
+          $("balade-vehicle"),
+          bike ? [["velo", "Vélo"]] : balade.vehicles().map((v) => [v.id, v.brand + " · " + v.name]),
+          bike ? "velo" : balade.current().id,
+        );
+        $("balade-vehicle").disabled = bike;
+        $("balade-note").textContent = bike
+          ? "En Alsace, la balade se fait à vélo."
+          : "Véhicules débloqués avec tes étoiles. Carburant illimité.";
+      }
+      section("Balade libre", "Choisis ton trajet et ton véhicule. Pas d’exercice, juste la route.", fields);
+      $("balade-from").onchange = destinations;
+      fill();
+    }
     function landing() {
       if (ERM.App?.isCreative()) ERM.App.setCreative(false);
       box.className = "welcome landing";
@@ -251,9 +322,17 @@
             () => mapView(true),
             "btn-creative",
           ],
-        ].map(([key, title, sub, fn, id]) => {
+          [
+            "background",
+            "Balade libre",
+            "Roule sans exercice",
+            baladeView,
+            "btn-balade",
+            "balade",
+          ],
+        ].map(([key, title, sub, fn, id, symbol = key]) => {
           const tile = art(key, title, sub, fn, { id });
-          tile.append(h("span", { class: "tile-icon", html: icon(key) }));
+          tile.append(h("span", { class: "tile-icon", html: icon(symbol) }));
           return tile;
         }),
       );

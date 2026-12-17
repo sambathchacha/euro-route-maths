@@ -59,7 +59,7 @@ const destIds = (p) => p.$$eval('.dest-btn', (els) => els.map((e) => e.dataset.c
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
   await page.goto(URL);
   check(await page.isVisible('#screen-welcome'), 'welcome screen at launch');
-  check((await page.$$('.landing .trip-tile')).length === 3, '3 modes de jeu');
+  check((await page.$$('.landing .trip-tile')).length === 4, '4 modes de jeu (dont la Balade libre)');
   check(await page.isHidden('#story-goal'), 'no goal bar on welcome');
   // Clavier : le focus est sur le Mode Histoire ; Entrée démarre l'aventure.
   check(await page.evaluate(() => document.activeElement.id) === 'btn-story', 'focus on story button');

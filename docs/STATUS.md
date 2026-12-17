@@ -4,6 +4,15 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V6.5.3 · Balade libre, branche d’intégration, sans publication
+
+- Quatrième mode à l’accueil (`#btn-balade`) : carte, départ, arrivée (routes voisines existantes) et véhicule (débloqués par les étoiles ; vélo en Alsace).
+- Conduite automatique continue jusqu’à l’arrivée (45 s à 2 min 30 selon la distance) par le moteur existant (`ERM.Travel.drive`, nouveau paramètre facultatif `seconds`). Aucun exercice, aucun arrêt, pas de bouton « Passer la conduite » ; carburant affiché « ∞ ». Trafic, paysages, tunnels, météo et jour/nuit inchangés (même monde 3D).
+- Pause / Reprendre, « Quitter la balade », bouton Accueil ; à l’arrivée « Nouvelle balade » ou « Accueil ». Étoiles, garage, album, Mentor et carte masqués pendant la balade.
+- Progression, étoiles, récompenses et sauvegardes : aucune lecture décisive ni écriture (contrôlé par comparaison du `localStorage` avant/après).
+- Tests : 157 unitaires, `routes.test.mjs` ; e2e `balade` (nouveau), `travel creative fuel continuity journey-map menus atlas` réussis. Captures PC, tablette, mobile. `e2e4` attend désormais 4 modes (suite historique déjà en échec, voir [BUGS.md](BUGS.md)).
+- Limites : pas d’accès au garage pendant la balade (choix au départ) ; aucun essai sur appareil physique.
+
 ## État au 17 décembre (reprise)
 
 - Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `34ec660` (V6.5.2, Pages `278f68d`).

@@ -29,7 +29,7 @@
   window.addEventListener?.('pagehide', () => session?.flush?.());
   document.addEventListener?.('visibilitychange', () => { if (document.hidden) session?.flush?.(); });
   document.getElementById('travel-skip').onclick = () => command(w => w.skip());
-  async function drive(route, vehicle, q, total, done, plan, save) {
+  async function drive(route, vehicle, q, total, done, plan, save, seconds) {
     const s = session ||= { controller: new AbortController() };
     const { signal } = s.controller;
     s.done = done;
@@ -63,7 +63,8 @@
         if (signal.aborted) return;
       }
       if (target > start) {
-        const motion = w.driveToCheckpoint(target, Math.max(2, 10 * (target - start) * (total + 1)));
+        // Balade libre (V6.5.3) : durée du trajet entier fournie par l’appelant.
+        const motion = w.driveToCheckpoint(target, seconds || Math.max(2, 10 * (target - start) * (total + 1)));
         if (plan) s.flush = () => { plan.commit(w.snapshot().progress); save(); };
         window.ERM.TravelUI?.track(w, signal, plan);
         await motion;

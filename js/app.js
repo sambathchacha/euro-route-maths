@@ -233,6 +233,7 @@
   }
 
   function show(name) {
+    if (name !== 'drive' && balade) endBalade();
     document.body.classList.toggle('atlas', name === 'home');
     document.body.classList.toggle('lobby',name === 'welcome');
     if (currentScreen === 'welcome' && name !== 'welcome') ERM.Menus?.stop();
@@ -1140,6 +1141,54 @@
   }
 
   /* ================= Écran d'accueil : Mode Histoire ou Mode Libre ================= */
+  /* V6.5.3 · Balade libre : le moteur de trajet roule seul jusqu'à l'arrivée. Aucune question, aucun arrêt, carburant
+   * illimité ; ni S ni la sauvegarde ne sont lus pour décider ou modifiés (seules les étoiles filtrent les véhicules). */
+  let balade = null;
+  const baladeVehicles = () => VEHICLES.filter((v) => v.unlock <= S.stars);
+  function startBalade(map, from, to, vehicleId) {
+    const index = MAPS[map], route = index?.routeBetween(from, to);
+    if (!route || !ERM.Travel?.available()) return false;
+    const mode = map === 'alsace' ? 'bike' : 'car';
+    const vehicle = mode === 'bike' ? MOUNTS.bike : baladeVehicles().find((v) => v.id === vehicleId) || VEHICLES[0];
+    show('drive');
+    const b = balade = { map, from, to, vehicle };
+    document.body.classList.add('balade');
+    $('travel-title').textContent = index.cityById(from).name + ' → ' + index.cityById(to).name;
+    ERM.TravelUI?.gauge(100);
+    $('travel-percent').textContent = '∞';
+    $('travel-tank').setAttribute('aria-label', 'Carburant illimité');
+    $('balade-bar').hidden = false;
+    $('balade-end').hidden = true;
+    $('balade-pause').textContent = 'Pause';
+    // Une seule conduite continue, plus longue pour les grands trajets (45 s à 2 min 30).
+    const seconds = Math.min(150, 45 + route.km / 4);
+    ERM.Travel.drive({ map, from, to, mode, game: 'route' }, vehicle, 0, 0, () => {
+      if (balade !== b) return;
+      $('balade-bar').hidden = true;
+      $('balade-end-title').textContent = 'Bienvenue à ' + index.cityById(to).name + ' !';
+      $('balade-end').hidden = false;
+      $('balade-again').focus();
+    }, null, null, seconds);
+    return true;
+  }
+  function endBalade() {
+    balade = null;
+    document.body.classList.remove('balade');
+    $('balade-bar').hidden = $('balade-end').hidden = true;
+    $('travel-tank').setAttribute('aria-label', 'Carburant');
+  }
+  $('balade-pause').addEventListener('click', () => {
+    if (!balade) return;
+    Sound.click();
+    balade.paused = !balade.paused;
+    if (balade.paused) ERM.Travel.pause();
+    else ERM.Travel.resume(balade.vehicle);
+    $('balade-pause').textContent = balade.paused ? 'Reprendre' : 'Pause';
+  });
+  $('balade-quit').addEventListener('click', () => { Sound.click(); renderWelcome(); });
+  $('balade-home').addEventListener('click', () => { Sound.click(); renderWelcome(); });
+  $('balade-again').addEventListener('click', () => { Sound.click(); renderWelcome(); $('btn-balade')?.click(); });
+
   function renderWelcome() {
     if (creative) ERM.App.setCreative(false);
     show('welcome');
@@ -1148,6 +1197,7 @@
       h, S, vehicle: garageVehicle, chapters: CHAPTERS,
       unlocked: Math.max(S.chapter,chapterFor(S.stars)),
       story: enterStory, free: enterFree, creative: enterCreative, album: () => openAlbum(),
+      balade: { vehicles: baladeVehicles, current: garageVehicle, start: startBalade, available: () => !!ERM.Travel?.available() },
       resume: S.current || S.leg ? () => {
         enterStoryOrFree();
         if (S.leg && !arrivalOpen) startLeg();
@@ -4411,7 +4461,7 @@
   // Exposé pour les tests automatisés.
   ERM.App = {
     onRefuel: (fn) => { if (typeof fn !== 'function') throw new TypeError('fonction attendue'); refuelListeners.push(fn); return () => { const i = refuelListeners.indexOf(fn); if (i >= 0) refuelListeners.splice(i, 1); }; },
-    setCreative, isCreative: () => creative,
+    setCreative, isCreative: () => creative, isBalade: () => !!balade,
     chooseGame, session: () => session, questionSpeech, state: () => S, skills: () => (skillsStatus === 'future' ? null : S.skills), skillsStatus: () => skillsStatus, world: () => W(), mapId, current: () => cur, renderMap, renderWelcome, enterStory, enterFree, startLeg, exportCode, decodeCode, chapterFor, openAlbum, postcardArt };
   ERM.App.onRefuel(ERM.Fuel.receiver(() => S, () => creative, level => {
     ERM.TravelUI?.gauge(level);

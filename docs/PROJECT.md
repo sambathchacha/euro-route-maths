@@ -17,7 +17,7 @@ Euro-Route Maths propose à un enfant de CE1 de voyager en Europe en résolvant 
 
 ## Cycle d’un trajet
 
-1. Aventure lie chapitre et monde. Libre et Créatif choisissent un territoire. La sélection appelle `chooseDestination`, puis `startLeg` et `presentLeg`.
+1. Aventure lie chapitre et monde. Libre et Créatif choisissent un territoire. La sélection appelle `chooseDestination`, puis `startLeg` et `presentLeg`. La Balade libre (V6.5.3, `baladeView` dans `menus.js`, `startBalade` dans `app.js`) appelle directement `ERM.Travel.drive` pour un trajet entier, sans plan de carburant ni question, et n’écrit ni `S` ni la sauvegarde ; quitter l’écran de conduite y met fin (`endBalade` dans `show`).
 2. Un trajet comporte trois exercices. Les segments de conduite aboutissent aux étapes puis à l’arrivée. `ERM.Fuel.plan` peut intercaler un arrêt à la réserve de 15 %. Le repli sans WebGL 2 conserve les questions.
 3. `onCorrect` verrouille la validation et enregistre l’avancement. La station obligatoire émet son événement sans incrémenter le compteur de questions. Un seul abonnement `onRefuel` alimente le réservoir. Voir [unités, événements et cycle de vie](../travel-world/INTEGRATION.md).
 4. L’atlas complet propose un départ, un choix ou une reprise. La vue compacte des exercices utilise le même fond avec deux extrémités. `animateLegCar` avance le véhicule et la portion parcourue. Le cadrage temporaire est en mémoire. L’étape sauvegardée permet de reconstruire le trajet après rechargement.
@@ -50,6 +50,7 @@ node tests/e2e/journey-map.js
 node tests/e2e/creative.js
 node tests/e2e/fuel.js
 node tests/e2e/travel.js
+node tests/e2e/balade.js
 sh travel-world/publish.sh --check
 ```
 

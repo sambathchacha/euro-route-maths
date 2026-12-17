@@ -808,3 +808,24 @@
   .garage-info h3 { font-size:32px; }
   .garage-info p { margin:5px 0; }
 }
+
+/* V6.5.3 · Balade libre : quatre modes à l'accueil et formulaire de choix du trajet. */
+.landing .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .landing .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 590px) { .landing .tiles { grid-template-columns: 1fr; } }
+.landing .art-background:before { background-position: 60% center; }
+.balade-form { display: grid; gap: 14px; max-width: 560px; text-align: left; }
+.balade-maps { display: flex; flex-wrap: wrap; gap: 10px; }
+.balade-maps [aria-pressed="true"] { background: #ffd35d; color: #10283b; }
+.balade-field { display: grid; gap: 6px; color: white; font-weight: bold; }
+.balade-select {
+  min-height: 48px; padding: 0 12px; border-radius: 12px; font: inherit; font-weight: normal;
+  color: white; background: #071730d9; border: 1px solid #ffffff60;
+}
+.balade-select:disabled { opacity: .7; }
+.balade-note { margin: 0; color: #ffffffcc; }
+@media (min-width: 900px) {
+  .balade-form { max-width: 760px; grid-template-columns: 1fr 1fr; }
+  .balade-maps, .balade-note, #balade-go { grid-column: 1 / -1; }
+  #balade-go { justify-self: start; min-width: 260px; }
+}

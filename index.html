@@ -72,6 +72,15 @@
         <progress id="travel-tank" aria-label="Carburant" max="100" value="100"></progress>
         <span id="travel-percent"></span>
       </div>
+      <div class="balade-bar" id="balade-bar" hidden>
+        <button class="glass" id="balade-pause" type="button">Pause</button>
+        <button class="glass" id="balade-quit" type="button">Quitter la balade</button>
+      </div>
+      <div class="balade-end glass" id="balade-end" role="status" hidden>
+        <strong id="balade-end-title"></strong>
+        <button type="button" id="balade-again">Nouvelle balade</button>
+        <button type="button" id="balade-home">Accueil</button>
+      </div>
       <button class="glass" id="travel-skip" type="button">Passer la conduite
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L15 12 5 19Z M19 5V19"/></svg>
       </button>

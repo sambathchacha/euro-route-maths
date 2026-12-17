@@ -288,3 +288,20 @@ body.at-stop #screen-game:has(#play .stage-parking) {
   #play .stage-parking .kp-grid { gap: 4px; }
   #play .stage-parking .kp-display { min-height: 38px; font-size: 1.4rem; }
 }
+
+/* V6.5.3 · Balade libre : pas de saut de conduite ni d'outils de progression ; pause, sortie et arrivée. */
+.balade #travel-skip, .balade .stars, .balade #btn-home, .balade #btn-garage,
+.balade #menu-album, .balade #menu-settings, .balade #btn-mentor, .balade #fuel-warning { display: none !important; }
+.balade-bar { position: absolute; z-index: 1; right: var(--edge); bottom: var(--edge); display: flex; gap: 10px; }
+.balade-bar .glass { position: static; cursor: pointer; font-size: 1rem; }
+.balade-bar .glass:hover { background: #164762; }
+.balade-end {
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  flex-direction: column; gap: 14px; padding: 24px 30px; text-align: center;
+}
+.balade-end strong { font-size: clamp(1.2rem, 2.2vw, 1.6rem); }
+.balade-end button {
+  min-width: 220px; min-height: 48px; border-radius: 14px; font: inherit; font-weight: bold; cursor: pointer;
+  color: #10283b; background: #ffd35d; border: 0;
+}
+.balade-end button + button { color: white; background: #ffffff1f; border: 1px solid #ffffff60; }
