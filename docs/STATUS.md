@@ -4,7 +4,7 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
-## V6.5.3 · Balade libre, branche d’intégration, sans publication
+## V6.5.3 · Balade libre, publiée sur la démo (`e9bcc84`, Pages `a50156b`)
 
 - Quatrième mode à l’accueil (`#btn-balade`) : carte, départ, arrivée (routes voisines existantes) et véhicule (débloqués par les étoiles ; vélo en Alsace).
 - Conduite automatique continue jusqu’à l’arrivée (45 s à 2 min 30 selon la distance) par le moteur existant (`ERM.Travel.drive`, nouveau paramètre facultatif `seconds`). Aucun exercice, aucun arrêt, pas de bouton « Passer la conduite » ; carburant affiché « ∞ ». Trafic, paysages, tunnels, météo et jour/nuit inchangés (même monde 3D).
@@ -15,7 +15,7 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 
 ## État au 17 décembre (reprise)
 
-- Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `34ec660` (V6.5.2, Pages `278f68d`).
+- Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `e9bcc84` (V6.5.3, Pages `a50156b`).
 - **Clos :** décor du trajet pilote absent sur Chrome PC en V6.5.1 (textures WebP en *Pending* sur partage de connexion à environ 200 kb/s). V6.5.2 validée sur PC et Galaxy S24+ ; chargement prioritaire des textures du décor conservé : [BUGS.md](BUGS.md).
 - Crédits Fab (`79c15f2`, `d98c58f`) publiés avec V6.5.2.
 
