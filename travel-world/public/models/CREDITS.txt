@@ -20,5 +20,6 @@ https://sketchfab.com/3d-models/scania-truck-59889032d0ad457c81d7e058c79eedf8
 
 trafic/*.glb (V6.5.1, trafic du trajet Stockholm–Oslo) — Low Poly Cars Pack (autos_LP_pack)
 matisosanimation
-Licence Creative Commons Attribution (CC BY), d’après les indications du propriétaire du projet ; la page source n’a pas pu être consultée depuis l’environnement de développement.
+Source : https://www.fab.com/listings/4086178a-444f-4b74-8f34-28cb22386d58
+Licence Creative Commons Attribution (CC BY), affichée sur la fiche Fab (confirmée par le propriétaire du projet).
 Adaptations : extraction de six véhicules (citadine, monospace, berline, camionnette, fourgon, pick-up) et d’une teinte chacun, normalisation des axes et dimensions, soudure et quantification des maillages, textures réduites à 1024² (jantes 256²) en WebP, matériaux simplifiés.
