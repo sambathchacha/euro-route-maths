@@ -37,6 +37,7 @@ def export(dest, ref):
                   re.findall(r'^  "([a-z0-9-]+)": \[', read("js/postcards.js").decode(), re.M))
     models = "travel-world/public/models/"
     assets.update(models + name for name in ("citadine.glb", "course.glb", "poidslourd.glb", "CREDITS.txt"))
+    assets.update(models + "trafic/" + name + ".glb" for name in ("citadine", "monospace", "berline", "camionnette", "fourgon", "pickup"))
     html = html.replace('href="' + models, 'href="' + prefix + '/' + models)
     assets.update("assets/accueil/home_" + key + ".webp" for key in ("background","aventure","libre","creatif"))
     assets.update({"assets/accueil/BarlowCondensed-ExtraBoldItalic.ttf","assets/accueil/OFL.txt"})

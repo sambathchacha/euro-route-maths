@@ -4,6 +4,17 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V6.5.1 · trafic modernisé Stockholm–Oslo, branche d’intégration, sans publication
+
+- Trajet pilote seul (les deux sens). Les six voitures dessinées du trafic sont remplacées par six véhicules du *Low Poly Cars Pack* (matisosanimation, CC BY) : fourgon, citadine, monospace, berline (voie opposée) ; pick-up, camionnette (même sens). Emplacements, trajectoires, vitesses, ombres de contact et gel à l’arrêt inchangés (`traffic`, `roadside.js`).
+- Pack : 21,7 Mo, 6 modèles en 45 variantes de couleur. Ni SUV, ni break, ni camion : le pick-up, le monospace et le fourgon les remplacent. Une variante par modèle (gris, vert, rouge sombre, bleu, blanc ×2).
+- Optimisation (`travel-world/extract-traffic.py`) : découpe par emprise, axes et dimensions normalisés (3,9 à 5,2 m, roues à y = 0), maillages soudés et quantifiés, textures 2048² JPEG → 1024² WebP (jantes 256²). 42 à 90 Ko par véhicule, 446 Ko au total ; 1 912 à 4 036 triangles, 16 381 au total.
+- Rendu : matériaux Lambert éclairés comme le décor ; une couleur unie = un matériau partagé. Feux posés sur la face réelle à hauteur de phare, allumés de nuit et dans le tunnel. Instanciation inutile : six véhicules distincts, un exemplaire chacun.
+- Chargement différé au premier trajet pilote ; voitures dessinées en repli si un fichier manque ; autres trajets inchangés.
+- Performances (SwiftShader, départ de Stockholm, 6 mesures chacune) : V6.4 12,5–16,3 i/s, 121–122 appels ; V6.5.1 13,5–16,0 i/s, 117 appels.
+- Tests : 157 unitaires, `routes.test.mjs` et e2e 3D réussis ; captures avant/après de jour, sous un pont et de nuit.
+- Limites : licence non vérifiée en ligne (Sketchfab et Fab hors du réseau autorisé) ; roues fixes comme avant ; modèles d’époques variées (berline des années 1980) ; aucun essai sur S24+ physique.
+
 ## V6.4 · eau, lacs et berges scandinaves, branche d’intégration, sans publication
 
 - Trajet pilote seul (les deux sens), secteurs littoraux (0–300 m et 1200–1500 m). Le sable jaune et l’eau turquoise d’origine restent sur les autres trajets.

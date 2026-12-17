@@ -1717,7 +1717,7 @@ export function createTravelWorld(canvas, showroom = false) {
       }
     }
 
-    moveTraffic(s, journey);
+    moveTraffic(s, journey, conditions);
     conditions = illuminate(s, journey, camera);
     if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light);
     renderer.render(scene, camera);

@@ -1,5 +1,49 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { isNordicRoute } from "./nordic.js";
+
+/* V6.5.1 : trafic du trajet pilote (Stockholm–Oslo). Six véhicules du « Low Poly Cars Pack » (matisosanimation, CC BY),
+ * extraits, quantifiés et texturés en WebP (public/models/trafic, 446 Ko). Chargés une seule fois au premier trajet
+ * pilote ; matériaux Lambert (éclairés comme le décor, jour et nuit), un seul matériau par couleur unie ; feux allumés
+ * de nuit et dans le tunnel. Les voitures dessinées restent le repli et le trafic des autres trajets. */
+const trafficBase = new URL(
+  "models/trafic/",
+  document.currentScript?.src || document.baseURI,
+);
+// Ordre des emplacements du trafic (0 à 3 : voie opposée ; 4 et 5 : même sens).
+const PILOT_TRAFFIC = ["fourgon", "citadine", "monospace", "berline", "pickup", "camionnette"];
+let pilotFleet = null;
+function loadPilotFleet() {
+  const flat = new Map(),
+    loader = new GLTFLoader();
+  const convert = (m) => {
+    if (m.map) return new T.MeshLambertMaterial({ map: m.map, side: T.DoubleSide });
+    const key = m.color.getHex();
+    if (!flat.has(key)) flat.set(key, new T.MeshLambertMaterial({ color: m.color, side: T.DoubleSide }));
+    return flat.get(key);
+  };
+  return Promise.all(
+    PILOT_TRAFFIC.map((id) =>
+      loader
+        .loadAsync(new URL(id + ".glb", trafficBase).href)
+        .then((gltf) => {
+          const root = gltf.scene;
+          root.traverse((o) => {
+            if (!o.isMesh) return;
+            const old = o.material;
+            o.material = convert(old);
+            if (o.material.map !== old.map || !old.map) old.dispose();
+          });
+          return root;
+        })
+        .catch((error) => {
+          console.warn("Trafic : modèle de repli", id, error);
+          return null;
+        }),
+    ),
+  );
+}
 
 // Moving scenery uses travelled metres as its clock. A stopped car freezes everything.
 export function traffic({
@@ -58,8 +102,61 @@ export function traffic({
       return g;
     },
   );
-  return (s, journey) => {
+  // Silhouettes dessinées (hors ombre de contact), à masquer quand le modèle du trajet pilote est prêt.
+  const drawn = cars.map((g) => g.children.filter((o) => o.material !== shade));
+  let fleet = null;
+  function equip(models) {
+    models.forEach((root, i) => {
+      if (!root) return;
+      if (root.userData.lights) return void (cars[i].add(root), (cars[i].userData.model = root));
+      const box = new T.Box3().setFromObject(root),
+        w = box.max.x - box.min.x,
+        h = box.max.y - box.min.y,
+        lights = [];
+      // Feux : petites plaques posées sur la face avant et arrière réelle, à hauteur de phare, visibles seulement la nuit.
+      const y0 = box.min.y + h * 0.42,
+        y1 = box.min.y + h * 0.54,
+        v = new T.Vector3();
+      let front = box.max.z,
+        back = box.min.z;
+      root.updateMatrixWorld(true);
+      root.traverse((o) => {
+        if (!o.isMesh) return;
+        const pos = o.geometry.attributes.position;
+        for (let k = 0; k < pos.count; k++) {
+          v.fromBufferAttribute(pos, k).applyMatrix4(o.matrixWorld);
+          if (v.y < y0 || v.y > y1 || Math.abs(v.x) < w * 0.12 || Math.abs(v.x) > w * 0.3) continue;
+          front = Math.min(front, v.z);
+          back = Math.max(back, v.z);
+        }
+      });
+      for (const [m, z, turn] of [
+        [lamp, front - 0.015, Math.PI],
+        [tail, back + 0.015, 0],
+      ])
+        for (const d of [-1, 1]) {
+          const o = mesh(new T.PlaneGeometry(0.24, 0.08), m, root, d * w * 0.22, (y0 + y1) / 2, z);
+          o.rotation.y = turn;
+          o.visible = false;
+          lights.push(o);
+        }
+      root.userData.lights = lights;
+      root.visible = false;
+      cars[i].add(root);
+      cars[i].userData.model = root;
+    });
+  }
+  return (s, journey, light = {}) => {
+    const nordic = isNordicRoute(journey);
+    if (nordic && !fleet) fleet = (pilotFleet ||= loadPilotFleet()).then(equip);
     cars.forEach((g, i) => {
+      const model = g.userData.model,
+        modern = !!(nordic && model);
+      if (model && model.visible !== modern) {
+        model.visible = modern;
+        for (const o of drawn[i]) o.visible = !modern;
+      }
+      if (modern) for (const o of model.userData.lights) o.visible = !!(light.night || light.tunnel);
       const opposite = i < 4;
       const t = opposite
         ? s +

@@ -65,6 +65,10 @@ Textures Gemini du dossier Drive `V6.3_Architecture_Scandinave` (2048², JPEG, r
 
 Textures du dossier Drive `V6.4_Eau_Berges_Scandinaves` (2048², JPEG) → `assets/water/`, WebP 512² : `eau_lac` (q80), `sable_humide` (q80), `berge_gravier` et `berge_roche` (q68). Roseaux : image fournie par le propriétaire dans la conversation (cinquième ressource absente du dossier), détourée, 287×320 RGBA, couleur prolongée sous la transparence → `roseaux`. 250 Ko au total, listés dans `travel-world/export-demo.py`.
 
+### Trafic V6.5.1 (trajet Stockholm–Oslo)
+
+`low_poly_cars_pack.glb` (Drive, 21,7 Mo ; matisosanimation, CC BY selon le propriétaire du projet, page source non consultée) → `travel-world/public/models/trafic/` : `citadine`, `monospace`, `berline`, `camionnette`, `fourgon`, `pickup` (446 Ko, 16 381 triangles). Produits par `travel-world/extract-traffic.py` ; crédits dans `travel-world/public/models/CREDITS.txt`, listés dans `travel-world/export-demo.py`. Le pack source n’est pas versionné.
+
 ### Règles de reprise
 
 GitHub reste la référence pour les ressources effectivement intégrées ; Drive conserve les sources graphiques. Pour une mission validée, sélectionner les variantes utiles, vérifier provenance/licence, qualité et transparence, optimiser les images, documenter leur correspondance source → actif local et vérifier l'export. Ne supprimer aucune variante sans autorisation. Ne pas lancer de génération en masse ni d'audit redondant.
