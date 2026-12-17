@@ -13,9 +13,9 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
     return p;
   };
   const MOCK = () => {
-    window.__said = [];
+    window.__said = []; window.__voices = [];
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
-    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { window.__said.push({ text: u.text, lang: u.lang, rate: u.rate }); u.onstart && u.onstart(); setTimeout(() => u.onend && u.onend(), 30); }, cancel() {}, getVoices() { return []; }, addEventListener() {} } });
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { window.__said.push({ text: u.text, lang: u.lang, rate: u.rate, voice: u.voice?.name, time: performance.now() }); u.onstart && u.onstart(); setTimeout(() => u.onend && u.onend(), 30); }, cancel() {}, getVoices() { return window.__voices; }, addEventListener() {} } });
   };
   const p = await mk({ width: 1100, height: 900 }, MOCK);
   await p.evaluate(() => { ERM.App.enterFree('france'); ERM.App.state().mentorNotion = 'doubles'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'route', q: 0 }; ERM.App.startLeg(); });
@@ -26,10 +26,31 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
   const x0 = await vx();
   // listen
   await p.click('#btn-listen');
+  await p.waitForFunction(() => window.__said.length >= 2);
   const said = await p.evaluate(() => window.__said);
-  ok(said.length === 1 && said[0].lang === 'fr-FR' && said[0].rate === 0.95, 'speech fr-FR rate .95: ' + JSON.stringify(said[0]));
-  const ans = await p.evaluate(() => ERM.App.current().answer);
-  ok(!said[0].text.split(/\s/).includes(String(ans)) || /\d/.test(said[0].text), 'speech text: ' + said[0].text);
+  ok(said.every(s => !s.voice && s.lang === 'fr-FR' && s.rate === 0.85), 'fr-FR sans voix imposée à 0,85 : ' + JSON.stringify(said[0]));
+  ok(said[1].time - said[0].time >= 300, 'pause entre consigne et calcul');
+  await p.evaluate(() => {
+    window.__voices = [{ name: 'English Natural', lang: 'en-US' }, { name: 'Locale', lang: 'fr_FR', localService: true },
+      { name: 'Français Natural', lang: 'fr-FR' }];
+  });
+  await p.click('#btn-listen');
+  ok(await p.evaluate(() => window.__said.at(-1).voice === 'Français Natural'), 'voix française améliorée');
+  await p.evaluate(() => { window.__voices.pop(); });
+  await p.click('#btn-listen');
+  ok(await p.evaluate(() => window.__said.at(-1).voice === 'Locale'), 'repli après disparition de la voix');
+  await p.evaluate(() => {
+    window.__voices.push({ name: 'Indisponible Premium', lang: 'fr-FR' });
+    const speak = speechSynthesis.speak;
+    speechSynthesis.speak = u => u.voice?.name === 'Indisponible Premium' ? u.onerror({ error: 'voice-unavailable' }) : speak(u);
+  });
+  await p.click('#btn-listen');
+  ok(await p.evaluate(() => window.__said.at(-1).voice === 'Locale'), 'repli après erreur du moteur');
+  const n = await p.evaluate(() => { ERM.Sound.stopSpeak(); return window.__said.length; });
+  await p.waitForTimeout(420);
+  ok(await p.evaluate(() => window.__said.length) === n, 'arrêt sans reprise tardive');
+
+  ok(said.map(s => s.text).join(' ') === await p.evaluate(() => ERM.Sound.speakable(ERM.App.questionSpeech())), 'speech text: ' + said[0].text);
   // wrong then right
   const wrong = await p.evaluate(() => { const c = ERM.App.current(); return c.options.findIndex((o) => o !== c.answer); });
   // Un premier toucher sélectionne la voie, le suivant valide : si la voie était déjà choisie, un seul toucher valide (sinon deux erreurs).

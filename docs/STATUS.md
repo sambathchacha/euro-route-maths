@@ -4,6 +4,13 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## Parking mobile et lecture CE1 · branche d’intégration, sans publication
+
+- Sur les petits écrans, une règle de la scène classique repositionnait le parking pendant l’arrêt 3D. La page étant verrouillée, Valider pouvait se retrouver hors écran. Le panneau reste maintenant fixe, limité à la hauteur visible et défilable au doigt. La grille et les commandes sont plus compactes. Les numéros blancs sur fond bleu nuit restent dégagés au-dessus des véhicules.
+- La synthèse interroge le catalogue de l’appareil à chaque lecture. Priorité au français de France, puis aux mentions de qualité dans le nom de la voix, au fonctionnement local et à la voix par défaut. Ce classement est indicatif. En cas d’échec, le jeu essaie les autres voix françaises puis demande au navigateur de lire en français sans imposer de voix. Débit 0,85 et pause de 300 ms entre les phrases. L’arrêt annule aussi la reprise après une pause.
+- Vérification dans Chromium avec `node tests/e2e/parking-mobile.js` sur serveur local (`TEST_URL`, `CHROMIUM`). Le test fait défiler au doigt, choisit une place ou saisit le nombre de voitures et valide dans le jeu. `f13` simule le catalogue, la disparition ou le refus d’une voix, la lecture et son arrêt. Les gestes émulés et les voix simulées ne permettent pas de confirmer le confort sur un Galaxy S24+ physique.
+- Résultats locaux — 8/8 cas tactiles (320 × 568, 640 × 320, 384 × 768 avec rotation, 854 × 384). Réponse et validation visibles ensemble après défilement. Suites `sc7` et `f13` réussies, tests unitaires 157/157.
+
 ## Validation de la fusion `676d0c3` et des corrections de contrôle
 
 - Node 24, 157 tests unitaires réussis, dont sauvegardes anciennes, transfert, découverte, générateurs et formats. Export local isolé, contrôle de l’ordre des scripts et de l’identité de `formats.js`.

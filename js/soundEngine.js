@@ -54,17 +54,18 @@
 
   /* Synthèse vocale : absente sur certains navigateurs, auquel cas les boutons « Écouter » sont masqués. */
   const synth = (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') ? window.speechSynthesis : null;
-  let frVoice = null;
-  function pickVoice() {
+  let reading = null;
+  // Le catalogue peut changer après le chargement ou en cours de séance.
+  function frenchVoices() {
+    const score = v => (/^fr[-_]FR\b/i.test(v.lang) ? 8 : 0)
+      + (/natural|naturel|neural|premium|enhanced|amélior|haute qualité/i.test(v.name) ? 4 : 0)
+      + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
     try {
-      const vs = synth.getVoices() || [];
-      frVoice = vs.find((v) => /^fr[-_]FR/i.test(v.lang)) || vs.find((v) => /^fr/i.test(v.lang)) || null;
-    } catch (e) { frVoice = null; }
+      return synth.getVoices().filter(v => /^fr(?:[-_]|$)/i.test(v.lang))
+        .sort((a, b) => score(b) - score(a));
+    } catch { return []; }
   }
-  if (synth) {
-    pickVoice();
-    try { synth.addEventListener('voiceschanged', pickVoice); } catch (e) { /* ignoré */ }
-  }
+  if (synth) frenchVoices(); // Déclenche le chargement asynchrone du navigateur.
 
   const Sound = {
     // Circuit commun au bouton Son. Une seule boucle par tronçon, silencieuse aux haltes.
@@ -246,24 +247,56 @@
     /* Lit le texte en français, posément. onState('start' | 'end') permet d'éclairer le bouton. Sans synthèse vocale : ne fait rien. */
     speak(text, onState) {
       if (!synth || !text) return false;
-      try {
-        synth.cancel();
-        const u = new window.SpeechSynthesisUtterance(Sound.speakable(text));
-        u.lang = 'fr-FR';
-        u.rate = 0.95;
-        if (!frVoice) pickVoice();
-        if (frVoice) u.voice = frVoice;
-        const tell = (st) => { try { if (onState) onState(st); } catch (e) { /* ignoré */ } };
-        u.onstart = () => tell('start');
-        u.onend = () => tell('end');
-        u.onerror = () => tell('end');
-        synth.speak(u);
-        return true;
-      } catch (e) { return false; }
+      Sound.stopSpeak();
+      const parts = Sound.speakable(text).replace(/([.!?])\s+/g, '$1\n').split('\n');
+      const voices = frenchVoices();
+      const tell = state => { try { onState?.(state); } catch { /* interface facultative */ } };
+      const job = { timer: null, started: false, tell };
+      reading = job;
+      let index = 0, voiceIndex = 0;
+      function finish() {
+        reading = null;
+        tell('end');
+      }
+      function say() {
+        if (reading !== job) return false;
+        const voice = voices[voiceIndex];
+        function retry(error) {
+          if (reading !== job) return false;
+          if (!voice || error === 'canceled' || error === 'interrupted') {
+            finish();
+            return false;
+          }
+          // Dernier essai sans voix imposée, en laissant le moteur choisir en français.
+          voiceIndex++;
+          return say();
+        }
+        try {
+          const u = new window.SpeechSynthesisUtterance(parts[index]);
+          u.lang = voice?.lang.replace('_', '-') || 'fr-FR';
+          u.rate = 0.85;
+          if (voice) u.voice = voice;
+          u.onstart = () => {
+            if (reading === job && !job.started) { job.started = true; tell('start'); }
+          };
+          u.onerror = e => retry(e?.error);
+          u.onend = () => {
+            if (reading !== job) return;
+            if (++index === parts.length) return finish();
+            job.timer = setTimeout(say, 300);
+          };
+          synth.speak(u);
+          return true;
+        } catch { return retry(); }
+      }
+      return say();
     },
     stopSpeak() {
       if (!synth) return;
-      try { synth.cancel(); } catch (e) { /* ignoré */ }
+      const job = reading;
+      reading = null;
+      if (job) { clearTimeout(job.timer); job.tell('end'); }
+      try { synth.cancel(); } catch { /* moteur déjà arrêté */ }
     },
     isMuted: () => muted,
     setMuted(v) {

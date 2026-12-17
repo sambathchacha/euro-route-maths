@@ -220,3 +220,71 @@
  .station-stop .pump-keys button.ctrl{font-size:17px}
 }
 .station-task strong{ text-wrap:balance }
+
+/* Parking : en 3D, la page est verrouillée. Le panneau reste son propre
+   conteneur de défilement malgré les règles mobiles de la scène classique. */
+body.at-stop #screen-game:has(#play .stage-parking) {
+  position: fixed;
+  max-height: calc(100dvh - 60px - 2 * var(--edge));
+  overflow-y: auto;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.stage-parking .pk-num {
+  inset: 0 0 auto;
+  background: #10243b;
+  color: white;
+  opacity: 1;
+  font: bold 16px/19px Arial, sans-serif;
+  text-align: center;
+  text-shadow: none;
+}
+.stage-parking .pk-car { top: 19px; }
+.stage-parking .pk-spot.has-car { border-color: #ffdc58; }
+@media (max-width: 600px), (max-height: 500px) {
+  body.at-stop #screen-game:has(#play .stage-parking) { padding: 4px 5px max(10px, env(safe-area-inset-bottom)); }
+  body:has(#play .stage-parking) #screen-game .ask-row {
+    position: static; min-height: 0; margin: 0 0 4px; justify-content: center;
+  }
+  body:has(#play .stage-parking) #screen-game #step-bar { float: none; width: auto; }
+  #play .stage-parking { min-height: 0; padding: 4px; gap: 5px; }
+  .stage-parking .scene-text p { margin: 0; font-size: 1rem; }
+  .stage-parking .scene-text .qn { font-size: 1.2rem; }
+  .stage-parking .pk-lot { padding: 4px; border-width: 2px; min-width: 0; }
+  .stage-parking .pk-grid { gap: 2px; }
+  .stage-parking .pk-spot { min-width: 0; min-height: 56px; padding: 0; }
+  #play .stage-parking .pk-bay { min-height: 44px; }
+  .stage-parking .pk-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+  .stage-parking .pk-controls .ctrl { padding: 2px; font-size: 1rem; }
+  .stage-parking .pk-count { grid-column: 1/-1; text-align: center; padding: 2px; font-size: 1rem; }
+  .stage-parking .pk-side { min-width: 0; gap: 4px; }
+  .stage-parking .arith-card { padding: 2px; width: 100%; min-width: 0; }
+  .stage-parking .arith-prompt { font-size: 1.3rem; gap: 6px; }
+  .stage-parking .kp-display { font-size: 1.6rem; }
+  .stage-parking .controls, .stage-parking .keypad { margin: 0; }
+  #play .stage-parking .kp-grid { gap: 5px; }
+  @media (orientation: landscape) and (min-width: 560px) {
+    #play .stage-parking.count-mode {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 33%);
+      grid-template-areas: "banner side" "lot side"; align-items: start;
+    }
+    #play .count-mode .pk-lot { grid-row: 2; }
+    #play .count-mode .pk-side { grid-area: side; align-self: end; }
+    #play .count-mode .scene-text { grid-area: banner; }
+  }
+}
+@media (max-width: 559px) {
+  #play .stage-parking.count-mode { display: flex; }
+  /* Une question ouverte en paysage conserve ses places après rotation. */
+  .stage-parking .pk-grid:not(.pk-bays) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  body.at-stop #screen-game:has(#play .stage-parking) {
+    top: calc(var(--edge) + 52px);
+    bottom: 4px;
+    max-height: calc(100dvh - var(--edge) - 56px);
+  }
+  #play .stage-parking .kp-key { min-height: clamp(44px, 13dvh, 56px); font-size: 1.35rem; }
+  #play .stage-parking .arith-card { padding: 0; }
+  #play .stage-parking .kp-grid { gap: 4px; }
+  #play .stage-parking .kp-display { min-height: 38px; font-size: 1.4rem; }
+}
