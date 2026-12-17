@@ -165,6 +165,22 @@ export function createTravelWorld(canvas, showroom = false) {
     (journey.map !== "alsace" &&
       ["station", "parking", "peage"].includes(journey.game) &&
       [383, 758, 1133, 1508].some((n) => abs(n - t) < 15));
+  /* V6.2.1 : amplitude des collines par secteur, raccordée sur 60 m (villages plus plats, aucune colline côté eau près du littoral). */
+  function hillScale(s, waterSide) {
+    const v = (i) => {
+      const k = part(i).kind;
+      if (k === "coast") return waterSide ? 0 : i % 3 === 1 ? 0.3 : 1;
+      return k === "village" || k === "urban" ? 0.3 : 1;
+    };
+    const i = Math.floor(s / 100),
+      x = s - i * 100;
+    if (x >= 30 && x <= 70) return v(i);
+    const [a, b, t] = x < 30 ? [v(i - 1), v(i), (x + 30) / 60] : [v(i), v(i + 1), (x - 70) / 60];
+    return a + (b - a) * t * t * (3 - 2 * t);
+  }
+  /* Côté eau d'un secteur littoral : ni arbre, ni fleur, ni touffe (rien ne flotte). */
+  const wet = (t, u) =>
+    u * journey.side >= 8 && [Math.floor(t / 100), Math.floor((t + 3) / 100), Math.floor((t - 3) / 100)].some((i) => part(i).kind === "coast");
   function ground(s, u) {
     if (atSite(s) && u > 0 && u < 18) return Y(s);
     const hill = relief(s);
@@ -179,15 +195,19 @@ export function createTravelWorld(canvas, showroom = false) {
       const a = abs(u),
         m = mound(s),
         far = Math.min(1, Math.max(0, (a - 11) / 35));
-      extra = 
+      extra =
         far *
         (1 - m) *
+        hillScale(s, u * journey.side > 0) *
         (6 * sin(s / 173 + u / 97 + phase) * sin(s / 61 - phase) +
           4 * sin(s / 89 - u / 53) +
           4);
-      if (m > 0 && a > 5.9) {
-        const fade = 1 - Math.min(1, Math.max(0, (a - 25) / 55));
-        extra += m * TUNNEL.top * Math.min(1, (a - 5.9) / 1.6) * fade * fade * (3 - 2 * fade);
+      if (m > 0 && a > 6.6) {
+        // V6.2.1 : talus du tunnel au-delà du gravier, raide sous la voûte, adouci à l'approche des portails.
+        const fade = 1 - Math.min(1, Math.max(0, (a - 25) / 55)),
+          inside = s >= TUNNEL.from && s <= TUNNEL.to,
+          rise = Math.min(1, (a - 6.6) / (inside ? 1 : 4 + 22 * (1 - m)));
+        extra += m * TUNNEL.top * rise * rise * (3 - 2 * rise) * fade * fade * (3 - 2 * fade);
       }
     }
     return (
@@ -283,11 +303,18 @@ export function createTravelWorld(canvas, showroom = false) {
       idx = [],
       colors = [],
       cols = Math.ceil(abs(b - a) / (abs(a) < 12 ? 1.6 : 6));
+    const arc = pilot();
     for (let s = s0, i = 0; s <= s1; s += 2, i++) {
+      let run = 0,
+        prev = 0;
       for (let j = 0; j <= cols; j++) {
-        const u = a + ((b - a) * j) / cols;
-        pts.push(X(s) + u, height(s, u) + lift, -s);
-        uv.push((width * j) / cols, s / repeat);
+        const u = a + ((b - a) * j) / cols,
+          y = height(s, u);
+        // V6.2.1 : abscisse de texture le long de la pente (pas d'étirement sur les talus).
+        if (j) run += Math.hypot((b - a) / cols, y - prev);
+        prev = y;
+        pts.push(X(s) + u, y + lift, -s);
+        uv.push(arc ? (width * run) / abs(b - a) : (width * j) / cols, s / repeat);
         let light =
           height === ground && journey.map !== "alsace" && s > 810 && s < 883 && abs(u) < 6
             ? 0.43
@@ -534,7 +561,7 @@ export function createTravelWorld(canvas, showroom = false) {
         u = d * (near + (dens > 0.6 && i % 3 ? rnd() * 14 : rnd() * 120)),
         x = X(t) + u,
         y = ground(t, u);
-      if (blocked(t, u) || (kind === "coast" && abs(u) > 90) || nearTunnel(t, u, w)) continue;
+      if (blocked(t, u) || (kind === "coast" && abs(u) > 90) || wet(t, u) || nearTunnel(t, u, w)) continue;
       shadows.push([t - 1, u + 2, h * 0.4]);
       if (abs(u) < 48) contactShadow(p, x, t, u, w * 0.75);
       const turn = rnd() * PI;
@@ -546,9 +573,9 @@ export function createTravelWorld(canvas, showroom = false) {
       const t = s + rnd() * 100, dens = density(t, d, journey.seed);
       if (dens > 0.55 && rnd() > 0.25) continue;
       const w = 1.4 + rnd() * 1.6, h = w / NORDIC.flowers.ratio,
-        u = d * (6.4 + w / 2 + rnd() * (i < 5 ? 4 : 40)),
+        u = d * (6.8 + w / 2 + rnd() * (i < 5 ? 4 : 40)),
         x = X(t) + u;
-      if (blocked(t, u) || nearTunnel(t, u, w)) continue;
+      if (blocked(t, u) || wet(t, u) || nearTunnel(t, u, w)) continue;
       mesh(new T.PlaneGeometry(w, h), m.flowers, p, x, ground(t, u) + h * 0.5 - 0.05, -t).rotation.y = rnd() * PI;
     }
   }
@@ -569,7 +596,7 @@ export function createTravelWorld(canvas, showroom = false) {
       strip(s, s + 100, d * 4, d * 6.2, tm.gravel, 3, 2.2 / 3);
       strip(s, s + 100, d * 3.92, d * 4.9, tm.edgeGravel, 3, 1, 0.012);
       strip(s, s + 100, d * 6.2, d * 9, tm.meadow, 8, 2.8 / 8);
-      strip(s, s + 100, d * 5.4, d * 7.6, tm.edgeGrass, 4, 1, 0.02);
+      strip(s, s + 100, d * 5.1, d * 7.6, tm.edgeGrass, 4, 1, 0.02);
       if (kind === "coast" && d === journey.side) {
         strip(s, s + 100, d * 9, d * 14, sand, 12);
         strip(s, s + 100, d * 14, d * 330, water, 16, 14);
@@ -596,11 +623,13 @@ export function createTravelWorld(canvas, showroom = false) {
     for (let i = 0; i < 70; i++) {
       const t = s + rnd() * 100,
         near = i < 50,
-        u = d * (near ? 6.3 + rnd() * 2.6 : 9 + rnd() * 22),
         w = 0.7 + rnd() * (near ? 1.1 : 1.6),
-        h = w * (0.18 + rnd() * 0.16);
-      if (rnd() < 0.28 || nearTunnel(t, u, w) || (atSite(t) && abs(u) < 26)) continue;
-      mesh(new T.PlaneGeometry(w, h), tm.tufts, p, X(t) + u, ground(t, u) + h / 2 - 0.04, -t).rotation.y = rnd() * PI;
+        u = d * (near ? 6.7 + rnd() * 2.4 : 9 + rnd() * 22),
+        h = w * (0.26 + rnd() * 0.14),
+        turn = near ? yaw(t) + (rnd() - 0.5) * 0.5 : rnd() * PI;
+      // Plan presque parallèle à la route près de l'accotement : la touffe ne déborde jamais sur le gravier.
+      if (rnd() < 0.28 || wet(t, u) || nearTunnel(t, u, w) || (atSite(t) && abs(u) < 26)) continue;
+      mesh(new T.PlaneGeometry(w, h), tm.tufts, p, X(t) + u, ground(t, u) + h / 2 - 0.06, -t).rotation.y = turn;
     }
   }
   /* Tunnel du trajet pilote : voûte recouverte d'herbe, portails de roche taillée avec un cadre de béton. */
@@ -933,7 +962,9 @@ export function createTravelWorld(canvas, showroom = false) {
             u = d * (19 + Math.floor(i / 5) * 17 + rnd() * 3);
           if (nearPump(t) && u > 0 && u < 26) continue;
           shadows.push([t - 1, u + 2, 9]);
-          house(p, X(t) + u, ground(t, u), -t, i === 8, style);
+          // V6.2.1 : ancrage au point le plus bas de l'emprise (pas de maison suspendue sur une pente).
+          const base = pilot() ? Math.min(...[-5, 5].flatMap((a) => [-5, 5].map((b) => ground(t + a, u + b)))) - 0.15 : ground(t, u);
+          house(p, X(t) + u, base, -t, i === 8, style);
           if (pilot()) contactShadow(p, X(t) + u, t, u, 13);
         }
       if (kind === "vines" && d === (s % 200 ? 1 : -1)) {

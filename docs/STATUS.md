@@ -4,6 +4,20 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V6.2.1 · corrections graphiques Stockholm–Oslo, branche d’intégration, sans publication
+
+- V6.2 (`7fe5668`) validée sur PC et Galaxy S24+ par le propriétaire (deux sens, sans ralentissement). Corrections, toujours limitées au trajet pilote :
+  - Rien côté eau des secteurs littoraux (`wet`) : ni arbre, ni fleur, ni touffe.
+  - Touffes et fleurs à au moins 6,7 m de l’axe ; les touffes proches sont presque parallèles à la route et ne débordent plus sur le gravier.
+  - Amplitude des collines raccordée sur 60 m par secteur (`hillScale`) : nulle côté eau près du littoral, ce qui supprime les murs de terrain gris ou sombres aux berges et aux limites de secteur ; réduite à 30 % dans les villages.
+  - Maisons posées au point le plus bas de leur emprise.
+  - Talus du tunnel au-delà du gravier, raide seulement sous la voûte et étalé jusqu’à 26 m à l’approche.
+  - Textures des bandes de sol mesurées le long de la pente, sans étirement.
+  - Gravier assombri et réchauffé, herbe de lisière dès 5,1 m.
+  - `touffes.webp` redessinée en touffe bombée transparente sur les bords (plus de rectangles).
+- Performances (même script SwiftShader) : 16,5–18,5 i/s et 110 appels de rendu, contre 17,3–17,8 i/s et 110 appels pour `7fe5668`. Captures avant/après dans les deux sens.
+- Limites : le décrochement entre le sable et l’eau en bout de secteur littoral relève de l’eau et n’a pas été modifié ; les bâtiments ne sont pas refondus (ancrage seul).
+
 ## V6.2 · terrains, reliefs et infrastructures Stockholm–Oslo, branche d’intégration, sans publication
 
 - Trajet pilote seul (`isNordicRoute`, les deux sens) ; autres trajets, marche, vélo, Créatif, véhicules, eau, architecture inchangés. Bandes d’herbe jaune remplacées par des touffes basses irrégulières (`lowGrowth`). Sol texturé : accotement de gravier, prairie d’une seule matière teintée par sommet (`meadowTint`, plus de limites de parcelles), recouvrements à bord bruité asphalte→gravier et gravier→herbe.

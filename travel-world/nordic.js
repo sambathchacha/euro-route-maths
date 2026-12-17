@@ -112,9 +112,9 @@ export function terrainMaterials(anisotropy = 4) {
     return m;
   }
   // Recouvrement découpé (alphaTest, sans tri de transparence), légèrement avancé pour éviter le scintillement.
-  function cutout(file, alphaTest, offset = true) {
+  function cutout(file, alphaTest, offset = true, tint = 0xffffff) {
     const m = new T.MeshBasicMaterial({
-      color: 0xffffff,
+      color: tint,
       side: T.DoubleSide,
       alphaTest,
       visible: false,
@@ -132,11 +132,11 @@ export function terrainMaterials(anisotropy = 4) {
   }
   terr = {
     meadow: solid("herbe", 0xffffff, 0x5f8a34), // teintes de prairie : couleurs de sommet
-    gravel: solid("gravier", 0xffffff, 0x9d907c),
+    gravel: solid("gravier", 0xb1a894, 0x8a8273), // V6.2.1 : gravier assombri et réchauffé (moins blanc)
     concrete: solid("beton", 0xffffff, 0x8d8d8a, true),
     concreteDark: solid("beton", 0x8c8c90, 0x5e5e60, true),
     rock: solid("roche", 0xffffff, 0x7d7871, true),
-    edgeGravel: cutout("bord", 0.35),
+    edgeGravel: cutout("bord", 0.35, true, 0xb1a894),
     edgeGrass: cutout("lisiere", 0.35),
     tufts: cutout("touffes", 0.4, false),
   };
