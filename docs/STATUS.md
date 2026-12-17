@@ -4,7 +4,13 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
-## V6.5.1 · trafic modernisé Stockholm–Oslo, branche d’intégration, sans publication
+## État au 17 décembre (reprise)
+
+- Branche `feature/integration-3d-pedagogie`, tête documentée après `d98c58f`. Démo publiée : `7c80cad` (V6.5.1, Pages `19051c2`).
+- **Bloquant :** décor du trajet pilote absent sur Chrome PC depuis V6.5.1, textures WebP bloquées en *Pending*. Diagnostic, hypothèses et mission de correction : [BUGS.md](BUGS.md#v651-publiée-7c80cad-démo-19051c2--décor-absent-sur-pc--diagnostic-ouvert).
+- Non publié : crédits Fab du pack de trafic (`79c15f2`), vérification de licence (`d98c58f`, « CC-BY » sans version affichée).
+
+## V6.5.1 · trafic modernisé Stockholm–Oslo, publiée sur la démo (`7c80cad`), régression sur PC en cours
 
 - Trajet pilote seul (les deux sens). Les six voitures dessinées du trafic sont remplacées par six véhicules du *Low Poly Cars Pack* (matisosanimation, CC BY) : fourgon, citadine, monospace, berline (voie opposée) ; pick-up, camionnette (même sens). Emplacements, trajectoires, vitesses, ombres de contact et gel à l’arrêt inchangés (`traffic`, `roadside.js`).
 - Pack : 21,7 Mo, 6 modèles en 45 variantes de couleur. Ni SUV, ni break, ni camion : le pick-up, le monospace et le fourgon les remplacent. Une variante par modèle (gris, vert, rouge sombre, bleu, blanc ×2).

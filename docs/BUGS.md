@@ -2,6 +2,25 @@
 
 [État de référence](STATUS.md) · [Ordre de reprise](ROADMAP.md)
 
+## V6.5.1 publiée (`7c80cad`, démo `19051c2`) : décor absent sur PC — diagnostic ouvert
+
+**Symptôme (Chrome Windows, propriétaire, 17 décembre).** Sur tout Stockholm–Oslo (435 → 19 km), arbres, végétation, textures du terrain, maisons, eau et berges absents ; les six véhicules GLB du trafic sont visibles. Persiste en navigation privée, cache désactivé, sans limitation réseau.
+
+**Preuves réseau (DevTools du propriétaire).** Les WebP du décor restent *Pending* plusieurs minutes : `herbe.webp` reçoit `200`, `image/webp`, `Content-Length 78720`, mais *Request isn't finished yet* ; *Queueing* 17,73 s, attente serveur 732 ms ; aperçu vide. Console : seulement l’avertissement CSP `eval` et un champ de formulaire sans `id` (aussi présents avant).
+
+**Écarté.**
+- Export et chemins : les fichiers de `v-7c80cad` et `v-5c6f995` sont identiques hormis les six GLB ; tous en HTTP 200 sous `v-7c80cad/…` ; pas de service worker.
+- Code : depuis `5c6f995`, seuls `roadside.js` (trafic GLB) et l’appel `moveTraffic(s, journey, conditions)` de `main.js` changent ; décor, matériaux et chargements de textures intacts.
+- Repli : une texture manquante laisse les maisons en couleur moyenne ; leur disparition complète n’est donc pas expliquée par le seul échec d’une image (à confirmer à l’écran).
+- Reproduction impossible ici : SwiftShader et ANGLE Vulkan, 832×384 et 1920×1080, mode libre avec questions et étapes, démo en ligne ; requêtes en HTTP/1.1 via le proxy de l’environnement, cache désactivé : les 6 GLB et 23 WebP partent ensemble (≈5,7 s après le départ) et finissent en moins d’une seconde.
+
+**Hypothèses restantes, par priorité.**
+1. Concurrence introduite par V6.5.1 : au premier image du trajet pilote, `loadPilotFleet()` (`roadside.js`) lance six `GLTFLoader.loadAsync` (corps lus en flux par `FileLoader`, textures via `ImageBitmapLoader` sur URL `blob:`) en même temps que les 23 `TextureLoader` du décor. En HTTP/2 réel (Fastly), un corps non consommé ou une file saturée pourrait bloquer les flux d’images. Test : différer le chargement du trafic jusqu’à la fin des textures du décor (ou le désactiver par un paramètre de diagnostic) et comparer.
+2. Fil principal saturé pendant le chargement (analyse des GLB, création des ImageBitmap, compilation des matériaux) retardant la réception des corps d’images ; à mesurer avec l’onglet Performance.
+3. Comportement propre au réseau du PC (HTTP/2/HTTP/3, extension, antivirus inspectant les flux) : vérifier la colonne *Protocol*, un autre navigateur, puis la V6.4 sur le même PC.
+
+**Prochaine mission (correction).** Sur `feature/integration-3d-pedagogie` uniquement : reproduire en HTTP/2 (serveur local h2 ou démo) avec réseau lent et cache vide ; comparer `5c6f995` et `7c80cad` ; confirmer la cause par un essai à chargement du trafic différé ; corriger uniquement ce point (garder les véhicules) ; tester l’export avec `publish.sh --check` servi en conditions proches de Pages ; aucune publication sans autorisation. Crédits Fab corrigés en attente de publication : `79c15f2`, `d98c58f`.
+
 ## Fusion pédagogique résolue sur la branche d’intégration
 
 Fusion de `c9b080e` sur `49bd4f8`. La station arithmétique partage son échelle avec l’événement de ravitaillement. Seul le récepteur de `fuel.js` crédite le réservoir. Un arrêt de réserve reste distinct des trois exercices. Les statistiques de progression restent suspendues pendant la découverte et en Créatif. Le mode normal retrouve son état et sa séance en quittant le Créatif. Le chargement de `formats.js` suit `arith.js` dans le navigateur et les tests. L’export local l’inclut aussi.
