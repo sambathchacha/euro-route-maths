@@ -451,7 +451,7 @@ Partie de `a0ac486` (pointe de l'intégration). Aucune fusion, aucune publicatio
 
 **Écran du problème.** « 📊 Schéma » à côté de « 🔍 Que cherche-t-on ? » : barres proportionnelles, la quantité cherchée est un « ? » en pointillés, la réponse n'est jamais écrite ; compté comme matériel (`manip`), sans pénalité. Étape du calcul : une réponse invraisemblable (et non classée, ou classée « opération inversée ») reçoit une aide de cohérence (« La réponse doit être plus petite que 47. Est-ce possible ? ») au lieu d'une correction. Après la bonne réponse : « Vérifie : 31 + 16 = 47 ✔ » (aussi à l'étape 5).
 
-**Manipulation.** Planche dizaines / unités : barres et cubes tenus à part. Arrivé à 10 cubes, le +1 attend et « 🔁 10 cubes → 1 barre » apparaît ; en soustraction, sans cube, « 🔓 Ouvrir une barre » donne 10 cubes. La retenue et l'échange sont des **gestes de l'enfant**, plus des automatismes. Droite numérique : chaque bond est dessiné et noté (« Bonds : +10 +10 +1 · encore 2 ») ; « encore … » n'apparaît qu'au pavé (jamais dans un calcul à trous, où le nombre ajouté peut être la réponse) et l'arrivée n'est jamais écrite.
+**Manipulation.** Planche dizaines / unités : barres et cubes tenus à part. **Aux étapes 2 (additions avec retenue) et 4 (soustractions avec échange) du calcul**, le geste est obligatoire quand il devient nécessaire : arrivé à 10 cubes, le +1 attend et « 🔁 10 cubes → 1 barre » apparaît ; sans cube, « 🔓 Ouvrir une barre » donne 10 cubes. Ailleurs (étapes 1 et 3, problèmes, formats), la manipulation reste facultative et l'échange se fait seul, comme avant. Droite numérique : chaque bond est dessiné et noté (« Bonds : +10 +10 +1 · encore 2 ») ; « encore … » n'apparaît qu'au pavé (jamais dans un calcul à trous, où le nombre ajouté peut être la réponse) et l'arrivée n'est jamais écrite.
 
 **Aide adaptative.** Familles d'hypothèses (`Progress.ERR_FAMILY`) : *comprendre la situation* (opération, nombres, mot-piège, ordre), *technique de calcul* (retenue, échange, décalage), *écrire et placer les nombres* (côte à côte, mauvais rang). Après une erreur corrigée, félicitation liée à la famille (« Tu as bien relu l'histoire ! », « Tu as corrigé ton calcul ! »), sans nommer l'erreur. Toujours des hypothèses, aucune décision automatique.
 
@@ -461,8 +461,9 @@ Partie de `a0ac486` (pointe de l'intégration). Aucune fusion, aucune publicatio
 **Résultats** (17 décembre, `0174ab9`) : `npm test` 166/166 ; batterie `tests/e2e/run.js` 35/35 (dont `v41`, `sc9`, `pd1`, `e2e2`) ; complémentaires `creative`, `parking-mobile`, `f13` réussies.
 **Limites** : la simulation vérifie la justesse et la variété, pas le sens des phrases, la difficulté ressentie ni la lisibilité réelle ; aucun essai avec l'enfant, ni sur appareil physique. E2E lancés avec Chromium sans WebGL (`--disable-3d-apis`, repli des suites pédagogiques) sur serveur local.
 
-**Décisions à arbitrer (comportement actuel conservé).**
-1. Les nouvelles structures (état initial inconnu, comparaison inversée) sont classées avec les mots-pièges (5C et plus) : faut-il les réserver à l'étape 6 ?
-2. Les réussites « avec schéma » comptent comme « avec matériel » (hors premier coup autonome), comme « Que cherche-t-on ? » : à confirmer.
-3. La planche impose désormais le geste d'échange : à garder pour toutes les positions, ou seulement aux étapes 2 et 4 ?
-4. Reprise automatique d'une notion difficile dans la même séance (reposer une question voisine après un abandon) : **non faite** (elle toucherait le mélange V4) ; seule la séance conseillée du Mentor y répond.
+**Décisions du propriétaire (17 décembre).**
+1. Les nouvelles structures (état initial inconnu, comparaison inversée) restent servies à partir de 5C.
+2. L'utilisation volontaire du schéma compte comme une réussite **accompagnée** (H), jamais autonome, sans aucune pénalité (contrôlé dans `v41`).
+3. Gestes de retenue et d'échange obligatoires seulement aux étapes 2 et 4 (voir Manipulation).
+4. Questions abandonnées : mélange V4 inchangé, aucune reprise automatique dans la séance.
+Tests ciblés après application : `npm test` et e2e `v41`, `sc2`, `sc6`, `pd1` réussis.

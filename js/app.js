@@ -3218,8 +3218,10 @@
     const add = hint.op === '+';
     const sg = add ? 1 : -1;
     const objects = !!o.icon && Math.max(hint.a, hint.a + hint.b) <= 30;   // petits nombres : de vrais objets plutôt que des cubes
-    /* Barres (T) et cubes (U) sont tenus à part : 10 cubes ne deviennent une barre que si l'enfant fait l'échange, et une barre ne s'ouvre que sur son geste
-     * (retenue et échange manipulés, pas automatiques). La valeur reste 10 × T + U. */
+    /* Barres (T) et cubes (U) sont tenus à part ; la valeur reste 10 × T + U. Aux étapes 2 (retenue) et 4 (échange) du calcul, le geste est obligatoire :
+     * 10 cubes ne deviennent une barre, et une barre ne s'ouvre, que sur le geste de l'enfant. Ailleurs (étapes 1 et 3, problèmes, formats), l'échange se fait seul.
+     * Décision du propriétaire (V4.1). */
+    const explicit = hint.explicit !== undefined ? !!hint.explicit : !!(cur && cur.kind === 'arith' && cur.pos >= 3);
     let T = Math.floor(hint.a / 10), U = hint.a % 10, v = hint.a;
     const wrap = h('div', { class: 'tb' });
     const area = h('div', { class: 'tb-area', 'aria-live': 'polite' });
@@ -3242,14 +3244,14 @@
         if (U) area.append(us);
       }
       total.textContent = String(v);
-      const needSwap = !objects && (add ? U >= 10 : U === 0 && T > 0);
+      const needSwap = explicit && !objects && (add ? U >= 10 : U === 0 && T > 0);
       swap.hidden = !needSwap;
       swap.textContent = add ? '🔁 10 cubes → 1 barre' : '🔓 Ouvrir une barre';
       ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => {
         const d = Number(bt.dataset.d), nv = v + sg * d;
         let off = nv < 0 || nv > 100;
-        if (!objects && add && d === 1 && U >= 10) off = true;       // échanger d'abord les 10 cubes
-        if (!objects && !add && d === 1 && U === 0) off = true;      // ouvrir d'abord une barre
+        if (explicit && !objects && add && d === 1 && U >= 10) off = true;       // échanger d'abord les 10 cubes
+        if (explicit && !objects && !add && d === 1 && U === 0) off = true;      // ouvrir d'abord une barre
         if (!objects && !add && d === 10 && T === 0) off = true;
         bt.disabled = off;
       });
@@ -3258,9 +3260,11 @@
       msg.textContent = '';
       if (objects) v += sg * d;
       else if (d === 10) T += sg;
+      else if (!explicit && !add && U === 0 && T > 0) { T--; U = 9; msg.textContent = 'Plus de cube : on ouvre une barre, elle donne 10 cubes.'; }
       else U += sg;
-      if (!objects && add && U >= 10) msg.textContent = '10 cubes ! Échange-les contre 1 barre.';
-      if (!objects && !add && U === 0 && T > 0) msg.textContent = 'Plus de cube : ouvre une barre pour avoir 10 cubes.';
+      if (!explicit && !objects && add && U >= 10) { U -= 10; T++; msg.textContent = '10 cubes = 1 barre ! Ils se regroupent.'; }
+      if (explicit && !objects && add && U >= 10) msg.textContent = '10 cubes ! Échange-les contre 1 barre.';
+      if (explicit && !objects && !add && U === 0 && T > 0) msg.textContent = 'Plus de cube : ouvre une barre pour avoir 10 cubes.';
       draw();
     };
     [[10, 'dizaine'], [1, o.icon ? o.word || 'unité' : 'unité']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ ' : '− ') + (d === 10 ? '10' : '1') + (d === 10 ? '' : ' ' + t), onclick: () => step(d) })));

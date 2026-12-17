@@ -27,6 +27,7 @@ async function problem(p, pos, main) {
 
     // ---- 1. Schéma en barres (étape 6, soustraction) : la quantité cherchée est « ? », la réponse n'apparaît pas ----
     let c = await problem(p, 3, '−');
+    const st0 = (await sk(p)).tracks.prob.stat[3];
     ok(!!c, tag + ' problème 6A soustraction');
     await p.click('.schema-btn');
     const sb = await p.evaluate(() => ({ txt: document.querySelector('#hint .sb').textContent, unk: document.querySelectorAll('#hint .sb-unknown').length }));
@@ -42,6 +43,8 @@ async function problem(p, pos, main) {
     ok(/plus petite que/.test(await p.textContent('#feedback')), tag + ' réponse plus grande que le départ : on fait vérifier la cohérence');
     await p.waitForTimeout(700);
     await keys(p, c.answer); await p.waitForSelector('#feedback.ok');
+    const st1 = (await sk(p)).tracks.prob.stat[3];
+    ok(st1.h === st0.h + 1 && st1.f === st0.f, tag + ' schéma utilisé : réussite accompagnée (H), jamais autonome, sans pénalité');
     const chk = await p.textContent('#feedback .check-line');
     ok(/bien relu l’histoire|corrigé ton calcul|à leur place/.test(await p.textContent('#feedback')), tag + ' encouragement ciblé sur ce qui a été corrigé');
     ok(new RegExp(`${c.answer} \\+ ${c.b} = ${c.a}`).test(chk), tag + ' vérification par l’opération inverse : ' + chk);
@@ -49,8 +52,8 @@ async function problem(p, pos, main) {
     // ---- 3. Planche : 10 cubes s'échangent contre une barre sur le geste de l'enfant ----
     let a;
     for (let i = 0; i < 60; i++) {
-      await p.evaluate(() => { const s = ERM.App.skills(); s.focus = 'add'; });
-      a = await newLeg(p, 'route'); if (a.kind === 'arith' && a.op === 'add' && a.a <= 80) break;
+      await p.evaluate(() => { const s = ERM.App.skills(); s.focus = 'add'; s.tracks.add.pos = 3; });
+      a = await newLeg(p, 'route'); if (a.kind === 'arith' && a.op === 'add' && a.pos === 3 && a.a <= 80) break;
     }
     ok(a.kind === 'arith' && a.op === 'add', tag + ' addition tirée');
     await p.click('#manip-btn');
@@ -69,6 +72,15 @@ async function problem(p, pos, main) {
     const tr = await p.textContent('.il-trail');
     ok(new RegExp(`Bonds : \\+1 · ${a.b > 1 ? 'encore ' + (a.b - 1) : 'c’est tout'}`).test(tr), tag + ' droite : ' + tr);
     ok(!tr.includes(String(a.a + a.b)) || String(a.a + a.b) === String(a.b - 1), tag + ' droite : l’arrivée n’est pas écrite');
+
+    // ---- 3 ter. Étape 1 : manipulation facultative, l'échange se fait seul ----
+    for (let i = 0; i < 60; i++) {
+      await p.evaluate(() => { const s = ERM.App.skills(); s.focus = 'add'; s.tracks.add.pos = 0; });
+      a = await newLeg(p, 'route'); if (a.kind === 'arith' && a.op === 'add' && a.pos === 0) break;
+    }
+    await p.click('#manip-btn');
+    for (let k = 0; k < 10 - (a.a % 10); k++) await p.click('.tb-btn[data-d="1"]');
+    ok(!(await p.isVisible('.tb-swap')) && await p.evaluate(() => document.querySelectorAll('.tb-area .units .cube').length === 0) && Number(await p.textContent('.tb-total')) === a.a + 10 - (a.a % 10), tag + ' étape 1 : regroupement automatique, aucun geste imposé');
 
     // ---- 4. Mentor : suivi dans le temps, séance conseillée sans changer les paliers ----
     if (vp.width === 1024) {
