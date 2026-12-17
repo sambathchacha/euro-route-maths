@@ -1372,3 +1372,4 @@ body:has(#play .stage, #play.compact-land) #feedback:not(:empty){position:fixed;
 .follow-legend .lg::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
 .lg-f::before { background: #2fb37c; } .lg-h::before { background: #f2a33a; } .lg-a::before { background: #b9c0cc; }
 .follow-fams, .follow-why { margin: 4px 0 8px 1.2em; padding: 0; }
+.il-trail { min-height: 1.3em; margin: 4px 0; font-weight: 700; color: #1d4f91; text-align: center; }

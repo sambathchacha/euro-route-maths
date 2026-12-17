@@ -1525,7 +1525,7 @@
       h('div', { class: 'prompt arith-prompt' }, h('span', { text: `${cur.a} ${signOf(cur.op)} ${cur.b} =` }), kp.display));
     const mb = manipButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-' }), null);
     if (S.plan && S.plan.obj === 'decouvrir') mb.classList.add('invite');   // objectif « découvrir » : le matériel est mis en avant (jamais ouvert d'office)
-    play.append(card, kp.el, h('div', { class: 'manip-row' }, mb, lineButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-' }))));
+    play.append(card, kp.el, h('div', { class: 'manip-row' }, mb, lineButton(() => ({ a: cur.a, b: cur.b, op: cur.op === 'add' ? '+' : '-', guide: true }))));
     revealFn = () => { if (attempts >= 3) showGuided(); };
   }
   function checkArith(typed) {
@@ -1649,17 +1649,25 @@
   /* « 📏 Droite » : bonds interactifs sur la droite numérique à partir du départ (matériel facultatif, compté comme « Je manipule »). */
   function interactiveLine(hint) {
     const add = hint.op === '+', sg = add ? 1 : -1;
-    let v = hint.a;
+    let v = hint.a, path = [hint.a];
+    /* Chaque bond est dessiné et noté (+10 +10 +1…) : l'enfant voit que le nombre ajouté ou enlevé se découpe en dizaines et en unités.
+     * « Encore … » dit combien il reste à parcourir (jamais le point d'arrivée). */
     const wrap = h('div', { class: 'il' }), area = h('div', { class: 'il-area' }), total = h('b', { class: 'tb-total' }), ctl = h('div', { class: 'tb-ctl' });
+    const trail = h('p', { class: 'il-trail', 'aria-live': 'polite' });
     const draw = () => {
       area.innerHTML = '';
-      area.append(numberLine([hint.a, v], v === hint.a ? [] : [{ from: hint.a, to: v }]));
+      const hops = path.slice(1).map((x, i) => ({ from: path[i], to: x }));
+      area.append(numberLine([hint.a, v], hops.length > 6 ? [{ from: hint.a, to: v }] : hops));
       total.textContent = String(v);
+      const done = Math.abs(v - hint.a), left = hint.b - done, bonds = path.slice(1).map((x, i) => (add ? '+' : '−') + Math.abs(x - path[i])).join(' ');
+      if (!hint.guide) trail.textContent = path.length < 2 ? '' : `Bonds : ${bonds}`;     // b peut être la réponse (calcul à trous) : rien à guider
+      else trail.textContent = path.length < 2 ? `Il faut ${add ? 'avancer' : 'reculer'} de ${hint.b}.`
+        : `Bonds : ${bonds}${left > 0 ? ` · encore ${left}` : left === 0 ? ' · c’est tout !' : ' · trop loin, recule'}`;
       ctl.querySelectorAll('.tb-btn[data-d]').forEach((bt) => { const nv = v + sg * Number(bt.dataset.d); bt.disabled = nv < 0 || nv > 100; });
     };
-    [[10, '10'], [1, '1']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ ' : '− ') + t, onclick: () => { v += sg * d; draw(); } })));
-    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; draw(); } }), total);
-    wrap.append(area, ctl); draw();
+    [[10, '10'], [1, '1']].forEach(([d, t]) => ctl.append(h('button', { class: 'tb-btn', type: 'button', 'data-d': d, text: (add ? '+ ' : '− ') + t, onclick: () => { v += sg * d; path.push(v); draw(); } })));
+    ctl.append(h('button', { class: 'tb-btn tb-reset', type: 'button', 'aria-label': 'Recommencer', text: '↺', onclick: () => { v = hint.a; path = [hint.a]; draw(); } }), total);
+    wrap.append(area, ctl, trail); draw();
     return wrap;
   }
   function lineButton(getHint) {
@@ -2302,6 +2310,8 @@
   const PRAISE_FIRST = ['Bravo !', 'Super !', 'Génial !', 'Excellent !', 'Tu es en forme !', 'Du premier coup !', 'Parfait !'];
   const PRAISE_RETRY = ['Bravo, tu as réussi !', 'Tu as persévéré, bravo !', 'Bien joué, tu as trouvé !', 'Voilà, tu l’as !'];
   let lastPraise = '';
+  /* Après une erreur corrigée : on félicite ce que l'enfant a réussi à corriger (d'après l'hypothèse sur l'erreur, sans la nommer). */
+  const FIXED_PRAISE = { comp: 'Tu as bien relu l’histoire !', calc: 'Tu as corrigé ton calcul !', repr: 'Dizaines et unités sont à leur place !' };
   function praise(first) {
     const list = (first ? PRAISE_FIRST : PRAISE_RETRY).filter((x) => x !== lastPraise);
     lastPraise = list[Math.floor(Math.random() * list.length)];
@@ -2343,6 +2353,8 @@
     const fb = $('feedback');
     fb.className = 'feedback ok';
     fb.textContent = praise(firstTry) + ' ' + (explain || '');
+    const fixed = !firstTry && qState && (qState.calc && qState.calc.errType || qState.errType);
+    if (fixed && FIXED_PRAISE[Progress.ERR_FAMILY['h_' + String(fixed).replace(/^h_/, '')]]) fb.textContent += ' ' + FIXED_PRAISE[Progress.ERR_FAMILY['h_' + String(fixed).replace(/^h_/, '')]];
     $('hint').hidden = true;
     if (qState && qState.reward) {
       showBonusToast(qState.reward);

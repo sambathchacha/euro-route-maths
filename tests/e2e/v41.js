@@ -43,6 +43,7 @@ async function problem(p, pos, main) {
     await p.waitForTimeout(700);
     await keys(p, c.answer); await p.waitForSelector('#feedback.ok');
     const chk = await p.textContent('#feedback .check-line');
+    ok(/bien relu l’histoire|corrigé ton calcul|à leur place/.test(await p.textContent('#feedback')), tag + ' encouragement ciblé sur ce qui a été corrigé');
     ok(new RegExp(`${c.answer} \\+ ${c.b} = ${c.a}`).test(chk), tag + ' vérification par l’opération inverse : ' + chk);
 
     // ---- 3. Planche : 10 cubes s'échangent contre une barre sur le geste de l'enfant ----
@@ -60,6 +61,14 @@ async function problem(p, pos, main) {
     await p.click('.tb-swap');
     ok(!(await p.isVisible('.tb-swap')) && Number(await p.textContent('.tb-total')) === v0 && await p.evaluate(() => document.querySelectorAll('.tb-area .units .cube').length === 0), tag + ' après l’échange : une barre de plus, aucun cube');
     ok(!(await p.isDisabled('.tb-btn[data-d="1"]')), tag + ' on peut continuer à ajouter');
+
+    // ---- 3 bis. Droite : bonds notés, « encore … » sans jamais donner l'arrivée ----
+    await p.click('.line-btn');
+    ok(/Il faut avancer de \d+/.test(await p.textContent('.il-trail')), tag + ' droite : la longueur du bond total est rappelée');
+    await p.click('.il .tb-btn[data-d="1"]');
+    const tr = await p.textContent('.il-trail');
+    ok(new RegExp(`Bonds : \\+1 · ${a.b > 1 ? 'encore ' + (a.b - 1) : 'c’est tout'}`).test(tr), tag + ' droite : ' + tr);
+    ok(!tr.includes(String(a.a + a.b)) || String(a.a + a.b) === String(a.b - 1), tag + ' droite : l’arrivée n’est pas écrite');
 
     // ---- 4. Mentor : suivi dans le temps, séance conseillée sans changer les paliers ----
     if (vp.width === 1024) {
