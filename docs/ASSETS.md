@@ -67,7 +67,7 @@ Textures du dossier Drive `V6.4_Eau_Berges_Scandinaves` (2048², JPEG) → `asse
 
 ### Trafic V6.5.1 (trajet Stockholm–Oslo)
 
-`low_poly_cars_pack.glb` (Drive, 21,7 Mo ; matisosanimation, licence CC BY confirmée par le propriétaire sur la fiche Fab https://www.fab.com/listings/4086178a-444f-4b74-8f34-28cb22386d58 ; `CREDITS.txt` cite ce lien depuis la correction qui suit `7c80cad`, à inclure dans la prochaine publication ; version exacte de la licence CC BY encore à vérifier) → `travel-world/public/models/trafic/` : `citadine`, `monospace`, `berline`, `camionnette`, `fourgon`, `pickup` (446 Ko, 16 381 triangles). Produits par `travel-world/extract-traffic.py` ; crédits dans `travel-world/public/models/CREDITS.txt`, listés dans `travel-world/export-demo.py`. Le pack source n’est pas versionné.
+`low_poly_cars_pack.glb` (Drive, 21,7 Mo ; matisosanimation, licence CC BY confirmée par le propriétaire sur la fiche Fab https://www.fab.com/listings/4086178a-444f-4b74-8f34-28cb22386d58 ; `CREDITS.txt` cite ce lien depuis la correction qui suit `7c80cad`, à inclure dans la prochaine publication ; vérifié le 17 décembre sur la fiche et son API : « Low Poly cars pack », vendeur matisosanimation, gratuit, licence `CC-BY` (slug `cc-by`) sans numéro de version affiché ; version exacte à lire sur la page de licence Fab, non trouvée) → `travel-world/public/models/trafic/` : `citadine`, `monospace`, `berline`, `camionnette`, `fourgon`, `pickup` (446 Ko, 16 381 triangles). Produits par `travel-world/extract-traffic.py` ; crédits dans `travel-world/public/models/CREDITS.txt`, listés dans `travel-world/export-demo.py`. Le pack source n’est pas versionné.
 
 ### Règles de reprise
 
