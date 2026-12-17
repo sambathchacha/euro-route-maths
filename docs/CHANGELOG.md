@@ -4,6 +4,7 @@ Sélection de jalons Git, du plus récent au plus ancien. Les identifiants Pages
 
 | Source du jeu | Commit de démo | Contenu |
 |---|---|---|
+| 5c6f995 | 837ded3 | V6.4 : eau, lacs et berges scandinaves (Stockholm–Oslo). Pages réussi ; index `v-5c6f995`, `travel.js`, `eau_lac.webp`, `roseaux.webp` et `berge_roche.webp` en HTTP 200 (17 décembre). |
 | 018058b | ff85f7b | V6.3 : architecture scandinave et voie d’accès de la station. Pages réussi ; index `v-018058b`, `travel.js`, `falun.webp` et `pierre.webp` en HTTP 200 (17 décembre). |
 | a7fae8e | 1e023ac | V6.2.1 : corrections graphiques Stockholm–Oslo. Pages réussi ; index `v-a7fae8e`, `travel.js`, `touffes.webp`, `gravier.webp` et sapin WebP en HTTP 200 (17 décembre). |
 | 7fe5668 | d6ed386 | V6.2 : terrains, reliefs et tunnel Stockholm–Oslo. Pages réussi ; index `v-7fe5668`, `herbe.webp` et `travel.js` en HTTP 200 (17 décembre). |
