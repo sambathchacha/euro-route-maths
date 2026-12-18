@@ -1,0 +1,166 @@
+{
+  "68ea3acde75945bd971f5955f621ab3a": {
+    "sha256": "e0db050a9693dcb62bb3529f68d8e8181470176b2362db3a38808c6dd7d81652",
+    "provenance": "https://sketchfab.com/3d-models/slender-cypress-tree-68ea3acde75945bd971f5955f621ab3a",
+    "thirdPartyEvidence": "GLB officiel autonome, attribution Sketchfab embarquée et matériaux végétaux",
+    "quarantineRecord": "Exclusions V7.4 vérifiées par UID et contenu",
+    "outsideQuarantine": true,
+    "thirdPartyCleared": true,
+    "modification": true,
+    "redistribution": true,
+    "variants": {
+      "slender_cypress": {
+        "objects": [
+          "Object_4"
+        ],
+        "mask": [],
+        "height": 12
+      }
+    },
+    "extras": {
+      "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+      "license": "CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)",
+      "source": "https://sketchfab.com/3d-models/slender-cypress-tree-68ea3acde75945bd971f5955f621ab3a",
+      "title": "Slender Cypress Tree"
+    }
+  },
+  "82572e3c745d4dec9ed1b5669e64f02b": {
+    "sha256": "3d68d49d88f6d475d8550660cad14e6a91d10fec073af380e2885d9b975d0e4b",
+    "provenance": "https://sketchfab.com/3d-models/centuries-old-olive-tree-82572e3c745d4dec9ed1b5669e64f02b",
+    "thirdPartyEvidence": "GLB officiel autonome, attribution Sketchfab embarquée et matériaux végétaux",
+    "quarantineRecord": "Exclusions V7.4 vérifiées par UID et contenu",
+    "outsideQuarantine": true,
+    "thirdPartyCleared": true,
+    "modification": true,
+    "redistribution": true,
+    "variants": {
+      "olive_ancient": {
+        "objects": [
+          "Object_4"
+        ],
+        "mask": [],
+        "height": 6
+      }
+    },
+    "extras": {
+      "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+      "license": "CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)",
+      "source": "https://sketchfab.com/3d-models/centuries-old-olive-tree-82572e3c745d4dec9ed1b5669e64f02b",
+      "title": "Centuries-Old Olive Tree"
+    }
+  },
+  "fb2100b708e147d2b0a4717a8517d1a3": {
+    "sha256": "97d3f7d29cf0befb6bef9358764d95eb6abfdae05a3f9dc2f5871bc5b1b45f99",
+    "provenance": "https://sketchfab.com/3d-models/provence-cypress-fb2100b708e147d2b0a4717a8517d1a3",
+    "thirdPartyEvidence": "GLB officiel autonome, attribution Sketchfab embarquée et matériaux végétaux",
+    "quarantineRecord": "Exclusions V7.4 vérifiées par UID et contenu",
+    "outsideQuarantine": true,
+    "thirdPartyCleared": true,
+    "modification": true,
+    "redistribution": true,
+    "variants": {
+      "provence_cypress": {
+        "objects": [
+          "Object_4"
+        ],
+        "mask": [],
+        "height": 10
+      }
+    },
+    "extras": {
+      "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+      "license": "CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)",
+      "source": "https://sketchfab.com/3d-models/provence-cypress-fb2100b708e147d2b0a4717a8517d1a3",
+      "title": "Provence Cypress"
+    }
+  },
+  "d6563ccf8858473aac06d446d9a89a20": {
+    "sha256": "0ebd40f01588c3081d6b0a1648b481660a0be246aca51add5da391e617df811e",
+    "provenance": "https://sketchfab.com/3d-models/old-twisted-olive-tree-d6563ccf8858473aac06d446d9a89a20",
+    "thirdPartyEvidence": "GLB officiel autonome, attribution Sketchfab embarquée et matériaux végétaux",
+    "quarantineRecord": "Exclusions V7.4 vérifiées par UID et contenu",
+    "outsideQuarantine": true,
+    "thirdPartyCleared": true,
+    "modification": true,
+    "redistribution": true,
+    "variants": {
+      "olive_twisted": {
+        "objects": [
+          "Object_4"
+        ],
+        "mask": [],
+        "height": 5.5
+      }
+    },
+    "extras": {
+      "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+      "license": "CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)",
+      "source": "https://sketchfab.com/3d-models/old-twisted-olive-tree-d6563ccf8858473aac06d446d9a89a20",
+      "title": "Old Twisted Olive Tree"
+    }
+  },
+  "734c4537ca8547209a54df49f134824a": {
+    "sha256": "eb9d0e4e5b864d23aaed4837e8e5077b2b4444009504dc3025e4f6a62116ce43",
+    "provenance": "https://sketchfab.com/3d-models/date-palm-and-vegetation-734c4537ca8547209a54df49f134824a",
+    "thirdPartyEvidence": "GLB officiel autonome, attribution Sketchfab embarquée et matériaux végétaux",
+    "quarantineRecord": "Exclusions V7.4 vérifiées par UID et contenu",
+    "outsideQuarantine": true,
+    "thirdPartyCleared": true,
+    "modification": true,
+    "redistribution": true,
+    "variants": {
+      "date_palm_a": {
+        "objects": [
+          "SM_DatePalm_1_M_DatePalm_Leaves_2048_0"
+        ],
+        "mask": [
+          "M_DatePalm_Leaves_2048"
+        ],
+        "height": 6
+      },
+      "date_palm_b": {
+        "objects": [
+          "SM_DatePalm_3_M_DatePalm_Leaves_2048_0"
+        ],
+        "mask": [
+          "M_DatePalm_Leaves_2048"
+        ],
+        "height": 5
+      }
+    },
+    "extras": {
+      "author": "borsh_and (https://sketchfab.com/borsh_and)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/date-palm-and-vegetation-734c4537ca8547209a54df49f134824a",
+      "title": "Date palm and vegetation"
+    }
+  },
+  "0de584cdb07a408c8e411d892cb2c9a7": {
+    "sha256": "cc4278d63148bb4d86fdb4c9a56030f2bc84bce9ca330cefc967cd5efd2e355c",
+    "provenance": "https://sketchfab.com/3d-models/umbrella-pine-0de584cdb07a408c8e411d892cb2c9a7",
+    "thirdPartyEvidence": "GLB officiel autonome, attribution Sketchfab embarquée et matériaux végétaux",
+    "quarantineRecord": "Exclusions V7.4 vérifiées par UID et contenu",
+    "outsideQuarantine": true,
+    "thirdPartyCleared": true,
+    "modification": true,
+    "redistribution": true,
+    "variants": {
+      "umbrella_pine": {
+        "objects": [
+          "Umbrella Pine Main_0",
+          "Umbrella Pine Leaves_0"
+        ],
+        "mask": [
+          "Umbrella_Pine_Leaves_Material"
+        ],
+        "height": 10
+      }
+    },
+    "extras": {
+      "author": "rhcreations (https://sketchfab.com/rhcreations)",
+      "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+      "source": "https://sketchfab.com/3d-models/umbrella-pine-0de584cdb07a408c8e411d892cb2c9a7",
+      "title": "Umbrella Pine"
+    }
+  }
+}

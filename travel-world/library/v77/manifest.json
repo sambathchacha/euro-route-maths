@@ -1,1 +1,294 @@
-{"version":"7.7","units":"m","up":"Y","trees":{}}
+{
+  "version": "7.7",
+  "units": "m",
+  "up": "Y",
+  "trees": {
+    "umbrella_pine": {
+      "uid": "0de584cdb07a408c8e411d892cb2c9a7",
+      "credit": {
+        "author": "rhcreations (https://sketchfab.com/rhcreations)",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "title": "Umbrella Pine",
+        "url": "https://sketchfab.com/models/0de584cdb07a408c8e411d892cb2c9a7"
+      },
+      "height": 10,
+      "sourceBytes": 2087160,
+      "sourceSha256": "cc4278d63148bb4d86fdb4c9a56030f2bc84bce9ca330cefc967cd5efd2e355c",
+      "levels": [
+        {
+          "file": "umbrella_pine-0.glb",
+          "bytes": 486764,
+          "sha256": "271de59423f07dc24d30f60f75ba4bb2f2507cadaebc95efdef0ee4c76291a96",
+          "triangles": 7000,
+          "primitives": 2,
+          "geometryBytes": 329808,
+          "textureBytes": 873814
+        },
+        {
+          "file": "umbrella_pine-1.glb",
+          "bytes": 246452,
+          "sha256": "874960f719c617fed98e53b5ab82a5ef9971179c1b07bbcc0dbb4daa7c959fef",
+          "triangles": 1700,
+          "primitives": 2,
+          "geometryBytes": 100560,
+          "textureBytes": 873814
+        },
+        {
+          "file": "umbrella_pine-2.glb",
+          "bytes": 44204,
+          "sha256": "b4667078b957cfd89d764734230c2b9e63a812c672a65eb3223e99a49fb80896",
+          "triangles": 4,
+          "primitives": 1,
+          "geometryBytes": 184,
+          "textureBytes": 699051
+        }
+      ]
+    },
+    "slender_cypress": {
+      "uid": "68ea3acde75945bd971f5955f621ab3a",
+      "credit": {
+        "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0",
+        "title": "Slender Cypress Tree",
+        "url": "https://sketchfab.com/models/68ea3acde75945bd971f5955f621ab3a"
+      },
+      "height": 12,
+      "sourceBytes": 17831208,
+      "sourceSha256": "e0db050a9693dcb62bb3529f68d8e8181470176b2362db3a38808c6dd7d81652",
+      "levels": [
+        {
+          "file": "slender_cypress-0.glb",
+          "bytes": 511112,
+          "sha256": "0194ff4ee3acd013bbff2806d7e35c3a86b1cb27a6ae778f6ad1df2c07f6c765",
+          "triangles": 6998,
+          "primitives": 1,
+          "geometryBytes": 308168,
+          "textureBytes": 5592405
+        },
+        {
+          "file": "slender_cypress-1.glb",
+          "bytes": 142384,
+          "sha256": "64ee9aa1d04e48ff42f568185c57c015230a5780f4624709941069f31de7cec6",
+          "triangles": 1698,
+          "primitives": 1,
+          "geometryBytes": 89148,
+          "textureBytes": 1398101
+        },
+        {
+          "file": "slender_cypress-2.glb",
+          "bytes": 17628,
+          "sha256": "a9057230f5068c7dd278ce58970974db38b83fc09089a178e7a764bf00e22410",
+          "triangles": 4,
+          "primitives": 1,
+          "geometryBytes": 184,
+          "textureBytes": 699051
+        }
+      ]
+    },
+    "provence_cypress": {
+      "uid": "fb2100b708e147d2b0a4717a8517d1a3",
+      "credit": {
+        "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0",
+        "title": "Provence Cypress",
+        "url": "https://sketchfab.com/models/fb2100b708e147d2b0a4717a8517d1a3"
+      },
+      "height": 10,
+      "sourceBytes": 16958964,
+      "sourceSha256": "97d3f7d29cf0befb6bef9358764d95eb6abfdae05a3f9dc2f5871bc5b1b45f99",
+      "levels": [
+        {
+          "file": "provence_cypress-0.glb",
+          "bytes": 429704,
+          "sha256": "00ae02fdf10106d7aa858294c8efd15f67e9538a2ddaef0ad5b0004572c6ea39",
+          "triangles": 7000,
+          "primitives": 1,
+          "geometryBytes": 313680,
+          "textureBytes": 5592405
+        },
+        {
+          "file": "provence_cypress-1.glb",
+          "bytes": 120944,
+          "sha256": "fda5af85db1734123ec7bffd138124c67ecf2f931ffd497fe89028dea08623ee",
+          "triangles": 1700,
+          "primitives": 1,
+          "geometryBytes": 88560,
+          "textureBytes": 1398101
+        },
+        {
+          "file": "provence_cypress-2.glb",
+          "bytes": 17264,
+          "sha256": "6453b6f982e208970557ab2beab8be05419c9dabac3f4e392a14424867f3a07c",
+          "triangles": 4,
+          "primitives": 1,
+          "geometryBytes": 184,
+          "textureBytes": 699051
+        }
+      ]
+    },
+    "olive_ancient": {
+      "uid": "82572e3c745d4dec9ed1b5669e64f02b",
+      "credit": {
+        "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0",
+        "title": "Centuries-Old Olive Tree",
+        "url": "https://sketchfab.com/models/82572e3c745d4dec9ed1b5669e64f02b"
+      },
+      "height": 6,
+      "sourceBytes": 19290480,
+      "sourceSha256": "3d68d49d88f6d475d8550660cad14e6a91d10fec073af380e2885d9b975d0e4b",
+      "levels": [
+        {
+          "file": "olive_ancient-0.glb",
+          "bytes": 519068,
+          "sha256": "96c16731f0f0831013258690c7ec72d91150d3de2bc66e1d6569c43386743663",
+          "triangles": 6992,
+          "primitives": 1,
+          "geometryBytes": 384652,
+          "textureBytes": 5592405
+        },
+        {
+          "file": "olive_ancient-1.glb",
+          "bytes": 133548,
+          "sha256": "4f5c7a9a3c2c92538eb936c01878d96ef306fc987b16abd9261fbde8ecb8679d",
+          "triangles": 1694,
+          "primitives": 1,
+          "geometryBytes": 99964,
+          "textureBytes": 1398101
+        },
+        {
+          "file": "olive_ancient-2.glb",
+          "bytes": 28292,
+          "sha256": "c5a9f027d761d762a6fdccf4aaced401d08f9a58013a857b6200fb884065c356",
+          "triangles": 4,
+          "primitives": 1,
+          "geometryBytes": 184,
+          "textureBytes": 699051
+        }
+      ]
+    },
+    "olive_twisted": {
+      "uid": "d6563ccf8858473aac06d446d9a89a20",
+      "credit": {
+        "author": "Noobozkurt (https://sketchfab.com/noobozkurt)",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0",
+        "title": "Old Twisted Olive Tree",
+        "url": "https://sketchfab.com/models/d6563ccf8858473aac06d446d9a89a20"
+      },
+      "height": 5.5,
+      "sourceBytes": 20617896,
+      "sourceSha256": "0ebd40f01588c3081d6b0a1648b481660a0be246aca51add5da391e617df811e",
+      "levels": [
+        {
+          "file": "olive_twisted-0.glb",
+          "bytes": 584428,
+          "sha256": "cf970fa0f6cda8451cd9160c421aa069e81a31d327c68deb7f996228ceeb1c18",
+          "triangles": 6997,
+          "primitives": 1,
+          "geometryBytes": 375582,
+          "textureBytes": 5592405
+        },
+        {
+          "file": "olive_twisted-1.glb",
+          "bytes": 147464,
+          "sha256": "73a3304de5e8bdaeafe2e0700fd43496b03a39ab0a843d72456d986a2d1677f4",
+          "triangles": 1700,
+          "primitives": 1,
+          "geometryBytes": 98160,
+          "textureBytes": 1398101
+        },
+        {
+          "file": "olive_twisted-2.glb",
+          "bytes": 32532,
+          "sha256": "a538c9a38acf631b396c77ff88bab7bb4a08ea1c78c0853f2c42ea9910a57a34",
+          "triangles": 4,
+          "primitives": 1,
+          "geometryBytes": 184,
+          "textureBytes": 699051
+        }
+      ]
+    },
+    "date_palm_a": {
+      "uid": "734c4537ca8547209a54df49f134824a",
+      "credit": {
+        "author": "borsh_and (https://sketchfab.com/borsh_and)",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "title": "Date palm and vegetation",
+        "url": "https://sketchfab.com/models/734c4537ca8547209a54df49f134824a"
+      },
+      "height": 6,
+      "sourceBytes": 15695248,
+      "sourceSha256": "eb9d0e4e5b864d23aaed4837e8e5077b2b4444009504dc3025e4f6a62116ce43",
+      "levels": [
+        {
+          "file": "date_palm_a-0.glb",
+          "bytes": 383244,
+          "sha256": "d8dc0ba7d9d39dd74ae8dcaeb1e6660ac7ed0525a776d55f55cf30d83169039b",
+          "triangles": 6999,
+          "primitives": 1,
+          "geometryBytes": 146534,
+          "textureBytes": 5592405
+        },
+        {
+          "file": "date_palm_a-1.glb",
+          "bytes": 125848,
+          "sha256": "96be8ce26f7dc602e4d018a54e55dd010a542a347627304d3263a6458d9a9bdb",
+          "triangles": 1698,
+          "primitives": 1,
+          "geometryBytes": 50724,
+          "textureBytes": 1398101
+        },
+        {
+          "file": "date_palm_a-2.glb",
+          "bytes": 45972,
+          "sha256": "dee77671562755a9efd2742214b834b75e4f56f65caabc958ecfd83e8750af49",
+          "triangles": 4,
+          "primitives": 1,
+          "geometryBytes": 184,
+          "textureBytes": 699051
+        }
+      ]
+    },
+    "date_palm_b": {
+      "uid": "734c4537ca8547209a54df49f134824a",
+      "credit": {
+        "author": "borsh_and (https://sketchfab.com/borsh_and)",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "title": "Date palm and vegetation",
+        "url": "https://sketchfab.com/models/734c4537ca8547209a54df49f134824a"
+      },
+      "height": 5,
+      "sourceBytes": 15695248,
+      "sourceSha256": "eb9d0e4e5b864d23aaed4837e8e5077b2b4444009504dc3025e4f6a62116ce43",
+      "levels": [
+        {
+          "file": "date_palm_b-0.glb",
+          "bytes": 378288,
+          "sha256": "b660545f89d884ddec756bb6aa31b1b6f0212975707b77a49c8f22a4be2025c9",
+          "triangles": 7000,
+          "primitives": 1,
+          "geometryBytes": 141580,
+          "textureBytes": 5592405
+        },
+        {
+          "file": "date_palm_b-1.glb",
+          "bytes": 124276,
+          "sha256": "06c715b5faaeb302ec43bb3a66a0669ce0b966f33e9c480614b97a8c2d6fe731",
+          "triangles": 1700,
+          "primitives": 1,
+          "geometryBytes": 49152,
+          "textureBytes": 1398101
+        },
+        {
+          "file": "date_palm_b-2.glb",
+          "bytes": 45564,
+          "sha256": "521bc2e07bf17e2338c88d1b08b84cf46c32ffb691d4aacf36df9953b3be4386",
+          "triangles": 4,
+          "primitives": 1,
+          "geometryBytes": 184,
+          "textureBytes": 699051
+        }
+      ]
+    }
+  }
+}

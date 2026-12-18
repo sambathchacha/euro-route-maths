@@ -70,23 +70,54 @@ def compress(source, selection, dest, target, credit):
     ctx=bpy.context
     ctx.view_layer.objects.active=objects[names[0]]
     if len(names)>1:
+        # Keep the leaf cards separate during collapse, otherwise Blender drops
+        # the complete canopy of the umbrella pine at LOD1.
+        for name,quota in zip(names,[860,1050] if target==1700 else [4936,2064]):
+            obj=objects[name]
+            ctx.view_layer.objects.active=obj
+            if name==names[0]:
+                import bmesh
+                bm=bmesh.new()
+                bm.from_mesh(obj.data)
+                bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0001)
+                bm.to_mesh(obj.data)
+                bm.free()
+            if len(obj.data.polygons)>quota:
+                mod=obj.modifiers.new('Part','DECIMATE')
+                mod.ratio=quota/len(obj.data.polygons)
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+        ctx.view_layer.objects.active=objects[names[0]]
         bpy.ops.object.join()
     tree=ctx.object
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
+    if not selection['mask']:
+        bpy.ops.mesh.remove_doubles(threshold=0.00001)
     bpy.ops.mesh.quads_convert_to_tris()
     bpy.ops.object.mode_set(mode='OBJECT')
     count=len(tree.data.polygons)
-    if count>target:
+    if count>target and len(names)==1:
         mod=tree.modifiers.new('Regional LOD','DECIMATE')
         mod.ratio=target/count
         mod.use_collapse_triangulate=True
         bpy.ops.object.modifier_apply(modifier=mod.name)
-    bounds=[Vector(v) for v in tree.bound_box]
+    if len(tree.data.polygons)>target*1.1:
+        # Detached fragments that cannot collapse further.
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(tree.data)
+        small=sorted(bm.faces,key=lambda f:f.calc_area())[:-target]
+        bmesh.ops.delete(bm,geom=small,context='FACES')
+        bm.to_mesh(tree.data)
+        bm.free()
+        tree.data.update()
+    used={i for face in tree.data.polygons for i in face.vertices}
+    bounds=[tree.data.vertices[i].co.copy() for i in used]
     low=Vector(map(min,zip(*bounds)))
     high=Vector(map(max,zip(*bounds)))
-    pivot=(low+high)*.5
+    base=[v for v in bounds if v.z-low.z < .045*(high.z-low.z)]
+    pivot=(Vector(map(min,zip(*base)))+Vector(map(max,zip(*base))))*.5
     pivot.z=low.z
     scale=selection['height']/(high.z-low.z)
     if not 0<scale<1e6:
@@ -150,10 +181,10 @@ def build(root,out):
     trees={}
     for (uid,title,variants),credit,proof,src in queue:
         for name in variants:
-            levels=[compress(src,proof['variants'][name],out/f'{name}-{i}.glb',target,
+            levels=[compress(src.with_name('working.glb'),proof['variants'][name],out/f'{name}-{i}.glb',target,
                              ' · '.join(credit.values())+' · LOD, pivot, textures')
-                    for i,target in enumerate((7000,1700,240))]
-            trees[name]=dict(uid=uid,credit=credit,sourceBytes=src.stat().st_size,
+                    for i,target in enumerate((7000,1700))]
+            trees[name]=dict(uid=uid,credit=credit,height=proof['variants'][name]['height'],sourceBytes=src.stat().st_size,
                              sourceSha256=proof['sha256'],levels=levels)
     (out/'manifest.json').write_text(json.dumps(dict(version='7.7',units='m',up='Y',trees=trees),indent=2))
     (out/'CREDITS.txt').write_text('\n'.join(' · '.join(credit.values()) for _,credit,_,_ in queue)+

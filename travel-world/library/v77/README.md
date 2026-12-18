@@ -1,30 +1,60 @@
-# V7.7 · préparation locale de la végétation
+# V7.7 · sept variantes pour Claude
 
-État actuel dans [LICENCES.md](LICENCES.md). Aucun changement du rendu. Pour Claude, importer regionalTree depuis index.mjs. L’appel `regionalTree('umbrella_pine', 1, baseURL)` accepte une URL absolue du dossier terminée par / et un niveau 0, 1 ou 2. Il retourne null tant que le dérivé est absent. Conserver alors le végétal V7 existant. Après validation, il retournera url, bytes, sha256, triangles et primitives. Prévoir un InstancedMesh par primitive et matériau, en partageant le GLB chargé par URL et en conservant le masque alpha double face.
+[Provenance](LICENCES.md) · [Crédits à distribuer](CREDITS.txt) · [Mesures par fichier](manifest.json)
 
-## Préparation hors dépôt
+## Chargement
 
-Depuis ce dossier, avec Python 3.10+ et Blender 4.3.2, lancer `python collect.py D:/EuroRoute-V7/V77`. Cette commande interroge uniquement les six fiches publiques et enregistre les réponses dans un dossier par UID. Elle admet pour examen CC0 1.0 ou CC BY 4.0. Une licence différente, une divergence de titre ou un auteur manquant impose un examen séparé.
+Depuis un module voisin de library, passer l’URL absolue du répertoire déployé, avec la barre finale. Le bundle ne copie pas les GLB automatiquement.
 
-1. Lire chaque fiche, vérifier les sources des textures, les droits de modification et de redistribution publique, et contrôler le registre de quarantaine complet. En cas de doute, laisser le dossier inactif.
-2. Pour une fiche validée, obtenir le GLB autonome par le téléchargement officiel Sketchfab et le conserver sous source.glb. Consigner son SHA-256, les preuves et les noms exacts des maillages et matériaux dans review.json à côté de metadata.json. Exemple volontairement désactivé pour le pack, avec hauteurs illustratives en mètres.
-
-```json
-{
-  "uid":"734c4537ca8547209a54df49f134824a",
-  "provenance":"","thirdPartyEvidence":"","quarantineRecord":"","sha256":"",
-  "modification":false,"redistribution":false,"thirdPartyCleared":false,"outsideQuarantine":false,
-  "variants":{
-    "date_palm_a":{"objects":["Nom A"],"mask":["Feuilles"],"height":8},
-    "date_palm_b":{"objects":["Nom B"],"mask":["Feuilles"],"height":6}
-  }
+```js
+import { regionalTree } from './library/v77/index.mjs'
+const level = regionalTree('date_palm_b', 1, baseURL)
+if (level) {
+  const {scene} = await loader.loadAsync(level.url)
+  // Un InstancedMesh par primitive, avec sa géométrie et son matériau.
 }
 ```
 
-3. Pour chaque autre arbre, utiliser la clé unique de sources.json. Ne pas deviner les objets du pack. Le séparateur attend deux ensembles disjoints de maillages statiques. Si les deux sujets sont soudés, isoler les îlots après examen et documenter cette préparation séparément.
-4. Lancer `blender -b --disable-autoexec --python-exit-code 1 -P build.py -- D:/EuroRoute-V7/V77 D:/EuroRoute-V7/Stage77` vers un dossier neuf. Les sources sans review.json sont ignorées. La sortie de travail fournit manifest.json, CREDITS.txt et les GLB, sans activation automatique.
-5. Contrôler visuellement chaque silhouette et la conservation des feuilles. Vérifier les poids, les appels par primitive et la mémoire des textures avant admission. Les GLB autonomes contiennent chacun leurs cartes, éviter de charger les trois niveaux en même temps. Prévoir une réduction supplémentaire si les plafonds globaux V7 sont dépassés. Reporter les seuls dérivés validés et leurs attributions dans la bibliothèque.
+Utiliser GLTFLoader de Three.js 0.180.0 avec WebP et KHR_mesh_quantization. Unités métriques, Y vertical, pied à zéro et transformations appliquées. Mutualiser par URL et libérer les ressources au dernier utilisateur. Si la clé ou le niveau manque, regionalTree retourne null. Conserver le végétal V7 local aussi en cas d’erreur réseau ou de décodage. Le pin a deux primitives en LOD0 et LOD1. Les autres fichiers en ont une. Le feuillage du pin et des palmiers utilise MASK double face. Les cyprès et oliviers ont une surface opaque comme les sources. Leur aspect anguleux demeure visible de près. LOD2 utilise deux plans croisés de 4 triangles au total, avec vues orthogonales et éclairage précalculé, à réserver à la distance.
 
-## Tests
+## Poids mesurés
 
-`python -m unittest test_collect` contrôle les six UID, les sept clés attendues, le refus des fiches incomplètes ou incompatibles, les validations de droits et les sélections disjointes. `blender -b --disable-autoexec --python-exit-code 1 -P smoke.py` produit et détruit un maillage synthétique avec texture alpha. Résultats sur Blender 4.3.2 : 7 000, 1 700 et 240 triangles, une primitive par niveau. Contrôle du format GLB, pivot au pied, normalisation, cartes PNG plafonnées à 1024, 512 et 256 px, alpha MASK à 0,45. Les modèles réels, leurs performances et leur qualité restent à valider.
+| Variante | Hauteur m | Triangles L0 / L1 / L2 | Octets L0 | Octets L1 | Octets L2 |
+|---|---:|---|---:|---:|---:|
+| umbrella_pine | 10 | 7000 / 1700 / 4 | 486764 | 246452 | 44204 |
+| slender_cypress | 12 | 6998 / 1698 / 4 | 511112 | 142384 | 17628 |
+| provence_cypress | 10 | 7000 / 1700 / 4 | 429704 | 120944 | 17264 |
+| olive_ancient | 6 | 6992 / 1694 / 4 | 519068 | 133548 | 28292 |
+| olive_twisted | 5.5 | 6997 / 1700 / 4 | 584428 | 147464 | 32532 |
+| date_palm_a | 6 | 6999 / 1698 / 4 | 383244 | 125848 | 45972 |
+| date_palm_b | 5 | 7000 / 1700 / 4 | 378288 | 124276 | 45564 |
+
+| Ensemble | Réseau octets | Géométrie octets | Textures estimées Mio |
+|---|---:|---:|---:|
+| LOD0 | 3292608 | 2000004 | 32.83 |
+| LOD1 | 1040916 | 576268 | 8.83 |
+| LOD2 | 231456 | 1288 | 4.67 |
+
+Total des 21 GLB : 4564980 octets. Économie de 95.06 % par rapport aux six sources.
+
+Les textures sont estimées en RGBA8 avec mipmaps (× 4/3), hors surcoût du pilote. Le poids réseau est celui des GLB sans en-têtes HTTP. Les niveaux embarquent leurs textures indépendamment. Sur mobile, charger uniquement les espèces utiles, privilégier LOD2 au loin et LOD1 à proximité, et substituer les ressources aux arbres existants. Ne pas précharger les 21 fichiers. La marge de textures High de V7.6 n’était que de 1,38 Mio sur les points mesurés. Recontrôler le budget global à l’intégration.
+
+## Reproduction hors dépôt
+
+Blender 4.3.2, Python avec Pillow, NumPy et Playwright Chromium, Three.js 0.180.0 et Node 22.12+. Les six originaux sont dans un répertoire isolé. Les empreintes approuvées sont épinglées dans selection.json. prepare.py extrait les déclarations des GLB et crée une copie de travail. Le fichier metadata.json intermédiaire est adapté au format du contrôle local, pas une réponse API. Le script historique collect.py reste facultatif.
+
+```sh
+python prepare.py "$ORIGINAUX" "$TMP/masters"
+blender -b -t 3 --disable-autoexec --python-exit-code 1 -P build.py -- "$TMP/masters" "$TMP/stage"
+python preview.py "$TMP/stage" "$THREE" "$TMP/views"
+python pack.py "$TMP/stage" "$TMP/views" "$TMP/packed"
+python preview.py "$TMP/packed" "$THREE" "$TMP/verification"
+node --test assets.test.mjs
+python -m unittest test_collect
+```
+
+THREE est le chemin du paquet three. Utiliser un dossier stage neuf. Le test Node vérifie les fichiers livrés ici. LOD0 et LOD1 sont plafonnés à 1024 et 512 px, les deux vues LOD2 sont regroupées dans une texture de 512 × 256. Le rendu de contrôle du pin a conduit à dissocier la réduction du tronc et du feuillage avant fusion pour préserver la silhouette.
+
+## Contrôles effectués
+
+8 tests Node et 3 tests Python réussis. Vérification Blender smoke.py réussie. Les 21 GLB ont été décodés dans Chromium et soumis au rendu avec trois instances par primitive, sous trois angles. Les compteurs de triangles et d’appels concordent avec le manifeste. Contrôle visuel des silhouettes. Ces tests SwiftShader ne mesurent pas la cadence sur téléphone. Aucun changement de moteur ni d’export.
