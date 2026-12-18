@@ -893,7 +893,20 @@ export function createTravelWorld(canvas, showroom = false) {
         sc = 1.3 + r() * 1.4,
         u = d * (26 + r() * 80),
         rot = (d > 0 ? -PI / 2 : PI / 2) + (r() - 0.5) * 1.2;
-      if (free(t, u, 6 * sc)) v7.prop("cliff", X(t) + u, ground(t, u) - 1.1 * sc, -t, rot, sc, s);
+      if (free(t, u, 6 * sc)) {
+        if (natural()) {
+          // V7.3 : le panneau rocheux se lisait comme une dalle posée sur la pente ; un amas de blocs enfoncés dans le
+          // sol le remplace (mêmes tirages aléatoires que la V7.2, positions dérivées de sc et rot).
+          for (let k = 0; k < 3; k++) {
+            const a = rot + k * 2.1,
+              q = sc * (1.25 - k * 0.28),
+              tt = t + Math.cos(a) * sc * 1.3 * (k > 0),
+              uu = u + Math.sin(a) * sc * 1.3 * (k > 0);
+            v7.prop("boulder", X(tt) + uu, ground(tt, uu) - 0.42 * q, -tt, a * 1.7, q, s);
+          }
+          obstacle(s, t, u, 3.2 * sc);
+        } else v7.prop("cliff", X(t) + u, ground(t, u) - 1.1 * sc, -t, rot, sc, s);
+      }
     }
   }
   /* V7.3 : lisières enrichies (buissons, fougères, petites pierres) entre la route et la forêt, plus denses là où la

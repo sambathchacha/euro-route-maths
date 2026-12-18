@@ -40,7 +40,7 @@ export const SCANDINAVIA = Object.freeze({
   grass: {
     low: null,
     high: { perCell: 16, behind: 6, ahead: 34, band: [0.6, 12], height: [0.42, 0.85], width: [1.3, 1.9], tone: 0.62 },
-    ultra: { perCell: 36, behind: 8, ahead: 48, band: [0.4, 18], height: [0.42, 0.95], width: [1.3, 2], tone: 0.62 },
+    ultra: { perCell: 44, behind: 8, ahead: 48, band: [0.4, 22], height: [0.42, 0.95], width: [1.3, 2], tone: 0.62 },
   },
   // Espèces des lisières : modèles V7 existants, à l'échelle des buissons ou des rochers.
   species: {
