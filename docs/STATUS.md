@@ -4,6 +4,11 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7 · Système routier multivoie, prototype indépendant (branche `feature/v7-multilane`, non fusionnée)
+
+- Module autonome `travel-world/multilane/` : profils 1×1, 2+1, 2×2 et 2×3, transitions, voies auxiliaires, bretelles, échangeur, aire de repos et circulation par voie. Scène de démonstration et tests (9 Node, 70 mesures navigateur).
+- Moteur, pédagogie, sauvegardes et modes non modifiés. Proposition E18, procédure d’intégration et limites : [README](../travel-world/multilane/README.md), [INTEGRATION](../travel-world/multilane/INTEGRATION.md), [E18](../travel-world/multilane/E18.md).
+
 ## V6.5.3 · Balade libre, publiée sur la démo (`e9bcc84`, Pages `a50156b`)
 
 - Quatrième mode à l’accueil (`#btn-balade`) : carte, départ, arrivée (routes voisines existantes) et véhicule (débloqués par les étoiles ; vélo en Alsace).

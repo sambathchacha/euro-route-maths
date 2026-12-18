@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euro-Route · Banc routier multivoie V7</title>
+<style>
+  body{margin:0;background:#9fb6c8;font:14px system-ui,sans-serif;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;left:10px;top:10px;background:#0b1a2acc;color:#fff;padding:8px 11px;border-radius:8px;line-height:1.45;white-space:pre;pointer-events:none}
+  #hud b{color:#ffd24a}
+</style>
+<!-- Servir depuis la racine du dépôt (Three.js 0.180.0 dans node_modules) :
+     python3 -m http.server 3000 --bind 127.0.0.1  →  /travel-world/multilane/demo.html
+     Paramètres : profile=low|high|ultra, track=demo|e18, reverse=1, s=mètres, pace=1..10, classic=1 (repli 1×1), atmo=day|sunset|overcast,
+     view=chase|top|side|hero, auto=0 (piloté par les tests), hud=0. -->
+<script type="importmap">
+{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}
+</script>
+<div id="hud"></div>
+<script type="module" src="./demo.mjs"></script>
