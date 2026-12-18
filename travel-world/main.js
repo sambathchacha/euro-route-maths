@@ -8,6 +8,7 @@ import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
 import { createV7, v7Profile } from "./v7.js";
+import { createLandscape, landscapeEnabled, brightness } from "./landscape/index.mjs";
 import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL as originalTunnel, mound as originalMound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
 export { maps, vehicles, plan };
 import * as T from "three";
@@ -210,6 +211,14 @@ export function createTravelWorld(canvas, showroom = false) {
     const edge = 20 + 3.2 * sin(s / 23 + 1.3) + 2.1 * sin(s / 9.7 + 4) + (1 - coastWeight(s)) * 35;
     if (!v7?.paved) return edge;
     const reserve = journey.side > 0 && journey.pump != null ? 1-T.MathUtils.smoothstep(abs(s-journey.pump),40,66) : 0;
+    if (natural()) {
+      // V7.3 : rive sinueuse (baies de 4 à 70 m), toujours au-delà de la réserve de la chaussée, jamais plus près.
+      const b = scenery.biome.shore,
+        lo = Math.max(16 + (1 - coastWeight(s)) * 35, 26 * reserve, multi ? multi.reserve(s, journey.side) + 7 : 0);
+      let w = 0;
+      for (const [a, period] of b.bays) w += a * (0.5 + 0.5 * sin(s / period + period));
+      return lo >= b.max ? lo : Math.min(b.max, lo + w);
+    }
     return Math.max(edge, 26*reserve, multi ? multi.reserve(s,journey.side)+8 : 0);
   };
   const waterLevel = (s) => Y(s) - 0.5;
@@ -254,6 +263,16 @@ export function createTravelWorld(canvas, showroom = false) {
         (6 * sin(s / 173 + u / 97 + phase) * sin(s / 61 - phase) +
           4 * sin(s / 89 - u / 53) +
           4);
+      if (natural() && far > 0) {
+        // V7.3 : ruptures de pente (paliers) et plis, loin de la route ; rien près du viaduc ni des portails du tunnel.
+        const r = scenery.biome.relief,
+          k = T.MathUtils.smoothstep(a, r.from, r.to) * (1 - m) * hillScale(s, u * journey.side > 0) * Math.min(1, abs(s - 548) / 45),
+          step = 3.2,
+          q = extra / step,
+          bench = (Math.floor(q) + T.MathUtils.smoothstep(Math.floor(q) + 0.62, Math.floor(q) + 1, q) - q) * step,
+          fold = 1 - abs(sin(s / 37 + u / 29 + phase));
+        extra += k * (bench * r.terrace / step + fold * fold * r.crease);
+      }
       if (m > 0 && a > 6.6) {
         // V6.2.1 : talus du tunnel au-delà du gravier, raide sous la voûte, adouci à l'approche des portails.
         const fade = 1 - Math.min(1, Math.max(0, (a - 25) / 55)),
@@ -394,11 +413,36 @@ export function createTravelWorld(canvas, showroom = false) {
     g.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
     g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    if (natural() && m === landGround) g.setAttribute("land", landAttribute(pts, colors, cols, s0, A, B, tint));
     g.setIndex(idx);
     m.vertexColors = true;
     // V7 : les sols éclairés (Lambert, Standard) ont besoin de normales. Sans V7 (?v7=off), rendu V6 inchangé.
     if (v7 && !m.isMeshBasicMaterial) g.computeVertexNormals();
     mesh(g, m, sector);
+  }
+  /* V7.3 : attribut du sol naturel par sommet : ombre des arbres, densité de la forêt, pente (différences finies
+   * sur la grille de la bande elle-même : aucun appel supplémentaire au relief). */
+  let landGround = null;
+  function landAttribute(pts, colors, cols, s0, A, B, tint) {
+    const n = pts.length / 3,
+      rows = n / (cols + 1),
+      out = new Float32Array(n * 3),
+      P = (i, j) => 3 * (Math.min(rows - 1, Math.max(0, i)) * (cols + 1) + Math.min(cols, Math.max(0, j)));
+    for (let i = 0; i < rows; i++)
+      for (let j = 0; j <= cols; j++) {
+        const k = i * (cols + 1) + j,
+          s = s0 + 2 * i,
+          a = A(s),
+          u = a + ((B(s) - a) * j) / cols,
+          c = typeof tint === "function" ? tint(s, u) : tint;
+        const x0 = P(i, j - 1), x1 = P(i, j + 1), z0 = P(i - 1, j), z1 = P(i + 1, j);
+        const gu = (pts[x1 + 1] - pts[x0 + 1]) / Math.max(1e-3, Math.hypot(pts[x1] - pts[x0], pts[x1 + 2] - pts[x0 + 2])),
+          gs = (pts[z1 + 1] - pts[z0 + 1]) / Math.max(1e-3, Math.hypot(pts[z1] - pts[z0], pts[z1 + 2] - pts[z0 + 2]));
+        out[3 * k] = colors[3 * k] / Math.max(0.01, c[0]);
+        out[3 * k + 1] = density(s, u < 0 ? -1 : 1, journey.seed);
+        out[3 * k + 2] = Math.min(2, Math.hypot(gu, gs)); // tangente de la pente
+      }
+    return new T.Float32BufferAttribute(out, 3);
   }
   const bark = tex(384, 512, (c, w, h) => {
     c.fillStyle = "#544130";
@@ -452,6 +496,38 @@ export function createTravelWorld(canvas, showroom = false) {
   );
   shade.transparent = true;
   shade.depthWrite = false;
+  /* V7.3 : ombre de contact des véhicules (joueur et trafic) : empreinte rectangulaire arrondie sous la caisse et
+   * quatre appuis plus sombres sous les roues, au lieu d'une tache ronde de 5 × 8 m. Même plan, même passe. */
+  const vehicleShade = showroom ? null : (() => {
+    const m = basic(
+      0xffffff,
+      tex(160, 256, (c, w, h) => {
+        const img = c.createImageData(w, h),
+          box = (x, y, hx, hy, r) => {
+            const qx = Math.max(Math.abs(x) - hx + r, 0), qy = Math.max(Math.abs(y) - hy + r, 0);
+            return Math.hypot(qx, qy) - r;
+          };
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++) {
+            const px = (x + 0.5) / w - 0.5, py = (y + 0.5) / h - 0.5;
+            // Unités : fraction du plan (5 m × 8 m). Caisse ≈ 1,9 × 4,3 m.
+            const body = box(px * 5, py * 8, 0.98, 2.2, 0.45),
+              core = 0.5 * (1 - T.MathUtils.smoothstep(body, -0.25, 0.75)),
+              halo = 0.16 * (1 - T.MathUtils.smoothstep(body, 0, 1.6));
+            let wheel = 0;
+            for (const sx of [-0.82, 0.82])
+              for (const sy of [-1.34, 1.34]) wheel = Math.max(wheel, 0.42 * (1 - T.MathUtils.smoothstep(Math.hypot((px * 5 - sx) / 0.7, (py * 8 - sy) / 1.1), 0.2, 1)));
+            const a = Math.min(0.8, Math.max(core, halo) + wheel * (1 - core));
+            img.data.set([18, 14, 8, Math.round(a * 255)], 4 * (y * w + x));
+          }
+        c.putImageData(img, 0, 0);
+      }),
+    );
+    m.transparent = true;
+    m.depthWrite = false;
+    m.map.wrapS = m.map.wrapT = T.ClampToEdgeWrapping;
+    return m;
+  })();
   const verge = basic(
     0xffffff,
     tex(256, 64, (c) => {
@@ -763,11 +839,13 @@ export function createTravelWorld(canvas, showroom = false) {
       if (abs(u) < 48) contactShadow(p, x, t, u, w * 0.75);
       const turn = rnd() * PI;
       // V7 : arbre instancié à LOD si la bibliothèque est prête ; sinon l'arbre photographique V6 (même tirage aléatoire).
+      if (natural()) obstacle(s, t, u, 0.9);
       if (v7?.tree(birch ? "birch" : "pine", x, y - 0.15, -t, h, turn, s)) continue;
       for (const a of [0, 1.57])
         mesh(new T.PlaneGeometry(w, h), birch ? m.birch : m.pine, p, x, y + h * 0.5 - 0.15, -t).rotation.y = a + turn;
     }
     if (v7?.ready) undergrowth(s, d, kind, blocked);
+    if (natural()) edges(s, d, kind, blocked);
     // Fleurs sauvages : touffes basses au bord des clairières et des accotements, jamais sur la chaussée.
     for (let i = 0; i < 14; i++) {
       const t = s + rnd() * 100, dens = density(t, d, journey.seed);
@@ -811,6 +889,71 @@ export function createTravelWorld(canvas, showroom = false) {
         rot = (d > 0 ? -PI / 2 : PI / 2) + (r() - 0.5) * 1.2;
       if (free(t, u, 6 * sc)) v7.prop("cliff", X(t) + u, ground(t, u) - 1.1 * sc, -t, rot, sc, s);
     }
+  }
+  /* V7.3 : lisières enrichies (buissons, fougères, petites pierres) entre la route et la forêt, plus denses là où la
+   * forêt est proche. Tirage séparé : le décor V7.2 garde son placement. Mêmes zones interdites que les arbres. */
+  function edges(s, d, kind, blocked) {
+    const spec = scenery.biome.edges[profile] ?? scenery.biome.edges.low,
+      sp = scenery.biome.species;
+    let q = ((journey.seed * 6007 + s * 211 + (d > 0 ? 29 : 0)) % 2147483646) + 1;
+    const r = () => (q = (q * 48271) % 2147483647) / 2147483647,
+      near = (t) => (multi ? multi.reserve(t, d) : 6.2) + 1.2,
+      free = (t, u, w) => !blocked(t, u) && !multi?.blocked(t, u, w) && !wet(t, u) && !nearTunnel(t, u, w) && !hit(s, t, u, w) &&
+        !(kind === "coast" && d === journey.side && abs(u) > shoreline(t) - 6);
+    for (let i = 0; i < spec.bushes; i++) {
+      const t = s + r() * 100,
+        dens = density(t, d, journey.seed),
+        u = d * (near(t) + 2 + r() * (5 + 20 * dens)),
+        b = sp.bush[r() < 0.55 ? 0 : 1],
+        h = b.height[0] + (b.height[1] - b.height[0]) * r(),
+        rot = r() * PI * 2;
+      if (r() > 0.35 + 0.65 * dens || !free(t, u, 1.2)) continue;
+      if (v7.bush(b.asset, X(t) + u, ground(t, u) - 0.1, -t, h, rot, s)) obstacle(s, t, u, 0.9), shadows.push([t, u, h * 0.6]);
+    }
+    for (let i = 0; i < spec.ferns; i++) {
+      const t = s + r() * 100,
+        dens = density(t, d, journey.seed),
+        u = d * (near(t) + 1 + r() * 9),
+        sc = sp.fern.scale[0] + (sp.fern.scale[1] - sp.fern.scale[0]) * r(),
+        rot = r() * PI * 2,
+        v = Math.floor(r() * 4);
+      if (r() > 0.25 + 0.75 * dens || !free(t, u, 1)) continue;
+      v7.prop("fern", X(t) + u, ground(t, u) - 0.04, -t, rot, sc, s, v);
+    }
+    for (let i = 0; i < spec.stones; i++) {
+      const t = s + r() * 100,
+        sc = sp.stone.scale[0] + (sp.stone.scale[1] - sp.stone.scale[0]) * r(),
+        u = d * (near(t) + 0.6 + r() * 16),
+        rot = r() * PI * 2;
+      if (!free(t, u, 1.2 * sc)) continue;
+      if (v7.prop("boulder", X(t) + u, ground(t, u) - 0.3 * sc, -t, rot, sc, s)) obstacle(s, t, u, 1.1 * sc);
+    }
+  }
+  // V7.3 : emprises (arbres, maisons, pierres) que l'herbe 3D et les lisières évitent, par secteur.
+  const obstacles = new Map();
+  function obstacle(s, t, u, r) {
+    if (!obstacles.has(s)) obstacles.set(s, []);
+    obstacles.get(s).push([t, u, r]);
+  }
+  const hit = (s, t, u, w = 0) =>
+    [s - 100, s, s + 100].some((k) => obstacles.get(k)?.some(([a, b, r]) => (a - t) ** 2 + (b - u) ** 2 < (r + w) ** 2));
+  /* V7.3 : emplacement d'une touffe d'herbe 3D (null si interdit) : au-delà de l'accotement, hors de l'eau, des
+   * ouvrages, des haltes et des emprises ; parfois dans le terre-plein central herbeux de l'autoroute. */
+  function placeGrass(t, d, off) {
+    if (t < 3 || t > length - 3 || !natural()) return null;
+    let u;
+    const sec = multi?.layout.section(t),
+      median = sec && sec.median > 1.6 && (sec.dividers?.rail || 0) >= 0.5;
+    if (median && abs(sin(t * 12.9898 + off * 78.233)) < 0.16) u = d * (0.5 + (off / 18) * (sec.median - 1.3));
+    else {
+      u = d * ((multi ? multi.reserve(t, d) : 6.2) + 0.3 + off);
+      if (multi?.blocked(t, u, 0.3)) return null;
+    }
+    const s = Math.floor(t / 100) * 100,
+      coast = part(Math.floor(t / 100)).kind === "coast" && d === journey.side;
+    if ((coast ? abs(u) > shoreline(t) - 6.5 : wet(t, u)) || nearTunnel(t, u, 1) || (atSite(t) && abs(u) < 26) ||
+        abs(t - 548) < 8 || [156, 1056].some((n) => abs(t - n) < 5 && u < 0) || hit(s, t, u, 0.4)) return null;
+    return new V(X(t) + u, ground(t, u), -t);
   }
   /* V6.2 (trajet pilote) : accotement de gravier, herbe, prairies de trois teintes, et des recouvrements à bord irrégulier
    * qui cassent les lignes droites (asphalte → gravier, gravier → herbe, entre les parcelles). Mêmes textures pour tout le trajet. */
@@ -873,6 +1016,8 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   function pilotGround(p, s, kind) {
     const tm = v7 ? v7.terrain(terrainMaterials(2)) : terrainMaterials(2);
+    landGround = natural() ? tm.meadow : null;
+    if (landGround) scenery.ground(landGround);
     if (s === Math.floor(TUNNEL.from/100)*100) tunnelShell(p);
     for (const d of [-1, 1]) {
       if (!v7?.paved) {
@@ -925,6 +1070,14 @@ export function createTravelWorld(canvas, showroom = false) {
           y = Math.max(ground(t, u), waterLevel(t)) - 0.12,
           a = rnd() * PI;
         if (v7?.paved && d > 0 && atSite(t) && u < 18) continue;
+        if (natural()) {
+          // V7.3 : tige plantée dans le fond (jamais posée sur l'eau), plus haute de la profondeur ; pas au large.
+          const bed = ground(t, u), depth = waterLevel(t) - bed;
+          if (depth > scenery.biome.shore.reedDepth) continue;
+          const tall = h + Math.max(0, depth);
+          for (const r of [a, a + PI / 2]) mesh(new T.PlaneGeometry(tall * (287 / 320), tall), w.reeds, p, X(t) + u, bed - 0.08 + tall / 2, -t).rotation.y = r;
+          continue;
+        }
         for (const r of [a, a + PI / 2]) mesh(new T.PlaneGeometry(wd, h), w.reeds, p, X(t) + u, y + h / 2, -t).rotation.y = r;
       }
     }
@@ -958,6 +1111,7 @@ export function createTravelWorld(canvas, showroom = false) {
   /* Tunnel du trajet pilote : voûte recouverte d'herbe, portails de roche taillée avec un cadre de béton. */
   function tunnelShell(p) {
     const tm = v7 ? v7.terrain(terrainMaterials(2)) : terrainMaterials(2);
+    landGround = natural() ? tm.meadow : null;
     strip(TUNNEL.from, TUNNEL.to, -7.6, 7.6, tm.meadow, 8, 2, 0, (t, u) => naturalGround(t, 7.6 * Math.sign(u || 1)) + 0.1, MEADOW[1]);
     for (const t of [TUNNEL.from, TUNNEL.to]) {
       const face = new T.Shape();
@@ -1171,6 +1325,8 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   function clearSectors() {
     v7?.clear();
+    obstacles.clear();
+    scenery?.reset();
     for (const [p] of sectors) {
       scene.remove(p);
       p.traverse((o) => o.geometry?.dispose());
@@ -1204,6 +1360,7 @@ export function createTravelWorld(canvas, showroom = false) {
     textureLimit: () => profile === "low" ? 512 : profile === "high" ? 768 : 0,
     // Low : quatre véhicules affichés (les plus proches), pour tenir 120 appels de dessin sur l'E18.
     visibleCars: () => profile === "low" ? 4 : Infinity,
+    contact: () => (natural() ? vehicleShade : null),
     scene,
     mesh,
     box,
@@ -1237,6 +1394,9 @@ export function createTravelWorld(canvas, showroom = false) {
   // V7.0 : décor du trajet pilote (bibliothèque optimisée), jamais dans les vues de présentation.
   const profile = showroom ? null : v7Profile(),
     v7 = profile ? createV7({ renderer, scene, camera, profile, sky, ambient, sun }) : null;
+  // V7.3 : paysages naturels du trajet pilote (?landscape=off : rendu V7.2).
+  const scenery = v7 && landscapeEnabled() ? createLandscape({ scene, profile, v7, redraw: () => state !== "disposed" && !job && draw() }) : null;
+  const natural = () => !!scenery?.active;
 
   let conditions = {};
   function generate(s) {
@@ -1250,6 +1410,7 @@ export function createTravelWorld(canvas, showroom = false) {
     sector = new T.Group();
     p.add(sector);
     shadows = [];
+    obstacles.delete(s);
     decorate(p, s, style, journey);
     if (s === 500) for (let d = -5; d <= 5; d += 2) shadows.push([548, d, 7]);
     if (local) {
@@ -1320,12 +1481,14 @@ export function createTravelWorld(canvas, showroom = false) {
           if (multi?.blocked(t,u,10) || (!church && rnd() < 0.18) || (nearPump(t) && u > 0 && u < 26) || nearTunnel(t, u, 12)) continue;
           shadows.push([t - 1, u + 2, 9]);
           keep.push([t, u, nordicHouse(p, t, u, church ? "church" : "house", palette)]);
+          if (natural()) obstacle(s, t, u, keep.at(-1)[2] + 1);
         }
       else if (pilot() && !local && kind !== "urban") {
         const spot = barnSpot(s, d);
         if (spot && !multi?.blocked(...spot,12)) {
           shadows.push([spot[0] - 1, spot[1] + 2, 10]);
           keep.push([...spot, nordicHouse(p, spot[0], spot[1], "barn")]);
+          if (natural()) obstacle(s, spot[0], spot[1], keep.at(-1)[2] + 1);
         }
       }
       if (village && !pilot())
@@ -1865,6 +2028,7 @@ export function createTravelWorld(canvas, showroom = false) {
         });
         sectors.splice(i, 1);
         v7?.drop(t);
+        obstacles.delete(t);
       }
     }
 
@@ -1872,6 +2036,12 @@ export function createTravelWorld(canvas, showroom = false) {
     conditions = illuminate(s, journey, camera, tunnelShift);
     if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light);
     v7?.update(quality, illuminate.light, horizon, X(s+10), Y(s+10), -s-10);
+    if (natural()) {
+      scenery.update(s, illuminate.light, performance.now() / 1000, terrainMaterials(2).tufts.map);
+      // Roseaux : même luminosité que les autres végétaux non éclairés (la teinte V6.4 suit une autre courbe).
+      const l = illuminate.light;
+      shoreMaterials(2).reeds.color.multiplyScalar(brightness(scenery.biome, l) / Math.max(0.05, 1 - 0.5 * l.darkness - 0.18 * l.cloud));
+    }
     // Inclure les passes d'ombres dans les compteurs du moteur.
     renderer.info.autoReset = false;
     renderer.info.reset();
@@ -1915,6 +2085,7 @@ export function createTravelWorld(canvas, showroom = false) {
       pump: journey.pump,
       v7: v7?.snapshot() ?? null,
       multilane: multi?.layout.section(s).type ?? null,
+      natural: scenery?.snapshot() ?? null,
       offset: car.position.x - X(s),
       color: "#" + red.color.getHexString(),
       remainingMeters: Math.round(km * 1000 * (1 - progress)),
@@ -2104,10 +2275,18 @@ export function createTravelWorld(canvas, showroom = false) {
         clearSectors();
       journey = next;
       // V7 : actif sur le trajet pilote ; une fois prêt, le décor visible est reconstruit avec la bibliothèque.
+      scenery?.clear();
+      contact.material = shade;
       v7?.journey(isNordicRoute(next), () => {
         if (state === "disposed" || !isNordicRoute(journey)) return;
         clearSectors();
         resetRoad(true);
+        scenery?.journey(journey, true, placeGrass);
+        if (natural()) {
+          const tm = terrainMaterials(2), nm = nordicMaterials({ pine, birch: foliage, flowers: null }, 4);
+          scenery.dim(tm.tufts, tm.edgeGrass, tm.edgeGravel, nm.flowers);
+          if (vehicleShade) contact.material = vehicleShade;
+        }
         if (v7.paved) {
           const tm = terrainMaterials(2);
           for (const m of [road,tm.meadow,tm.rock,tm.gravel,tm.edgeGrass,tm.edgeGravel]) {

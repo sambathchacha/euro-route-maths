@@ -64,6 +64,7 @@ def export(dest, ref):
         "Grass004/512/diff", "Grass004/512/nor", "Grass004/1024/diff", "Grass004/1024/nor",
         "Gravel018/256/diff", "Gravel018/512/diff",
         "brown_mud_leaves_01/256/diff", "brown_mud_leaves_01/512/diff",
+        "grass_ground/256/diff", "grass_ground/512/diff",  # V7.3 : herbe sèche du sol naturel
         *("Asphalt001/" + size + "/" + key for size in ("256","512","1024") for key in ("diff","nor","orm")),
         "asphalt_02/512/diff",
         *("mossy_rock/" + size + "/" + map for size in ("256", "512") for map in ("diff", "nor", "orm")), "mossy_rock/1024/diff"))
@@ -74,7 +75,7 @@ def export(dest, ref):
                        ("pine_tree_01", ("bark_diff", "bark_nor", "bark_orm", "trunk_a_diff", "trunk_a_nor", "trunk_a_orm")),
                        ("tree_small_02", ("trunk_diff", "trunk_nor", "trunk_orm"))):
         assets.update(v7 + "tex/" + prop + "/" + size + "/" + map + ".webp" for size in ("256", "512") for map in maps)
-    if sum(name.startswith(v7) for name in assets) != 119:
+    if sum(name.startswith(v7) for name in assets) != 121:
         raise ValueError("Revoir la liste V7")
     dest.mkdir(parents=True, exist_ok=False)
     for name in sorted(FILES | assets):

@@ -82,6 +82,31 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
     started = false,
     active = false;
   const assets = {}; // nom → { levels:[{px, parts:[{mesh, local}]}], imp, list:[] }
+  // V7.3 : brouillard de la végétation teinté vers les crêtes du ciel (plus d'arbres blancs à l'horizon) et
+  // luminosité commune des imposteurs. Inactif (0) hors paysage V7.3 : rendu V7.2 identique.
+  const veil = { on: { value: 0 }, color: { value: new T.Color(1, 1, 1) } };
+  let scenery = null;
+  function veiled(m) {
+    const before = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      before?.call(m, sh, r);
+      sh.uniforms.v7VeilOn = veil.on;
+      sh.uniforms.v7Veil = veil.color;
+      sh.fragmentShader = "uniform float v7VeilOn;\nuniform vec3 v7Veil;\n" + sh.fragmentShader.replace(
+        "#include <fog_fragment>",
+        `#ifdef USE_FOG
+          #ifdef FOG_EXP2
+            float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+          #else
+            float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+          #endif
+          gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * mix( vec3( 1.0 ), v7Veil, v7VeilOn ), fogFactor );
+        #endif`,
+      );
+    };
+    const key = m.customProgramCacheKey?.call(m);
+    m.customProgramCacheKey = () => (key ?? "") + "-veil";
+  }
 
   // Matériaux : faible → Lambert (moins coûteux), sinon Standard avec environnement HDRI atténué.
   // Les niveaux éloignés (far) passent aussi en Lambert hors ultra : le PBR n'y est pas perceptible.
@@ -108,6 +133,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
       m.alphaTest = 0.22;
       m.color.multiplyScalar(1.34);
       m.toneMapped = false;
+      veiled(m);
     }
     if (m.map) m.map.anisotropy = profile === "low" ? 2 : 4;
     owned.materials.add(m);
@@ -163,6 +189,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
       );
     };
     m.customProgramCacheKey = () => "v7-impostor";
+    veiled(m);
     owned.materials.add(m);
     return m;
   }
@@ -405,7 +432,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
       pavement.material.userData.beam.value = Math.max(light.darkness,light.shelter);
       pavement.material.userData.rain.value = light.rain*(1-light.shelter);
     }
-    if (surfaces?.meadow.map) surfaces.meadow.color.setScalar(1-.66*light.darkness-.17*light.cloud);
+    if (surfaces?.meadow.map) surfaces.meadow.color.setScalar(scenery ? scenery.brightness(light) : 1-.66*light.darkness-.17*light.cloud);
     const now = performance.now();
     if (lastFrame) {
       stats.frame.push(now - lastFrame);
@@ -420,7 +447,9 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
       noMesh = profile === "low" || quality < 0.7,
       dark = light.darkness || 0,
       cloud = light.cloud || 0,
-      k = 1 - 0.55 * dark - 0.2 * cloud;
+      k = scenery ? scenery.brightness(light) : 1 - 0.55 * dark - 0.2 * cloud,
+      // V7.3 : au-delà du brouillard, un arbre n'est plus qu'une tache de la couleur du voile : non dessiné.
+      far = scenery && scene.fog?.far ? scene.fog.far * 1.02 : Infinity;
     for (const a of Object.values(assets)) {
       const counts = a.levels.map(() => 0);
       let imps = 0;
@@ -433,6 +462,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
         sphere.center.set(i.x, i.y + h * 0.5, i.z);
         sphere.radius = h * 0.75;
         if (!frustum.intersectsSphere(sphere)) continue;
+        if (far < Infinity && cam.distanceTo(sphere.center) - sphere.radius > far) continue;
         const px = (h * K) / Math.max(1, cam.distanceTo(sphere.center));
         const lvl = pick(px, a.levels, i.level, noMesh && a.tree && a.levels.length > 1);
         i.level = lvl;
@@ -537,6 +567,24 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
         });
     },
     get multiMaterial() { return pavement.multi; },
+    get roadMaterials() { return [pavement.material, pavement.multi].filter(Boolean); },
+    // V7.3 : textures de surface partagées (même objet que la prairie et la roche quand l'URL coïncide).
+    surfaceTexture(id, size) {
+      return texture(`surfaces/${id}/${size}/diff.webp`).then((t) => {
+        t.wrapS = t.wrapT = T.RepeatWrapping;
+        t.anisotropy = profile === "low" ? 2 : 4;
+        return t;
+      });
+    },
+    landscape(options) {
+      scenery = options;
+      veil.on.value = options ? 1 : 0;
+      if (options) veil.color.value.copy(options.veil);
+    },
+    bush(kind, x, y, z, h, rot, sector) {
+      if (!ready) return false;
+      return add(kind, x, y, z, rot, h / TREES[kind].h, sector);
+    },
     get paved() { return active && ready && !!pavement.material; },
     terrain,
     road,

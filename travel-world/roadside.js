@@ -62,6 +62,7 @@ function loadPilotFleet(limit) {
 export function traffic({
   textureLimit,
   visibleCars = () => Infinity,
+  contact = () => null,
   scene,
   mesh,
   box,
@@ -119,6 +120,8 @@ export function traffic({
   );
   // Silhouettes dessinées (hors ombre de contact), à masquer quand le modèle du trajet pilote est prêt.
   const drawn = cars.map((g) => g.children.filter((o) => o.material !== shade));
+  // V7.3 : plan d'ombre de contact de chaque véhicule (matériau remplacé par le paysage naturel, même passe).
+  const contacts = cars.map((g) => g.children.find((o) => o.material === shade));
   let fleet = null;
   function equip(models) {
     models.forEach((root, i) => {
@@ -171,6 +174,8 @@ export function traffic({
       for(const a of visible) if(!slots.includes(a)) slots[slots.indexOf(null)]=a;
     } else slots.fill(null);
     const nordic = isNordicRoute(journey);
+    const under = contact() || shade;
+    for (const o of contacts) if (o && o.material !== under) o.material = under;
     // V6.5.2 : véhicules chargés après les textures du décor, y compris celles de l'eau demandées plus loin dans la
     // même image (d'où le setTimeout) ; le décor passe ainsi en premier, même voiture arrêtée à une question.
     if (nordic && !fleet)
