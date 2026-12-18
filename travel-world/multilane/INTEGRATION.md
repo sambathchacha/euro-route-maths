@@ -1,3 +1,16 @@
+# V7.2 · Intégration pilote Stockholm–Oslo
+
+Le moteur utilise `integration.mjs` dès que la chaussée V7 est prête. Le tunnel suit le tracé physique (812–884 à l’aller, 616–688 au retour). Le joueur suit la voie de droite. Le trafic simulé change de voie automatiquement, avec six modèles visibles au maximum. Le shader partage les textures et les paramètres météo de V7.1. Le bundle suffit à l’export existant.
+
+- Comparer `?v7=high`, `?v7=high&multilane=off` et `?v7=off`.
+- Captures High depuis Stockholm aux positions 15, 232 et 655 dans [captures](captures/).
+- Tests depuis travel-world avec Three.js 0.180.0 — `node --test multilane/*.test.mjs road-realism/road.test.mjs routes.test.mjs`.
+- Avant publication, contrôler les raccords de bretelles, les stations proches des échangeurs, le trafic à ×10, les budgets et le rendu sur téléphone.
+
+## Cahier d’intégration initial de Claude (e6bbe6b)
+
+Les indications ci-dessous décrivent le prototype isolé. Les outils de démo et leurs captures restent sur la branche du prototype.
+
 # Intégrer le système multivoie dans le monde 3D
 
 Procédure prévue pour une mission d’intégration ultérieure, sous la responsabilité de Codex. **Rien n’est encore branché sur `main.js`.** Pour chaque point : ce qui change, puis ce qui ne doit pas changer.
