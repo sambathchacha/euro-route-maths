@@ -26,6 +26,8 @@ Toute page qui affiche une variante GLB (`R1-prefab`, `R3-villa`, `I1-sheds`, `H
 | corrugated_iron | [Poly Haven](https://polyhaven.com/a/corrugated_iron) | Dimitrios Savva (photographie), Jenelle van Heerden (traitement) |
 | wood_inlaid_concrete_wall | [Poly Haven](https://polyhaven.com/a/wood_inlaid_concrete_wall) | Amal Kumar |
 
+V7.4.1 : Concrete034 et PavingStones150 servent aussi aux trottoirs et aux parvis d’arrivée. Les voitures stationnées réutilisent les modèles du trafic (Low Poly Cars Pack, matisosanimation, CC BY), crédités dans `public/models/CREDITS.txt`. Drapeaux dessinés dans le jeu. Aucune nouvelle ressource externe.
+
 Réutilisés sans copie depuis la bibliothèque V7 (licences dans `../v7/manifest.json`) : RoofingTiles012C, Grass004 (ambientCG, CC0), asphalt_02 (Poly Haven, CC0).
 
 Transformations : réduction 1024 / 512 / 256, WebP, ORM recomposé (R occlusion, G rugosité, B métal).

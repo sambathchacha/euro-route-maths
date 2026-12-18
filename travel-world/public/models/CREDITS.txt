@@ -23,6 +23,7 @@ matisosanimation
 Source : https://www.fab.com/listings/4086178a-444f-4b74-8f34-28cb22386d58
 Licence Creative Commons Attribution (CC BY), affichée sur la fiche Fab (confirmée par le propriétaire du projet).
 Adaptations : extraction de six véhicules (citadine, monospace, berline, camionnette, fourgon, pick-up) et d’une teinte chacun, normalisation des axes et dimensions, soudure et quantification des maillages, textures réduites à 1024² (jantes 256²) en WebP, matériaux simplifiés.
+V7.4.1 : les mêmes modèles servent aussi de voitures stationnées en ville (Stockholm, Oslo), avec des teintes de carrosserie variées ; pièces fusionnées et, en profil Low, textures échantillonnées en couleurs de sommets.
 
 V7.4 — Apartment Building [Game Asset], Jen S Abbott (jsabbott)
 https://sketchfab.com/3d-models/apartment-building-game-asset-187f41f6c7404a488857faf79c7f73c0
