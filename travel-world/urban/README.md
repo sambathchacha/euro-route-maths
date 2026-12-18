@@ -1,6 +1,6 @@
 # Laboratoire urbain V7.4
 
-Scène isolée sur la base V7.3.1 `92faec7`. Les fichiers restent dans `travel-world/urban`. Aucun import dans le jeu. Le tracé de démonstration, les longueurs et les palettes sont des choix réversibles. La géographie est stylisée.
+Cette page décrit le laboratoire initial de 37f78ac. Pour le jeu et les mesures sur le trajet réel, consulter [le bilan du pilote](../../docs/v7-4/README.md).
 
 ## Parcourir la scène
 

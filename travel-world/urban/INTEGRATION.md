@@ -1,6 +1,6 @@
 # V7.4 · Bibliothèque urbaine modulaire · intégration (Codex)
 
-Rien n’est branché sur les trajets. Ce dossier fournit des bâtiments prêts à poser. L’assemblage urbain, les transitions entre autoroute, banlieue et centre, ainsi que la mise en lots par secteur, restent à faire côté Codex. Aucune dépendance à Drive pendant le jeu.
+Contrat initial de 1c80ab3. Le pilote utilise désormais provider.mjs et pilot.mjs. Voir [le bilan et les adaptations](../../docs/v7-4/README.md). Aucune dépendance à Drive pendant le jeu.
 
 ## Fichiers
 
