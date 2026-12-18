@@ -159,6 +159,15 @@ function signAtlas() {
         }
       }, true);
     },
+    // Dos d'un disque de vitesse : gris, même découpe que la face.
+    back() {
+      return cell("back", (c) => {
+        c.fillStyle = "#9aa1a6";
+        c.beginPath();
+        c.arc(64, 64, 60, 0, 7);
+        c.fill();
+      });
+    },
     speed(v) {
       return cell("v:" + v, (c) => {
         c.fillStyle = "#fff";
@@ -183,9 +192,12 @@ function signAtlas() {
 /* Constructeur de secteurs pour un trajet.
  * sample(s, u) → {x, y, z} : axe et sol de l'hôte (mêmes fonctions que les secteurs voisins).
  * terrain : demi-largeur de la bande de terrain ajoutée (0 si l'hôte dessine son terrain). */
-export function createRoadBuilder({ layout, sample, materials = defaultMaterials(), step = 2, terrain = 0, profile = "high" }) {
+/* avoid(s, u) → vrai si l'hôte a déjà un ouvrage à cet endroit (viaduc, station, portail) : les panneaux s'en écartent. */
+export function createRoadBuilder({ layout, sample, materials = defaultMaterials(), step = 2, terrain = 0, profile = "high", avoid = () => false }) {
+  const lean = profile === "low";
+  if (lean) Object.assign(materials.equipment, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const atlas = signAtlas(),
-    signMaterial = atlas ? new T.MeshBasicMaterial({ map: atlas.texture, side: T.DoubleSide }) : null;
+    signMaterial = atlas ? new T.MeshBasicMaterial({ map: atlas.texture, side: T.DoubleSide, alphaTest: 0.5 }) : null;
   const P = (s, u, extra) => {
     const p = sample(s, u);
     return { x: p.x, y: p.y, z: p.z, u, s, ...extra };
@@ -221,9 +233,10 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
   }
 
   function sector(start, end) {
+    // Low : marquages fusionnés avec les équipements (une passe de moins par secteur).
     const surf = acc(),
-      mark = acc(),
       equip = acc(),
+      mark = lean ? equip : acc(),
       signs = acc();
     // 1. Chaussée principale : même découpage de bandes sur toutes les rangées du secteur.
     const rows = rowsOf(start, end).map(bands),
@@ -263,11 +276,12 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
     group.name = "multilane:" + start;
     const parts = [
       [surf, materials.surface, "surface"],
-      [mark, materials.marking, "marking"],
+      [lean ? null : mark, materials.marking, "marking"],
       [equip, materials.equipment, "equipment"],
       [signs, signMaterial, "signs"],
     ];
     for (const [a, m, name] of parts) {
+      if (!a) continue;
       const g = a.build();
       if (!g || !m) continue;
       const mesh = new T.Mesh(g, m);
@@ -310,7 +324,8 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
         b = rows[i + 1];
       for (const la of a.lines) {
         const lb = b.lines.find((l) => l.key === la.key);
-        if (!lb || !on(la.dash, (a.s + b.s) / 2)) continue;
+        // Musoir : le bord saute de la voie auxiliaire à la chaussée ; pas de trait en travers de la bretelle.
+        if (!lb || Math.abs(la.u - lb.u) > 0.5 || !on(la.dash, (a.s + b.s) / 2)) continue;
         const lift = 0.025;
         const p = (s, u) => {
           const q = sample(s, u);
@@ -480,9 +495,24 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
         equip.quad(at(sv, u0, height(u0)), at(sv, u1, height(u1)), at(sv, u1, height(u1) + 0.9), at(sv, u0, height(u0) + 0.9), 0xc2bfb6);
       }
     }
-    for (const u of [0, -span - 1.5, span + 1.5]) {
-      const g = sample(c.s, u);
-      equip.box(g.x, g.y + (c.rise - 0.9) / 2, g.z, 1.2, c.rise - 0.9, c.width - 1, 0xa29f97);
+    // Pile centrale : deux colonnes dans le terre-plein (plus de mur de 8 m).
+    for (const ds of [-half + 1.6, half - 1.6]) {
+      const g = sample(c.s + ds, 0);
+      equip.box(g.x, g.y + (c.rise - 0.9) / 2, g.z, 0.9, c.rise - 0.9, 0.9, 0xa29f97);
+    }
+    // Culées : au-delà de l'accotement, le remblai est fermé jusqu'au sol (tablier jamais en l'air).
+    const abut = span + 2;
+    for (const k of [-1, 1]) {
+      // Face tournée vers l'autoroute.
+      const fs = [c.s - half, c.s + half];
+      equip.quad(at(fs[0], k * abut, -0.4), at(fs[1], k * abut, -0.4), at(fs[1], k * abut, c.rise - 0.9), at(fs[0], k * abut, c.rise - 0.9), 0xa8a59d);
+      for (const sv of fs)
+        for (let i = 0; i + 1 < us.length; i++) {
+          const u0 = us[i],
+            u1 = us[i + 1];
+          if (k * u0 < abut - 1e-6 || k * u1 < abut - 1e-6) continue;
+          equip.quad(at(sv, u0, -0.4), at(sv, u1, -0.4), at(sv, u1, height(u1)), at(sv, u0, height(u0)), 0x9c9a94);
+        }
     }
     // Ligne axiale du pont.
     for (let i = 0; i + 1 < us.length; i++) {
@@ -494,7 +524,14 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
   }
 
   /* Panneaux : vitesse au début de chaque section (deux sens), direction et aire selon le tracé. */
+  let placed = null;
   function placeSigns(start, end, signs, equip) {
+    placed ||= planSigns();
+    for (const g of placed) if (g.s >= start && g.s < end) drawSign(g, signs, equip);
+  }
+  /* Emplacements calculés une fois pour tout le trajet : écartés des ouvrages de l'hôte et à 15 m au moins
+   * d'un autre panneau du même côté. */
+  function planSigns() {
     const list = [];
     for (const g of layout.segments) {
       const v = layout.section(Math.min(layout.length, g.from + 60)).speed;
@@ -503,8 +540,25 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
       list.push({ s: g.to - 60, dir: -1, speed: Math.round(w / 10) * 10 });
     }
     for (const g of layout.signs || []) list.push(g);
-    for (const g of list) {
-      if (g.s < start || g.s >= end || g.s < 0 || g.s > layout.length) continue;
+    const out = [];
+    // Panneaux de direction d'abord : la limitation de vitesse se décale, pas la direction.
+    list.sort((a, b) => !!a.speed - !!b.speed);
+    for (const g0 of list) {
+      // Décalage vers l'aval (au plus 60 m) tant qu'un ouvrage ou un autre panneau occupe l'emplacement.
+      for (let k = 0; k <= 12; k++) {
+        const s = g0.s + g0.dir * 5 * k,
+          u = g0.dir * (layout.side(layout.section(Math.min(layout.length, Math.max(0, s))), g0.dir).paved + 1.2);
+        if (s < 0 || s > layout.length) break;
+        if (!avoid(s, u) && !out.some((o) => o.dir === g0.dir && Math.abs(o.s - s) < 15)) {
+          out.push({ ...g0, s });
+          break;
+        }
+      }
+    }
+    return out;
+  }
+  function drawSign(g, signs, equip) {
+    {
       const sec = layout.section(g.s),
         e = layout.side(sec, g.dir),
         u = g.dir * (e.paved + 1.2),
@@ -530,7 +584,11 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
         const q = sample(g.s + g.dir * 0.04, u + du);
         return new T.Vector3(q.x, base.y + dh, q.z);
       };
-      equip.quad(back(right, top - h), back(-right, top - h), back(-right, top), back(right, top), 0x9aa1a6, undefined, false);
+      if (g.speed) {
+        // Disque : le dos suit la découpe de la face (plus de carré sombre autour du panneau).
+        const k = atlas.back();
+        signs.quad(back(right, top - h), back(-right, top - h), back(-right, top), back(right, top), 0xffffff, [k.u0, k.v0, k.u1, k.v0, k.u1, k.v1, k.u0, k.v1], false);
+      } else equip.quad(back(right, top - h), back(-right, top - h), back(-right, top), back(right, top), 0x9aa1a6, undefined, false);
       for (const du of wide ? [-w * 0.35, w * 0.35] : [0]) {
         const q = sample(g.s + g.dir * 0.05, u + du);
         equip.box(q.x, base.y + (top - h) / 2, q.z, 0.09, top - h, 0.09, 0x8b949a);

@@ -170,6 +170,8 @@ export function createTraffic({ layout, seed = 1, profile = "high" }) {
     // Un véhicule né derrière le joueur va plus vite que lui pour pouvoir dépasser.
     if (!initial && dir > 0 && s < player.s) a.v = Math.max(a.v, player.v * 1.15 + 2);
     if (dir > 0 && lane === 0 && s > player.s) a.v = Math.max(a.v, player.v);
+    // Derrière le joueur sur sa voie (il peut être arrêté) : vitesse qui permet de s'arrêter derrière lui.
+    if (dir > 0 && lane === 0 && s < player.s) a.v = Math.min(a.v, player.v + Math.sqrt(6 * Math.max(0, player.s - s - 12)));
     list.push(a);
   }
   function spawnRamps(dt) {
@@ -275,8 +277,10 @@ export function createTraffic({ layout, seed = 1, profile = "high" }) {
           const f = leader(a, lane);
           if (f.b) acc = Math.min(acc, idm(a.v, want, f.g, a.v - f.b.v));
           else acc = Math.min(acc, idm(a.v, want, Infinity, 0));
-          const exitHere = lane === -1 && a.exitRamp !== null;
-          if (!exitHere) {
+          const exitHere = lane === -1 && a.exitRamp !== null,
+            // La voie quittée ne freine plus le véhicule : il est déjà en train d'en sortir.
+            leaving = a.target !== null && lane === a.lane;
+          if (!exitHere && !leaving) {
             const e = laneEnd(a, lane);
             if (e < 160) acc = Math.min(acc, idm(a.v, want, Math.max(0.1, e - a.len / 2 - 2), a.v));
           }
@@ -326,6 +330,13 @@ export function createTraffic({ layout, seed = 1, profile = "high" }) {
           if (b === a || (b.s - a.s) * d < 0) continue;
           for (const lane of a.target === null ? [a.lane] : [a.lane, a.target])
             if (occupies(b, lane) && gap(a, b) < 1) {
+              // Le joueur arrêté (question, arrêt) ou qui repart : le suivant reste derrière lui.
+              if (b.player && a.dir > 0 && a.s < b.s) {
+                a.s = b.s - d * ((a.len + b.len) / 2 + 1);
+                a.v = Math.min(a.v, b.v);
+                stats.clamps++;
+                continue;
+              }
               if (b.player) continue;
               a.s = b.s - d * ((a.len + b.len) / 2 + 1);
               a.v = Math.min(a.v, b.v);
@@ -337,7 +348,9 @@ export function createTraffic({ layout, seed = 1, profile = "high" }) {
       if (d > 0) {
         let prev = player;
         for (const a of road.filter((a) => !a.player && occupies(a, 0) && a.s >= player.s - 0.5).reverse()) {
-          if (gap(prev, a) < 1.5) (a.s = prev.s + (a.len + prev.len) / 2 + 1.5), (a.v = Math.max(a.v, prev.v)), stats.pushes++;
+          // Seulement la file qui part du joueur : plus loin, les écarts relèvent des règles ordinaires.
+          if (gap(prev, a) >= 1.5) break;
+          (a.s = prev.s + (a.len + prev.len) / 2 + 1.5), (a.v = Math.max(a.v, prev.v)), stats.pushes++;
           prev = a;
         }
       }
@@ -405,7 +418,14 @@ export function createTraffic({ layout, seed = 1, profile = "high" }) {
     /* Une image : position du joueur (s du trajet), durée écoulée (déjà multipliée par l'allure ×1 à ×10). */
     update(s, dt) {
       const v = last === null || dt <= 0 ? player.v : Math.max(0, (s - last) / dt);
-      if (last === null || Math.abs(s - last) > 200 || dt > 5) {
+      // Saut (passer la conduite, rechargement, image sans durée) : la circulation repart autour du joueur.
+      // ×10 reste sous 400 m/s ; au-delà, ou sur un déplacement sans durée, c'est un saut.
+      const jump = last !== null && (Math.abs(s - last) > 200 || dt > 5 || (dt <= 0 && Math.abs(s - last) > 0.5) || v > 400);
+      if (last !== null && dt <= 0 && !jump) {
+        place();
+        return list;
+      }
+      if (last === null || jump) {
         last = s;
         reset(s, v || 20);
         return list;

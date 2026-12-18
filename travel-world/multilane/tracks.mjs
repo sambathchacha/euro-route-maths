@@ -45,7 +45,8 @@ export const DEMO = {
 /* Proposition E18 Stockholm → Oslo, ramenée aux 1500 m du trajet de jeu (une unité ≈ 347 m réels).
  * Les kilomètres réels (km) situent chaque section ; le découpage reste librement inspiré de l'E18.
  * Contraintes du moteur respectées dans les deux sens :
- * - tunnel 812–884 en 1×1 complet (transitions terminées avant 812 et après 884) ;
+ * - tunnel du moteur à 812–884 du trajet dans les deux sens : 1×1 complet de 606 à 890 (physiquement 812–884
+ *   à l'aller et 616–688 au retour), transitions terminées avant et après ;
  * - arrêts pédagogiques aux mêmes s du trajet dans les deux sens, donc physiquement à 383/367 (aire de repos
  *   des deux côtés de l'autoroute), 758/742 et 1133/1117 (route 1×1, accès latéral) ;
  * - rampes raccourcies (30 m) : le monde du jeu comprime 520 km en 1,5 km. */
@@ -55,10 +56,8 @@ export const E18 = {
   segments: [
     { from: 0, type: "2x3", label: "Stockholm, Essingeleden – Hjulsta", km: [0, 20] },
     { from: 90, type: "2x2", label: "Hjulsta – Enköping – Västerås – Arboga", km: [20, 155] },
-    { from: 560, type: "2x2", label: "Arboga – Örebro (E18/E20)", km: [155, 200] },
-    { from: 610, type: "2+1", label: "Örebro – Karlskoga, route 2+1", km: [200, 245] },
-    { from: 700, type: "1x1", label: "Kristinehamn – Karlstad – Årjäng, tunnel", km: [245, 400] },
-    { from: 920, type: "2+1", label: "Årjäng, 2+1", km: [400, 425] },
+    { from: 575, type: "1x1", label: "Örebro – Karlskoga – Karlstad – Årjäng, tunnel", km: [155, 400] },
+    { from: 925, type: "2+1", label: "Årjäng, 2+1", km: [400, 425] },
     { from: 1010, type: "1+2", label: "Töcksfors, 2+1 alternée", km: [425, 440] },
     { from: 1080, type: "1x1", label: "Frontière Morokulien – Ørje", km: [440, 455] },
     { from: 1180, type: "2x2", label: "Ørje – Askim – Vinterbro (E18 neuve)", km: [455, 505] },

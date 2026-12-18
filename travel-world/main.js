@@ -171,7 +171,9 @@ export function createTravelWorld(canvas, showroom = false) {
         multi=createE18(journey,profile,v7.multiMaterial,(t,u)=>new V(X(t)+u,ground(t,u),-t));
       } catch(error){console.warn("Repli E18",error)}
     }
-    tunnelShift=multi?.layout.reverse ? 1500-originalTunnel.to-originalTunnel.from : 0;
+    // Le tunnel reste à 812–884 du trajet dans les deux sens : la 1×1 de l'E18 couvre les deux emplacements
+    // physiques, et la station du jeu (615 au retour) ne tombe plus contre un portail.
+    tunnelShift=0;
     TUNNEL={...originalTunnel,from:originalTunnel.from+tunnelShift,to:originalTunnel.to+tunnelShift};
   }
   const pilot = () => isNordicRoute(journey);
@@ -956,7 +958,7 @@ export function createTravelWorld(canvas, showroom = false) {
   /* Tunnel du trajet pilote : voûte recouverte d'herbe, portails de roche taillée avec un cadre de béton. */
   function tunnelShell(p) {
     const tm = v7 ? v7.terrain(terrainMaterials(2)) : terrainMaterials(2);
-    strip(TUNNEL.from, TUNNEL.to, -7.6, 7.6, tm.meadow, 8, 2, 0, (t, u) => ground(t, 7.6 * Math.sign(u || 1)) + 0.1, MEADOW[1]);
+    strip(TUNNEL.from, TUNNEL.to, -7.6, 7.6, tm.meadow, 8, 2, 0, (t, u) => naturalGround(t, 7.6 * Math.sign(u || 1)) + 0.1, MEADOW[1]);
     for (const t of [TUNNEL.from, TUNNEL.to]) {
       const face = new T.Shape();
       face.moveTo(-34, -1.5);
@@ -1200,6 +1202,8 @@ export function createTravelWorld(canvas, showroom = false) {
   });
   const moveTraffic = traffic({
     textureLimit: () => profile === "low" ? 512 : profile === "high" ? 768 : 0,
+    // Low : quatre véhicules affichés (les plus proches), pour tenir 120 appels de dessin sur l'E18.
+    visibleCars: () => profile === "low" ? 4 : Infinity,
     scene,
     mesh,
     box,

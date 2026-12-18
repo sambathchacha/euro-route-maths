@@ -73,8 +73,9 @@ test("lecture inverse : même route physique vue depuis l'autre extrémité", ()
 
 test("E18 : tunnel en 1×1, arrêts pédagogiques accessibles dans les deux sens", () => {
   for (const L of both(E18)) {
-    const t0 = L.reverse ? E18.length - E18.tunnel.to : E18.tunnel.from,
-      t1 = L.reverse ? E18.length - E18.tunnel.from : E18.tunnel.to;
+    // Tunnel du moteur aux mêmes positions du trajet dans les deux sens.
+    const t0 = E18.tunnel.from,
+      t1 = E18.tunnel.to;
     for (let s = t0 - 5; s <= t1 + 5; s += 1) {
       const sec = L.section(s);
       assert.equal(sec.type, "1x1", "tunnel " + s);
@@ -214,4 +215,65 @@ test("module Codex : secteurs 1×1 acceptés tels quels, autres profils signalé
   const x = crossSection(L, 800);
   assert.equal(x.type, "2x2");
   assert.ok(x.right.inner === 2.5 && x.right.regular === 9.5);
+});
+
+/* Conduite du jeu : quatre étapes avec départ et arrêt progressifs, arrêts sans image (question),
+ * une étape passée (« Passer la conduite » : saut sans durée), à ×1 et ×10. */
+test("circulation : arrêts aux questions, passer la conduite et allure ×10 (E18, deux sens)", () => {
+  for (const reverse of [false, true])
+    for (const pace of [1, 10])
+      for (const profile of ["low", "ultra"]) {
+        const L = createLayout(E18, { reverse }),
+          tr = createTraffic({ layout: L, seed: 11, profile });
+        let hits = 0,
+          off = 0,
+          s = 0;
+        const check = (vs) => {
+          for (const a of vs) {
+            if (a.state !== "road") continue;
+            const e = L.side(L.section(Math.min(L.length, Math.max(0, a.s))), a.dir);
+            if (Math.abs(a.u) < e.inner + 0.85 || Math.abs(a.u) > e.edge - 0.85) off++;
+            for (const b of [tr.player, ...vs])
+              if (b !== a && b.dir === a.dir && b.state === "road" && [a.lane, a.target].some((l) => l !== null && (b.lane === l || b.target === l)) && Math.abs(a.s - b.s) < (a.len + b.len) / 2 + 0.3)
+                hits++;
+          }
+        };
+        tr.update(0, 0);
+        for (const [i, to] of [375, 750, 1125, 1500].entries()) {
+          if (i === 2) {
+            // Passer la conduite : la position saute à 85 % de l'étape sans durée d'image, puis finit en 1 s.
+            s = s + (to - s) * 0.85;
+            check(tr.update(s, 0));
+            // Puis le joueur repart presque à l'arrêt : 0,3 m en 0,6 s.
+            for (let k = 1; k <= 36; k++) check(tr.update(s + (0.3 * k) / 36, 1 / 60));
+            s += 0.3;
+          }
+          const from = s,
+            secs = ((to - from) / 24) * 1.4;
+          for (let t = 0; t < secs; t += pace / 60) {
+            const f = Math.min(1, (t + pace / 60) / secs);
+            s = from + (to - from) * f * f * (3 - 2 * f);
+            check(tr.update(s, pace / 60));
+          }
+        }
+        const tag = `${reverse ? "retour" : "aller"} ${profile} ×${pace}`;
+        assert.equal(hits, 0, tag + " chevauchements");
+        assert.equal(off, 0, tag + " hors voie");
+      }
+});
+
+test("circulation : aucun véhicule sur le joueur qui repart d'un arrêt après un saut", () => {
+  let bad = 0;
+  for (const reverse of [false, true])
+    for (let seed = 0; seed < 12; seed++)
+      for (const at of [100, 200, 383, 758, 1133, 1300]) {
+        const L = createLayout(E18, { reverse }),
+          tr = createTraffic({ layout: L, seed, profile: "high" });
+        tr.update(0, 0);
+        tr.update(at - 0.3, 0);
+        for (let k = 1; k <= 36; k++)
+          for (const a of tr.update(at - 0.3 + (0.3 * k) / 36, 1 / 60))
+            if (a.dir === 1 && a.state === "road" && Math.abs(a.s - tr.player.s) < (a.len + tr.player.len) / 2 && Math.abs(a.u - L.playerU(tr.player.s)) < 1.8) bad++;
+      }
+  assert.equal(bad, 0);
 });

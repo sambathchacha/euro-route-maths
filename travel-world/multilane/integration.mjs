@@ -5,9 +5,27 @@ import { E18 } from "./tracks.mjs";
 import { createTraffic } from "./traffic.mjs";
 import { codexSpec } from "./codex.mjs";
 
+/* La station du jeu (journey.pump, à droite du trajet) peut tomber sur une bretelle : on retire alors les voies
+ * auxiliaires et bretelles de ce côté qui la chevauchent (à ±50 m), avec leur partenaire. */
+export function e18For(journey) {
+  const reverse = journey.from === "oslo";
+  if (journey.pump == null) return E18;
+  const dir = reverse ? -1 : 1,
+    at = reverse ? E18.length - journey.pump : journey.pump,
+    hit = (a, b) => a < at + 50 && b > at - 50;
+  const rampSpan = (r) => [r.gore - (r.kind === "exit" ? 0 : r.length), r.gore + (r.kind === "exit" ? r.length : 0)].map((x, i, l) => (r.dir > 0 ? x : 2 * r.gore - l[1 - i]));
+  const gore = (a) => (a.kind === "exit") === a.dir > 0 ? a.to : a.from;
+  let aux = E18.aux.filter((a) => !(a.dir === dir && hit(a.from, a.to)));
+  let ramps = E18.ramps.filter((r) => !(r.dir === dir && hit(...rampSpan(r))));
+  // Une bretelle sans sa voie auxiliaire (et inversement) disparaît aussi.
+  ramps = ramps.filter((r) => aux.some((a) => a.dir === r.dir && a.kind === r.kind && gore(a) === r.gore));
+  aux = aux.filter((a) => ramps.some((r) => r.dir === a.dir && r.kind === a.kind && gore(a) === r.gore));
+  return { ...E18, aux, ramps };
+}
+
 export function createE18(journey, profile, surface, sample) {
   const reverse = journey.from === "oslo";
-  const layout = createLayout(E18, { reverse });
+  const layout = createLayout(e18For(journey), { reverse });
   if (journey.pump != null)
     layout.accesses.push({
       from: journey.pump - 38,
@@ -20,12 +38,20 @@ export function createE18(journey, profile, surface, sample) {
   const materials = defaultMaterials();
   materials.surface.dispose();
   materials.surface = surface;
+  // Ouvrages du moteur (coordonnées du trajet) : viaduc à 548, sites des arrêts et station à droite, portails.
+  const tunnel = [E18.tunnel.from, E18.tunnel.to];
+  const avoid = (s, u) =>
+    Math.abs(s - 548) < 10 ||
+    (s > tunnel[0] - 12 && s < tunnel[1] + 12) ||
+    (u > 0 && [383, 758, 1133, 1508].some((t) => Math.abs(s - t - 8) < 22)) ||
+    (u > 0 && journey.pump != null && Math.abs(s - journey.pump) < 46);
   const builder = createRoadBuilder({
     layout,
     profile,
     materials,
     sample,
     terrain: 32,
+    avoid,
   });
   const edge = (s, d = 1) => layout.side(layout.section(s), d).paved;
   // Réservation continue pour les rampes et les plateformes, dans les deux sens.

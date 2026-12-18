@@ -1,6 +1,45 @@
 # V7.2 · Intégration pilote Stockholm–Oslo
 
-Le moteur utilise `integration.mjs` dès que la chaussée V7 est prête. Le tunnel suit le tracé physique (812–884 à l’aller, 616–688 au retour). Le joueur suit la voie de droite. Le trafic simulé change de voie automatiquement, avec six modèles visibles au maximum. Le shader partage les textures et les paramètres météo de V7.1. Le bundle suffit à l’export existant.
+Le moteur utilise `integration.mjs` dès que la chaussée V7 est prête. Le tunnel reste à 812–884 du trajet dans les deux sens : la 1×1 de l’E18 couvre physiquement 606–890, donc les deux emplacements. Le joueur suit la voie de droite. Le trafic simulé change de voie automatiquement, avec six modèles visibles au maximum (quatre en Low). Le shader partage les textures et les paramètres météo de V7.1. Le bundle suffit à l’export existant.
+
+### Finalisation V7.2
+
+**Station-service**
+- Le jeu la place à (q + 0,64) / 4 du trajet, soit 240, 615, 990 ou 1365, dans les deux sens.
+- `e18For(journey)` retire les voies auxiliaires et les bretelles du côté droit à ±50 m de la station, avec leur partenaire.
+- Le tunnel de retour ne tombe plus contre la station 615.
+
+**Circulation**
+- Un saut sans durée (« Passer la conduite ») ou à plus de 400 m/s réinitialise le trafic.
+- Le joueur arrêté ou qui repart n’est plus traversé : le suivant est retenu derrière lui, et la vitesse d’apparition est bornée derrière lui.
+- La file poussée par le joueur s’arrête au premier écart normal.
+- La voie quittée ne freine plus un véhicule en cours de changement, ce qui supprime les arrêts au bout des voies d’insertion.
+
+**Géométrie et panneaux**
+- Plus de trait en travers de la bretelle au musoir.
+- Disques de vitesse découpés, sans carré sombre.
+- Panneaux planifiés sur tout le trajet : à 15 m au moins l’un de l’autre, hors du viaduc 548, du tunnel, des sites d’arrêt et de la station.
+- Pont d’Askim :
+  - colonnes au lieu de murs de 8 m ;
+  - culées fermées jusqu’au sol, donc plus de tablier en l’air.
+
+**Tunnel**
+- La prairie de couverture suit le relief naturel. Elle ne traverse plus le tunnel au niveau de la route.
+
+**Low**
+- Marquages fusionnés avec les équipements (une passe de moins par secteur).
+- Quatre véhicules affichés.
+
+**Mesures**
+- Conditions : 1280 × 720, SwiftShader, 13 points par sens, deux sens ; non représentatives d’un téléphone.
+
+| Profil | Appels max (budget) | Triangles max | GPU estimé | Réseau |
+|---|---:|---:|---:|---:|
+| Low | 118 (120) | 98 k | 65 Mio | 3,52 Mio, 66 fichiers |
+| High | 176 (190) | 181 k | 124 Mio | 5,67 Mio, 100 fichiers |
+| Ultra | 185 (280) | 193 k | 225 Mio | 8,55 Mio, 100 fichiers |
+| High `multilane=off` | 166 | 206 k | 120 Mio | 5,67 Mio |
+| `v7=off` (V6) | 170 | 318 k | 133 Mio | 2,96 Mio, aucun fichier V7 |
 
 - Comparer `?v7=high`, `?v7=high&multilane=off` et `?v7=off`.
 - Captures High depuis Stockholm aux positions 15, 232 et 655 dans [captures](captures/).

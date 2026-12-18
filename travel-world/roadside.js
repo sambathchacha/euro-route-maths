@@ -61,6 +61,7 @@ function loadPilotFleet(limit) {
 // Moving scenery uses travelled metres as its clock. A stopped car freezes everything.
 export function traffic({
   textureLimit,
+  visibleCars = () => Infinity,
   scene,
   mesh,
   box,
@@ -165,7 +166,7 @@ export function traffic({
   return (s, journey, light = {}, vehicles) => {
     if(vehicles){
       const visible=vehicles.filter(a=>a.s>s-12 && a.s<s+235 && a.s<1490)
-        .sort((a,b)=>a.s-b.s).slice(0,cars.length);
+        .sort((a,b)=>Math.abs(a.s-s)-Math.abs(b.s-s)).slice(0,Math.min(cars.length,visibleCars()));
       for(let i=0;i<slots.length;i++) if(!visible.includes(slots[i])) slots[i]=null;
       for(const a of visible) if(!slots.includes(a)) slots[slots.indexOf(null)]=a;
     } else slots.fill(null);
