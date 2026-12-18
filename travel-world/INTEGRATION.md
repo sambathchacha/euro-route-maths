@@ -135,3 +135,8 @@ Les positions sont en mètres, sol à Y=0, avant vers −Z, pivot central au sol
 Une seule sélection GLB est conservée par scène. Un changement de véhicule annule le téléchargement précédent. Le moteur libère un résultat de décodage tardif sans l’afficher. Les commandes de conduite restent synchrones. Pour le diagnostic, lire `snapshot().model` (format, durée de chargement en ms hors première image, nombre de pivots, rotation du premier pivot en radians, triangles et appels de dessin de la scène).
 
 Lancer `node tests/e2e/glb.js` avec TEST_URL pointant sur le serveur et CHROMIUM sur le navigateur. Le test compare le repli forcé aux GLB, après quatre images de chauffe et sur seize images de rotation. Il vérifie également les changements rapides, les roues en déplacement et la libération. Définir SHOTS pour sauvegarder les captures. Mesurer sur tablette réelle avant toute extension au reste du garage.
+
+### Décor V7 (trajet Stockholm–Oslo)
+
+`v7.js` ajoute au trajet pilote les surfaces, arbres, fougères, blocs et falaises de `library/v7/`, servis à côté de `public/` (`../library/v7/`). Paramètre d’URL `?v7=off|low|high|ultra` ; sans paramètre, `low` sur appareil modeste, sinon `high`. Le décor V6 reste affiché pendant le chargement et en cas d’échec. Diagnostic : `snapshot().v7` (`profile`, `ready`, `failed`, `bytes`, `files`, `gpuTextures`, `instances` par niveau, `frameP50`, `frameP95`) ; `null` dans les vues de présentation. Le décor V7 ne lit ni n’écrit aucun état de jeu. Pour l’export, ajouter les fichiers utilisés de `library/v7/` à la liste explicite.
+

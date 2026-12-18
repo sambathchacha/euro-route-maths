@@ -6,6 +6,7 @@ import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
+import { createV7, v7Profile } from "./v7.js";
 import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL, mound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
 export { maps, vehicles, plan };
 import * as T from "three";
@@ -367,6 +368,8 @@ export function createTravelWorld(canvas, showroom = false) {
     g.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     g.setIndex(idx);
     m.vertexColors = true;
+    // V7 : les sols éclairés (Lambert, Standard) ont besoin de normales. Sans V7 (?v7=off), rendu V6 inchangé.
+    if (v7 && !m.isMeshBasicMaterial) g.computeVertexNormals();
     mesh(g, m, sector);
   }
   const bark = tex(384, 512, (c, w, h) => {
@@ -730,9 +733,12 @@ export function createTravelWorld(canvas, showroom = false) {
       shadows.push([t - 1, u + 2, h * 0.4]);
       if (abs(u) < 48) contactShadow(p, x, t, u, w * 0.75);
       const turn = rnd() * PI;
+      // V7 : arbre instancié à LOD si la bibliothèque est prête ; sinon l'arbre photographique V6 (même tirage aléatoire).
+      if (v7?.tree(birch ? "birch" : "pine", x, y - 0.15, -t, h, turn, s)) continue;
       for (const a of [0, 1.57])
         mesh(new T.PlaneGeometry(w, h), birch ? m.birch : m.pine, p, x, y + h * 0.5 - 0.15, -t).rotation.y = a + turn;
     }
+    if (v7?.ready) undergrowth(s, d, kind, blocked);
     // Fleurs sauvages : touffes basses au bord des clairières et des accotements, jamais sur la chaussée.
     for (let i = 0; i < 14; i++) {
       const t = s + rnd() * 100, dens = density(t, d, journey.seed);
@@ -742,6 +748,39 @@ export function createTravelWorld(canvas, showroom = false) {
         x = X(t) + u;
       if (blocked(t, u) || wet(t, u) || nearTunnel(t, u, w)) continue;
       mesh(new T.PlaneGeometry(w, h), m.flowers, p, x, ground(t, u) + h * 0.5 - 0.05, -t).rotation.y = rnd() * PI;
+    }
+  }
+  /* V7 : fougères, blocs erratiques et affleurements rocheux (falaises). Tirage séparé, dérivé du trajet et du secteur :
+   * le décor V6 (arbres, maisons, fleurs) garde exactement le même placement. Mêmes zones interdites que les arbres. */
+  function undergrowth(s, d, kind, blocked) {
+    let q = ((journey.seed * 7919 + s * 131 + (d > 0 ? 17 : 0)) % 2147483646) + 1;
+    const r = () => (q = (q * 48271) % 2147483647) / 2147483647;
+    const free = (t, u, w) => !blocked(t, u) && !wet(t, u) && !nearTunnel(t, u, w) && !(kind === "coast" && abs(u) > 90);
+    for (let i = 0; i < 34; i++) {
+      const t = s + r() * 100,
+        dens = density(t, d, journey.seed),
+        u = d * (7.2 + r() * (i < 12 ? 6 : 40)),
+        sc = 0.9 + r() * 1.1,
+        rot = r() * PI * 2,
+        v = Math.floor(r() * 4);
+      if (dens < 0.35 || r() > dens || !free(t, u, 1.2)) continue;
+      v7.prop("fern", X(t) + u, ground(t, u) - 0.04, -t, rot, sc, s, v);
+    }
+    for (let i = 0; i < 4; i++) {
+      const t = s + r() * 100,
+        sc = 0.5 + r() * 1.3,
+        u = d * (7.6 + sc + r() * 70),
+        rot = r() * PI * 2;
+      if (r() < 0.35 || !free(t, u, 2 * sc)) continue;
+      v7.prop("boulder", X(t) + u, ground(t, u) - 0.25 * sc, -t, rot, sc, s);
+    }
+    // Falaises : un affleurement de temps en temps, loin de la route, enfoncé dans la pente.
+    if (kind !== "coast" && r() < 0.55) {
+      const t = s + 10 + r() * 80,
+        sc = 1.3 + r() * 1.4,
+        u = d * (26 + r() * 80),
+        rot = (d > 0 ? -PI / 2 : PI / 2) + (r() - 0.5) * 1.2;
+      if (free(t, u, 6 * sc)) v7.prop("cliff", X(t) + u, ground(t, u) - 1.1 * sc, -t, rot, sc, s);
     }
   }
   /* V6.2 (trajet pilote) : accotement de gravier, herbe, prairies de trois teintes, et des recouvrements à bord irrégulier
@@ -770,7 +809,7 @@ export function createTravelWorld(canvas, showroom = false) {
     return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   };
   function pilotGround(p, s, kind) {
-    const tm = terrainMaterials(2);
+    const tm = v7 ? v7.terrain(terrainMaterials(2)) : terrainMaterials(2);
     if (s === 800) tunnelShell(p);
     for (const d of [-1, 1]) {
       strip(s, s + 100, d * 4, d * 6.2, tm.gravel, 3, 2.2 / 3);
@@ -850,7 +889,7 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   /* Tunnel du trajet pilote : voûte recouverte d'herbe, portails de roche taillée avec un cadre de béton. */
   function tunnelShell(p) {
-    const tm = terrainMaterials(2);
+    const tm = v7 ? v7.terrain(terrainMaterials(2)) : terrainMaterials(2);
     strip(TUNNEL.from, TUNNEL.to, -7.6, 7.6, tm.meadow, 8, 2, 0, (t, u) => ground(t, 7.6 * Math.sign(u || 1)) + 0.1, MEADOW[1]);
     for (const t of [TUNNEL.from, TUNNEL.to]) {
       const face = new T.Shape();
@@ -1045,6 +1084,7 @@ export function createTravelWorld(canvas, showroom = false) {
     ).rotation.y = yaw(t);
   }
   function clearSectors() {
+    v7?.clear();
     for (const [p] of sectors) {
       scene.remove(p);
       p.traverse((o) => o.geometry?.dispose());
@@ -1102,6 +1142,10 @@ export function createTravelWorld(canvas, showroom = false) {
     ],
     rnd,
   });
+  // V7.0 : décor du trajet pilote (bibliothèque optimisée), jamais dans les vues de présentation.
+  const profile = showroom ? null : v7Profile(),
+    v7 = profile ? createV7({ renderer, scene, camera, profile }) : null;
+  v7?.road(road);
   let conditions = {};
   function generate(s) {
     const local = journey.map === "alsace";
@@ -1714,12 +1758,14 @@ export function createTravelWorld(canvas, showroom = false) {
           }
         });
         sectors.splice(i, 1);
+        v7?.drop(t);
       }
     }
 
     moveTraffic(s, journey, conditions);
     conditions = illuminate(s, journey, camera);
     if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light);
+    v7?.update(quality, illuminate.light);
     renderer.render(scene, camera);
   }
   let state = "idle",
@@ -1757,6 +1803,7 @@ export function createTravelWorld(canvas, showroom = false) {
         calls: renderer.info.render.calls,
       },
       pump: journey.pump,
+      v7: v7?.snapshot() ?? null,
       offset: car.position.x - X(s),
       color: "#" + red.color.getHexString(),
       remainingMeters: Math.round(km * 1000 * (1 - progress)),
@@ -1941,6 +1988,12 @@ export function createTravelWorld(canvas, showroom = false) {
       )
         clearSectors();
       journey = next;
+      // V7 : actif sur le trajet pilote ; une fois prêt, le décor visible est reconstruit avec la bibliothèque.
+      v7?.journey(isNordicRoute(next), () => {
+        if (state === "disposed" || !isNordicRoute(journey)) return;
+        clearSectors();
+        if (!job) refresh();
+      });
       length = next.mode === "walk" ? 64 : next.mode === "bike" ? 216 : 1500;
       journey.km = km = distanceKm;
       phase = (next.seed % 628) / 100;
@@ -2006,6 +2059,7 @@ export function createTravelWorld(canvas, showroom = false) {
     dispose() {
       if (state === "disposed") return;
       stop("disposed");
+      v7?.dispose();
       slot.dispose();
       observer.disconnect();
       document.removeEventListener("visibilitychange", visible);

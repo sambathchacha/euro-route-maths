@@ -14,6 +14,25 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 - Tests : 157 unitaires, `routes.test.mjs` ; e2e `balade` (nouveau), `travel creative fuel continuity journey-map menus atlas` réussis. Captures PC, tablette, mobile. `e2e4` attend désormais 4 modes (suite historique déjà en échec, voir [BUGS.md](BUGS.md)).
 - Limites : pas d’accès au garage pendant la balade (choix au départ) ; aucun essai sur appareil physique.
 
+## V7.0 · intégration graphique, phase 1 (Stockholm–Oslo, branche d’intégration, sans publication)
+
+- **Périmètre :** `travel-world/v7.js` (nouveau) branché sur `main.js` pour le seul trajet pilote Stockholm ↔ Oslo (`isNordicRoute`, deux sens). Réutilise la [bibliothèque V7](../travel-world/library/README.md) telle quelle. Autres routes, accueil et garage : aucune requête V7, rendu identique (0 pixel d’écart, Copenhague–Stockholm).
+- **Contenu :** surfaces PBR Grass004 (prairie), Gravel018 (accotement), mossy_rock (roche, tunnel) et détail asphalt_02 sur la chaussée ; pins, sapins et feuillus instanciés (`InstancedMesh`) avec trois niveaux : maillage > 100 px, cartes croisées 25–100 px, imposteur 8 vues < 25 px, hystérésis 15 % ; fougères (4 variantes), blocs et affleurements rocheux (falaises) sur un tirage séparé. Les arbres reprennent exactement le tirage et l’emplacement des sprites V6.
+- **Profils :** `low` (Lambert, sans maillage d’arbre, textures réduites), `high` (Standard + HDRI `env_512` atténué selon la lumière), `ultra` (textures doublées par remappage d’URL). Choix automatique : `low` si ≤ 4 cœurs ou ≤ 4 Go, sinon `high` ; `ultra` seulement par `?v7=ultra`. `?v7=off` = rendu V6 exact (vérifié au pixel près contre le bundle `dbc722c`). La baisse de qualité automatique (< 0,7) retire aussi les maillages.
+- **Repli :** sprites, sols et décor V6 affichés jusqu’au chargement complet (≈ 1,0–1,4 s après les textures V6), puis secteurs reconstruits. Échec réseau ou décodage : `snapshot().v7.failed`, V6 conservé. Aucune dépendance à Drive.
+- **Budgets réels (1280×720, deux sens, 5 points du trajet) :**
+
+| Profil | Transféré | Fichiers | Textures GPU | Triangles max | Appels max | Image p50/p95* |
+|---|---:|---:|---:|---:|---:|---:|
+| V6 (`off`) | — | — | — | 307,7 k | 189 | 100/133 ms |
+| low | 0,63 Mio (plafond 1,6) | 34 | 9,2 Mio | 289 k | 160 | 133/167 ms |
+| high | 2,88 Mio (plafond 3,5) | 71 | 46,4 Mio | 315 k | 195 | 283/300 ms |
+| ultra | 5,14 Mio (plafond 7) | 71 | 119,5 Mio | 316 k | 179 | 317/367 ms |
+
+  \* SwiftShader (rendu logiciel du conteneur) : valeurs relatives seulement, à remesurer sur PC et S24+ avant publication. Triangles high et ultra sous 420 k/850 k. Écarts : appels high 195/190 au point 0,75 Oslo → Stockholm (V6 : 189 au même endroit) ; en low, la scène de base V6 (289 k, 175 appels) dépasse déjà le plafond 180 k/120 ; V7 low réduit les appels (160).
+- **Non-régression :** 157/157 unitaires, `routes.test.mjs`, e2e `balade travel menus creative fuel continuity mobility fleet glb showroom atlas journey-map parking-mobile` réussis (Créatif : retour et rechargement ; carburant : double validation). Aucun changement de pédagogie, de sauvegarde, de clé ni d’ordre des villes et véhicules. `e2e2` échoue (attente de `#arrival`, 5 s) à l’identique avec le bundle d’origine `dbc722c` : échec antérieur, sans lien avec V7.
+- **Limites :** silhouettes d’arbres plus fines et plus sombres que les sprites V6 ; feuillage `low` plus sombre (Lambert) ; saut visible au passage V6 → V7 en début de trajet ; bouleau rendu par `tree_small_02` ; coût d’image du profil high non mesuré sur matériel réel ; export de démonstration non modifié (la démo exportée reste en V6 tant que les fichiers ne sont pas ajoutés à sa liste).
+
 ## V7.0 · optimisation graphique (bibliothèque hors jeu, moteur non modifié)
 
 - **Résultat :** [bibliothèque V7](../travel-world/library/README.md) dans `travel-world/library/v7/`, 20 ressources, 298 fichiers, 18,1 Mio, [manifeste](../travel-world/library/v7/manifest.json) avec SHA-256, licences, LOD, paliers et replis. Ni moteur ni export modifiés, `main` intact, rien publié. Tests unitaires 157/157 et `routes.test.mjs` passés.
