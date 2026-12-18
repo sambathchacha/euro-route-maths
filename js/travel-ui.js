@@ -58,6 +58,9 @@
     const local = world.snapshot().map === 'alsace';
     byId('travel-skip').firstChild.nodeValue = local ? 'Passer le trajet ' : 'Passer la conduite ';
     byId('travel-tank').parentElement.hidden = local;
+    openGraphics(false);
+    byId('travel-graphics').hidden = !gKey();
+    paintGraphics();
     let last = -Infinity, sound;
     const silence = () => sound?.stop();
     signal.addEventListener('abort', silence, { once: true });
@@ -87,5 +90,51 @@
     }
     frame(performance.now());
   }
-  window.ERM.TravelUI = { screen, track, gauge, refilling };
+  // V7.4.1 · qualité graphique pendant la conduite : même mémorisation que Paramètres → Graphismes.
+  const gBtn = byId('travel-graphics-btn'), gMenu = byId('travel-graphics-menu'), gActive = byId('travel-graphics-active');
+  const gOptions = [...gMenu.querySelectorAll('[data-graphics]')];
+  const gNames = { auto: 'Auto', low: 'Low', high: 'High', ultra: 'Ultra' };
+  // Clé fournie par le bundle (isolée dans l’export de démonstration) ; sans elle, pas de sélecteur.
+  const gKey = () => window.TravelWorld?.graphics?.key;
+  function gChoice() {
+    try { const v = gKey() && localStorage.getItem(gKey()); return ['low', 'high', 'ultra'].includes(v) ? v : 'auto'; }
+    catch { return 'auto'; }
+  }
+  function paintGraphics() {
+    const c = gChoice(), a = window.ERM.Travel?.activeProfile?.();
+    gActive.textContent = '· ' + (c === 'auto' ? 'Auto' + (a ? ' (' + gNames[a] + ')' : '') : gNames[a || c]);
+    gOptions.forEach(b => {
+      const on = b.dataset.graphics === c;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+  function openGraphics(open) {
+    gMenu.hidden = !open;
+    gBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) gOptions.find(b => b.tabIndex === 0)?.focus();
+  }
+  gBtn.onclick = () => { paintGraphics(); openGraphics(gMenu.hidden); };
+  gOptions.forEach((b, i) => {
+    b.onclick = () => {
+      const v = b.dataset.graphics, changed = v !== gChoice();
+      if (!gKey()) return openGraphics(false);
+      try { if (v === 'auto') localStorage.removeItem(gKey()); else localStorage.setItem(gKey(), v); } catch {}
+      if (changed) {
+        try { window.ERM.Sound?.pick?.(); } catch {}
+        window.ERM.Travel?.regraphics?.();
+      }
+      openGraphics(false);
+      paintGraphics();
+      gBtn.focus();
+    };
+    b.onkeydown = e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (e.key === 'Escape') { e.preventDefault(); openGraphics(false); gBtn.focus(); return; }
+      if (!step) return;
+      e.preventDefault();
+      gOptions[(i + step + gOptions.length) % gOptions.length].focus();
+    };
+  });
+  window.ERM.TravelUI = { screen, track, gauge, refilling, paintGraphics };
 })();

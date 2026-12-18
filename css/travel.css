@@ -312,3 +312,24 @@ body.at-stop #screen-game:has(#play .stage-parking) {
   font: inherit; font-weight: bold; color: white; background: none;
 }
 .balade-pace [aria-pressed="true"] { color: #10283b; background: #ffd35d; }
+
+/* V7.4.1 · qualité graphique accessible pendant la conduite (au-dessus de la jauge). */
+.travel-graphics {
+  position: absolute; z-index: 2; left: var(--edge); bottom: calc(var(--edge) + 62px);
+  display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px;
+}
+.travel-graphics .glass { position: relative; }
+#travel-graphics-btn { cursor: pointer; font-size: .95rem; min-height: 44px; padding: 6px 14px; }
+#travel-graphics-active { color: var(--mint); }
+#travel-graphics-menu { padding: 6px; gap: 6px; }
+#travel-graphics-menu button {
+  min-width: 64px; min-height: 44px; border-radius: 11px; border: 1px solid #ffffff47;
+  background: transparent; color: white; font-weight: bold; cursor: pointer;
+}
+#travel-graphics-menu button[aria-checked="true"] { background: var(--mint); color: #08263a; }
+#travel-graphics-menu button:focus-visible, #travel-graphics-btn:focus-visible { outline: 3px solid #ffda55; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .travel-graphics { bottom: calc(var(--edge) + 52px); }
+  #travel-graphics-btn { font-size: .8rem; padding: 4px 9px; }
+  #travel-graphics-menu button { min-width: 52px; }
+}

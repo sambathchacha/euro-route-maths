@@ -1,11 +1,12 @@
 import {createBuildingProvider} from "./urban/provider.mjs";
 import {cityRoute,mountCity} from "./urban/pilot.mjs";
+import {createUrbanProps} from "./urban/props.mjs";
 const urbanBase=new URL("../library/v74/",document.currentScript?.src||document.baseURI);
 import { createE18 } from "./multilane/integration.mjs";
 import { modelSlot } from "./models.js";
 import { studioSet } from "./studio.js";
 import { traveller } from "./mobility.js";
-import { traffic, roadside } from "./roadside.js";
+import { traffic, roadside, pilotModels } from "./roadside.js";
 import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
@@ -157,7 +158,7 @@ export function createTravelWorld(canvas, showroom = false) {
       (part(i + 1).height - part(i).height) * u * u * (3 - 2 * u)
     );
   }
-  let town=null, catalogue=null, loading=null, urbanFailed=false, pendingRedraw=null;
+  let town=null, catalogue=null, loading=null, urbanFailed=false, pendingRedraw=null, urbanProps=null, parkedRoots=null;
   const urbanEnabled=new URLSearchParams(location.search).get("urban")!=="off";
   const distanceToCity=t=>Math.min(t,1500-t);
   const cityBlend=t=>town?T.MathUtils.smoothstep(distanceToCity(t),255,460):1;
@@ -183,7 +184,10 @@ export function createTravelWorld(canvas, showroom = false) {
         const sample=(t,u=0)=>new V(X(t)+u,ground(t,u),-t);
         const useCity=urbanEnabled&&!urbanFailed&&catalogue;
         multi=createE18(journey,profile,v7.multiMaterial,sample,useCity?cityRoute:undefined);
-        if(useCity) town=mountCity(scene,journey,multi,sample,catalogue);
+        if(useCity){
+          urbanProps ||= createUrbanProps({v7,profile,roots:parkedRoots,fleet:pilotModels({low:320,high:384,ultra:480}[profile])});
+          town=mountCity(scene,journey,multi,sample,catalogue,urbanProps.build);
+        }
         else if(urbanEnabled&&!urbanFailed&&!loading) loadCity();
       } catch(error){
         if(catalogue&&!urbanFailed){urbanFailed=true;console.warn("Repli urbain",error);return resetRoad(true)}
@@ -201,6 +205,8 @@ export function createTravelWorld(canvas, showroom = false) {
       if(token!==loading){provider.dispose();return}
       token.provider=provider;
       await provider.preload();
+      // V7.4.1 : voitures garées prêtes avant le premier montage (sinon volumes de repli jusqu'au secteur suivant).
+      parkedRoots=await pilotModels({low:320,high:384,ultra:480}[profile]).catch(()=>null);
       if(token!==loading)return;
       loading=null;
       catalogue=provider;
@@ -216,6 +222,7 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   function releaseCity(){
     town?.dispose();town=null;
+    urbanProps?.dispose();urbanProps=null;
     loading?.provider?.dispose();loading=null;
     catalogue?.dispose();catalogue=null;
     urbanFailed=false;
@@ -1414,6 +1421,7 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   function clearSectors() {
     v7?.clear();
+    urbanProps?.clear();
     obstacles.clear();
     scenery?.reset();
     for (const [p] of sectors) {
@@ -2141,6 +2149,7 @@ export function createTravelWorld(canvas, showroom = false) {
         });
         sectors.splice(i, 1);
         v7?.drop(t);
+        urbanProps?.drop(t);
         obstacles.delete(t);
       }
     }
@@ -2148,6 +2157,7 @@ export function createTravelWorld(canvas, showroom = false) {
     moveTraffic(s, journey, conditions, multi?.traffic.update(s,dt));
     conditions = illuminate(s, journey, camera, tunnelShift);
     if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light);
+    if (illuminate.light) illuminate.light.clear = town ? 1 - T.MathUtils.smoothstep(distanceToCity(s), 320, 440) : 0;
     v7?.update(quality, illuminate.light, horizon, X(s+10), Y(s+10), -s-10);
     if (natural()) {
       scenery.update(s, illuminate.light, performance.now() / 1000, terrainMaterials(2).tufts.map, quality);

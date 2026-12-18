@@ -27,6 +27,7 @@ export const cities = {
     colors: [0xd99854, 0xecc88d, 0xc96a50, 0xeca46b, 0xf5dfb6],
     core: ["H1", "H2", "H3"],
     floors: [4, 6],
+    paving: 0xeae4da,
   },
   oslo: {
     name: "Oslo",
@@ -36,6 +37,7 @@ export const cities = {
     colors: [0xeee7d6, 0xb6cbd0, 0x9ca99e, 0xeee1cb, 0x677c8a],
     core: ["M1", "M2", "R3"],
     floors: [5, 9],
+    paving: 0xdfe3e4,
   },
 };
 export const zones = [

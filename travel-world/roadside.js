@@ -58,6 +58,11 @@ function loadPilotFleet(limit) {
   );
 }
 
+// V7.4.1 : les voitures garées des villes réutilisent les mêmes modèles (une seule lecture des GLB).
+export function pilotModels(limit) {
+  return (pilotFleet ||= loadPilotFleet(limit));
+}
+
 // Moving scenery uses travelled metres as its clock. A stopped car freezes everything.
 export function traffic({
   textureLimit,

@@ -127,8 +127,11 @@ export function createAtmosphere(scene, renderer, {
       u.zenith.value.copy(palette.day.top).lerp(palette.sunset.top,warm).lerp(palette.overcast.top,cloud);
       scene.fog.color.copy(palette.day.mist).lerp(palette.sunset.mist,warm)
         .lerp(palette.overcast.mist,cloud).lerp(midnight,darkness);
-      scene.fog.near = Math.min(range,horizon)*(.13-.10*cloud);
-      scene.fog.far = Math.min(range,horizon)*(.94-.16*cloud-.38*fog);
+      // V7.4.1 : en ville (light.clear de 0 à 1), voile reculé pour garder des façades nettes ;
+      // la limite lointaine reste sous l'horizon des secteurs.
+      const clear = light.clear || 0;
+      scene.fog.near = Math.min(range,horizon)*(.13-.10*cloud)*(1+1.35*clear);
+      scene.fog.far = Math.min(range,horizon)*(.94-.16*cloud-.38*fog+.03*clear);
       direction.setFromSphericalCoords(1, .77+.69*Math.max(dusk,darkness), Math.PI/2-azimuth);
       u.sun.value.copy(direction).applyAxisAngle(upAxis,-yaw);
       right.set(direction.z,0,-direction.x).normalize();

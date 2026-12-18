@@ -4,6 +4,13 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildShape, CELL_SLOTS, AO_METERS, footprint as fpPoints } from "./geometry.mjs";
 import { TEMPLATES, MODEL_VARIANTS, identityFor, paramsFor } from "./catalog.mjs";
 
+// Valeur pseudo-aléatoire stable dans [0, 1[ (nuances par immeuble).
+function hash01(n) {
+  let x = Math.imul(n | 0, 0x45d9f3b);
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+
 /* V7.4 · bibliothèque urbaine modulaire (hors trajets : rien ici n'est branché sur le jeu).
  * createUrbanLibrary({ renderer, profile, baseURL }) → { ready, building(), instanced(), setNight(), setWet(), stats(), dispose() }
  * - Profils : low, high, ultra (mêmes noms et même logique que v7.js) ; paliers de texture ci-dessous.
@@ -216,12 +223,14 @@ vec2 urbanCoord() {
   #endif
 #endif
 #ifdef USE_AOMAP
-  diffuseColor.rgb *= mix( 1.0, texture2D( aoMap, vAoMapUv ).r, uAoDirect );
+  diffuseColor.rgb *= mix( 1.0, min( 1.0, texture2D( aoMap, vAoMapUv ).r * 1.25 ), uAoDirect );
 #endif
   diffuseColor.rgb *= 1.0 - 0.25 * uWet;`)
         .replace("#include <roughnessmap_fragment>", "") // déjà développé plus haut : on ajoute la pluie après
         .replace("#include <metalnessmap_fragment>", "");
       fs = fs.replace(/(float metalnessFactor = metalness;[\s\S]*?#endif\s*)/, `$1\n\troughnessFactor = mix( roughnessFactor, 0.1, uWet * 0.8 );\n`);
+      // V7.4.1 : la rampe ao_ground plafonne à 0,8 ; normalisée à 1 hors du pied de mur (plus de voile gris).
+      fs = fs.replace("#include <aomap_fragment>", T.ShaderChunk.aomap_fragment.replace("texture2D( aoMap, vAoMapUv ).r", "min( 1.0, texture2D( aoMap, vAoMapUv ).r * 1.25 )"));
       fs = fs.replace("#include <emissivemap_fragment>", "");
       fs = fs.replace(/(vec3 totalEmissiveRadiance = emissive;)/, "$1");
       fs = fs.replace("#include <lights_physical_fragment>", `
@@ -268,7 +277,7 @@ vec2 urbanCoord() {
         if (nor) { m.normalMap = nor; m.normalScale.set(0.8, 0.8); }
         if (orm) { m.roughnessMap = m.metalnessMap = orm; } else { m.roughness = 0.6; m.metalness = 0.1; }
         if (emi) { m.emissiveMap = emi; m.emissive.set(group === "CURTAIN" ? "#cfd9ea" : "#ffcf8f"); m.emissiveIntensity = group === "CURTAIN" ? 0.9 : 1.8; }
-        if (group === "PLINTH") { m.aoMap = aoTex(); m.aoMap.channel = 1; }
+        if (group === "PLINTH") { m.aoMap = aoTex(); m.aoMap.channel = 1; m.aoMapIntensity = 0.5; m.color.setScalar(1.3); }
       }
       patch(m, { cells: cellRects(spec, group), wrap, lit: !["PLINTH", "RAIL"].includes(group) });
     } else if (spec.surface) {
@@ -288,6 +297,25 @@ vec2 urbanCoord() {
     m.vertexColors = vertexColors;
     m.name = "urban:" + key.slice(0, 80);
     for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"]) {
+      const r = m[k] && texRec.get(m[k]);
+      if (r && !r.users.some(([mm, kk]) => mm === m && kk === k)) r.users.push([m, k]);
+    }
+    materials.set(key, m);
+    return m;
+  }
+
+  // V7.4.1 · sols du moteur urbain (trottoirs, parvis) : surface PBR teintée par sommet, UV en mètres.
+  function ground(surface, tint = "#ffffff") {
+    const key = "GROUND:" + surface + ":" + tint;
+    if (materials.has(key)) return materials.get(key);
+    const s = surfMeta(surface);
+    const m = new T.MeshStandardMaterial({ color: tint, map: surfaceTex(surface, "diff"), roughness: 1, metalness: 0, vertexColors: true });
+    const nor = surfaceTex(surface, "nor"), orm = surfaceTex(surface, "orm");
+    if (nor) { m.normalMap = nor; m.normalScale.set(0.7, 0.7); }
+    if (orm) m.roughnessMap = orm; else m.roughness = 0.9;
+    patch(m, { tile: new T.Vector2(1 / s.tile, 1 / (s.tile * (s.aspect || 1))), paint: true, meanLum: s.meanLum });
+    m.name = "urban:" + key;
+    for (const k of ["map", "normalMap", "roughnessMap"]) {
       const r = m[k] && texRec.get(m[k]);
       if (r && !r.users.some(([mm, kk]) => mm === m && kk === k)) r.users.push([m, k]);
     }
@@ -505,14 +533,45 @@ vec2 urbanCoord() {
 
   /** Fusion d'un secteur : un maillage par matériau partagé pour tous les lots (teintes par sommet).
    *  entries : [{ template, style, seed, params, identity, tint, matrix }] ; lod 0, 1 ou 2. Synchrone. */
+  // Jupe d'ombre : anneau de 1,6 m autour du pied, opaque au mur et nulle au bord (couleur RGBA par sommet).
+  let skirtMat = null;
+  function skirtMaterial() {
+    return (skirtMat ||= Object.assign(new T.MeshBasicMaterial({ color: 0x000000, transparent: true, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), { name: "urban:skirt" }));
+  }
+  function skirt(box, matrix) {
+    const x0 = box.min.x, x1 = box.max.x, z0 = box.min.z, z1 = box.max.z, o = 1.6, y = 0.14;
+    const inner = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], outer = [[x0 - o, z0 - o], [x1 + o, z0 - o], [x1 + o, z1 + o], [x0 - o, z1 + o]];
+    const pos = [], col = [], idx = [];
+    for (let i = 0; i < 4; i++) {
+      pos.push(inner[i][0], y, inner[i][1], outer[i][0], y, outer[i][1]);
+      col.push(0, 0, 0, 0.42, 0, 0, 0, 0);
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = i * 2, b = ((i + 1) % 4) * 2;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new T.Float32BufferAttribute(col, 4));
+    g.setIndex(idx);
+    g.applyMatrix4(matrix);
+    return g;
+  }
+
   function batch(entries, lod) {
     const parts = new Map(), white = new T.Color(1, 1, 1), c = new T.Color();
+    const skirts = [];
     let tris = 0;
     for (const e of entries) {
       const t = TEMPLATES[e.template];
       if (!t) throw new Error("gabarit inconnu " + e.template);
       const res = buildShape(t.shape(paramsFor(e.template, e.seed ?? 1, e.params)), lod);
       const ident = identityFor(e.style || "base", e.template, e.seed ?? 1, { identity: e.identity, recolor: false });
+      // V7.4.1 : chaque immeuble garde sa nuance (±7 %) et un léger encrassement au pied des murs.
+      const jitter = 0.93 + 0.14 * hash01((e.seed ?? 1) * 31 + 7);
+      const foot = new T.Box3();
+      for (const geo of Object.values(res.groups)) { geo.computeBoundingBox(); foot.union(geo.boundingBox); }
+      if (lod < 2 && profile !== "low" && !foot.isEmpty()) skirts.push(skirt(foot, e.matrix));
       for (const [g, geo] of Object.entries(res.groups)) {
         let spec = ident[g];
         if (!spec) { geo.dispose(); continue; }
@@ -521,8 +580,12 @@ vec2 urbanCoord() {
           c.copy(spec.tint ? new T.Color(spec.tint) : white);
           if (g === "WALL" && e.tint != null && spec.paint) c.set(e.tint);
           spec = { ...spec, tint: "#ffffff" };
-          const n = geo.attributes.position.count, col = new Float32Array(n * 3);
-          for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+          const n = geo.attributes.position.count, col = new Float32Array(n * 3), pos = geo.attributes.position;
+          const walls = g === "WALL" || g === "WALL2";
+          for (let i = 0; i < n; i++) {
+            const k = jitter * (walls ? 0.86 + 0.14 * Math.min(1, Math.max(0, pos.getY(i) / 3.5)) : 1);
+            col.set([c.r * k, c.g * k, c.b * k], i * 3);
+          }
           geo.setAttribute("color", new T.BufferAttribute(col, 3));
         }
         geo.applyMatrix4(e.matrix);
@@ -533,6 +596,17 @@ vec2 urbanCoord() {
     }
     const root = new T.Group();
     root.name = "urban:secteur";
+    if (skirts.length) {
+      // Ombre de contact au sol autour des emprises (une passe par secteur, sans écriture de profondeur).
+      const g = mergeGeometries(skirts, false);
+      skirts.forEach(x => x.dispose());
+      g.computeBoundingSphere();
+      const mesh = new T.Mesh(g, skirtMaterial());
+      mesh.renderOrder = 1;
+      mesh.userData.group = "SKIRT";
+      mesh.matrixAutoUpdate = false;
+      root.add(mesh);
+    }
     for (const { group, material: m, geos } of parts.values()) {
       const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
       if (geos.length > 1) geos.forEach(x => x.dispose());
@@ -558,7 +632,7 @@ vec2 urbanCoord() {
   }
 
   return {
-    manifest, profile, tier, shared, building, instanced, model, batch,
+    manifest, profile, tier, shared, building, instanced, model, batch, ground,
     setNight(v) { shared.uNight.value = v; },
     setWet(v) { shared.uWet.value = v; },
     setNightFill(v) { shared.uNightFill.value = v; },
@@ -570,6 +644,7 @@ vec2 urbanCoord() {
       for(const task of queue.splice(0))task.fail();
       for (const r of textures.values()) r.tex.dispose();
       for (const m of materials.values()) m.dispose();
+      skirtMat?.dispose();
       for (const r of geometries.values()) for (const g of Object.values(r.res.groups)) g.dispose();
       for (const p of models.values()) p.then(sc => sc.forEach(s => s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); [].concat(o.material).forEach(m => { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); }); } })));
       textures.clear(); texRec.clear(); materials.clear(); geometries.clear(); models.clear();

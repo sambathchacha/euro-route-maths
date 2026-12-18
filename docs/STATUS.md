@@ -4,6 +4,12 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7.4.1 · finitions et réalisme urbain, sans publication
+
+- Branche `feature/v7-urban-polish` (depuis `2990b2c`). [Changements, mesures et captures](v7-4-1/README.md).
+- Voitures stationnées GLB, arbres V7, trottoirs PBR, mobilier modélisé, parvis d’arrivée, sélecteur graphique en trajet.
+- Tests : moteur 50/50, racine 157/157, e2e `travel`, `balade` et sélecteur réussis. Démo, `main` et branches de Codex inchangés.
+
 ## V7.4 · villes Stockholm ↔ Oslo, démo publiée
 
 - Branche `feature/v7-urban-integration` (`ead3b86`), moteur de Codex et gabarits de Claude. [Résultats](v7-4/README.md).

@@ -72,6 +72,12 @@
         <progress id="travel-tank" aria-label="Carburant" max="100" value="100"></progress>
         <span id="travel-percent"></span>
       </div>
+      <div class="travel-graphics" id="travel-graphics">
+        <button class="glass" id="travel-graphics-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="travel-graphics-menu">Graphismes <span id="travel-graphics-active"></span></button>
+        <div class="glass" id="travel-graphics-menu" role="radiogroup" aria-label="Qualité graphique" hidden>
+          <button type="button" role="radio" data-graphics="auto">Auto</button><button type="button" role="radio" data-graphics="low">Low</button><button type="button" role="radio" data-graphics="high">High</button><button type="button" role="radio" data-graphics="ultra">Ultra</button>
+        </div>
+      </div>
       <div class="balade-bar" id="balade-bar" hidden>
         <div class="balade-pace glass" role="group" aria-label="Vitesse">
           <button type="button" data-pace="1" aria-pressed="true">×1</button><button type="button" data-pace="2" aria-pressed="false">×2</button><button type="button" data-pace="5" aria-pressed="false">×5</button><button type="button" data-pace="10" aria-pressed="false">×10</button>
