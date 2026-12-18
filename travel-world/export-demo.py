@@ -1,5 +1,7 @@
 """Build the isolated Pages tree from one committed revision. No network access."""
 import argparse
+import json
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -77,9 +79,20 @@ def export(dest, ref):
         assets.update(v7 + "tex/" + prop + "/" + size + "/" + map + ".webp" for size in ("256", "512") for map in maps)
     if sum(name.startswith(v7) for name in assets) != 121:
         raise ValueError("Revoir la liste V7")
+    urban = "travel-world/library/v74/"
+    manifest = json.loads(read(urban + "manifest.json"))
+    assets.update([urban + "manifest.json", urban + "LICENCES.md"])
+    for rel in manifest["files"]:
+        if not re.fullmatch(r"(?:surfaces|atlases|masks|models/townhouse_quoins|\.\./v7/surfaces)/[A-Za-z0-9_/-]+\.(?:webp|glb)", rel):
+            continue
+        name = "travel-world/library/" + rel[3:] if rel.startswith("../") else urban + rel
+        assets.add(name)
     dest.mkdir(parents=True, exist_ok=False)
     for name in sorted(FILES | assets):
         data = read(name)
+        if name.startswith(urban) and name[len(urban):] in manifest["files"]:
+            if hashlib.sha256(data).hexdigest() != manifest["files"][name[len(urban):]]["sha256"]:
+                raise ValueError("Empreinte V7.4 incorrecte " + name)
         if name in FILES:
             html = html.replace('"'+name+'"', '"'+prefix+'/'+name+'"')
             # V7.3.1 : le bundle lit le choix graphique (euroRouteMaths.graphics) ; même espace isolé que les menus.

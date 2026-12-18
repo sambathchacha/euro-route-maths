@@ -376,7 +376,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
   }
   function road(p, start, options) {
     const mesh = pavement.mount(p,{start,end:start+100,extent:20,...options});
-    if (mesh) ribbons.set(start,mesh);
+    if (mesh) ribbons.set(Math.floor(start/100)*100,mesh);
   }
 
   // Instances : position, rotation, échelle, secteur (évincé avec lui).

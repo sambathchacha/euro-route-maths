@@ -1,3 +1,6 @@
+import {createBuildingProvider} from "./urban/provider.mjs";
+import {cityRoute,mountCity} from "./urban/pilot.mjs";
+const urbanBase=new URL("../library/v74/",document.currentScript?.src||document.baseURI);
 import { createE18 } from "./multilane/integration.mjs";
 import { modelSlot } from "./models.js";
 import { studioSet } from "./studio.js";
@@ -154,30 +157,68 @@ export function createTravelWorld(canvas, showroom = false) {
       (part(i + 1).height - part(i).height) * u * u * (3 - 2 * u)
     );
   }
+  let town=null, catalogue=null, loading=null, urbanFailed=false;
+  const urbanEnabled=new URLSearchParams(location.search).get("urban")!=="off";
+  const distanceToCity=t=>Math.min(t,1500-t);
+  const cityBlend=t=>town?T.MathUtils.smoothstep(distanceToCity(t),255,460):1;
   const X = (s) =>
     journey.map === "alsace"
       ? 5 * sin(s / 22 + phase)
-      : 27 * sin(s / 85 + phase) + 10 * sin(s / 48 - phase);
+      : (27 * sin(s / 85 + phase) + 10 * sin(s / 48 - phase))*cityBlend(s);
   const Y = (s) =>
     journey.map === "alsace"
       ? 0.47 * sin(s / 23 + phase)
-      : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s);
+      : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s)*cityBlend(s);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
   let multi=null, tunnelShift=0, TUNNEL=originalTunnel;
   const mound=t=>originalMound(t-tunnelShift);
   const allowMulti=new URLSearchParams(location.search).get("multilane")!=="off";
   function resetRoad(enable=false){
+    town?.dispose();
+    town=null;
     multi?.dispose();
     multi=null;
     if(enable && allowMulti && v7?.paved && pilot()){
       try {
-        multi=createE18(journey,profile,v7.multiMaterial,(t,u)=>new V(X(t)+u,ground(t,u),-t));
-      } catch(error){console.warn("Repli E18",error)}
+        const sample=(t,u=0)=>new V(X(t)+u,ground(t,u),-t);
+        const useCity=urbanEnabled&&!urbanFailed&&catalogue;
+        multi=createE18(journey,profile,v7.multiMaterial,sample,useCity?cityRoute:undefined);
+        if(useCity) town=mountCity(scene,journey,multi,sample,catalogue);
+        else if(urbanEnabled&&!urbanFailed&&!loading) loadCity();
+      } catch(error){
+        if(catalogue&&!urbanFailed){urbanFailed=true;console.warn("Repli urbain",error);return resetRoad(true)}
+        console.warn("Repli E18",error)
+      }
     }
     // Le tunnel reste à 812–884 du trajet dans les deux sens : la 1×1 de l'E18 couvre les deux emplacements
     // physiques, et la station du jeu (615 au retour) ne tombe plus contre un portail.
     tunnelShift=0;
     TUNNEL={...originalTunnel,from:originalTunnel.from+tunnelShift,to:originalTunnel.to+tunnelShift};
+  }
+  function loadCity(){
+    const token=loading={};
+    createBuildingProvider({renderer,profile,baseURL:urbanBase}).then(async provider=>{
+      if(token!==loading){provider.dispose();return}
+      token.provider=provider;
+      await provider.preload();
+      if(token!==loading)return;
+      loading=null;
+      catalogue=provider;
+      clearSectors();
+      resetRoad(true);
+      if(!job)refresh();
+    }).catch(error=>{
+      if(token!==loading)return;
+      loading=null;token.provider?.dispose();
+      urbanFailed=true;
+      console.warn("Repli urbain",error);
+    });
+  }
+  function releaseCity(){
+    town?.dispose();town=null;
+    loading?.provider?.dispose();loading=null;
+    catalogue?.dispose();catalogue=null;
+    urbanFailed=false;
   }
   const pilot = () => isNordicRoute(journey);
   const nearPump = (t) => journey.pump != null && abs(t - journey.pump) < 52;
@@ -229,6 +270,10 @@ export function createTravelWorld(canvas, showroom = false) {
     u * journey.side >= 8 && [Math.floor(t / 100), Math.floor((t + 3) / 100), Math.floor((t - 3) / 100)].some((i) => part(i).kind === "coast");
   function ground(s,u) {
     if(!multi) return naturalGround(s,u);
+    if(town&&distanceToCity(s)<340){
+      const blend=T.MathUtils.smoothstep(distanceToCity(s),260,340);
+      if(!blend||abs(u)<58)return Y(s);
+    }
     const width=multi.reserve(s,u);
     if(abs(u)<=width) return Y(s);
     return T.MathUtils.lerp(Y(s),naturalGround(s,u),T.MathUtils.smoothstep(abs(u),width,width+4));
@@ -821,6 +866,7 @@ export function createTravelWorld(canvas, showroom = false) {
   function nordicForest(p, s, d, style, kind, village, keep = []) {
     const m = nordicMaterials({ pine, birch: foliage, flowers: null }, 4);
     const blocked = (t, u) =>
+      (town&&distanceToCity(t)<340&&abs(u)<60)||
       multi?.blocked(t,u,4) ||
       (nearPump(t) && u > 0 && u < 21) ||
       (village && abs(u) < 64) ||
@@ -961,6 +1007,7 @@ export function createTravelWorld(canvas, showroom = false) {
   /* V7.3 : emplacement d'une touffe d'herbe 3D (null si interdit) : au-delà de l'accotement, hors de l'eau, des
    * ouvrages, des haltes et des emprises ; parfois dans le terre-plein central herbeux de l'autoroute. */
   function placeGrass(t, d, off) {
+    if(town&&distanceToCity(t)<340)return null;
     if (t < 3 || t > length - 3 || !natural()) return null;
     let u;
     const sec = multi?.layout.section(t),
@@ -1034,6 +1081,27 @@ export function createTravelWorld(canvas, showroom = false) {
       }
     };
     if (!multi?.mount(p,s,options)) v7.road(p,s,options);
+  }
+  function urbanGround(p,start){
+    // A flat, non-drivable apron carries sidewalks and building foundations.
+    const tm=terrainMaterials(2), water=shoreMaterials(2).water;
+    const end=start+100;
+    for(const d of [-1,1]){
+      const curb=t=>d*(multi.layout.side(multi.layout.section(t),d).paved+.03);
+      strip(start,end,curb,d*105,tm.concrete,5,20,.022,ground);
+      const {city}=town.plan.at(start+50);
+      for(const [range,width] of [[city.water===d&&city.quay,6],[city.bridge,3]]){
+        if(!range)continue;
+        const a=Math.max(start,start<750?range[0]:1500-range[1]);
+        const b=Math.min(end,start<750?range[1]:1500-range[0]);
+        if(b>a)strip(a,b,t=>d*(town.plan.edge(t,d)+width-.08),d*105,water,14,7,.55,waterLevel);
+      }
+    }
+    if(start===-100||start===1500){
+      const out=start<0?-1:1,stop=start<0?0:1500;
+      strip(start,end,-8,8,tm.concrete,5,3.2,-.01,ground);
+      if(!town.plan.plazas.some(q=>q.stop===stop))return;
+    }
   }
   function pilotGround(p, s, kind) {
     const tm = v7 ? v7.terrain(terrainMaterials(2)) : terrainMaterials(2);
@@ -1125,7 +1193,7 @@ export function createTravelWorld(canvas, showroom = false) {
         h = w * (0.26 + rnd() * 0.14),
         turn = near ? yaw(t) + (rnd() - 0.5) * 0.5 : rnd() * PI;
       // Plan presque parallèle à la route près de l'accotement : la touffe ne déborde jamais sur le gravier.
-      if (rnd() < 0.28 || multi?.blocked(t,u,1) || wet(t, u) || nearTunnel(t, u, w) || (atSite(t) && abs(u) < 26)) continue;
+      if (rnd() < 0.28 || (town&&distanceToCity(t)<340) || multi?.blocked(t,u,1) || wet(t, u) || nearTunnel(t, u, w) || (atSite(t) && abs(u) < 26)) continue;
       mesh(new T.PlaneGeometry(w, h), tm.tufts, p, X(t) + u, ground(t, u) + h / 2 - 0.06, -t).rotation.y = turn;
     }
   }
@@ -1441,7 +1509,18 @@ export function createTravelWorld(canvas, showroom = false) {
     p.add(sector);
     shadows = [];
     obstacles.delete(s);
-    decorate(p, s, style, journey);
+    const district=town&&distanceToCity(s+50)<300;
+    if(town&&(s< -100||s>1500))return;
+    decorate(p,s,district?{...style,kind:"urban"}:style,journey);
+    if(district){
+      urbanGround(p,s);
+      batch(p,true);
+      if((s===-100||s===1500)&&town.plan.plazas.some(q=>q.stop===(s<0?0:1500))){
+        const start=s<0?-12:1500;
+        v7.road(p,start,{end:start+12,extent:8,sample:(t,u)=>new V(X(t)+u,Y(t),-t)});
+      }else pavedSector(p,s);
+      return;
+    }
     if (s === 500) for (let d = -5; d <= 5; d += 2) shadows.push([548, d, 7]);
     if (local) {
       if (s === 0) sign(p, 18, style);
@@ -1501,7 +1580,7 @@ export function createTravelWorld(canvas, showroom = false) {
         kind === "village" ||
         (kind === "coast" && s % 300 === 100);
       const keep = [];
-      if (village && pilot())
+      if (village && pilot() && !(town&&distanceToCity(s+50)<400))
         // V6.3 : maisons scandinaves, alignement cassé (décalages, orientations, lacunes), église au centre.
         // Deux couleurs de façade par village et par côté (variété d'un village à l'autre, peu de matériaux par secteur).
         for (let i = 0, f = Math.floor(s / 100) * 7 + (d > 0 ? 3 : 0), palette = Object.assign([f % 4, (f + 1 + (f % 3)) % 4], { roof: f % 5 < 2 ? 1 : 0 }); i < 15; i++) {
@@ -1515,7 +1594,7 @@ export function createTravelWorld(canvas, showroom = false) {
         }
       else if (pilot() && !local && kind !== "urban") {
         const spot = barnSpot(s, d);
-        if (spot && !multi?.blocked(...spot,12)) {
+        if (spot && !(town&&distanceToCity(spot[0])<350) && !multi?.blocked(...spot,12)) {
           shadows.push([spot[0] - 1, spot[1] + 2, 10]);
           keep.push([...spot, nordicHouse(p, spot[0], spot[1], "barn")]);
           if (natural()) obstacle(s, spot[0], spot[1], keep.at(-1)[2] + 1);
@@ -1984,6 +2063,9 @@ export function createTravelWorld(canvas, showroom = false) {
     if(!multi) return renderFrame(dt);
     try { return renderFrame(dt); }
     catch(error){
+      if(town){
+        console.warn("Repli urbain",error);clearSectors();urbanFailed=true;resetRoad(true);return renderFrame(0);
+      }
       console.warn("Repli E18",error);
       clearSectors();
       resetRoad();
@@ -2072,6 +2154,10 @@ export function createTravelWorld(canvas, showroom = false) {
       const l = illuminate.light;
       shoreMaterials(2).reeds.color.multiplyScalar(brightness(scenery.biome, l) / Math.max(0.05, 1 - 0.5 * l.darkness - 0.18 * l.cloud));
     }
+    if(town){
+      town.update(s,illuminate.light);
+      catalogue.update(illuminate.light);
+    }
     // Inclure les passes d'ombres dans les compteurs du moteur.
     renderer.info.autoReset = false;
     renderer.info.reset();
@@ -2114,6 +2200,7 @@ export function createTravelWorld(canvas, showroom = false) {
       },
       pump: journey.pump,
       v7: v7?.snapshot() ?? null,
+      urban: town?{...catalogue.stats(),zone:town.plan.at(s).zone?.id??null,active:town.count}:null,
       multilane: multi?.layout.section(s).type ?? null,
       natural: scenery?.snapshot() ?? null,
       offset: car.position.x - X(s),
@@ -2303,6 +2390,7 @@ export function createTravelWorld(canvas, showroom = false) {
         next.mode !== journey.mode
       )
         clearSectors();
+      if(!isNordicRoute(next))releaseCity();
       journey = next;
       // V7 : actif sur le trajet pilote ; une fois prêt, le décor visible est reconstruit avec la bibliothèque.
       scenery?.clear();
@@ -2390,6 +2478,7 @@ export function createTravelWorld(canvas, showroom = false) {
       if (state === "disposed") return;
       stop("disposed");
       resetRoad();
+      releaseCity();
       v7?.dispose();
       slot.dispose();
       observer.disconnect();
