@@ -118,6 +118,7 @@ export function routeBiomes(j) {
   for (const id of ids) counts[id] = (counts[id] || 0) + 1;
   const dominant = Object.entries(counts).sort((x, y) => y[1] - x[1] || ids.indexOf(x[0]) - ids.indexOf(y[0]))[0][0];
   const from = cityConfig(j.from, j.map), to = cityConfig(j.to, j.map);
+  const road = (catalog.maps[j.map].routes.find((r) => (r.a === j.from && r.b === j.to) || (r.a === j.to && r.b === j.from))?.road || "").split(" · ")[0];
   return {
     ids,
     regions,
@@ -133,5 +134,7 @@ export function routeBiomes(j) {
     // Pays (donc langue des panneaux) : celui de la ville la plus proche.
     country: (s) => (s < LENGTH / 2 ? from.country : to.country),
     rest: (s) => (s < LENGTH / 2 ? from.rest : to.rest),
+    // Textes des panneaux de l'autoroute multivoie (hors pilote, dont l'E18 garde ses textes suédois et norvégiens).
+    labels: nordic(j) ? null : { from: from.local, to: to.local, road, rest: [from.rest, to.rest], length: LENGTH },
   };
 }

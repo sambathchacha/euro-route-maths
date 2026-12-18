@@ -6,6 +6,39 @@
 
 const v3 = (a) => `vec3(${a.map((x) => x.toFixed(3)).join(",")})`;
 
+/* V7.5 : teintes et dosages du sol en uniformes partagés (prairie et pelouse des abords), et non plus en constantes du
+ * nuanceur : un même matériau sert plusieurs régions, et la région change en douceur le long du trajet (tone()). */
+export const TONE = {
+  landLush: { value: [1, 1, 1] },
+  landSun: { value: [1, 1, 1] },
+  landTintDry: { value: [1, 1, 1] },
+  landTintSoil: { value: [1, 1, 1] },
+  landTintRock: { value: [1, 1, 1] },
+  landVeil: { value: [1, 1, 1] },
+  landMix: { value: [0, 0, 0, 1] }, // herbe sèche, sous-bois, pluie, saturation
+  landSlope: { value: [0.5, 0.85, 0.66, 0.76] }, // roche : pente (début, fin), affleurements (début, fin)
+};
+const set = (u, v) => {
+  for (let i = 0; i < v.length; i++) u.value[i] = v[i];
+};
+/* Teintes d'un biome, ou moyenne pondérée de plusieurs : [[biome, poids], …]. */
+export function tone(list) {
+  const acc = (get, n) => {
+    const out = Array(n).fill(0);
+    for (const [b, w] of list) get(b).forEach((x, i) => (out[i] += x * w));
+    return out;
+  };
+  set(TONE.landLush, acc((b) => b.ground.palette.lush, 3));
+  set(TONE.landSun, acc((b) => b.ground.palette.sun, 3));
+  set(TONE.landTintDry, acc((b) => b.ground.palette.dry, 3));
+  set(TONE.landTintSoil, acc((b) => b.ground.palette.soil, 3));
+  set(TONE.landTintRock, acc((b) => b.ground.palette.rock, 3));
+  set(TONE.landVeil, acc((b) => b.veil, 3));
+  set(TONE.landMix, acc((b) => [b.ground.mix.dry, b.ground.mix.soil, b.ground.mix.wet, b.saturation ?? 1], 4));
+  set(TONE.landSlope, acc((b) => [...b.ground.mix.rockSlope, ...b.ground.mix.outcrop], 4));
+}
+const TONE_GLSL = "uniform vec3 landLush, landSun, landTintDry, landTintSoil, landTintRock, landVeil;\nuniform vec4 landMix, landSlope;\n";
+
 export function patchGround(material, { maps, biome, profile, wet }) {
   const g = biome.ground,
     p = g.palette,
@@ -19,6 +52,7 @@ export function patchGround(material, { maps, biome, profile, wet }) {
     landSoil: { value: maps.soil },
     landRock: { value: maps.rock },
     landWet: wet,
+    ...TONE,
   };
   material.onBeforeCompile = (sh, renderer) => {
     previous?.call(material, sh, renderer);
@@ -33,7 +67,7 @@ export function patchGround(material, { maps, biome, profile, wet }) {
       (profile === "low" ? "#define LAND_LEAN\n" : "") +
       `uniform sampler2D landDry, landSoil, landRock;
 uniform float landWet;
-varying vec3 vLandWorld;
+${TONE_GLSL}varying vec3 vLandWorld;
 varying vec3 vLand;
 float landHash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
 float landNoise(vec2 q){
@@ -57,36 +91,36 @@ float landNoise(vec2 q){
           vec3 second = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * w / ${s.grass2.toFixed(2)}).rgb;
           vec3 col = mix(sampledDiffuseColor.rgb, second, 0.3 + 0.4 * smoothstep(0.3, 0.7, meso));
           #endif
-          col *= mix(${v3(p.lush)}, ${v3(p.sun)}, smoothstep(0.25, 0.8, macro));
+          col *= mix(landLush, landSun, smoothstep(0.25, 0.8, macro));
           col *= 0.9 + 0.2 * landNoise(w * 0.73 + 1.7);
           // Herbe sèche en plaques claires.
-          vec3 dry = texture2D(landDry, w / ${s.dry.toFixed(2)}).rgb * ${v3(p.dry)};
-          col = mix(col, dry, smoothstep(0.5, 0.78, macro * 0.7 + meso * 0.3) * ${m.dry.toFixed(2)});
+          vec3 dry = texture2D(landDry, w / ${s.dry.toFixed(2)}).rgb * landTintDry;
+          col = mix(col, dry, smoothstep(0.5, 0.78, macro * 0.7 + meso * 0.3) * landMix.x);
           // Sous-bois : sous les arbres et par plaques dans la forêt dense, bord irrégulier.
-          vec3 soil = texture2D(landSoil, w / ${s.soil.toFixed(2)}).rgb * ${v3(p.soil)};
+          vec3 soil = texture2D(landSoil, w / ${s.soil.toFixed(2)}).rgb * landTintSoil;
           float under = 1.0 - smoothstep(0.5, 0.97, vLand.x + (meso - 0.5) * 0.18);
           float forest = smoothstep(0.55, 0.95, vLand.y) * smoothstep(0.32, 0.7, meso + macro * 0.3);
-          col = mix(col, soil, clamp(under * 1.25 + forest * 0.6, 0.0, 1.0) * ${m.soil.toFixed(2)});
+          col = mix(col, soil, clamp(under * 1.25 + forest * 0.6, 0.0, 1.0) * landMix.y);
           // Roche : pentes raides et affleurements sur pente moyenne.
           float slope = vLand.z + (meso - 0.5) * 0.2;
-          float rocky = smoothstep(${m.rockSlope[0].toFixed(2)}, ${m.rockSlope[1].toFixed(2)}, slope);
-          rocky = max(rocky, smoothstep(${m.outcrop[0].toFixed(2)}, ${m.outcrop[1].toFixed(2)}, landNoise(w * 0.085 + 11.0)) * smoothstep(0.16, 0.36, slope));
+          float rocky = smoothstep(landSlope.x, landSlope.y, slope);
+          rocky = max(rocky, smoothstep(landSlope.z, landSlope.w, landNoise(w * 0.085 + 11.0)) * smoothstep(0.16, 0.36, slope));
           // V7.3.1 : au loin, la roche (texture très contrastée) dessinait un quadrillage sur les collines : elle
           // s'efface et ne reste que sur les affleurements proches.
           float far = smoothstep(${d.from.toFixed(1)}, ${d.to.toFixed(1)}, distance(cameraPosition, vLandWorld));
           rocky *= 1.0 - 0.85 * far;
-          vec3 rock = texture2D(landRock, w / ${s.rock.toFixed(2)}).rgb * ${v3(p.rock)};
+          vec3 rock = texture2D(landRock, w / ${s.rock.toFixed(2)}).rgb * landTintRock;
           col = mix(col, rock, rocky);
           // Pluie : sol plus sombre et plus saturé.
-          col *= 1.0 - ${m.wet.toFixed(2)} * landWet;
+          col *= 1.0 - landMix.z * landWet;
           // V7.3.1 : au loin (collines), relecture tournée à grande échelle et teinte lente : le motif de l'herbe ne
           // se répète plus en damier sur les pentes. Low : teinte seule, sans lecture supplémentaire.
           #ifndef LAND_LEAN
-          vec3 wide = texture2D(map, mat2(0.6, 0.8, -0.8, 0.6) * w / ${(s.grass2 * d.scale).toFixed(2)}).rgb * ${v3(p.lush)};
+          vec3 wide = texture2D(map, mat2(0.6, 0.8, -0.8, 0.6) * w / ${(s.grass2 * d.scale).toFixed(2)}).rgb * landLush;
           col = mix(col, mix(col, wide, 1.0 - rocky), far * 0.55);
           #endif
           col *= mix(1.0, 0.84 + 0.32 * landNoise(w * 0.011 + 5.0), far);
-          col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, ${sat.toFixed(2)});
+          col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, landMix.w);
           diffuseColor.rgb = diffuse * col;
         }
         #endif`,
@@ -101,12 +135,12 @@ float landNoise(vec2 q){
         "#include <fog_fragment>",
         `#ifdef USE_FOG
           float fogFactor = pow(smoothstep(fogNear, fogFar, vFogDepth), ${d.fogCurve.toFixed(2)});
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * mix(vec3(1.0), ${v3(biome.veil)}, ${d.tint.toFixed(2)}), fogFactor);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * mix(vec3(1.0), landVeil, ${d.tint.toFixed(2)}), fogFactor);
         #endif`,
       );
   };
   const key = material.customProgramCacheKey?.() ?? "";
-  material.customProgramCacheKey = () => key + "-land731-" + profile;
+  material.customProgramCacheKey = () => key + "-land75-" + profile;
   material.needsUpdate = true;
   return uniforms;
 }
@@ -125,11 +159,12 @@ export function patchLawn(material, { dry, biome, profile }) {
     previous?.call(material, sh, renderer);
     if (!sh.fragmentShader.includes("lawn*vec3(1.23,1.19,1.03)")) return; // nuanceur inattendu : pelouse V7.2
     sh.uniforms.landDry = { value: dry };
+    Object.assign(sh.uniforms, TONE);
     sh.fragmentShader = sh.fragmentShader
       .replace(
         "void main()",
         `uniform sampler2D landDry;
-float landHash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+${TONE_GLSL}float landHash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
 float landNoise(vec2 q){
   vec2 i = floor(q), f = fract(q);
   f = f * f * (3.0 - 2.0 * f);
@@ -140,10 +175,10 @@ vec3 landLawn(vec3 lawn, vec2 q){
   float meso = landNoise(q * 0.19 + 7.3);
   vec3 second = texture2D(grass, mat2(0.8, -0.6, 0.6, 0.8) * q / ${s.grass2.toFixed(2)}).rgb;
   vec3 c = mix(lawn, second, 0.3 + 0.4 * smoothstep(0.3, 0.7, meso));
-  c *= mix(${v3(p.lush)}, ${v3(p.sun)}, smoothstep(0.25, 0.8, macro)) * (0.9 + 0.2 * landNoise(q * 0.73 + 1.7));
-  vec3 dry = texture2D(landDry, q / ${s.dry.toFixed(2)}).rgb * ${v3(p.dry)};
-  c = mix(c, dry, smoothstep(0.5, 0.78, macro * 0.7 + meso * 0.3) * ${g.mix.dry.toFixed(2)});
-  return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, ${(biome.saturation ?? 1).toFixed(2)});
+  c *= mix(landLush, landSun, smoothstep(0.25, 0.8, macro)) * (0.9 + 0.2 * landNoise(q * 0.73 + 1.7));
+  vec3 dry = texture2D(landDry, q / ${s.dry.toFixed(2)}).rgb * landTintDry;
+  c = mix(c, dry, smoothstep(0.5, 0.78, macro * 0.7 + meso * 0.3) * landMix.x);
+  return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, landMix.w);
 }
 void main()`,
       )
@@ -153,6 +188,6 @@ void main()`,
       .replace("-.08*tracks", `-${(0.08 * tracks).toFixed(3)}*tracks`);
   };
   const key = material.customProgramCacheKey?.() ?? "";
-  material.customProgramCacheKey = () => key + "-lawn731-" + profile;
+  material.customProgramCacheKey = () => key + "-lawn75-" + profile;
   material.needsUpdate = true;
 }

@@ -22,7 +22,8 @@ function dome(weather, direction, mist, cloudy) {
     uniforms: {
       zenith: { value: new T.Color(weather.top) }, mist: { value: mist },
       sun: { value: direction }, clouds: { value: null },
-      night: { value: 0 }, sunset: { value: 0 }, loaded: { value: 0 }, grey: { value: Number(cloudy) }
+      night: { value: 0 }, sunset: { value: 0 }, loaded: { value: 0 }, grey: { value: Number(cloudy) },
+      relief: { value: 1 } // V7.5 : hauteur des crêtes lointaines selon la région (plaines < 1 < Alpes)
     },
     vertexShader: `
       varying vec3 ray;
@@ -33,6 +34,7 @@ function dome(weather, direction, mist, cloudy) {
     fragmentShader: `
       varying vec3 ray;
       uniform vec3 zenith, mist, sun;
+      uniform float relief;
       uniform float loaded, grey, night, sunset;
       uniform sampler2D clouds;
       void main(){
@@ -52,8 +54,8 @@ function dome(weather, direction, mist, cloudy) {
         sky += (1.-grey)*(1.-night)*(vec3(1.,.63,.32)*exp(-9.*r)*.72 + 1.-smoothstep(.008,.012,r));
         // Contre-jour de deux crêtes lointaines. La rive converge vers le brouillard.
         float a=atan(d.z,d.x);
-        float crest=.063+.026*sin(8.*a)+.013*sin(23.*a)+.008*sin(41.*a)+.003*sin(145.*a);
-        float ridge=.037+.014*sin(12.*a)+.012*sin(29.*a)+.005*sin(79.*a);
+        float crest=(.063+.026*sin(8.*a)+.013*sin(23.*a)+.008*sin(41.*a)+.003*sin(145.*a))*relief;
+        float ridge=(.037+.014*sin(12.*a)+.012*sin(29.*a)+.005*sin(79.*a))*mix(1.,relief,.6);
         sky=mix(sky,mist*vec3(.69,.78,.85),1.-smoothstep(crest-.003,crest+.003,h));
         sky=mix(sky,mist*vec3(.46,.61,.66),1.-smoothstep(ridge-.002,ridge+.002,h));
         gl_FragColor=vec4(mix(mist,sky,smoothstep(0.,.031,h)),1.);
@@ -116,6 +118,12 @@ export function createAtmosphere(scene, renderer, {
   const palette = Object.fromEntries(Object.entries(skies).map(([id,w]) =>
     [id, {top:new T.Color(w.top),mist:new T.Color(w.mist),sun:new T.Color(w.sun)}]));
   const midnight = new T.Color(0x243658);
+  // V7.5 : teinte de la brume (régions sèches plus chaudes, Atlantique plus froid) ; blanc = rendu d'origine.
+  const regionMist = new T.Color(1, 1, 1);
+  function region(crest = 1, mist = [1, 1, 1]) {
+    sky.material.uniforms.relief.value = crest;
+    regionMist.setRGB(...mist);
+  }
   function update(camera, focus = camera.position, light, horizon = range) {
     if (light) {
       const { darkness, cloud, dusk, fog, shelter } = light;
@@ -126,7 +134,7 @@ export function createAtmosphere(scene, renderer, {
       u.sunset.value = warm;
       u.zenith.value.copy(palette.day.top).lerp(palette.sunset.top,warm).lerp(palette.overcast.top,cloud);
       scene.fog.color.copy(palette.day.mist).lerp(palette.sunset.mist,warm)
-        .lerp(palette.overcast.mist,cloud).lerp(midnight,darkness);
+        .lerp(palette.overcast.mist,cloud).lerp(midnight,darkness).multiply(regionMist);
       // V7.4.1 : en ville (light.clear de 0 à 1), voile reculé pour garder des façades nettes ;
       // la limite lointaine reste sous l'horizon des secteurs.
       const clear = light.clear || 0;
@@ -233,7 +241,7 @@ export function createAtmosphere(scene, renderer, {
     panorama?.dispose();
     environment?.dispose();
   }
-  return { update, get gpuBytes() {
+  return { update, region, get gpuBytes() {
     return (panorama ? panorama.image.width*panorama.image.height*4 : 0)
       + (environment ? environment.width*environment.height*8 : 0) + size*size*8;
   }, load: () => pending ??= load(), dispose };

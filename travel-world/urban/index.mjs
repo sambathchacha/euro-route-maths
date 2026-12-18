@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { createPlan, profiles, random } from "./plan.mjs";
+import { drawFlag } from "../biomes/flags.mjs";
 
 const steel = 0x30414a,
   white = 0xf6f3df,
@@ -154,8 +155,10 @@ export function createUrban({
       canvas.height = 100;
       const c = canvas.getContext("2d");
       if (!c) return null;
-      // Drapeaux nordiques : croix décalée vers la hampe (Suède, Norvège).
+      // V7.5 : drapeau du pays de la ville (biomes/flags.mjs) ; sinon croix nordique d'origine (Suède, Norvège).
+      if (city.flag) drawFlag(c, city.flag, 160, 100);
       const norway = city.name === "Oslo";
+      if (!city.flag) {
       c.fillStyle = norway ? "#ba0c2f" : "#006aa7";
       c.fillRect(0, 0, 160, 100);
       c.fillStyle = norway ? "#ffffff" : "#fecc02";
@@ -165,6 +168,7 @@ export function createUrban({
         c.fillStyle = "#00205b";
         c.fillRect(50, 0, 16, 100);
         c.fillRect(0, 42, 160, 16);
+      }
       }
       const map = new T.CanvasTexture(canvas);
       map.colorSpace = T.SRGBColorSpace;

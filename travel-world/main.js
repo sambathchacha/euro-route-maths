@@ -13,7 +13,10 @@ import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
 import { createV7, v7Profile, graphicsChoice, autoProfile, GRAPHICS_KEY } from "./v7.js";
 import { createLandscape, landscapeEnabled, brightness } from "./landscape/index.mjs";
-import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL as originalTunnel, mound as originalMound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
+import { isV7Route, routeBiomes, hash as spotHash } from "./biomes/route.mjs";
+import { REGIONS } from "./biomes/regions.mjs";
+import { localize } from "./multilane/integration.mjs";
+import { nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL as originalTunnel, mound as originalMound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
 export { maps, vehicles, plan };
 // V7.3.1 : sélecteur graphique des Paramètres (lecture du choix mémorisé et du profil automatique de l'appareil).
 export const graphics = { key: GRAPHICS_KEY, choice: graphicsChoice, auto: autoProfile, options: ["auto", "low", "high", "ultra"] };
@@ -183,10 +186,11 @@ export function createTravelWorld(canvas, showroom = false) {
       try {
         const sample=(t,u=0)=>new V(X(t)+u,ground(t,u),-t);
         const useCity=urbanEnabled&&!urbanFailed&&catalogue;
-        multi=createE18(journey,profile,v7.multiMaterial,sample,useCity?cityRoute:undefined);
+        const L=bio()?.labels;
+        multi=createE18(journey,profile,v7.multiMaterial,sample,useCity?spec=>localize(cityRoute(spec,L),L):L?spec=>localize(spec,L):undefined);
         if(useCity){
           urbanProps ||= createUrbanProps({v7,profile,roots:parkedRoots,fleet:pilotModels({low:320,high:384,ultra:480}[profile])});
-          town=mountCity(scene,journey,multi,sample,catalogue,urbanProps.build);
+          town=mountCity(scene,journey,multi,sample,catalogue,urbanProps.build,bio());
         }
         else if(urbanEnabled&&!urbanFailed&&!loading) loadCity();
       } catch(error){
@@ -227,7 +231,18 @@ export function createTravelWorld(canvas, showroom = false) {
     catalogue?.dispose();catalogue=null;
     urbanFailed=false;
   }
-  const pilot = () => isNordicRoute(journey);
+  const pilot = () => isV7Route(journey);
+  /* V7.5 : biomes du trajet courant (régions par tronçon, transitions, villes), recalculés au changement de trajet.
+   * Scandinavie sur tout Stockholm–Oslo : mêmes valeurs qu'en V7.4.1, mêmes tirages aléatoires. */
+  let biomeCache = null;
+  const bio = () => (biomeCache?.j === journey ? biomeCache.b : (biomeCache = { j: journey, b: pilot() ? routeBiomes(journey) : null }).b);
+  // Région d'un objet en t : tirée selon les poids dans une transition (hachage, sans consommer rnd).
+  const regionAt = (t, salt = 0) => {
+    const b = bio();
+    if (!b) return REGIONS.scandinavia;
+    const c = Math.max(0, Math.min(1499.9, t));
+    return REGIONS[b.pick(c, salt)];
+  };
   const nearPump = (t) => journey.pump != null && abs(t - journey.pump) < 52;
   const atSite = (t) =>
     nearPump(t) ||
@@ -242,10 +257,12 @@ export function createTravelWorld(canvas, showroom = false) {
       return k === "village" || k === "urban" ? 0.3 : 1;
     };
     const i = Math.floor(s / 100),
-      x = s - i * 100;
-    if (x >= 30 && x <= 70) return v(i);
+      x = s - i * 100,
+      // V7.5 : amplitude régionale (plaines 0,45 à 0,75, Alpes 1,75), fondue aux frontières de région.
+      k = bio() ? bio().mix(Math.max(0, Math.min(1499.9, s)), (r) => r.relief.hills) : 1;
+    if (x >= 30 && x <= 70) return v(i) * k;
     const [a, b, t] = x < 30 ? [v(i - 1), v(i), (x + 30) / 60] : [v(i), v(i + 1), (x - 70) / 60];
-    return a + (b - a) * t * t * (3 - 2 * t);
+    return (a + (b - a) * t * t * (3 - 2 * t)) * k;
   }
   /* V6.4 (trajet pilote) : poids du littoral, nul aux extrémités voisines d'un autre paysage (raccord sur 30 m, sans
    * décrochement) ; rive irrégulière qui s'écarte de la route en baie à ces extrémités ; niveau d'eau. */
@@ -747,8 +764,13 @@ export function createTravelWorld(canvas, showroom = false) {
       storeys = church || barn ? 1 : rnd() < 0.4 ? 2 : 1,
       H = church ? 6.4 : barn ? 4.6 + rnd() : storeys === 2 ? 5.7 : 3.1 + rnd() * 0.4,
       slope = barn ? 0.62 : 0.68 + rnd() * 0.12,
-      wall = church ? A.render : barn ? A.walls[rnd() < 0.7 ? 0 : 3] : A.walls[pick(palette)],
-      roof = church || barn ? A.roofs[0] : A.roofs[palette.roof || 0],
+      // V7.5 : murs et toits de la région (Scandinavie : matériaux d'origine, mêmes tirages).
+      R = regionAt(t, 11).architecture.rural,
+      nordicMats = R === REGIONS.scandinavia.architecture.rural,
+      wallOf = (i) => (nordicMats ? A.walls[i] : A.tinted(R.walls[i])),
+      roofOf = (i) => (nordicMats ? A.roofs[i] : A.tinted({ tex: R.roofs[i] })),
+      wall = church ? (R.church === "stone" ? A.stone : A.render) : barn ? wallOf(R.barn[rnd() < 0.7 ? 0 : 1]) : wallOf(pick(palette)),
+      roof = church || barn ? roofOf(R.roof) : roofOf(palette.roof ? 1 - R.roof : R.roof),
       turn = yaw(t) + (church ? 0 : rnd() < 0.45 ? PI / 2 : 0) + (rnd() - 0.5) * 0.5,
       c = Math.cos(turn),
       sn = Math.sin(turn);
@@ -835,10 +857,10 @@ export function createTravelWorld(canvas, showroom = false) {
     if (church) {
       // Clocher : tour enduite, beffroi sombre et flèche noire à quatre pans, à l'extrémité côté route.
       const z = -D / 2 - 2.1;
-      tiled(A.render, 0, 6.5, z, 4.2, 13, 4.2);
+      tiled(R.church === "stone" ? A.stone : A.render, 0, 6.5, z, 4.2, 13, 4.2);
       box(q, A.glass, 0, 11.3, z, 4.26, 1.4, 1.2);
       box(q, A.glass, 0, 11.3, z, 1.2, 1.4, 4.26);
-      const spire = mesh(new T.ConeGeometry(3.2, 9, 4), A.roofs[0].m, q, 0, 17.5, z);
+      const spire = mesh(new T.ConeGeometry(3.2, 9, 4), roofOf(R.roof).m, q, 0, 17.5, z);
       spire.rotation.y = PI / 4;
       box(q, A.trim, 0, 22.4, z, 0.12, 1.4, 0.12);
       box(q, A.trim, 0, 22.6, z, 0.7, 0.12, 0.12);
@@ -886,11 +908,15 @@ export function createTravelWorld(canvas, showroom = false) {
       const t = s + rnd() * 100,
         dens = density(t, d, journey.seed),
         r = rnd();
-      if (r > 0.12 + 0.88 * dens) continue;                     // clairières : la plupart des arbres sautent
-      const birch = rnd() < (dens < 0.45 ? 0.55 : 0.22),           // bouleaux plus nombreux en lisière et dans les clairières
+      // V7.5 : essences, hauteurs et densité de la région (Scandinavie : valeurs et tirages d'origine).
+      const V = regionAt(t, i).vegetation;
+      if (r > (0.12 + 0.88 * dens) * V.forest) continue;          // clairières : la plupart des arbres sautent
+      const birch = rnd() < V.broadleaf[dens < 0.45 ? 0 : 1],      // bouleaux plus nombreux en lisière et dans les clairières
+        accent = V.accent && spotHash(Math.round(t * 8) * 7 + i) < V.accent.share ? V.accent : null,
+        sp = accent || (birch ? V.leaf : V.conifer),
         spec = birch ? NORDIC.birch : NORDIC.pine,
-        h = (birch ? 7 : 8.5) + rnd() * (birch ? 6 : 9) * (0.7 + 0.5 * dens),
-        w = h * spec.ratio,
+        h = sp.h[0] + rnd() * sp.h[1] * (0.7 + 0.5 * dens),
+        w = h * spec.ratio * sp.slim,
         near = 6.2 + w / 2,
         u = d * (near + (dens > 0.6 && i % 3 ? rnd() * 14 : rnd() * 120)),
         x = X(t) + u,
@@ -901,7 +927,7 @@ export function createTravelWorld(canvas, showroom = false) {
       const turn = rnd() * PI;
       // V7 : arbre instancié à LOD si la bibliothèque est prête ; sinon l'arbre photographique V6 (même tirage aléatoire).
       if (natural()) obstacle(s, t, u, 0.9);
-      if (v7?.tree(birch ? "birch" : "pine", x, y - 0.15, -t, h, turn, s)) continue;
+      if (v7?.tree(sp.kind, x, y - 0.15, -t, h, turn, s, sp.slim)) continue;
       for (const a of [0, 1.57])
         mesh(new T.PlaneGeometry(w, h), birch ? m.birch : m.pine, p, x, y + h * 0.5 - 0.15, -t).rotation.y = a + turn;
     }
@@ -915,6 +941,7 @@ export function createTravelWorld(canvas, showroom = false) {
         u = d * (6.8 + w / 2 + rnd() * (i < 5 ? 4 : 40)),
         x = X(t) + u;
       if (blocked(t, u) || wet(t, u) || nearTunnel(t, u, w)) continue;
+      if (spotHash(Math.round(t * 8) * 5 + i) >= regionAt(t, 3).vegetation.flowers) continue; // V7.5 : moins de fleurs en zone sèche
       mesh(new T.PlaneGeometry(w, h), m.flowers, p, x, ground(t, u) + h * 0.5 - 0.05, -t).rotation.y = rnd() * PI;
     }
   }
@@ -931,7 +958,7 @@ export function createTravelWorld(canvas, showroom = false) {
         sc = 0.9 + r() * 1.1,
         rot = r() * PI * 2,
         v = Math.floor(r() * 4);
-      if (dens < 0.35 || r() > dens || !free(t, u, 1.2)) continue;
+      if (dens < 0.35 || r() > dens || !free(t, u, 1.2) || spotHash(Math.round(t * 8) + i) >= regionAt(t, 5).vegetation.ferns) continue;
       v7.prop("fern", X(t) + u, ground(t, u) - 0.04, -t, rot, sc, s, v);
     }
     for (let i = 0; i < 4; i++) {
@@ -939,7 +966,7 @@ export function createTravelWorld(canvas, showroom = false) {
         sc = 0.5 + r() * 1.3,
         u = d * (7.6 + sc + r() * 70),
         rot = r() * PI * 2;
-      if (r() < 0.35 || !free(t, u, 2 * sc)) continue;
+      if (r() < 0.35 || !free(t, u, 2 * sc) || spotHash(Math.round(t * 8) * 3 + i) >= regionAt(t, 6).vegetation.boulders) continue;
       v7.prop("boulder", X(t) + u, ground(t, u) - 0.25 * sc, -t, rot, sc, s);
     }
     // Falaises : un affleurement de temps en temps, loin de la route, enfoncé dans la pente.
@@ -948,7 +975,7 @@ export function createTravelWorld(canvas, showroom = false) {
         sc = 1.3 + r() * 1.4,
         u = d * (26 + r() * 80),
         rot = (d > 0 ? -PI / 2 : PI / 2) + (r() - 0.5) * 1.2;
-      if (free(t, u, 6 * sc)) {
+      if (free(t, u, 6 * sc) && spotHash(Math.round(t * 8) * 9) < regionAt(t, 8).vegetation.cliffs) {
         if (natural()) {
           // V7.3 : le panneau rocheux se lisait comme une dalle posée sur la pente ; un amas de blocs enfoncés dans le
           // sol le remplace (mêmes tirages aléatoires que la V7.2, positions dérivées de sc et rot).
@@ -1452,7 +1479,7 @@ export function createTravelWorld(canvas, showroom = false) {
     lanes: () => multi,
     tunnelStart: () => TUNNEL.from,
     paved: () => !!v7?.paved,
-    pilotInfra: (j) => (isNordicRoute(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
+    pilotInfra: (j) => (isV7Route(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
   const moveTraffic = traffic({
     textureLimit: () => urbanEnabled && allowMulti ? ({low:320,high:384,ultra:480}[profile]??0) : profile === "low" ? 512 : profile === "high" ? 768 : 0,
@@ -1495,7 +1522,7 @@ export function createTravelWorld(canvas, showroom = false) {
   // V7.3 : activation du paysage naturel pour le trajet courant (V7 prêt, trajet pilote).
   function naturalJourney() {
     if (!scenery) return;
-    scenery.journey(journey, isNordicRoute(journey), placeGrass);
+    scenery.journey(journey, bio() || false, placeGrass);
     if (!natural()) return;
     const tm = terrainMaterials(2), nm = nordicMaterials({ pine, birch: foliage, flowers: null }, 4);
     scenery.dim(tm.tufts, tm.edgeGrass, tm.edgeGravel, nm.flowers);
@@ -1634,7 +1661,7 @@ export function createTravelWorld(canvas, showroom = false) {
             vine.rotation.z = atan(ground(t, u + 0.5) - ground(t, u - 0.5));
           }
       }
-      if (isNordicRoute(journey) && !local) {
+      if (isV7Route(journey) && !local) {
         nordicForest(p, s, d, style, kind, village, keep);
         continue;
       }
@@ -2156,7 +2183,10 @@ export function createTravelWorld(canvas, showroom = false) {
 
     moveTraffic(s, journey, conditions, multi?.traffic.update(s,dt));
     conditions = illuminate(s, journey, camera, tunnelShift);
-    if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light);
+    // V7.5 : eau, relief de l'horizon et brume de la région, fondus aux frontières (Scandinavie : valeurs neutres).
+    const here = bio() && Math.max(0, Math.min(1499.9, s));
+    if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light, here === null ? null : bio().mix(here, (r) => r.water));
+    if (bio()) v7?.region(bio().mix(here, (r) => r.relief.crest), bio().mix(here, (r) => r.atmosphere.mist));
     if (illuminate.light) illuminate.light.clear = town ? 1 - T.MathUtils.smoothstep(distanceToCity(s), 320, 440) : 0;
     v7?.update(quality, illuminate.light, horizon, X(s+10), Y(s+10), -s-10);
     if (natural()) {
@@ -2409,13 +2439,13 @@ export function createTravelWorld(canvas, showroom = false) {
         next.mode !== journey.mode
       )
         clearSectors();
-      if(!isNordicRoute(next))releaseCity();
+      if(!isV7Route(next))releaseCity();
       journey = next;
       // V7 : actif sur le trajet pilote ; une fois prêt, le décor visible est reconstruit avec la bibliothèque.
       scenery?.clear();
       contact.material = shade;
-      v7?.journey(isNordicRoute(next), () => {
-        if (state === "disposed" || !isNordicRoute(journey)) return;
+      v7?.journey(isV7Route(next), () => {
+        if (state === "disposed" || !isV7Route(journey)) return;
         clearSectors();
         resetRoad(true);
         naturalJourney();
@@ -2429,7 +2459,7 @@ export function createTravelWorld(canvas, showroom = false) {
       });
       resetRoad(true);
       // V7.3 : V7 déjà prêt (trajet suivant) : son rappel ne revient pas, le paysage s'active ici.
-      if (v7?.paved && isNordicRoute(next)) naturalJourney();
+      if (v7?.paved && isV7Route(next)) naturalJourney();
       length = next.mode === "walk" ? 64 : next.mode === "bike" ? 216 : 1500;
       journey.km = km = distanceKm;
       phase = (next.seed % 628) / 100;

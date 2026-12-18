@@ -196,6 +196,7 @@ const abase = new URL(
   document.currentScript?.src || document.baseURI,
 );
 let arch = null;
+const TINT = new T.Color();
 export function architectureMaterials(anisotropy = 2) {
   if (arch) return arch;
   const loader = new T.TextureLoader(decor);
@@ -208,10 +209,13 @@ export function architectureMaterials(anisotropy = 2) {
       m.map = t;
       m.color.setHex(tint);
       m.needsUpdate = true;
+      // V7.5 : copies teintées (régions) partageant la même texture.
+      for (const [c, k] of m.userData.copies || []) (c.map = t), c.color.setHex(k), (c.needsUpdate = true);
     });
     return m;
   }
   const plain = (c) => new T.MeshLambertMaterial({ color: c });
+  const tints = new Map();
   arch = {
     // Taille réelle d'une répétition de texture (m) : lames de 20 à 25 cm, tuiles de 35 cm, moellons de 30 à 60 cm.
     walls: [
@@ -228,6 +232,23 @@ export function architectureMaterials(anisotropy = 2) {
     render: { m: wood("enduit", 0xe6e3db), size: 3 },
     trim: plain(0xf2efe6),
     glass: plain(0x2b3a48),
+    /* V7.5 : mur ou toit régional { tex, tint } : texture du décor (falun, blanc, ocre, naturel, pierre, enduit,
+     * toit_noir, toit_rouge) multipliée par une teinte. Un matériau par couple, partagé ; texture chargée une fois. */
+    tinted({ tex, tint = 0xffffff }) {
+      const base = { falun: arch.walls[0], blanc: arch.walls[1], ocre: arch.walls[2], naturel: arch.walls[3], toit_noir: arch.roofs[0], toit_rouge: arch.roofs[1], pierre: arch.stone, enduit: arch.render }[tex] || arch.render;
+      if (tint === 0xffffff) return base;
+      const key = tex + ":" + tint;
+      if (!tints.has(key)) {
+        const m = base.m.clone();
+        if (m.map) m.color.setHex(tint);
+        else {
+          m.color.multiply(new T.Color(tint));
+          (base.m.userData.copies ||= []).push([m, tint]);
+        }
+        tints.set(key, { m, size: base.size });
+      }
+      return tints.get(key);
+    },
   };
   return arch;
 }
@@ -312,7 +333,7 @@ export function shoreMaterials(anisotropy = 4) {
       false,
     ),
     // Appelé à chaque image : ondulation (décalage de la texture partagée) et teinte jour / nuit / pluie.
-    update(time, light = {}) {
+    update(time, light = {}, tint = null) {
       const dark = light.darkness || 0,
         cloud = light.cloud || 0,
         rain = light.rain || 0;
@@ -325,6 +346,7 @@ export function shoreMaterials(anisotropy = 4) {
         .copy(WATER.day)
         .lerp(WATER.rain, Math.max(rain, cloud * 0.5))
         .lerp(WATER.night, dark * 0.85);
+      if (tint) water.color.multiply(TINT.setRGB(...tint)); // V7.5 : teinte régionale (lagons turquoise, lacs sombres)
       const k = 1 - 0.5 * dark - 0.18 * cloud;
       for (const m of [shore.wetSand, shore.gravel, shore.rock, shore.reeds])
         m.color

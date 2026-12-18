@@ -81,3 +81,17 @@ test("départs et arrivées : nom local, drapeau, langue des panneaux", () => {
   assert.equal(b.rest(LENGTH - 10), "Rastplatz");
   assert.equal(routeBiomes(J("lyon", "marseille", "france")).from.rest, "Aire de repos");
 });
+
+test("couches de sol de chaque région présentes dans la bibliothèque et l'export", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const list = readFileSync(new URL("../export-demo.py", import.meta.url), "utf8");
+  for (const id of REGION_IDS) {
+    const g = REGIONS[id].landscape.ground;
+    for (const p of ["low", "high", "ultra"])
+      for (const [k, size] of Object.entries(g.sizes[p])) {
+        const f = `${g.layers[k]}/${size}/diff`;
+        assert.ok(existsSync(new URL(`../library/v7/surfaces/${f}.webp`, import.meta.url)), f);
+        assert.ok(list.includes(f) || list.includes(`"${g.layers[k]}/"`), `${id} : ${f} absent de l'export`);
+      }
+  }
+});

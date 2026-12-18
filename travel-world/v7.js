@@ -49,6 +49,7 @@ const TREES = {
   fir: { glb: "fir_sapling_medium/fir_sapling_medium_a", h: 8.82, imp: { file: "fir_sapling_medium_a", w: 5.548, h: 9.262, cy: 4.327 } },
   leaf: { glb: "tree_small_02/tree_small_02", h: 4.55, imp: { file: "tree_small_02", w: 5.936, h: 4.783, cy: 2.253 } },
 };
+const SILHOUETTES = { leaf: "leaf", olive: "leaf", poplar: "leaf", fir: "fir", cypress: "fir", stonepine: "pine" };
 // Objets : taille de référence pour la mesure en pixels, imposteur (rayon, centre) et seuils propres.
 const PROPS = {
   boulder: { id: "boulder_01", size: 1.8, lods: [100, 25], imp: { r: 1.126, c: [-0.119, 0.43, -0.034] } },
@@ -393,17 +394,19 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
   }
 
   // Instances : position, rotation, échelle, secteur (évincé avec lui).
-  function add(name, x, y, z, rot, scale, sector) {
+  function add(name, x, y, z, rot, scale, sector, slim = 1) {
     const a = assets[name];
     if (!a) return false;
-    a.list.push({ x, y, z, rot, scale, sector, level: -1 });
+    a.list.push({ x, y, z, rot, scale, sector, level: -1, slim });
     return true;
   }
-  function tree(kind, x, y, z, h, rot, sector) {
+  function tree(kind, x, y, z, h, rot, sector, slim = 1) {
     if (!ready) return false;
     // Épicéa (fir_sapling) pour la plupart des conifères, pin sylvestre pour les plus grands : forêt dense comme en V6.
-    const k = kind === "birch" ? "leaf" : h < 14 ? "fir" : "pine";
-    return add(k, x, y, z, rot, h / TREES[k].h, sector);
+    // V7.5 : silhouettes régionales tirées des trois modèles existants (échelle horizontale « slim ») : cyprès et
+    // sapin = fir, peuplier, olivier et feuillus larges = leaf, pin parasol = pine.
+    const k = SILHOUETTES[kind] || (kind === "birch" ? "leaf" : h < 14 ? "fir" : "pine");
+    return add(k, x, y, z, rot, h / TREES[k].h, sector, slim);
   }
   function prop(kind, x, y, z, rot, scale, sector, variant = 0) {
     if (!ready) return false;
@@ -458,10 +461,13 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
     return px < levels[cur].px * 0.85 ? raw : cur; // vers moins de détail
   }
   let lastFrame = 0;
+  // V7.5 : relief de l'horizon et teinte de la brume de la région courante (scenery.region).
+  const region = { crest: 1, mist: [1, 1, 1] };
   // Appelé à chaque image, avant le rendu.
   function update(quality, light, horizon, x, y, z) {
     if (!active || !ready) return;
     atmosphere.update(camera,focus.set(x,y,z),light,horizon);
+    atmosphere.region?.(region.crest, region.mist);
     if (pavement.material) {
       pavement.material.userData.beam.value = Math.max(light.darkness,light.shelter);
       pavement.material.userData.rain.value = light.rain*(1-light.shelter);
@@ -501,7 +507,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
         const lvl = pick(px, a.levels, i.level, noMesh && a.tree && a.levels.length > 1);
         i.level = lvl;
         if (lvl < a.levels.length) {
-          M.compose(P.set(i.x, i.y, i.z), Q.setFromAxisAngle(UP, i.rot), S.setScalar(i.scale));
+          M.compose(P.set(i.x, i.y, i.z), Q.setFromAxisAngle(UP, i.rot), S.set(i.scale * i.slim, i.scale, i.scale * i.slim));
           for (const part of a.levels[lvl].parts) part.mesh.setMatrixAt(counts[lvl], R.multiplyMatrices(M, part.local));
           counts[lvl]++;
         } else if (a.imp) {
@@ -518,7 +524,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
           M.compose(
             P.set(i.x + (cx * c + cz * s) * i.scale, i.y + a.imp.cy * i.scale, i.z + (-cx * s + cz * c) * i.scale),
             Q.setFromAxisAngle(UP, face),
-            S.set(a.imp.w * i.scale, a.imp.h * i.scale, 1),
+            S.set(a.imp.w * i.scale * i.slim, a.imp.h * i.scale, 1),
           );
           a.imp.mesh.setMatrixAt(imps, M);
           cells.setX(imps, view);
@@ -609,6 +615,10 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
         t.anisotropy = profile === "low" ? 2 : 4;
         return t;
       });
+    },
+    region(crest = 1, mist = [1, 1, 1]) {
+      region.crest = crest;
+      region.mist = mist;
     },
     landscape(options) {
       scenery = options;

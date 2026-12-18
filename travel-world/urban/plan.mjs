@@ -168,6 +168,7 @@ export function createPlan({
         d,
         zone: z.id,
         city: city.name,
+        style: city.style,
         type: pick(z.types ?? city.core, 2),
         variant: Math.floor(random(n + 3) * 4),
         color: pick(city.colors, 4),
@@ -240,6 +241,7 @@ export function createPlan({
       blocks.push({
         id: city.name + "-square-" + k,
         city: city.name,
+        style: city.style,
         zone: "Z4",
         type: city.core[k % city.core.length],
         s: stop + offset * sign,

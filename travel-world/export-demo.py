@@ -67,6 +67,7 @@ def export(dest, ref):
         "Gravel018/256/diff", "Gravel018/512/diff",
         "brown_mud_leaves_01/256/diff", "brown_mud_leaves_01/512/diff",
         "grass_ground/256/diff", "grass_ground/512/diff",  # V7.3 : herbe sèche du sol naturel
+        "gravel_road/256/diff", "gravel_road/512/diff",  # V7.5 : terre rouge (Méditerranée, régions sèches)
         *("Asphalt001/" + size + "/" + key for size in ("256","512","1024") for key in ("diff","nor","orm")),
         "asphalt_02/512/diff",
         *("mossy_rock/" + size + "/" + map for size in ("256", "512") for map in ("diff", "nor", "orm")), "mossy_rock/1024/diff"))
@@ -77,7 +78,7 @@ def export(dest, ref):
                        ("pine_tree_01", ("bark_diff", "bark_nor", "bark_orm", "trunk_a_diff", "trunk_a_nor", "trunk_a_orm")),
                        ("tree_small_02", ("trunk_diff", "trunk_nor", "trunk_orm"))):
         assets.update(v7 + "tex/" + prop + "/" + size + "/" + map + ".webp" for size in ("256", "512") for map in maps)
-    if sum(name.startswith(v7) for name in assets) != 121:
+    if sum(name.startswith(v7) for name in assets) != 123:
         raise ValueError("Revoir la liste V7")
     urban = "travel-world/library/v74/"
     manifest = json.loads(read(urban + "manifest.json"))

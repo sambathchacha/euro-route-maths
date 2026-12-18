@@ -43,9 +43,9 @@ const cache = new Map();
  *  Ajustement sur le volume réellement construit (LOD0) : largeur ≤ lot + MARGIN, arrière aligné sur le fond du lot,
  *  saillie côté rue ≤ FRONT. Sinon réduction progressive, puis repli vers un gabarit étroit (H2, R3). */
 export function lotConfig(lot) {
-  const key = [lot.id, lot.type, lot.variant, lot.city, lot.width, lot.depth, lot.floors, lot.color].join("|");
+  const key = [lot.id, lot.type, lot.variant, lot.city, lot.style, lot.width, lot.depth, lot.floors, lot.color].join("|");
   if (cache.has(key)) return withMatrix(cache.get(key), lot);
-  const city=lot.city.toLowerCase();
+  const city=(lot.style||lot.city).toLowerCase(); // V7.5 : style régional (cities.mjs), sinon le nom de la ville
   const style = STYLES[city] ? city : "base";
   const seed = (hash(lot.id) % 9973) * 4 + (lot.variant | 0) + 1;
   let found = null;

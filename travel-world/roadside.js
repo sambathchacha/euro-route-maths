@@ -1,7 +1,8 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { isNordicRoute, afterDecor } from "./nordic.js";
+import { afterDecor } from "./nordic.js";
+import { isV7Route } from "./biomes/route.mjs";
 
 /* V6.5.1 : trafic du trajet pilote (Stockholm–Oslo). Six véhicules du « Low Poly Cars Pack » (matisosanimation, CC BY),
  * extraits, quantifiés et texturés en WebP (public/models/trafic, 446 Ko). Chargés une seule fois au premier trajet
@@ -178,7 +179,7 @@ export function traffic({
       for(let i=0;i<slots.length;i++) if(!visible.includes(slots[i])) slots[i]=null;
       for(const a of visible) if(!slots.includes(a)) slots[slots.indexOf(null)]=a;
     } else slots.fill(null);
-    const nordic = isNordicRoute(journey);
+    const nordic = isV7Route(journey);
     const under = contact() || shade;
     for (const o of contacts) if (o && o.material !== under) o.material = under;
     // V6.5.2 : véhicules chargés après les textures du décor, y compris celles de l'eau demandées plus loin dans la

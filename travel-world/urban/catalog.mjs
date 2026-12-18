@@ -375,6 +375,37 @@ export const STYLES = {
   },
 };
 
+/* V7.5 · identités régionales européennes, avec les seules textures déjà utilisées par Stockholm, Oslo et la base
+ * (enduit Plaster001 teinté, briques Bricks051, ardoises roof_slates_02, tuiles RoofingTiles012C, zinc Metal032,
+ * bardage WoodSiding001). Une entrée par style de cities.mjs ; la Scandinavie hors pilote reprend Stockholm. */
+function regional(name, { walls, roof, flat = "#3a3f43", brick = null, wood = null, trims = ["#f4f1ea"] }) {
+  const wall = (i) => P("Plaster001", walls[i % walls.length], { paint: true });
+  const roofM = roof === "slate" ? P("roof_slates_02", "#ffffff") : roof === "zinc" ? P("Metal032", flat, { paint: true }) : P("v7:RoofingTiles012C", roof === "tile" ? "#ffffff" : roof, roof === "tile" ? {} : { paint: true });
+  return {
+    name,
+    palette: { walls, trims },
+    identities: {
+      H1: id({ WALL: wall(0), WALL2: P("Plaster001", walls[1], { paint: true }), ROOF: roof === "tile" ? P("Metal032", flat, { paint: true }) : roofM, ROOF_FLAT: P("Metal032", flat, { paint: true }),
+        WIN: { atlas: "windows_historic", cells: ["h_casement_white", "h_grey_frame", "h_french_balconet", "h_casement_white"] }, RAIL: { atlas: "balcony_railing", cells: ["rail_ornate", "rail_bombe"] } }),
+      H2: id({ WALL: wall(2), ROOF: roofM, WIN: { atlas: "windows_historic", cells: ["h_green_casement", "h_casement_white", "h_french_balconet", "h_casement_white"] } }),
+      H3: id({ WALL: brick ? P("Bricks051", brick, { paint: true }) : wall(3), WALL2: wall(1), ROOF: roofM, ROOF_FLAT: P("Metal032", flat, { paint: true }), PLINTH: { atlas: "plinth", cells: ["p_stone"] },
+        SHOP: { atlas: "retail_front", cells: ["s_oak_classic", "s_black_classic", "s_green_classic"] } }),
+      R1: id({ WALL: brick ? P("Bricks051", brick, { paint: true }) : wall(4), WALL2: P("Concrete034", "#a29d93", { paint: true }), PLINTH: { atlas: "plinth", cells: ["p_concrete"] } }),
+      R3: id({ WALL: wood ? P("WoodSiding001", wood, { paint: true }) : wall(5), TRIM: P("Plaster001", trims[0], { paint: true }), ROOF: roofM,
+        WIN: { atlas: "windows_residential", cells: ["r_white_surround", "r_casement_curtain", "r_french_anthracite", "r_triple_anthracite"] } }),
+    },
+  };
+}
+Object.assign(STYLES, {
+  scandinavia: STYLES.stockholm,
+  temperate: regional("Europe tempérée", { walls: ["#ebe1cc", "#d8c8a8", "#f1ebdd", "#c9b28a", "#e4d6bc", "#efe7d6"], roof: "slate", flat: "#3c4248", brick: "#b86a50" }),
+  central: regional("Europe centrale", { walls: ["#e9cf8f", "#c9d6c4", "#efe2c4", "#d99a7a", "#f2ead8", "#b9c7d4"], roof: "tile", flat: "#3f4a46", brick: "#a85a44", trims: ["#f6f2e8"] }),
+  mediterranean: regional("Méditerranée", { walls: ["#f2e2c0", "#e8b98a", "#f6efe2", "#d9a46a", "#eed2a6", "#f4ead6"], roof: "tile", flat: "#8a7f72" }),
+  alpine: regional("Montagnes alpines", { walls: ["#f3efe6", "#e8dcc4", "#f6f2ea", "#dcd0b8", "#ece4d4", "#f0e8da"], roof: "#6a5a4c", flat: "#4a4440", wood: "#7a5536" }),
+  steppe: regional("Régions continentales sèches", { walls: ["#ead7b0", "#e2c49a", "#f0e4ca", "#d2b48a", "#e8d6b6", "#efe2c8"], roof: "tile", flat: "#6f6a62" }),
+  atlantic: regional("Régions atlantiques", { walls: ["#e8e6e0", "#cfcac0", "#f2f0ea", "#bdb6aa", "#e2ddd2", "#f4f2ec"], roof: "slate", flat: "#32373c", brick: "#8f4a3a" }),
+});
+
 // Identité résolue : région → gabarit, puis variations déterministes de teinte (palette) par graine.
 export function identityFor(style, template, seed = 1, overrides = {}) {
   const S = STYLES[style] || STYLES.base;

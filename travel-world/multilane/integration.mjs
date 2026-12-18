@@ -8,7 +8,7 @@ import { codexSpec } from "./codex.mjs";
 /* La station du jeu (journey.pump, à droite du trajet) peut tomber sur une bretelle : on retire alors les voies
  * auxiliaires et bretelles de ce côté qui la chevauchent (à ±50 m), avec leur partenaire. */
 export function e18For(journey) {
-  const reverse = journey.from === "oslo";
+  const reverse = journey.from === "oslo" && journey.to === "stockholm"; // V7.5 : miroir réservé au pilote
   if (journey.pump == null) return E18;
   const dir = reverse ? -1 : 1,
     at = reverse ? E18.length - journey.pump : journey.pump,
@@ -23,8 +23,23 @@ export function e18For(journey) {
   return { ...E18, aux, ramps };
 }
 
+/* V7.5 : textes des panneaux d'un trajet européen (sens physique = sens du trajet, sans miroir) : sorties vers la ville
+ * d'arrivée (sens +1) ou de départ (sens −1), numéro de route du trajet, aires dans la langue du pays le plus proche. */
+export function localize(spec, L) {
+  if (!L) return spec;
+  const rest = (s) => (s < L.length / 2 ? L.rest[0] : L.rest[1]),
+    exit = (dir) => (dir > 0 ? L.to : L.from);
+  return {
+    ...spec,
+    pads: spec.pads.map((p) => (p.kind === "rest" ? { ...p, label: rest(p.from) } : p)),
+    crossings: spec.crossings.map((c) => ({ ...c, label: L.road || c.label })),
+    signs: spec.signs.map((g) =>
+      g.kind === "rest" ? { ...g, text: rest(g.s) } : g.kind === "exit" ? { ...g, text: exit(g.dir), sub: L.road || g.sub } : g),
+  };
+}
+
 export function createE18(journey, profile, surface, sample, transform = spec => spec) {
-  const reverse = journey.from === "oslo";
+  const reverse = journey.from === "oslo" && journey.to === "stockholm"; // V7.5 : miroir réservé au pilote
   const spec=e18For(journey), effective=transform(spec);
   const layout = createLayout(effective, { reverse });
   if (journey.pump != null)

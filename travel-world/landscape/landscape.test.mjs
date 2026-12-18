@@ -63,8 +63,10 @@ test("nuanceur du sol : couches, attribut et clé de programme propres", () => {
   assert.match(sh.fragmentShader, /landDry/);
   assert.match(sh.fragmentShader, /landSoil/);
   assert.match(sh.fragmentShader, /landRock/);
-  assert.deepEqual(Object.keys(sh.uniforms).sort(), ["landDry", "landRock", "landSoil", "landWet"]);
-  assert.equal(material.customProgramCacheKey(), "v7-ground-relief-land731-high");
+  // V7.5 : teintes et dosages en uniformes partagés (TONE), fondus entre régions.
+  assert.deepEqual(Object.keys(sh.uniforms).sort(), ["landDry", "landLush", "landMix", "landRock", "landSlope", "landSoil", "landSun", "landTintDry", "landTintRock", "landTintSoil", "landVeil", "landWet"]);
+  assert.match(sh.fragmentShader, /uniform vec4 landMix, landSlope;/);
+  assert.equal(material.customProgramCacheKey(), "v7-ground-relief-land75-high");
   // V7.3.1 : lecture lointaine, désaturation et brouillard progressif (complet à la limite : pas de plafond).
   assert.match(sh.fragmentShader, /distance\(cameraPosition, vLandWorld\)/);
   assert.match(sh.fragmentShader, /pow\(smoothstep\(fogNear, fogFar, vFogDepth\), 1\.60\)/);
@@ -85,4 +87,16 @@ test("pelouse de la route : modifiée une seule fois, sans effet sur un nuanceur
   const other = fakeShader("ground");
   material.onBeforeCompile(other);
   assert.doesNotMatch(other.fragmentShader, /landLawn/);
+});
+
+test("V7.5 : teintes du sol de la Scandinavie identiques au biome V7.4 ; fondu entre deux régions", async () => {
+  const { TONE, tone } = await import("./ground.mjs");
+  const { REGIONS } = await import("../biomes/regions.mjs");
+  tone([[SCANDINAVIA, 1]]);
+  assert.deepEqual(TONE.landLush.value, SCANDINAVIA.ground.palette.lush);
+  assert.deepEqual(TONE.landMix.value, [SCANDINAVIA.ground.mix.dry, SCANDINAVIA.ground.mix.soil, SCANDINAVIA.ground.mix.wet, SCANDINAVIA.saturation]);
+  const med = REGIONS.mediterranean.landscape;
+  tone([[SCANDINAVIA, 0.5], [med, 0.5]]);
+  for (let i = 0; i < 3; i++)
+    assert.ok(Math.abs(TONE.landLush.value[i] - (SCANDINAVIA.ground.palette.lush[i] + med.ground.palette.lush[i]) / 2) < 1e-9);
 });
