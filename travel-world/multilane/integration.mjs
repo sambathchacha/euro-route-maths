@@ -74,7 +74,7 @@ export function createE18(journey, profile, surface, sample, transform = spec =>
     materials,
     sample,
     terrain: 32,
-    signSize: effective!==spec && profile==="low" ? 512 : 1024,
+    signSize: effective!==spec && profile==="low" ? 512 : path && profile==="high" ? 768 : 1024,
     avoid,
   });
   const edge = (s, d = 1) => layout.side(layout.section(s), d).paved;
