@@ -1,6 +1,6 @@
 # V7.4.1 · finitions et réalisme urbain (Stockholm ↔ Oslo)
 
-Branche `feature/v7-urban-polish`, partie de `2990b2c` (`feature/v7-4-publication`). Pas de publication : la démo reste en V7.4 (`ead3b86`). Ni `main`, ni le site officiel, ni les branches de Codex ne sont modifiés.
+Branche `feature/v7-urban-polish`, partie de `2990b2c` (`feature/v7-4-publication`). Démo publiée le 18 décembre : source `2b55d56`, Pages `5e5165e` (exécution 50390054411), voir l’[historique](../CHANGELOG.md). Ni `main`, ni le site officiel, ni les branches de Codex ne sont modifiés.
 
 ## Changements
 
@@ -64,4 +64,6 @@ Aucune nouvelle ressource téléchargée :
 - voitures : modèles du trafic, déjà crédités ;
 - drapeaux : dessinés dans un canvas.
 
-Au prochain export, synchroniser `CREDITS.txt` et `LICENCES.md` (mention des voitures stationnées).
+Crédits synchronisés avant l’export (`f0fa2ea`) : mention des voitures stationnées dans `CREDITS.txt` et des usages V7.4.1 dans `LICENCES.md`.
+
+Correctif découvert pendant les contrôles de publication (`2b55d56`) : une reprise demandée juste après un changement de profil, avant la fin de la restauration, laissait la voiture figée.
