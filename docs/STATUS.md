@@ -4,6 +4,14 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7 · phase 2 intégrée localement, sans publication
+
+- Base `dd24b1a`, code `2877852`. Stockholm ↔ Oslo uniquement. [Comparaison des 12 scènes](v7-phase2/CAPTURES.md) · [Mesures](v7-phase2/MESURES.md) · [Recette et publication](v7-phase2/README.md).
+- Une lumière solaire, une sonde HDR partagée en High et Ultra, ombre proche, cycles et météo du trajet. Chaussée et abords continus, accès, raccord à la rive, textures partagées entre niveaux de détail. Repli par composant.
+- 165 tests Node réussis, routes et raccords compris. 13 suites navigateur réussies sur la branche au cours de l’intégration — Balade, travel, creative, fuel, continuity, menus, atlas, journey-map, parking-mobile, mobility, fleet, glb et showroom. Balade et continuity réussies en relance isolée après échec de synchronisation sous charge. `e2e2` non exécuté, échec antérieur documenté.
+- Export local vérifié en off, low, high et ultra. Égalité pixel à pixel à position et temps fixes avec la référence off sur Oslo → Stockholm et hors pilote sur Copenhague → Stockholm. Essais de coupure du ciel, de l’asphalte et des GLB V7 réussis. 119 fichiers V7 utilisés sur les trois profils.
+- Les plafonds de charge mesurés sont tenus sur l’échantillon à 800 × 450. Temps de rendu au-dessus des objectifs sous SwiftShader, notamment en High et Ultra. La validation physique S24+ de la phase 1 ne couvre pas cette intégration. Refaire les essais soutenus sur PC et S24+ avant toute décision de publication.
+
 ## V6.5.3 · Balade libre, publiée sur la démo (`e9bcc84`, Pages `a50156b`)
 
 - Quatrième mode à l’accueil (`#btn-balade`) : carte, départ, arrivée (routes voisines existantes) et véhicule (débloqués par les étoiles ; vélo en Alsace).

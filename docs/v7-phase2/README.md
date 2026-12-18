@@ -1,0 +1,10 @@
+# Stockholm ↔ Oslo · V7 intégrée
+[36 captures comparatives](CAPTURES.md) · [Mesures, écarts et méthode](MESURES.md) · [Relevés CSV](mesures.csv)
+
+Le moteur issu de `dd24b1a` reprend les sources de `c1af4d9` et `8726007`. Une sonde HDR de jour en High et Ultra, un panorama et des transitions pilotées par la distance évitent de charger un ciel par météo. Low conserve la lumière diffuse et les contacts. La chaussée partage la prairie, le brouillard et l’éclairage du décor, avec les accès dans le même maillage. Le viaduc enjambe la route et les phares gardent le faisceau dans le tunnel.
+Les profils automatiques et `?v7=off|low|high|ultra` restent disponibles. Si les modèles échouent, le décor précédent reste en place. Si l’asphalte manque, les anciennes bandes et plateformes restent visibles. Si le ciel manque, le dégradé et les lumières restent actifs. Aucun paramètre de progression ou de sauvegarde n’est ajouté.
+
+## Reproduire localement
+Depuis la racine, créer deux répertoires neufs avec `python3 travel-world/export-demo.py /tmp/erm-v7/base --ref dd24b1a` puis `python3 travel-world/export-demo.py /tmp/erm-v7/site`. Servir avec `python3 -m http.server 8155 --bind 127.0.0.1 --directory /tmp/erm-v7`. Utiliser Python, Playwright et Chromium dans /usr/bin.
+Lancer `python3 travel-world/v7-export-test.py http://127.0.0.1:8155/site/ http://127.0.0.1:8155/base/`. Pour les mesures, depuis un dossier temporaire, exécuter `python3 /chemin/vers/travel-world/v7-check.py http://127.0.0.1:8155/site/v-SHA done low high ultra off`, avec le préfixe imprimé par l’export. Répéter avec `base/v-dd24b1a ref`. Les JPEG et JSON restent dans le dossier courant.
+Avant publication, refaire la recette matérielle du [plan](../PLAN_GRAPHIQUE_V7.md), la suite complète et `sh travel-world/publish.sh --check`. Uniquement après autorisation explicite, lancer `sh travel-world/publish.sh --publish` depuis la branche d’intégration, vérifier les quatre liens de la démo, puis consigner SHA source, SHA Pages et contrôle HTTP. Aucun déploiement n’a été effectué pour cette livraison.
