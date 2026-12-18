@@ -548,8 +548,9 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
       // Décalage vers l'aval (au plus 60 m) tant qu'un ouvrage ou un autre panneau occupe l'emplacement.
       for (let k = 0; k <= 12; k++) {
         const s = g0.s + g0.dir * 5 * k,
-          u = g0.dir * (layout.side(layout.section(Math.min(layout.length, Math.max(0, s))), g0.dir).paved + 1.2);
+          u = g0.dir * (layout.path?.side(s)??1) * (layout.side(layout.section(Math.min(layout.length, Math.max(0, s))), g0.dir).paved + 1.2);
         if (s < 0 || s > layout.length) break;
+        if (layout.path && layout.path.at(s).mode!=="car") break;
         if (!avoid(s, u) && !out.some((o) => o.dir === g0.dir && Math.abs(o.s - s) < 15)) {
           out.push({ ...g0, s });
           break;
@@ -562,7 +563,7 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
     {
       const sec = layout.section(g.s),
         e = layout.side(sec, g.dir),
-        u = g.dir * (e.paved + 1.2),
+        u = g.dir * (layout.path?.side(g.s)??1) * (e.paved + 1.2),
         base = sample(g.s, u),
         wide = !g.speed,
         w = wide ? 4.4 : 1.1,

@@ -11,7 +11,7 @@ import { traffic, roadside, pilotModels } from "./roadside.js";
 import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
-import { maps, vehicles, plan } from "./regions.mjs";
+import { maps, vehicles, plan, landscapes } from "./regions.mjs";
 import { createV7, v7Profile, graphicsChoice, autoProfile, GRAPHICS_KEY } from "./v7.js";
 import { createLandscape, landscapeEnabled, brightness } from "./landscape/index.mjs";
 import { isV7Route, routeBiomes, hash as spotHash } from "./biomes/route.mjs";
@@ -173,7 +173,7 @@ export function createTravelWorld(canvas, showroom = false) {
   const Y = (s) =>
     journey.map === "alsace"
       ? 0.47 * sin(s / 23 + phase)
-      : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s)*cityBlend(s) + (bio()?.corridor?.altitude(s)??0);
+      : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s)*cityBlend(s) + (multi?.path?.altitude(s)??0);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
   let multi=null, tunnelShift=0, TUNNEL=originalTunnel;
   const mound=t=>originalMound(t-tunnelShift);
@@ -2445,6 +2445,11 @@ export function createTravelWorld(canvas, showroom = false) {
         clearSectors();
       if(!isV7Route(next))releaseCity();
       journey = next;
+      const path=v7 && bio()?.corridor;
+      if(path)journey.parts=journey.parts.map((part,i)=>{
+        const kind=path.kind(i,part.kind);
+        return {...part,...landscapes[kind],kind};
+      });
       // V7 : actif sur le trajet pilote ; une fois prêt, le décor visible est reconstruit avec la bibliothèque.
       scenery?.clear();
       contact.material = shade;

@@ -22,7 +22,7 @@ export function cityRoute(spec,L=null) {
 /* V7.5 : ville d'arrivée ou de départ au format de plan.mjs, depuis biomes/route.mjs (from / to). Port ou fleuve :
  * quai côté gauche ; repère (stèle, drapeaux) au même endroit qu'à Oslo. */
 export function urbanCity(c) {
-  if (c.urban && cities[c.urban]) return c.urban==="oslo"?{...cities.oslo,core:["C2","R2","C3"]}:cities[c.urban];
+  if (!c.identity && c.urban && cities[c.urban]) return c.urban==="oslo"?{...cities.oslo,core:["C2","R2","C3"]}:cities[c.urban];
   return {identity:c.identity,name:c.local,style:c.style,flag:c.flag,water:c.water?-1:0,quay:c.water?[20,96]:[0,0],landmark:[2,18,-1],
     colors:c.colors,core:c.core,floors:c.floors,paving:c.paving};
 }

@@ -15,7 +15,7 @@ export function corridor(data) {
     const h=k=>sectors[k].elevation
     return (h(i)+(h(Math.min(i+1,14))-h(i))*smooth(x-i))*.009
   }
-  return {at,side,direction,altitude,start,end,transfer:first<0?null:sectors[first].works[0]}
+  return {at,side,direction,altitude,start,end,kind:(i,fallback)=>terrainKind(data,i,fallback),transfer:first<0?null:sectors[first].works[0]}
 }
 
 export function regionalRoad(spec,path){
@@ -39,4 +39,21 @@ export function regionalRoad(spec,path){
     aux:spec.aux.filter(r=>keep(r.from)).map(r=>r.from===1355?{...r,to:1394,taper:30}:r),
     crossings:exit?spec.crossings:[],pads:rest?spec.pads:[],
     signs:spec.signs.filter(g=>g.kind==='rest'?rest:g.kind==='exit'&&g.s===1190?exit:true)}
+}
+
+// Les types existants pilotent champs, eau et lisières. Ne modifier que le
+// plan visuel éphémère, jamais le catalogue, les codes pays ni les distances.
+export function terrainKind(data,i,fallback){
+  if(i<3||i>11)return fallback
+  const sector=data.sectors[i]
+  if(sector.mode==='ferry')return 'coast'
+  if(sector.mode==='rail')return 'plain'
+  if((data.water.lake||data.water.coast)&&[5,6].includes(i))return 'coast'
+  if(data.water.river&&sector.works.some(w=>w.type==='bridge'))return 'coast'
+  if(fallback==='village')return fallback
+  if(sector.biome==='alpine')return 'mountain'
+  if(sector.biome==='steppe')return 'plain'
+  if(sector.biome==='mediterranean'&&i%3===0)return 'vines'
+  if(sector.biome==='scandinavia')return 'forest'
+  return fallback
 }

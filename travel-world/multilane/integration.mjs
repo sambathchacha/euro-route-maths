@@ -44,6 +44,7 @@ export function createE18(journey, profile, surface, sample, transform = spec =>
   const layout = createLayout(effective, { reverse });
   if(path){
     // Les voies britanniques et irlandaises sont symétriques, sans bretelles latérales.
+    layout.path=path;
     const {laneU,playerU}=layout;
     layout.playerU=s=>playerU(s)*path.direction(s);
     layout.laneU=(sec,d,k)=>laneU(sec,d,k)*path.direction(sec.s);
@@ -65,8 +66,8 @@ export function createE18(journey, profile, surface, sample, transform = spec =>
   const avoid = (s, u) =>
     Math.abs(s - 548) < 10 ||
     (s > tunnel[0] - 12 && s < tunnel[1] + 12) ||
-    (u > 0 && [383, 758, 1133, 1508].some((t) => Math.abs(s - t - 8) < 22)) ||
-    (u > 0 && journey.pump != null && Math.abs(s - journey.pump) < 46);
+    (u*(path?.side(s)??1) > 0 && [383, 758, 1133, 1508].some((t) => Math.abs(s - t - 8) < 22)) ||
+    (u*(path?.side(s)??1) > 0 && journey.pump != null && Math.abs(s - journey.pump) < 46);
   const builder = createRoadBuilder({
     layout,
     profile,
