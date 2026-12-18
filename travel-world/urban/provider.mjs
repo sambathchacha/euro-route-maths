@@ -87,8 +87,8 @@ function bounds(template, params) {
 }
 
 /** Fournisseur synchrone : la bibliothèque (matériaux, textures) doit être créée avant le montage du moteur. */
-export async function createBuildingProvider({ renderer, profile = "high", baseURL, fetchJSON } = {}) {
-  const lib = await createUrbanLibrary({ renderer, profile, baseURL, fetchJSON });
+export async function createBuildingProvider({ renderer, profile = "high", baseURL, cityBudget=false, fetchJSON } = {}) {
+  const lib = await createUrbanLibrary({ renderer, profile, baseURL, cityBudget, fetchJSON });
   const stats = { sectors: 0, lots: 0, skipped: 0, fallback: 0, triangles: 0, calls: 0 }; // secteurs montés
   const live = new Set();
   let villa=null;

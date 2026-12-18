@@ -233,7 +233,7 @@ export function roadside({
   waterLevel,
   yaw,
   pilotInfra = () => null,
-  lanes = () => null, tunnelStart = () => 812,
+  plaza = () => false, lanes = () => null, tunnelStart = () => 812,
   paved = () => false,
 }) {
   const steel = lit(0x82919c),
@@ -339,7 +339,7 @@ export function roadside({
       if (start !== Math.floor((t + 8) / 100) * 100) continue;
       if (!local && ["peage", "parking"].includes(journey.game))
         site(p, t + 8, journey.game, t === 1500);
-      else if (t === 1500)
+      else if (t === 1500 && !plaza())
         panel(
           p,
           journey.b.name,

@@ -76,6 +76,7 @@ export function createUrban({
   ...options
 }) {
   const config = profiles[profile];
+  const near=options.near??config?.near;
   if (!config) throw Error("Unknown urban profile");
   const plan = createPlan({ layout, ...options }),
     active = new Map();
@@ -349,7 +350,7 @@ export function createUrban({
         mesh.setMatrixAt(i, m);
         mesh.setColorAt(i, color.setHex(c));
       });
-      mesh.castShadow = detail && profile !== "low" && kind !== "glow";
+      mesh.castShadow = detail && profile === "ultra" && kind !== "glow";
       mesh.receiveShadow = true;
       group.add(mesh);
     }
@@ -387,7 +388,7 @@ export function createUrban({
       if (!plan.at(a).zone && !plan.at(a + 99).zone) continue;
       const prev = active.get(a);
       const detail =
-        Math.max(a - s, s - a - 100) < config.near + (prev?.detail ? 14 : 0);
+        Math.max(a - s, s - a - 100) < near + (prev?.detail ? 14 : 0);
       if (prev?.detail === detail) continue;
       prev?.release();
       active.set(a, sector(a, detail));

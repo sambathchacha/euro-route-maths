@@ -157,7 +157,7 @@ export function createTravelWorld(canvas, showroom = false) {
       (part(i + 1).height - part(i).height) * u * u * (3 - 2 * u)
     );
   }
-  let town=null, catalogue=null, loading=null, urbanFailed=false;
+  let town=null, catalogue=null, loading=null, urbanFailed=false, pendingRedraw=null;
   const urbanEnabled=new URLSearchParams(location.search).get("urban")!=="off";
   const distanceToCity=t=>Math.min(t,1500-t);
   const cityBlend=t=>town?T.MathUtils.smoothstep(distanceToCity(t),255,460):1;
@@ -197,7 +197,7 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   function loadCity(){
     const token=loading={};
-    createBuildingProvider({renderer,profile,baseURL:urbanBase}).then(async provider=>{
+    createBuildingProvider({renderer,profile,baseURL:urbanBase,cityBudget:true}).then(async provider=>{
       if(token!==loading){provider.dispose();return}
       token.provider=provider;
       await provider.preload();
@@ -1098,9 +1098,9 @@ export function createTravelWorld(canvas, showroom = false) {
       }
     }
     if(start===-100||start===1500){
-      const out=start<0?-1:1,stop=start<0?0:1500;
+
       strip(start,end,-8,8,tm.concrete,5,3.2,-.01,ground);
-      if(!town.plan.plazas.some(q=>q.stop===stop))return;
+
     }
   }
   function pilotGround(p, s, kind) {
@@ -1440,13 +1440,14 @@ export function createTravelWorld(canvas, showroom = false) {
     ground,
     waterLevel: (t) => (pilot() ? waterLevel(t) : null),
     yaw,
+    plaza: () => !!town?.plan.plazas.some(q=>q.stop===1500),
     lanes: () => multi,
     tunnelStart: () => TUNNEL.from,
     paved: () => !!v7?.paved,
     pilotInfra: (j) => (isNordicRoute(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
   const moveTraffic = traffic({
-    textureLimit: () => profile === "low" ? 512 : profile === "high" ? 768 : 0,
+    textureLimit: () => urbanEnabled && allowMulti ? ({low:320,high:448,ultra:640}[profile]??0) : profile === "low" ? 512 : profile === "high" ? 768 : 0,
     // Low : quatre véhicules affichés (les plus proches), pour tenir 120 appels de dessin sur l'E18.
     visibleCars: () => profile === "low" ? 4 : Infinity,
     contact: () => (natural() ? vehicleShade : null),
@@ -1482,7 +1483,7 @@ export function createTravelWorld(canvas, showroom = false) {
   });
   // V7.0 : décor du trajet pilote (bibliothèque optimisée), jamais dans les vues de présentation.
   const profile = showroom ? null : v7Profile(),
-    v7 = profile ? createV7({ renderer, scene, camera, profile, sky, ambient, sun }) : null;
+    v7 = profile ? createV7({ renderer, scene, camera, profile, sky, ambient, sun, cityBudget:urbanEnabled && allowMulti }) : null;
   // V7.3 : activation du paysage naturel pour le trajet courant (V7 prêt, trajet pilote).
   function naturalJourney() {
     if (!scenery) return;
@@ -2157,6 +2158,14 @@ export function createTravelWorld(canvas, showroom = false) {
     if(town){
       town.update(s,illuminate.light);
       catalogue.update(illuminate.light);
+      // A stopped car has no animation loop to display the final texture tier.
+      if(!job && pendingRedraw!==catalogue && catalogue.library.busy()){
+        const owner=pendingRedraw=catalogue;
+        owner.library.whenIdle().then(()=>{
+          if(pendingRedraw===owner)pendingRedraw=null;
+          if(catalogue===owner && town && !job && state!=="disposed") draw();
+        });
+      }
     }
     // Inclure les passes d'ombres dans les compteurs du moteur.
     renderer.info.autoReset = false;

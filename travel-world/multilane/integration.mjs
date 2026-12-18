@@ -25,7 +25,8 @@ export function e18For(journey) {
 
 export function createE18(journey, profile, surface, sample, transform = spec => spec) {
   const reverse = journey.from === "oslo";
-  const layout = createLayout(transform(e18For(journey)), { reverse });
+  const spec=e18For(journey), effective=transform(spec);
+  const layout = createLayout(effective, { reverse });
   if (journey.pump != null)
     layout.accesses.push({
       from: journey.pump - 38,
@@ -51,6 +52,7 @@ export function createE18(journey, profile, surface, sample, transform = spec =>
     materials,
     sample,
     terrain: 32,
+    signSize: effective!==spec && profile==="low" ? 512 : 1024,
     avoid,
   });
   const edge = (s, d = 1) => layout.side(layout.section(s), d).paved;

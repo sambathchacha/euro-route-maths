@@ -73,19 +73,32 @@ const ULTRA = [
   [/tex\/(boulder_01|rock_face_01|fern_02)\/256\/orm\.webp$/, "tex/$1/512/orm.webp"],
 ];
 
-export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }) {
+export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, cityBudget=false }) {
   const manager = new T.LoadingManager();
-  if (profile === "ultra")
+  if (profile === "ultra" && !cityBudget)
     manager.setURLModifier((u) => ULTRA.reduce((a, [re, to]) => a.replace(re, to), u));
   const gltf = new GLTFLoader(manager),
     images = new T.TextureLoader(manager);
   // Les GLB de plusieurs LOD référencent parfois exactement la même image.
   // Cache local au monde. Les clones partagent Source (et donc le stockage WebGL).
+  // Reserve GPU space for the city without changing road or vehicle detail.
+  // Resize the shared Source only once, before GLTFLoader starts cloning it.
+  function fitSource(texture){
+    if(!cityBudget)return texture;
+    const max={low:256,high:320,ultra:512}[profile], im=texture.image;
+    const ratio=max/Math.max(im.width,im.height);
+    if(ratio>=1)return texture;
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(im.width*ratio);canvas.height=Math.round(im.height*ratio);
+    canvas.getContext("2d").drawImage(im,0,0,canvas.width,canvas.height);
+    texture.image=canvas;
+    return texture;
+  }
   const sources = new Map();
   manager.addHandler(/\.webp$/i, {
     load(url, done, progress, fail) {
       const key = manager.resolveURL(new URL(url,base).href);
-      if (!sources.has(key)) sources.set(key,images.loadAsync(url));
+      if (!sources.has(key)) sources.set(key,images.loadAsync(url).then(fitSource));
       sources.get(key).then(t => done(t.clone()), fail);
     },
   });

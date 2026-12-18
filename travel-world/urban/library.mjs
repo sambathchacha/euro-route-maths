@@ -81,7 +81,7 @@ export function setFiles(manifest, profile, set = manifest.defaultSet) {
   return { files, bytes: files.reduce((a, f) => a + (manifest.files[f]?.bytes || 0), 0) };
 }
 
-export async function createUrbanLibrary({ renderer, profile = "high", baseURL, fetchJSON } = {}) {
+export async function createUrbanLibrary({ renderer, profile = "high", baseURL, cityBudget=false, fetchJSON } = {}) {
   const base = new URL(baseURL || "../library/v74/", typeof document !== "undefined" ? document.baseURI : "file:///");
   const manifest = fetchJSON ? await fetchJSON(new URL("manifest.json", base).href) : await (await fetch(new URL("manifest.json", base))).json();
   const tier = TIERS[profile] || TIERS.high;
@@ -152,11 +152,13 @@ export async function createUrbanLibrary({ renderer, profile = "high", baseURL, 
   }
   function surfaceTex(id, map) {
     const steps = textureSteps(manifest, profile, "surface", id, map);
+    if(cityBudget && profile!=="ultra")steps.splice(1);
     return steps.length ? texture(`s:${id}:${map}`, steps, { srgb: SRGB.has(map), repeat: true }) : null;
   }
   const surfMeta = id => surfaceMeta(manifest, id);
   function atlasTex(id, map) {
     const steps = textureSteps(manifest, profile, "atlas", id, map);
+    if(cityBudget && profile==="ultra" && map!=="diff")steps.splice(1);
     return steps.length ? texture(`a:${id}:${map}`, steps, { srgb: SRGB.has(map), repeat: false }) : null;
   }
   const aoTex = () => texture("mask:ao", [manifest.masks.ao_ground.file], { srgb: false, repeat: false });
@@ -560,6 +562,7 @@ vec2 urbanCoord() {
     setNight(v) { shared.uNight.value = v; },
     setWet(v) { shared.uWet.value = v; },
     setNightFill(v) { shared.uNightFill.value = v; },
+    busy: () => stats.pending>0,
     whenIdle: () => new Promise(r => { const t = () => (stats.pending === 0 && !queue.length && !active ? r() : setTimeout(t, 50)); t(); }),
     stats: () => ({ ...stats, textures: textures.size, materials: materials.size, geometries: geometries.size, gpu: gpuEstimate() }),
     dispose() {

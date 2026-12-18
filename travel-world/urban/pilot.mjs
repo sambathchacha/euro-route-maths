@@ -22,7 +22,7 @@ export function cityOptions(journey,route) {
  const reverse=journey.from==="oslo";
  const ends=[cities.stockholm,{...cities.oslo,core:["C2","R2","C3"]}];
  if(reverse)ends.reverse();
- const bands=zones.map(z=>({...z,setback:z.setback+2,width:Math.min(z.width,16)}));
+ const bands=zones.map(z=>({...z,setback:z.setback+4,width:Math.min(z.width,16)}));
  const exclusions=[[812,884],[356,402],[1088,1154]];
  if(journey.pump!=null)exclusions.push([journey.pump-54,journey.pump+54,1]);
  return {ends,bands,layout:route.layout,exclusions,streets:[30,90],
@@ -39,8 +39,9 @@ export function cityOptions(journey,route) {
 
 export function mountCity(parent,journey,route,sample,provider){
  const city=createUrban({...cityOptions(journey,route),parent,sample,
-    profile:provider.library.profile,buildings:provider.buildSector});
+    near:{low:48,high:80,ultra:140}[provider.library.profile],profile:provider.library.profile,buildings:provider.buildSector});
  for(const lot of [...city.plan.plots,...city.plan.plazas.flatMap(p=>p.blocks)]){
+   if(lot.turn!=null)lot.width=15.9;
    // Casa H3 requires at least 14 m. A narrow, undistorted H2 fits the canal corner.
    if(lot.type==="H3"&&lot.width<14)lot.type="H2";
    const cfg=lotConfig(lot);

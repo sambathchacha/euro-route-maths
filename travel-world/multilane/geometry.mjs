@@ -106,13 +106,14 @@ export function defaultMaterials() {
 }
 
 /* Atlas des panneaux : une seule texture, cellules de 512 × 128 (direction) ou 128 × 128 (vitesse). */
-function signAtlas() {
+function signAtlas(size) {
   const canvas = typeof document !== "undefined" ? document.createElement("canvas") : null;
   if (!canvas) return null;
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = size;
+  canvas.height = size;
   const g = canvas.getContext("2d"),
     cells = new Map();
+  g.scale(size/1024,size/1024);
   let next = 0;
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
@@ -193,10 +194,10 @@ function signAtlas() {
  * sample(s, u) → {x, y, z} : axe et sol de l'hôte (mêmes fonctions que les secteurs voisins).
  * terrain : demi-largeur de la bande de terrain ajoutée (0 si l'hôte dessine son terrain). */
 /* avoid(s, u) → vrai si l'hôte a déjà un ouvrage à cet endroit (viaduc, station, portail) : les panneaux s'en écartent. */
-export function createRoadBuilder({ layout, sample, materials = defaultMaterials(), step = 2, terrain = 0, profile = "high", avoid = () => false }) {
+export function createRoadBuilder({ layout, sample, materials = defaultMaterials(), step = 2, terrain = 0, profile = "high", signSize=1024, avoid = () => false }) {
   const lean = profile === "low";
   if (lean) Object.assign(materials.equipment, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const atlas = signAtlas(),
+  const atlas = signAtlas(signSize),
     signMaterial = atlas ? new T.MeshBasicMaterial({ map: atlas.texture, side: T.DoubleSide, alphaTest: 0.5 }) : null;
   const P = (s, u, extra) => {
     const p = sample(s, u);
