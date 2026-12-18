@@ -31,7 +31,7 @@ Aucune ressource ajoutée. Coût en plus : quelques instructions de nuanceur et 
 - Sélecteur : 1280 et 390 px, clavier, rechargement, profil effectif du trajet suivant, priorité de `?v7=`, 0 erreur.
 - ×10 en High et Ultra dans les deux sens, 0 erreur.
 - `?landscape=off` contre V7.2 : écart moyen 0,01 à 0,8 niveau de gris (pluie et eau animées).
-- Export de démo local vérifié en off, low, high et ultra (voir le commit).
+- Export de démo local (`v-2e2f10d`) : 121 fichiers V7, 0 erreur HTTP ni de page en off, low, high et ultra, sélecteur vérifié dans la démo. L'export réécrit maintenant aussi la clé du bundle en `euroRouteMathsDemo.graphics` (stockage isolé de la démo).
 
 ## Limites
 
