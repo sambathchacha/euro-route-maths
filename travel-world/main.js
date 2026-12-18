@@ -1619,7 +1619,8 @@ export function createTravelWorld(canvas, showroom = false) {
       if (village && pilot() && !(town&&distanceToCity(s+50)<400))
         // V6.3 : maisons scandinaves, alignement cassé (décalages, orientations, lacunes), église au centre.
         // Deux couleurs de façade par village et par côté (variété d'un village à l'autre, peu de matériaux par secteur).
-        for (let i = 0, f = Math.floor(s / 100) * 7 + (d > 0 ? 3 : 0), palette = Object.assign([f % 4, (f + 1 + (f % 3)) % 4], { roof: f % 5 < 2 ? 1 : 0 }); i < 15; i++) {
+        // V7.7 : secteur avant le départ (s < 0) : indice ramené modulo 60 (multiple de 3, 4 et 5 : mêmes teintes pour s ≥ 0) (palette négative = maison sans matériau).
+        for (let i = 0, f = (((Math.floor(s / 100) * 7 + (d > 0 ? 3 : 0)) % 60) + 60) % 60, palette = Object.assign([f % 4, (f + 1 + (f % 3)) % 4], { roof: f % 5 < 2 ? 1 : 0 }); i < 15; i++) {
           const t = s + 8 + (i % 5) * 18 + (rnd() - 0.5) * 6,
             u = d * (20 + Math.floor(i / 5) * 17 + rnd() * 4),
             church = i === 8;
