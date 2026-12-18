@@ -14,7 +14,9 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 - Tests : 157 unitaires, `routes.test.mjs` ; e2e `balade` (nouveau), `travel creative fuel continuity journey-map menus atlas` réussis. Captures PC, tablette, mobile. `e2e4` attend désormais 4 modes (suite historique déjà en échec, voir [BUGS.md](BUGS.md)).
 - Limites : pas d’accès au garage pendant la balade (choix au départ) ; aucun essai sur appareil physique.
 
-## V7.0 · intégration graphique, phase 1 (Stockholm–Oslo, branche d’intégration, sans publication)
+## V7.0 · intégration graphique, phase 1 (Stockholm–Oslo), publiée sur la démo (`5c5ea64`, Pages `691d8fb`)
+
+- **Démo :** [V7, profil automatique](https://sambathchacha.github.io/euro-route-maths-demo/) · [`?v7=off` (V6)](https://sambathchacha.github.io/euro-route-maths-demo/?v7=off) · `?v7=low`, `?v7=high`, `?v7=ultra`. Contrôles : [CHANGELOG](CHANGELOG.md). Site officiel et `main` non modifiés.
 
 - **Périmètre :** `travel-world/v7.js` (nouveau) branché sur `main.js` pour le seul trajet pilote Stockholm ↔ Oslo (`isNordicRoute`, deux sens). Réutilise la [bibliothèque V7](../travel-world/library/README.md) telle quelle. Autres routes, accueil et garage : aucune requête V7, rendu identique (0 pixel d’écart, Copenhague–Stockholm).
 - **Contenu :** surfaces PBR Grass004 (prairie), Gravel018 (accotement), mossy_rock (roche, tunnel) et détail asphalt_02 sur la chaussée ; pins, sapins et feuillus instanciés (`InstancedMesh`) avec trois niveaux : maillage > 100 px, cartes croisées 25–100 px, imposteur 8 vues < 25 px, hystérésis 15 % ; fougères (4 variantes), blocs et affleurements rocheux (falaises) sur un tirage séparé. Les arbres reprennent exactement le tirage et l’emplacement des sprites V6.
