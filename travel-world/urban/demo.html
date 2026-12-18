@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>Euro-Route · Étude urbaine</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #19262f;
+      color: white;
+      font: 14px system-ui;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+    }
+    header,
+    footer {
+      position: fixed;
+      left: 2%;
+      right: 2%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      top: 4%;
+    }
+    footer {
+      bottom: 4%;
+      padding: 12px;
+      background: #102732ed;
+      border-radius: 12px;
+    }
+    strong,
+    button,
+    select {
+      background: #102732ed;
+      border: none;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font: inherit;
+    }
+    strong {
+      font-weight: 650;
+      font-size: 17px;
+      border-left: 4px solid #ffc558;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: #284551;
+    }
+    #play {
+      background: #ffd069;
+      color: #15262e;
+      font-weight: bold;
+    }
+    input {
+      flex: 1;
+      min-width: 110px;
+      accent-color: #ffc558;
+    }
+    #pos {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../node_modules/three/build/three.module.js",
+        "three/addons/": "../../node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <canvas></canvas>
+  <header><strong id="status">Chargement…</strong></header>
+  <footer>
+    <button id="play">Parcourir</button><button id="reverse">Inverser</button>
+    <select aria-label="Allure" id="speed">
+      <option value="1">×1</option>
+      <option value="3">×3</option>
+      <option value="10">×10</option>
+    </select>
+    <input
+      type="range"
+      min="0"
+      max="1500"
+      step=".1"
+      value="0"
+      aria-label="Position sur le trajet"
+      id="distance"
+    /><span id="pos"></span>
+    <select id="weather" aria-label="Conditions">
+      <option value="day">Jour</option>
+      <option value="dusk">Soir</option>
+      <option value="night">Nuit</option>
+      <option value="rain">Pluie</option>
+    </select>
+    <select id="profile" aria-label="Profil">
+      <option>low</option>
+      <option>high</option>
+      <option>ultra</option>
+    </select>
+  </footer>
+  <script type="module" src="./demo.mjs"></script>
+</html>

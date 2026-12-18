@@ -1,0 +1,527 @@
+[
+ {
+  "id": "Plaster001",
+  "use": "enduit",
+  "tile": 3,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "Plaster001/Plaster001_1K-JPG_Color.jpg",
+    "bytes": 828790,
+    "sha256": "d3fe43282859ab7293ad41f2fa3c29f02df077e5bc326cf90a65cc588a4ac5a4"
+   },
+   "nor": {
+    "file": "Plaster001/Plaster001_1K-JPG_NormalGL.jpg",
+    "bytes": 2091491,
+    "sha256": "ea293c335a0b9243f0a825573b81304b8f99e60b2c067e493d0792adf96dfc72"
+   },
+   "rough": {
+    "file": "Plaster001/Plaster001_1K-JPG_Roughness.jpg",
+    "bytes": 367391,
+    "sha256": "6028dbe3cb2ea250eacf3fb87d2c4e5ae8c2a7ff10ecad7883c27d721f2f8e88"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 38840,
+   "512/diff.webp": 4234,
+   "256/diff.webp": 842,
+   "1024/nor.webp": 300042,
+   "512/nor.webp": 43614,
+   "256/nor.webp": 3908,
+   "512/orm.webp": 2860,
+   "256/orm.webp": 936
+  }
+ },
+ {
+  "id": "Bricks051",
+  "use": "brique",
+  "tile": 1.1,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "Bricks051/Bricks051_1K-JPG_Color.jpg",
+    "bytes": 1352974,
+    "sha256": "9d081cd13d764a012e0ba894d00bf438d4ce5c614b3b02d6a12709c4c4060709"
+   },
+   "nor": {
+    "file": "Bricks051/Bricks051_1K-JPG_NormalGL.jpg",
+    "bytes": 1930346,
+    "sha256": "384f9a65b4115c48cc9e303a193e1b00c86e87bda65db2eeacd77ade9ccb5fe5"
+   },
+   "rough": {
+    "file": "Bricks051/Bricks051_1K-JPG_Roughness.jpg",
+    "bytes": 437614,
+    "sha256": "4d135bc907e058cbbd7178a11344d33a427ee862771966ef755e258a94597484"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 97334,
+   "512/diff.webp": 16246,
+   "256/diff.webp": 5732,
+   "1024/nor.webp": 209448,
+   "512/nor.webp": 41292,
+   "256/nor.webp": 8010,
+   "512/orm.webp": 6096,
+   "256/orm.webp": 2378
+  }
+ },
+ {
+  "id": "Concrete034",
+  "use": "béton lisse",
+  "tile": 2.4,
+  "aspect": 0.5,
+  "masters": {
+   "diff": {
+    "file": "Concrete034/Concrete034_1K-JPG_Color.jpg",
+    "bytes": 269501,
+    "sha256": "8ceb9186d990b31fce785e06fdc6974c160f1d27c43f6160266f164deba713aa"
+   },
+   "nor": {
+    "file": "Concrete034/Concrete034_1K-JPG_NormalGL.jpg",
+    "bytes": 821681,
+    "sha256": "e509eb9dfa978e780fbebfd2acacc2ce158b5b7ced722ddc0759039dd51e18ca"
+   },
+   "rough": {
+    "file": "Concrete034/Concrete034_1K-JPG_Roughness.jpg",
+    "bytes": 217708,
+    "sha256": "a4a9e39857a19afd23a778e5abf44fcdf6bd7f93918f1cf6878b41933e553511"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 19890,
+   "512/diff.webp": 3998,
+   "256/diff.webp": 1000,
+   "1024/nor.webp": 58990,
+   "512/nor.webp": 13080,
+   "256/nor.webp": 2512,
+   "512/orm.webp": 3146,
+   "256/orm.webp": 686
+  }
+ },
+ {
+  "id": "CorrugatedSteel005",
+  "use": "panneau béton préfabriqué / tôle plane rivetée",
+  "tile": 2.4,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_Color.jpg",
+    "bytes": 1039858,
+    "sha256": "82d50f2081aa71ad6bbfe5733e94eeac228e9e9ddc8df1a9e3c801fa30342ca2"
+   },
+   "nor": {
+    "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+    "bytes": 999551,
+    "sha256": "5eadc958fa5b752c81fdccd4a406906ab9d93052aa65c64e235651d7648920b4"
+   },
+   "rough": {
+    "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_Roughness.jpg",
+    "bytes": 638135,
+    "sha256": "35de527844a28ed21ece7888bed83ceb0592743e15897e68995af9b465bb12a9"
+   },
+   "metal": {
+    "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_Metalness.jpg",
+    "bytes": 436913,
+    "sha256": "195c7428e1a5f47e976173ed186ed36a9611e834581a8fb70bc926b3b1416f7b"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 66510,
+   "512/diff.webp": 15816,
+   "256/diff.webp": 4418,
+   "1024/nor.webp": 21984,
+   "512/nor.webp": 5286,
+   "256/nor.webp": 1728,
+   "512/orm.webp": 18182,
+   "256/orm.webp": 5468
+  }
+ },
+ {
+  "id": "CorrugatedSteel009",
+  "use": "bardage ondulé horizontal",
+  "tile": 4.6,
+  "aspect": 0.5,
+  "masters": {
+   "diff": {
+    "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_Color.jpg",
+    "bytes": 511931,
+    "sha256": "d873459d9752377688fd14e0e4f4b813fc787e66880ce7d06ada07831be048f0"
+   },
+   "nor": {
+    "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_NormalGL.jpg",
+    "bytes": 486696,
+    "sha256": "0682a09b02db4bd964e0297126355e7d95ebfeb31aa9c8e9835297cdc46d396a"
+   },
+   "rough": {
+    "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_Roughness.jpg",
+    "bytes": 293320,
+    "sha256": "9af07f183450a11dc59bf2cb71e91e84f8a60e866724a54e6b86f8f2fdcebbae"
+   },
+   "metal": {
+    "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_Metalness.jpg",
+    "bytes": 180665,
+    "sha256": "f6e180c91aac80365c74fa58e47caef4622690307bf439cfc8243fc618b885ad"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 30994,
+   "512/diff.webp": 9512,
+   "256/diff.webp": 2782,
+   "1024/nor.webp": 17080,
+   "512/nor.webp": 5192,
+   "256/nor.webp": 1624,
+   "512/orm.webp": 9556,
+   "256/orm.webp": 2820
+  }
+ },
+ {
+  "id": "Metal032",
+  "use": "zinc, couvertines, auvents",
+  "tile": 2,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "Metal032/Metal032_1K-JPG_Color.jpg",
+    "bytes": 701900,
+    "sha256": "49493d6ade78ccbbbd270c6a15e4b4c9b1a097e66ddf28a1073de3e85712d9af"
+   },
+   "nor": {
+    "file": "Metal032/Metal032_1K-JPG_NormalGL.jpg",
+    "bytes": 341948,
+    "sha256": "8537c1015de5cc33d20231e5b6aa27309edcb983e1c37e608d08bb00f733747d"
+   },
+   "rough": {
+    "file": "Metal032/Metal032_1K-JPG_Roughness.jpg",
+    "bytes": 404875,
+    "sha256": "55d3eee2b69008ad3701b18977495531d0e3515105102e56f40a4d1098d10bce"
+   },
+   "metal": {
+    "file": "Metal032/Metal032_1K-JPG_Metalness.jpg",
+    "bytes": 4257,
+    "sha256": "843102638fa0a5bf897888868877efab8ccdc4cb84a48e57bdb52bfb30f5e714"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 4158,
+   "512/diff.webp": 1006,
+   "256/diff.webp": 374,
+   "1024/nor.webp": 1944,
+   "512/nor.webp": 546,
+   "256/nor.webp": 196,
+   "512/orm.webp": 1056,
+   "256/orm.webp": 394
+  }
+ },
+ {
+  "id": "WoodSiding001",
+  "use": "bardage bois (peint par teinte)",
+  "tile": 1.4,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "WoodSiding001/WoodSiding001_1K-JPG_Color.jpg",
+    "bytes": 804044,
+    "sha256": "938b3eaf2c989b3b472717a1867e4be17e4df049b203ed03baf913a5a3bd1af4"
+   },
+   "nor": {
+    "file": "WoodSiding001/WoodSiding001_1K-JPG_NormalGL.jpg",
+    "bytes": 2043111,
+    "sha256": "a794494e1b566c4ff047cd3dcc2bee6f1991db3fbbce3cbadb59733d5604e75f"
+   },
+   "rough": {
+    "file": "WoodSiding001/WoodSiding001_1K-JPG_Roughness.jpg",
+    "bytes": 431197,
+    "sha256": "83955f9450d0cbfc2c85ee613d91c4395df836f5ba2327771b8985c9a5c0bd2a"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 26538,
+   "512/diff.webp": 8522,
+   "256/diff.webp": 2630,
+   "1024/nor.webp": 274010,
+   "512/nor.webp": 57228,
+   "256/nor.webp": 10116,
+   "512/orm.webp": 7054,
+   "256/orm.webp": 2754
+  }
+ },
+ {
+  "id": "RoofingTiles014A",
+  "use": "tuiles terre cuite",
+  "tile": 2.5,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "RoofingTiles014A/RoofingTiles014A_1K-JPG_Color.jpg",
+    "bytes": 713878,
+    "sha256": "860a5c194a4e516afc24e836b21eb9eaf52c69a4d50b6a2a5418e363b88b40c5"
+   },
+   "nor": {
+    "file": "RoofingTiles014A/RoofingTiles014A_1K-JPG_NormalGL.jpg",
+    "bytes": 837895,
+    "sha256": "39abc3b99b41e3446fd79fd81dffb86de1dff11aa7f5ea4138a0f390fa0003dc"
+   },
+   "rough": {
+    "file": "RoofingTiles014A/RoofingTiles014A_1K-JPG_Roughness.jpg",
+    "bytes": 566303,
+    "sha256": "8ab5118d1a1c06fbbff1ca27b24906aece0ad056c5c6d724e46ed3e4a17729ca"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 27374,
+   "512/diff.webp": 8940,
+   "256/diff.webp": 2768,
+   "1024/nor.webp": 47900,
+   "512/nor.webp": 19024,
+   "256/nor.webp": 7850,
+   "512/orm.webp": 12772,
+   "256/orm.webp": 4430
+  }
+ },
+ {
+  "id": "PavingStones150",
+  "use": "pavés (sol de démonstration)",
+  "tile": 2,
+  "aspect": 0.5,
+  "masters": {
+   "diff": {
+    "file": "PavingStones150/PavingStones150_1K-JPG_Color.jpg",
+    "bytes": 737414,
+    "sha256": "dc766b466d2ab08b8c7bcbf4c59bd3e2c76dca2076aebe63473d5aab52645e72"
+   },
+   "nor": {
+    "file": "PavingStones150/PavingStones150_1K-JPG_NormalGL.jpg",
+    "bytes": 995888,
+    "sha256": "eaf2784c0cfe4c548fdd58bcf75b79d2e5ad9a8529a9b26cdcde121b89e1e106"
+   },
+   "rough": {
+    "file": "PavingStones150/PavingStones150_1K-JPG_Roughness.jpg",
+    "bytes": 352657,
+    "sha256": "5fdfd003185f766c579a8f62cb2bd1c522800bfe426f73e81d41677f1407d586"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 72332,
+   "512/diff.webp": 22034,
+   "256/diff.webp": 6006,
+   "1024/nor.webp": 113416,
+   "512/nor.webp": 33318,
+   "256/nor.webp": 7582,
+   "512/orm.webp": 10974,
+   "256/orm.webp": 3086
+  }
+ },
+ {
+  "id": "Facade021C",
+  "use": "mur-rideau lointain (LOD1/LOD2 des tours)",
+  "tile": 43.2,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "Facade021C/Facade021C_1K-JPG_Color.jpg",
+    "bytes": 991517,
+    "sha256": "e90cf68109ec4221f639a6add0de9cf3d717604225eb03f016f1798e8abb688d"
+   },
+   "nor": {
+    "file": "Facade021C/Facade021C_1K-JPG_NormalGL.jpg",
+    "bytes": 780352,
+    "sha256": "7d22553532e390b460b13b60986ec66982fff6310205f4d51b2247c9f574df58"
+   },
+   "rough": {
+    "file": "Facade021C/Facade021C_1K-JPG_Roughness.jpg",
+    "bytes": 525838,
+    "sha256": "d4f81400766eb5c00196088a5bb5052a159df66c368cf5ac4d0809240149f41d"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 87072,
+   "512/diff.webp": 28826,
+   "256/diff.webp": 9750,
+   "1024/nor.webp": 32262,
+   "512/nor.webp": 9524,
+   "256/nor.webp": 4482,
+   "512/orm.webp": 16512,
+   "256/orm.webp": 7760
+  }
+ },
+ {
+  "id": "Facade022C",
+  "use": "mur-rideau lointain, variante brique",
+  "tile": 40,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "Facade022C/Facade022C_1K-JPG_Color.jpg",
+    "bytes": 1038759,
+    "sha256": "37b15ac0aff56fc2f0b6780e0c7377e1d30572ed2a9b085623282b66a5c5f496"
+   },
+   "nor": {
+    "file": "Facade022C/Facade022C_1K-JPG_NormalGL.jpg",
+    "bytes": 1127804,
+    "sha256": "ab855a8af46fa105c554f82a2b9def67c34fd6b988b9080f0f6d88ee6a417ae0"
+   },
+   "rough": {
+    "file": "Facade022C/Facade022C_1K-JPG_Roughness.jpg",
+    "bytes": 604746,
+    "sha256": "9f2a40dd91f3a509fdc68d4bda57ee1051da784a14a10bc7664880c18b39c7e1"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 89722,
+   "512/diff.webp": 28522,
+   "256/diff.webp": 9116,
+   "1024/nor.webp": 83014,
+   "512/nor.webp": 10854,
+   "256/nor.webp": 3642,
+   "512/orm.webp": 29274,
+   "256/orm.webp": 10368
+  }
+ },
+ {
+  "id": "Facade011",
+  "use": "émissif nocturne lointain",
+  "tile": 43.2,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "Facade011/Facade011_1K-JPG_Color.jpg",
+    "bytes": 455826,
+    "sha256": "6261ebb2cdb0511ed6c0c0ba0374a1b018931ea2e289537c374f9b08c2e0c731"
+   },
+   "nor": {
+    "file": "Facade011/Facade011_1K-JPG_NormalGL.jpg",
+    "bytes": 1205392,
+    "sha256": "1dfd305f32bec9d86356bbc86fb3b41721af0734b2382780ae171e6af705e2e8"
+   },
+   "rough": {
+    "file": "Facade011/Facade011_1K-JPG_Roughness.jpg",
+    "bytes": 589767,
+    "sha256": "4785010ce41b6b3f271fa266624cbae20cfe1e7197813402840af9bc9eb5e835"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 48820,
+   "512/diff.webp": 20010,
+   "256/diff.webp": 8142
+  }
+ },
+ {
+  "id": "roof_slates_02",
+  "use": "ardoise",
+  "tile": 2.5,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "roof_slates_02/roof_slates_02_diff_1k.jpg",
+    "bytes": 515626,
+    "sha256": "de3d2729ab385c5f7dd7106d3b435c737f6d2c3ea8883cea37de53cec2a34867"
+   },
+   "nor": {
+    "file": "roof_slates_02/roof_slates_02_nor_gl_1k.jpg",
+    "bytes": 763206,
+    "sha256": "32be0c0ba1565856156a315dc98a773d72f1a03415930657b8a8ad62bf60c1bf"
+   },
+   "rough": {
+    "file": "roof_slates_02/roof_slates_02_rough_1k.jpg",
+    "bytes": 307076,
+    "sha256": "737f95fdbb09e49670cbce09a78fe75c18bbaed597524db832f0227df0dce2cd"
+   },
+   "arm": {
+    "file": "roof_slates_02/roof_slates_02_arm_1k.jpg",
+    "bytes": 224234,
+    "sha256": "a43d670bb04a70d32502e8b976b0cb97dd975ccab04b8a612ac6543f2b89ad2a"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 153310,
+   "512/diff.webp": 49672,
+   "256/diff.webp": 14104,
+   "1024/nor.webp": 191140,
+   "512/nor.webp": 58876,
+   "256/nor.webp": 14632,
+   "512/orm.webp": 21252,
+   "256/orm.webp": 5094
+  }
+ },
+ {
+  "id": "corrugated_iron",
+  "use": "tôle ondulée verticale",
+  "tile": 2.25,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "corrugated_iron/corrugated_iron_diff_1k.jpg",
+    "bytes": 719557,
+    "sha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58"
+   },
+   "nor": {
+    "file": "corrugated_iron/corrugated_iron_nor_gl_1k.jpg",
+    "bytes": 755185,
+    "sha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271"
+   },
+   "rough": {
+    "file": "corrugated_iron/corrugated_iron_rough_1k.jpg",
+    "bytes": 455677,
+    "sha256": "1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357"
+   },
+   "arm": {
+    "file": "corrugated_iron/corrugated_iron_arm_1k.jpg",
+    "bytes": 513485,
+    "sha256": "5502fae08a0b530cff8608951dc180d45c06b2f2f92f2f893c894710b7ee1792"
+   },
+   "metal": {
+    "file": "corrugated_iron/corrugated_iron_metal_1k.jpg",
+    "bytes": 251113,
+    "sha256": "9891bffb56bc778aa71568e7d050f4cd0c4b7a90e31b8e57340dec50255f6f70"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 113362,
+   "512/diff.webp": 32464,
+   "256/diff.webp": 4448,
+   "1024/nor.webp": 78016,
+   "512/nor.webp": 6204,
+   "256/nor.webp": 1692,
+   "512/orm.webp": 4886,
+   "256/orm.webp": 1380
+  }
+ },
+ {
+  "id": "wood_inlaid_concrete_wall",
+  "use": "béton et bois (écoquartier)",
+  "tile": 3,
+  "aspect": 1,
+  "masters": {
+   "diff": {
+    "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_diff_1k.jpg",
+    "bytes": 661021,
+    "sha256": "25677e00c46074ef18cd048e9fdeb5683afcc9031c5e053a30f739a4b8a255ba"
+   },
+   "nor": {
+    "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_nor_gl_1k.jpg",
+    "bytes": 1010022,
+    "sha256": "eb67bf5add91b2bdb02ba052d00447c4a264008b3499dfe259b8cb5566084751"
+   },
+   "rough": {
+    "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_rough_1k.jpg",
+    "bytes": 372323,
+    "sha256": "8a3d38b1b301e3ce44317cf86b50b69b222c97f095cc559ded77cfccf31ddfce"
+   },
+   "arm": {
+    "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_arm_1k.jpg",
+    "bytes": 620277,
+    "sha256": "7442d37118f16d4f8273acc71bc2330866ee623cf603c07efbd3876528a3bd43"
+   }
+  },
+  "files": {
+   "1024/diff.webp": 73416,
+   "512/diff.webp": 17358,
+   "256/diff.webp": 4338,
+   "1024/nor.webp": 222848,
+   "512/nor.webp": 48850,
+   "256/nor.webp": 8880,
+   "512/orm.webp": 2830,
+   "256/orm.webp": 830
+  }
+ }
+]

@@ -1,0 +1,167 @@
+[
+ {
+  "id": "facade_brick_bay",
+  "author": "Bessarabian Femboy (https://sketchfab.com/vjuhandkx)",
+  "title": "Building facade PBR",
+  "page": "https://sketchfab.com/3d-models/building-facade-pbr-3eec0c2480d045389359443818ae6430",
+  "license": "CC BY 4.0",
+  "master": {
+   "file": "building-facade-pbr.glb",
+   "bytes": 4191200,
+   "sha256": "f22f75ddfa71baf6258b498addba9945aa6a639dc9e7e65c438046a42d8a0fae"
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/facade_brick_bay/facade_brick_bay_lod0.glb",
+    "bytes": 50328,
+    "tris": 772,
+    "materials": 1,
+    "size": [
+     9.52,
+     8.36,
+     0.6
+    ]
+   },
+   {
+    "lod": 1,
+    "file": "models/facade_brick_bay/facade_brick_bay_lod1.glb",
+    "bytes": 15004,
+    "tris": 180,
+    "materials": 1,
+    "size": [
+     8.96,
+     8.36,
+     0.52
+    ]
+   }
+  ],
+  "textures": {
+   "diff_c32f918e7a": {
+    "256": 11178,
+    "512": 40250,
+    "1024": 211888
+   },
+   "nor_fdc138dbf5": {
+    "256": 5604,
+    "512": 32976,
+    "1024": 162134
+   },
+   "orm_7355d57bb5": {
+    "256": 5146,
+    "512": 12444
+   }
+  }
+ },
+ {
+  "id": "townhouse_quoins",
+  "author": "Jen S Abbott (https://sketchfab.com/jsabbott)",
+  "title": "Apartment Building [Game Asset]",
+  "page": "https://sketchfab.com/3d-models/apartment-building-game-asset-187f41f6c7404a488857faf79c7f73c0",
+  "license": "CC BY 4.0",
+  "master": {
+   "file": "apartment-building-game-asset.glb",
+   "bytes": 899876,
+   "sha256": "d6f5128a88d4e713a167b8147c4e14febea028a29b6f08d50adeba2bb77aa8ca"
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/townhouse_quoins/townhouse_quoins_lod0.glb",
+    "bytes": 130252,
+    "tris": 4252,
+    "materials": 2,
+    "size": [
+     9.57,
+     7.8,
+     13.27
+    ]
+   }
+  ],
+  "textures": {
+   "diff_9363feb580": {
+    "256": 12418,
+    "512": 26924,
+    "1024": 55018
+   }
+  }
+ },
+ {
+  "id": "panel_block",
+  "author": "daonware (https://sketchfab.com/daonware)",
+  "title": "Soviet-Style Apartment Building 3D Model",
+  "page": "https://sketchfab.com/3d-models/soviet-style-apartment-building-3d-model-441cccb27b964c689a27e8df4d22eaf8",
+  "license": "CC BY 4.0",
+  "master": {
+   "file": "soviet-style-apartment-building-3d-model.glb",
+   "bytes": 638888,
+   "sha256": "627784ad99dd0b8b392b3f1a10af18aa3271083245f20d35e347cc8ae1cfeed7"
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/panel_block/panel_block_lod0.glb",
+    "bytes": 326700,
+    "tris": 13284,
+    "materials": 4,
+    "size": [
+     13.62,
+     18.03,
+     11.59
+    ]
+   },
+   {
+    "lod": 1,
+    "file": "models/panel_block/panel_block_lod1.glb",
+    "bytes": 44980,
+    "tris": 2703,
+    "materials": 4,
+    "size": [
+     13.62,
+     18.03,
+     11.59
+    ]
+   }
+  ],
+  "textures": {
+   "diff_3a68cc20ee": {
+    "256": 824,
+    "512": 1930,
+    "1024": 5582
+   }
+  }
+ },
+ {
+  "id": "sawtooth_sheds",
+  "author": "VertexForge (https://sketchfab.com/prankscare99)",
+  "title": "Warehouse",
+  "page": "https://sketchfab.com/3d-models/warehouse-02097a13aec040068629eacc75dffc5e",
+  "license": "CC BY 4.0",
+  "master": {
+   "file": "warehouse.glb",
+   "bytes": 1394248,
+   "sha256": "701899b29524ea88a5e7b696308797ecf95b3873c3c49021a5e246a9844ffade"
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/sawtooth_sheds/sawtooth_sheds_lod0.glb",
+    "bytes": 37824,
+    "tris": 869,
+    "materials": 1,
+    "size": [
+     47.98,
+     8.49,
+     11.71
+    ]
+   }
+  ],
+  "textures": {
+   "diff_5dcae0f071": {
+    "256": 4172,
+    "512": 12736,
+    "1024": 44140
+   }
+  }
+ }
+]
