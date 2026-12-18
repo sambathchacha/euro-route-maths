@@ -85,7 +85,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
   // Resize the shared Source only once, before GLTFLoader starts cloning it.
   function fitSource(texture){
     if(!cityBudget)return texture;
-    const max={low:256,high:256,ultra:512}[profile], im=texture.image;
+    const max={low:256,high:256,ultra:448}[profile], im=texture.image;
     const ratio=max/Math.max(im.width,im.height);
     if(ratio>=1)return texture;
     const canvas=document.createElement("canvas");
