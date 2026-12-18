@@ -4,6 +4,12 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7.5 · moteur graphique européen, en développement (non publié)
+
+- Branche `feature/v7-european-biomes` (depuis `b974b96`). [Inventaire, profils, mesures et ressources manquantes](v7-5/README.md).
+- Sept régions, 60 villes configurées, transitions de biomes sur un même trajet ; décor V7 sur les 101 trajets routiers d’Europe et de France. Stockholm–Oslo inchangé.
+- Tests : 59 + 157 unitaires, e2e travel, balade, sélecteur. Budgets max Low 121, High 197, Ultra 217. Aucune publication, `main` inchangé.
+
 ## V7.4.1 · finitions et réalisme urbain, démo publiée
 
 - Branche `feature/v7-urban-polish` (depuis `2990b2c`). [Changements, mesures et captures](v7-4-1/README.md).
