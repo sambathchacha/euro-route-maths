@@ -23,9 +23,9 @@ export function e18For(journey) {
   return { ...E18, aux, ramps };
 }
 
-export function createE18(journey, profile, surface, sample) {
+export function createE18(journey, profile, surface, sample, transform = spec => spec) {
   const reverse = journey.from === "oslo";
-  const layout = createLayout(e18For(journey), { reverse });
+  const layout = createLayout(transform(e18For(journey)), { reverse });
   if (journey.pump != null)
     layout.accesses.push({
       from: journey.pump - 38,

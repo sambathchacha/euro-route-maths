@@ -9,6 +9,7 @@
 // Contrat : buildSector({ lots, profile, detail, start, end }) synchrone → { root, release() } ou null.
 // Lot : id, city, zone, type (H1…I1), variant 0–3, color sRGB entier, floors, width, height, depth, s, u, matrix
 // (pose sans échelle, pivot au centre du pied, X le long de la façade, +Y haut, +Z vers la rue = façade principale ici).
+import { Box3 } from "three";
 import { createUrbanLibrary } from "./library.mjs";
 import { TEMPLATES, STYLES } from "./catalog.mjs";
 import { buildShape } from "./geometry.mjs";
@@ -42,9 +43,10 @@ const cache = new Map();
  *  Ajustement sur le volume réellement construit (LOD0) : largeur ≤ lot + MARGIN, arrière aligné sur le fond du lot,
  *  saillie côté rue ≤ FRONT. Sinon réduction progressive, puis repli vers un gabarit étroit (H2, R3). */
 export function lotConfig(lot) {
-  const key = [lot.id, lot.type, lot.variant, lot.city, lot.width, lot.depth, lot.floors].join("|");
+  const key = [lot.id, lot.type, lot.variant, lot.city, lot.width, lot.depth, lot.floors, lot.color].join("|");
   if (cache.has(key)) return withMatrix(cache.get(key), lot);
-  const style = STYLES[lot.city] ? lot.city : "base";
+  const city=lot.city.toLowerCase();
+  const style = STYLES[city] ? city : "base";
   const seed = (hash(lot.id) % 9973) * 4 + (lot.variant | 0) + 1;
   let found = null;
   search: for (const template of [lot.type, "H2", "R3"]) {
@@ -89,43 +91,72 @@ export async function createBuildingProvider({ renderer, profile = "high", baseU
   const lib = await createUrbanLibrary({ renderer, profile, baseURL, fetchJSON });
   const stats = { sectors: 0, lots: 0, skipped: 0, fallback: 0, triangles: 0, calls: 0 }; // secteurs montés
   const live = new Set();
+  let villa=null;
+  async function preload(){
+    if(profile==="low" || villa)return;
+    const b=lib.building({variant:"R3-villa",style:"base",seed:74});
+    try{
+      await b.ready;
+      const bounds=new Box3().setFromObject(b.levels[0]);
+      if(bounds.isEmpty())throw Error("Empty villa");
+      villa={b,bounds};
+    }catch(error){b.dispose();console.warn("R3 modulaire",error)}
+  }
+  function externalHeight(lot){
+    if(!villa||!lot.external||lot.type!=="R3")return null;
+    const {min,max}=villa.bounds;
+    return max.x-min.x<=lot.width&&max.z-min.z<=lot.depth?max.y-min.y:null;
+  }
   function buildSector({ lots, profile: p, detail }) {
     if (p && p !== lib.profile) return null; // profil différent : le moteur doit être recréé avec un autre catalogue
-    const entries = [];
+    const entries = [], models=[];
     let skipped = 0, fallback = 0;
     for (const lot of lots) {
+      if(externalHeight(lot)){
+        const o=villa.b.levels[detail?0:2].clone();
+        o.applyMatrix4(lot.matrix);
+        models.push(o);
+        continue;
+      }
       const cfg = lotConfig(lot);
       if (!cfg) { skipped++; continue; }
       if (cfg.fallback) fallback++;
       entries.push(cfg);
     }
-    if (!entries.length) return null;
+    if (!entries.length&&!models.length) return null;
     // Moteur : detail = secteur proche. LOD0 (LOD1 en Low) ou volumes LOD2 au-delà.
     const lod = detail ? (lib.profile === "low" ? 1 : 0) : 2;
     const part = lib.batch(entries, lod);
-    stats.sectors++; stats.lots += entries.length; stats.skipped += skipped; stats.fallback += fallback; stats.triangles += part.triangles; stats.calls += part.calls;
+    for(const o of models){
+      part.root.add(o);
+      o.traverse(m=>{if(m.isMesh){part.calls++;part.triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3}});
+    }
+    const count=entries.length+models.length;
+    stats.sectors++; stats.lots += count; stats.skipped += skipped; stats.fallback += fallback; stats.triangles += part.triangles; stats.calls += part.calls;
     live.add(part);
     return {
       root: part.root,
       release() {
         if (!live.delete(part)) return;
-        stats.sectors--; stats.lots -= entries.length; stats.skipped -= skipped; stats.fallback -= fallback; stats.triangles -= part.triangles; stats.calls -= part.calls;
+        stats.sectors--; stats.lots -= count; stats.skipped -= skipped; stats.fallback -= fallback; stats.triangles -= part.triangles; stats.calls -= part.calls;
+        for(const o of models)o.removeFromParent();
         part.release();
       },
     };
   }
   return {
-    library: lib,
+    library: lib,preload,externalHeight,
     buildSector,
     /** À appeler avec la lumière transmise à urban.update : darkness, rain, shelter (0 à 1). */
     update({ darkness = 0, rain = 0, shelter = 0 } = {}) {
       lib.setNight(darkness * (1 - shelter));
       lib.setWet(rain * (1 - shelter));
     },
-    stats: () => ({ ...stats, ...lib.stats() }),
+    stats: () => ({ ...stats, ...lib.stats(),villa:!!villa,night:lib.shared.uNight.value,wet:lib.shared.uWet.value }),
     dispose() {
       for (const part of live) part.release();
       live.clear();
+      villa?.b.dispose();
       lib.dispose();
     },
   };

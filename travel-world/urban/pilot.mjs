@@ -1,0 +1,53 @@
+import {createUrban} from "./index.mjs";
+import {cities,zones} from "./plan.mjs";
+import {lotConfig} from "./provider.mjs";
+
+// Coordinates in the physical Stockholm → Oslo spec, before createLayout mirrors it.
+// Keep all interchanges, the middle of E18 and the rest area. Finish the last
+// auxiliary tapers before the local 40 km/h connector.
+export function cityRoute(spec) {
+  return {...spec,segments:[
+    {from:0,type:"1x1",label:"Gamla stan"},
+    {...spec.segments[0],from:130},
+    {...spec.segments[1],from:212},
+    ...spec.segments.slice(2,-1),
+    {from:1410,type:"1x1",label:"Oslo sentrum"}
+  ],aux:spec.aux.map(a=>a.from===1355?{...a,to:1394,taper:30}:a),
+  signs:[...spec.signs.filter(a=>a.s!==1450),
+    {s:82,dir:-1,text:"Gamla stan",sub:"E4",kind:"exit"},
+    {s:1418,dir:1,text:"Sentrum",sub:"E18",kind:"exit"}]};
+}
+
+export function cityOptions(journey,route) {
+ const reverse=journey.from==="oslo";
+ const ends=[cities.stockholm,{...cities.oslo,core:["C2","R2","C3"]}];
+ if(reverse)ends.reverse();
+ const bands=zones.map(z=>({...z,setback:z.setback+2,width:Math.min(z.width,16)}));
+ const exclusions=[[812,884],[356,402],[1088,1154]];
+ if(journey.pump!=null)exclusions.push([journey.pump-54,journey.pump+54,1]);
+ return {ends,bands,layout:route.layout,exclusions,streets:[30,90],
+   reserve:route.reserve,plazas:true,
+   adjust(l){
+     const dist=Math.min(l.s,1500-l.s);
+     if(l.zone==="Z3"&&dist===130&&l.d===1){
+       l.type="R3"; l.depth=14; l.floors=2; l.external=true;
+     }
+     if(l.type==="M2")l.type="C2"; // no decorative fuel stations
+     return l;
+   }};
+}
+
+export function mountCity(parent,journey,route,sample,provider){
+ const city=createUrban({...cityOptions(journey,route),parent,sample,
+    profile:provider.library.profile,buildings:provider.buildSector});
+ for(const lot of [...city.plan.plots,...city.plan.plazas.flatMap(p=>p.blocks)]){
+   // Casa H3 requires at least 14 m. A narrow, undistorted H2 fits the canal corner.
+   if(lot.type==="H3"&&lot.width<14)lot.type="H2";
+   const cfg=lotConfig(lot);
+   if(!cfg)continue;
+   lot.type=cfg.template;
+   lot.height=provider.externalHeight(lot)??cfg.height;
+   lot.floors=cfg.params.floors??1;
+ }
+ return city;
+}

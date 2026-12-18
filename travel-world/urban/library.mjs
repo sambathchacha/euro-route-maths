@@ -309,7 +309,7 @@ vec2 urbanCoord() {
   }
 
   // ------------------------------------------------------------------ modèles hybrides (GLB optimisés)
-  const gltf = new GLTFLoader();
+  const gltf = new GLTFLoader(new T.LoadingManager());
   const remapModel = u => {
     if (profile === "low") return u.replace("/tex/512/", "/tex/256/");
     if (profile === "ultra") return /\/orm_/.test(u) ? u.replace("/tex/256/", "/tex/512/") : u.replace("/tex/512/", "/tex/1024/").replace("/tex/256/", "/tex/512/");
@@ -330,6 +330,7 @@ vec2 urbanCoord() {
       });
       return g.scene;
     }));
+    p.catch(()=>models.delete(id));
     models.set(id, p);
     return p;
   }
@@ -549,7 +550,7 @@ vec2 urbanCoord() {
         if (released) return;
         released = true;
         root.removeFromParent();
-        for (const m of root.children) m.geometry.dispose();
+        for (const m of root.children) m.geometry?.dispose();
       },
     };
   }
@@ -563,7 +564,7 @@ vec2 urbanCoord() {
     stats: () => ({ ...stats, textures: textures.size, materials: materials.size, geometries: geometries.size, gpu: gpuEstimate() }),
     dispose() {
       disposed = true;
-      queue.length = 0;
+      for(const task of queue.splice(0))task.fail();
       for (const r of textures.values()) r.tex.dispose();
       for (const m of materials.values()) m.dispose();
       for (const r of geometries.values()) for (const g of Object.values(r.res.groups)) g.dispose();
