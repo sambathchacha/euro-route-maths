@@ -63,6 +63,16 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
     manager.setURLModifier((u) => ULTRA.reduce((a, [re, to]) => a.replace(re, to), u));
   const gltf = new GLTFLoader(manager),
     images = new T.TextureLoader(manager);
+  // Les GLB de plusieurs LOD référencent parfois exactement la même image.
+  // Cache local au monde. Les clones partagent Source (et donc le stockage WebGL).
+  const sources = new Map();
+  manager.addHandler(/\.webp$/i, {
+    load(url, done, progress, fail) {
+      const key = manager.resolveURL(new URL(url,base).href);
+      if (!sources.has(key)) sources.set(key,images.loadAsync(url));
+      sources.get(key).then(t => done(t.clone()), fail);
+    },
+  });
   const owned = { textures: new Set(), materials: new Set(), geometries: new Set(), meshes: [] };
   const stats = { profile, ready: false, failed: null, bytes: 0, files: 0, gpuTextures: 0, instances: {}, frame: [] };
   let atmosphere = null,
@@ -473,7 +483,10 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
     stats.files = lib.length;
     stats.bytes = lib.reduce((a, r) => a + (r.transferSize || r.encodedBodySize || 0), 0);
     let gpu = 0;
+    const counted = new Set();
     for (const t of owned.textures) {
+      if (counted.has(t.source)) continue;
+      counted.add(t.source);
       const im = t.image;
       if (im?.width) gpu += im.width * im.height * 4 * (4 / 3);
     }
@@ -544,6 +557,8 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
       for (const g of owned.geometries) g.dispose();
       for (const m of owned.materials) m.dispose();
       for (const t of owned.textures) t.dispose();
+      cache.clear();
+      sources.clear();
 
     },
   };

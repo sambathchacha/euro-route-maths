@@ -14,7 +14,7 @@ const trafficBase = new URL(
 // Ordre des emplacements du trafic (0 à 3 : voie opposée ; 4 et 5 : même sens).
 const PILOT_TRAFFIC = ["fourgon", "citadine", "monospace", "berline", "pickup", "camionnette"];
 let pilotFleet = null;
-function loadPilotFleet() {
+function loadPilotFleet(limit) {
   const flat = new Map(),
     loader = new GLTFLoader();
   const convert = (m) => {
@@ -32,6 +32,19 @@ function loadPilotFleet() {
           root.traverse((o) => {
             if (!o.isMesh) return;
             const old = o.material;
+            // Cartes de carrosserie 1024² intégrées aux GLB. Réduire avant le
+            // premier envoi à la carte graphique, sans changer les modèles ni les feux.
+            const image = old.map?.image;
+            if (limit && image?.width > limit) {
+              const canvas = document.createElement("canvas");
+              canvas.width = canvas.height = limit;
+              const ctx = canvas.getContext("2d");
+              if (ctx) {
+                ctx.drawImage(image,0,0,limit,limit);
+                old.map.image = canvas;
+                old.map.needsUpdate = true;
+              }
+            }
             o.material = convert(old);
             if (o.material.map !== old.map || !old.map) old.dispose();
           });
@@ -47,6 +60,7 @@ function loadPilotFleet() {
 
 // Moving scenery uses travelled metres as its clock. A stopped car freezes everything.
 export function traffic({
+  textureLimit,
   scene,
   mesh,
   box,
@@ -153,7 +167,7 @@ export function traffic({
     if (nordic && !fleet)
       fleet = new Promise((next) => setTimeout(next))
         .then(afterDecor)
-        .then(() => (pilotFleet ||= loadPilotFleet()))
+        .then(() => (pilotFleet ||= loadPilotFleet(textureLimit?.())))
         .then(equip);
     cars.forEach((g, i) => {
       const model = g.userData.model,

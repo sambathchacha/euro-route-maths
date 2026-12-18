@@ -1174,6 +1174,7 @@ export function createTravelWorld(canvas, showroom = false) {
     pilotInfra: (j) => (isNordicRoute(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
   const moveTraffic = traffic({
+    textureLimit: () => profile === "low" ? 512 : profile === "high" ? 768 : 0,
     scene,
     mesh,
     box,
