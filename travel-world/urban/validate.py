@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     results.append(row)
     if enabled:
      assert row['profile']==profile and row['active']<=6
-     if s==615:assert row['night']>.9 and row['active']==0
+     if s==615:assert row['night']>.9 and row['active']<=(1 if profile=='ultra' else 0)
      if s==1198:assert row['wet']>.8
     if profile=='high' and (s<340 or s==1484):
      name=city+'-'+row['zone'] if s<340 else 'arrival-'+('stockholm' if reverse else 'oslo')

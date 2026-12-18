@@ -1447,7 +1447,7 @@ export function createTravelWorld(canvas, showroom = false) {
     pilotInfra: (j) => (isNordicRoute(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
   const moveTraffic = traffic({
-    textureLimit: () => urbanEnabled && allowMulti ? ({low:320,high:448,ultra:640}[profile]??0) : profile === "low" ? 512 : profile === "high" ? 768 : 0,
+    textureLimit: () => urbanEnabled && allowMulti ? ({low:320,high:384,ultra:640}[profile]??0) : profile === "low" ? 512 : profile === "high" ? 768 : 0,
     // Low : quatre véhicules affichés (les plus proches), pour tenir 120 appels de dessin sur l'E18.
     visibleCars: () => profile === "low" ? 4 : Infinity,
     contact: () => (natural() ? vehicleShade : null),
