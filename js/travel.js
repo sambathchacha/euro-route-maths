@@ -50,6 +50,7 @@
     const snap = old.snapshot();
     if (!['driving', 'paused', 'stopped', 'ready'].includes(snap.state)) return false;
     s.swapping = true;
+    s.paused = snap.state === 'paused';
     try {
       old.dispose();
       const w = s.world = mount(s);
@@ -63,7 +64,8 @@
         if (s.world !== w || !leg || leg.target <= progress + 1e-9 || snap.state === 'stopped' || snap.state === 'ready') return;
         const left = Math.max(0.05, (leg.target - progress) / Math.max(1e-6, leg.target - leg.start));
         const motion = w.driveToCheckpoint(leg.target, Math.max(1, leg.seconds * left));
-        if (snap.state === 'paused') w.pause();
+        // Reprise demandée pendant la restauration : ne pas remettre en pause.
+        if (s.paused) w.pause();
         return motion;
       })();
       return true;
@@ -135,9 +137,9 @@
     drive, stop,
     changed: id => !!session?.flush && session.equipped !== id,
     showFuel: value => command(w => w.bindFuel(() => value)),
-    pause: () => command(w => w.pause()),
+    pause: () => command(w => { if (session) session.paused = true; w.pause(); }),
     pace: value => command(w => { w.setPace(value); if (session) session.pace = value; }),
-    resume: vehicle => command(w => { if (session) session.vehicle = vehicle; w.setVehicle(vehicle.id || vehicle, vehicle.color); w.resume(); }),
+    resume: vehicle => command(w => { if (session) { session.vehicle = vehicle; session.paused = false; } w.setVehicle(vehicle.id || vehicle, vehicle.color); w.resume(); }),
     regraphics, activeProfile, progress
   };
 })();
