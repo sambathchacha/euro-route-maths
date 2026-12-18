@@ -1,5 +1,6 @@
 import * as T from "three";
 import { random } from "./plan.mjs";
+import { FALLBACK } from "../arrivals/templates.mjs";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 /* V7.4.1 · habillage des rues fourni par l'hôte au moteur urbain (option `props`).
@@ -212,6 +213,13 @@ export function createUrbanProps({ v7, fleet, roots, profile = "high" }) {
       // Feuillus en ville ; conifères mêlés aux abords (Z1), comme les lisières V7.
       // Oslo mêle déjà quelques conifères aux quartiers résidentiels (Z3).
       const conifer = p.zone === "Z1" ? 0.45 : p.zone === "Z3" && p.city === "Oslo" ? 0.3 : 0;
+      // V7.7 : essence demandée par une arrivée (palmier, pin parasol, cyprès, olivier…) : silhouette de repli
+      // (arrivals/templates.mjs FALLBACK) tant que le modèle attendu n'est pas intégré.
+      const sp = p.species && FALLBACK[p.species];
+      if (sp) {
+        any = v7.tree(sp.kind, x, y - 0.05, z, sp.h[0] + random(k + 6) * sp.h[1], random(k + 7) * 6.28, start, sp.slim) || any;
+        continue;
+      }
       const kind = random(k + 5) < conifer ? "pine" : "birch";
       const h = kind === "pine" ? 9 + random(k + 6) * 3 : p.height;
       any = v7.tree(kind, x, y - 0.05, z, h, random(k + 7) * 6.28, start) || any;

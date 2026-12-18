@@ -1,6 +1,7 @@
 import {createUrban} from "./index.mjs";
 import {cities,zones} from "./plan.mjs";
 import {lotConfig} from "./provider.mjs";
+import {composeArrival,arrivalKind} from "../arrivals/templates.mjs";
 
 // Coordinates in the physical Stockholm → Oslo spec, before createLayout mirrors it.
 // Keep all interchanges, the middle of E18 and the rest area. Finish the last
@@ -49,8 +50,28 @@ export function cityOptions(journey,route,biomes=null) {
    }};
 }
 
+/* V7.7 : composition de l'arrivée (arrivals/templates.mjs) pour la ville d'arrivée du plan ; les bâtiments deviennent des
+ * lots de la bibliothèque V7.4 (même conversion que les lots du plan, ci-dessous). */
+export function arrivalScene(journey,biomes,provider=null){
+ return city=>{
+  const to=biomes?.to||{id:journey.to,name:city.name,region:"scandinavia",water:!!city.water};
+  const cfg={...to,name:city.name,colors:city.colors||to.colors,core:city.core||to.core,floors:city.floors||to.floors,paving:city.paving??to.paving};
+  const scene=composeArrival(cfg,arrivalKind(to.id,cfg));
+  scene.lots=scene.blocks.map(b=>{
+   const lot={id:city.name+"-arr-"+b.k,city:city.name,style:city.style,zone:"Z4",type:b.type,a:b.a,u:b.u,turn:b.turn,
+    variant:b.variant,color:b.color,floors:b.floors,height:b.height,width:b.width,depth:b.depth,facade:b.facade};
+   if(provider){
+    const c=lotConfig(lot);
+    if(c){lot.type=c.template;lot.height=provider.externalHeight(lot)??c.height;lot.floors=c.params.floors??1}
+   }
+   return lot;
+  });
+  return scene;
+ };
+}
+
 export function mountCity(parent,journey,route,sample,provider,props,biomes=null){
- const city=createUrban({...cityOptions(journey,route,biomes),parent,sample,
+ const city=createUrban({...cityOptions(journey,route,biomes),parent,sample,arrival:arrivalScene(journey,biomes,provider),
     near:{low:48,high:80,ultra:140}[provider.library.profile],profile:provider.library.profile,buildings:provider.buildSector,props,
     // V7.4.1 : pavés sur le parvis (et les trottoirs du centre en Ultra), dalles de béton ailleurs ;
     // teinte par ville (cities.*.paving). Un seul matériau de trottoir en High, aucun en Low (sol d’origine) pour tenir les appels.
