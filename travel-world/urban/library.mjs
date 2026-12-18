@@ -152,7 +152,7 @@ export async function createUrbanLibrary({ renderer, profile = "high", baseURL, 
   }
   function surfaceTex(id, map) {
     const steps = textureSteps(manifest, profile, "surface", id, map);
-    if(cityBudget && profile!=="ultra")steps.splice(1);
+    if(cityBudget && (profile!=="ultra" || map!=="diff"))steps.splice(1);
     return steps.length ? texture(`s:${id}:${map}`, steps, { srgb: SRGB.has(map), repeat: true }) : null;
   }
   const surfMeta = id => surfaceMeta(manifest, id);
