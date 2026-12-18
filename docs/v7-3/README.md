@@ -1,6 +1,6 @@
 # V7.3 · réalisme des paysages naturels (Stockholm ↔ Oslo)
 
-Branche `feature/v7-natural-landscape`, depuis `15645e3` (V7.2). Aucune publication. [Avant / après](CAPTURES.md) · [Module et biome](../../travel-world/landscape/README.md)
+Branche `feature/v7-natural-landscape`, depuis `15645e3` (V7.2). Démo publiée : source `a9e6fe7`, Pages `1ec3dc9`. [Avant / après](CAPTURES.md) · [Module et biome](../../travel-world/landscape/README.md)
 
 ## Ce qui change
 

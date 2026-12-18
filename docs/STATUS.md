@@ -4,11 +4,12 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
-## V7.3 · paysages naturels Stockholm ↔ Oslo, sans publication
+## V7.3 · paysages naturels Stockholm ↔ Oslo, démo publiée
 
 - Branche `feature/v7-natural-landscape`, depuis `15645e3`. [Résultats](v7-3/README.md) · [Avant / après](v7-3/CAPTURES.md) · [Module](../travel-world/landscape/README.md).
 - Horizon sans arbres blancs, végétation éteinte la nuit, rives irrégulières et roseaux posés au fond, ombres de contact, sols mélangés, herbe 3D en High et Ultra, lisières, relief à replats. Biome déclaratif scandinave. `?landscape=off` rend la V7.2.
 - Plafonds tenus (Low 119/120, High 177/190, Ultra 186/280). Tests Node, routes, multivoie, paysage et 10 suites navigateur réussis ; export local vérifié. SwiftShader seulement ; essai PC et S24+ à faire.
+- Démo publiée avec l’accord du propriétaire : source `a9e6fe7`, Pages `1ec3dc9` ([historique](CHANGELOG.md)).
 
 ## V7.2 · autoroutes Stockholm ↔ Oslo finalisées, démo publiée
 
