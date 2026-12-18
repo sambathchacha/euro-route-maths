@@ -105,7 +105,7 @@ export function createRoad({ baseURL, profile = 'low', meadow, maxBytes = 157286
   const controller = new AbortController();
   const textures = [],
     parts = new Map();
-  let material, pending;
+  let material, multi, pending;
   function freeTextures() {
     for (const t of textures) {
       if (t.userData.sharedMeadow) continue;
@@ -163,6 +163,7 @@ export function createRoad({ baseURL, profile = 'low', meadow, maxBytes = 157286
     get gpuBytes() {
       return textures.reduce((n,t)=>n+(t.userData.sharedMeadow?0:t.image.width**2*16/3),0);
     },
+    get multi() { return multi ??= pavement(textures, material); },
     get material() { return material; },
     load: () => (pending ??= load()),
     mount(parent, options, previous = []) {
@@ -182,6 +183,7 @@ export function createRoad({ baseURL, profile = 'low', meadow, maxBytes = 157286
       if (controller.signal.aborted) return;
       controller.abort();
       for (const mesh of parts.keys()) remove(mesh);
+      multi?.dispose();
       material?.dispose();
       freeTextures();
     },

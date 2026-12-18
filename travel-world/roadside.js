@@ -160,7 +160,15 @@ export function traffic({
       cars[i].userData.model = root;
     });
   }
-  return (s, journey, light = {}) => {
+  // Réserver les six modèles existants aux véhicules visibles les plus proches.
+  const slots=cars.map(()=>null);
+  return (s, journey, light = {}, vehicles) => {
+    if(vehicles){
+      const visible=vehicles.filter(a=>a.s>s-12 && a.s<s+235 && a.s<1490)
+        .sort((a,b)=>a.s-b.s).slice(0,cars.length);
+      for(let i=0;i<slots.length;i++) if(!visible.includes(slots[i])) slots[i]=null;
+      for(const a of visible) if(!slots.includes(a)) slots[slots.indexOf(null)]=a;
+    } else slots.fill(null);
     const nordic = isNordicRoute(journey);
     // V6.5.2 : véhicules chargés après les textures du décor, y compris celles de l'eau demandées plus loin dans la
     // même image (d'où le setTimeout) ; le décor passe ainsi en premier, même voiture arrêtée à une question.
@@ -177,6 +185,15 @@ export function traffic({
         for (const o of drawn[i]) o.visible = !modern;
       }
       if (modern) for (const o of model.userData.lights) o.visible = !!(light.night || light.tunnel);
+      if(vehicles){
+        const a=slots[i];
+        g.visible=!!a;
+        if(!a) return;
+        const t=a.s, dx=(X(t+1)-X(t-1))/2;
+        g.position.set(X(t)+a.u,Y(t)+a.rise+.05,-t);
+        g.rotation.set((Y(t+1)-Y(t-1))*.5*a.ts,Math.atan2(-dx*a.ts-a.tu,a.ts),0,"YXZ");
+        return;
+      }
       const opposite = i < 4;
       const t = opposite
         ? s +
@@ -210,6 +227,7 @@ export function roadside({
   waterLevel,
   yaw,
   pilotInfra = () => null,
+  lanes = () => null, tunnelStart = () => 812,
   paved = () => false,
 }) {
   const steel = lit(0x82919c),
@@ -241,7 +259,9 @@ export function roadside({
   function site(p, t, game, final, service = false) {
     const g = new T.Group();
     p.add(g);
-    g.position.set(X(t), Y(t), -t);
+    const route=lanes();
+    const shift=route ? (t===383 && !service ? 14 : route.edge(t)-4) : 0;
+    g.position.set(X(t)+shift, Y(t), -t);
     g.rotation.y = service ? 0 : yaw(t);
     g.rotation.x = (Y(t + 2) - Y(t - 2)) / 4;
     const station = game === "station",
@@ -268,12 +288,12 @@ export function roadside({
     for (let i = 0; i < 6; i++)
       box(g, stripe, 12, 0.07, 10 - i * 4, 6, 0.02, 0.1);
     if (station || toll) {
-      const x = toll ? 0 : 10,
+      const x = toll ? (route ? 10 : 0) : 10,
         w = toll ? 11 : 10;
       box(g, station ? red : blue, x, 5.95, 0, w, 0.64, 9);
       box(g, stripe, x, 5.67, 0, w + 0.03, 0.09, 9.04);
       for (const d of [-1, 1]) {
-        const u = toll ? d * 4.85 : 10;
+        const u = toll ? x + d * 4.85 : 10;
         box(g, wall, u, 2.8, d * 3, 0.38, 5.6, 0.38);
         box(g, light, x + d * 2, 5.6, 0, 1.3, 0.07, 5);
         box(g, station ? red : blue, u, 1, d * 3, toll ? 1.32 : 1.1, 2, 1.5);
@@ -317,7 +337,7 @@ export function roadside({
         panel(
           p,
           journey.b.name,
-          X(t + 8) + 3.6,
+          X(t + 8) + (lanes()?.edge(t+8) ?? 3.6),
           Y(t + 8) + 2.5,
           -t - 8,
           3.8,
@@ -325,7 +345,7 @@ export function roadside({
           "#117057",
         );
     }
-    if (start === 100 || start === 1000) {
+    if (!lanes() && (start === 100 || start === 1000)) {
       const t = start + 56,
         g = new T.Group();
       p.add(g);
@@ -349,7 +369,7 @@ export function roadside({
       const t = start + 48,
         h = Y(t);
       for (const d of [-1, 1]) {
-        slab(p, wall, X(t) + d * 7, h + 2, -t, 2.5, 10, 7);
+        slab(p, wall, X(t) + d * (lanes() ? lanes().edge(t,d)+3 : 7), h + 2, -t, 2.5, 10, 7);
         box(p, steel, X(t), h + 9, -t + d * 4.4, 108, 0.18, 0.19);
         for (let i = -43; i < 44; i += 3)
           box(p, steel, X(t) + i, h + 8.37, -t + d * 4.4, 0.13, 1.29, 0.13);
@@ -367,9 +387,9 @@ export function roadside({
         "#12684f",
       );
     }
-    if (start === 800 && !local) {
+    if (start === Math.floor(tunnelStart()/100)*100 && !local) {
       // Curved masonry gallery following the actual road grade.
-      for (let t = start + 12; t < start + 84; t += 4) {
+      for (let t = tunnelStart(); t < tunnelStart()+72; t += 4) {
         const g = new T.Group();
         p.add(g);
         g.position.set(X(t), Y(t), -t);

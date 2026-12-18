@@ -42,7 +42,7 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
   };
   // V6.4 : intensités brutes (teinte de l'eau du trajet pilote), hors de l'état public renvoyé.
   const light = { darkness: 0, cloud: 0, rain: 0 };
-  const update = (s, journey, camera) => {
+  const update = (s, journey, camera, shift=0) => {
     const phase = s / 1500,
       local = journey.map === "alsace";
     const daylight = Math.cos(phase * Math.PI * 2);
@@ -58,7 +58,7 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
         : (237.5 - Math.abs(((s + 85) % 475) - 237.5)) / 80,
     );
     const cloud = weather ? intensity : 0;
-    const tunnel = !local && s >= 810 && s < 883;
+    const tunnel = !local && s-shift >= 810 && s-shift < 883;
     const fog = weather === 3 ? intensity : 0;
     rain.visible = weather === 2 && !tunnel && intensity > 0.02;
     rain.material.opacity = 0.45 * intensity;
@@ -93,7 +93,7 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
     light.cloud = cloud;
     light.dusk = dusk;
     light.fog = fog;
-    light.shelter = local ? 0 : T.MathUtils.smoothstep(s,805,814) * (1-T.MathUtils.smoothstep(s,878,888));
+    light.shelter = local ? 0 : T.MathUtils.smoothstep(s-shift,805,814) * (1-T.MathUtils.smoothstep(s-shift,878,888));
     light.rain = weather === 2 ? intensity : 0;
     return {
       weather: ["soleil", "nuages", "pluie", "brouillard"][weather],

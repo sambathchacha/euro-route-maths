@@ -536,6 +536,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
           for (const a of Object.values(assets)) a.list.length = 0;
         });
     },
+    get multiMaterial() { return pavement.multi; },
     get paved() { return active && ready && !!pavement.material; },
     terrain,
     road,
