@@ -2,6 +2,20 @@
 
 Base V7.3.1 `92faec7`. Le [registre JSON](../tools/collecte-v74.json) recense 31 références. Les originaux restent hors Git. Aucun nouvel actif n’est validé pour publication.
 
+## Collecte du 18 décembre (session cloud)
+
+Originaux hors dépôt dans `/home/user/EuroRoute-V7/V7.4_Urbain` (conteneur de session, éphémère) : `PBR`, `Models`, `Atlas`, `Meta` (fiches et métadonnées datées), `Reports/inventory-2026-12-18.json`. 73 fichiers, ≈ 121 Mio. Aucune ressource intégrée au moteur. Le [registre](../tools/collecte-v74.json) porte statut, auteur, licence, octets et SHA-256.
+
+- **ambientCG, 12/12 récupérées** — ZIP 1K-JPG officiels, taille annoncée exacte, CRC valides. Fiche individuelle conservée : « Creative Commons CC0 ». Color, NormalGL, Roughness extraites (+ Metalness pour l'acier et Metal032). Concrete034, CorrugatedSteel009 et PavingStones150 en 1024 × 512.
+- **Poly Haven, 3/3 récupérées** — cartes 1K séparées (diff, nor_gl, rough, arm ; metal pour corrugated_iron), MD5 fournisseur vérifiés. CC0 selon la politique du site (l'API ne porte pas de champ licence). Auteurs : Rob Tuytel ; Dimitrios Savva et Jenelle van Heerden ; Amal Kumar.
+- **asphalt_02** — réutilisé depuis la bibliothèque V7 (WebP 1024 diff, nor, orm). `RoofingTiles012C` existe aussi dans V7, proche de RoofingTiles014A.
+- **Sketchfab, 8 vérifiés** — tous publics, téléchargeables, CC BY 4.0 (API officielle, jeton du compte propriétaire). 4 GLB récupérés : building-facade-pbr (2 694 triangles, 3 textures 1024), apartment-building-game-asset (4 252), soviet-style-apartment-building (13 284, texture 512), warehouse (869). Crédit obligatoire : titre, auteur, lien, licence, modifications.
+  - **Quarantaine** (téléchargés, ne pas utiliser) : supermarket-building (enseigne « OKO МАРКЕТ » et affiches publicitaires photographiées) et low-poly-pbr-city-house (59 578 triangles, collage de photos d'intérieurs de magasins). Droits des textures de tiers non établis.
+  - **Exclus sans téléchargement** : european-building-facades (modélisé sur des plans image `BuildingsHouseOld0202_L`, nommage type Textures.com dont la licence interdit la redistribution) ; oslo-opera-house (droits architecturaux non établis, arbitrage du propriétaire).
+- **Gemini, 3/7** — les trois atlas de fenêtres retéléchargés depuis Drive : SHA-256 et tailles identiques au registre, 1024 × 1024 RVB. Deux copies dans Drive (dossiers différents). Les 4 autres (`atlas_balcony_railing`, `atlas_retail_front`, `atlas_industrial_docks`, `decal_ground_ao`) sont introuvables dans Drive. Droits Gemini toujours à confirmer par le propriétaire.
+- **Doublons** — aucun doublon exact. Familles proches à arbitrer : tôle ondulée (CorrugatedSteel009, corrugated_iron), toiture (RoofingTiles014A, RoofingTiles012C V7). CorrugatedSteel005 est une plaque d'acier plane, pas une tôle ondulée. Facade011 est une façade de nuit (fenêtres éclairées sur fond noir, carte Emission non extraite).
+- **Accès** — `api.polyhaven.com` et `api.sketchfab.com` ajoutés à l'environnement avec l'accord du propriétaire ; jeton Sketchfab enregistré comme secret réseau (jamais dans Git).
+
 ## Disponibilité et droits
 
 - **8 Sketchfab** — les huit requêtes individuelles ont reçu un refus du proxy (403). Existence, téléchargement, auteur, licence, formats, octets, triangles et textures inconnus. Tous exclus du téléchargement par précaution. Aucune incompatibilité démontrée. Le script interroge uniquement les métadonnées publiques, conserve la licence, le crédit et les archives déclarées. Si seul `faceCount` est disponible, contrôler les triangles à l’import. Les valeurs nulles restent à relever sur la fiche. Une réponse 403 ne prouve pas une suppression.

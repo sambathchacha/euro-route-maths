@@ -4,120 +4,132 @@
     "uid": "3eec0c2480d045389359443818ae6430",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/building-facade-pbr-3eec0c2480d045389359443818ae6430",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
-    "formats": null,
-    "bytes": null,
-    "triangles": null,
+    "status": "downloaded",
+    "license": "CC-BY-4.0",
+    "author": "vjuhandkx",
+    "downloadable": true,
+    "formats": [
+      "glb"
+    ],
+    "bytes": 4191200,
+    "triangles": 2694,
     "textures": null,
-    "redistribution": null
+    "redistribution": "CC BY : titre, auteur, lien, licence, modifications",
+    "sha256": "f22f75ddfa71baf6258b498addba9945aa6a639dc9e7e65c438046a42d8a0fae"
   },
   {
     "id": "european-building-facades",
     "uid": "4d16a815c650402a9ecdc4a270f48ec5",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/european-building-facades-4d16a815c650402a9ecdc4a270f48ec5",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
+    "status": "excluded",
+    "license": "CC-BY-4.0",
+    "author": "alwayshasbean",
+    "downloadable": true,
     "formats": null,
     "bytes": null,
-    "triangles": null,
+    "triangles": 34202,
     "textures": null,
-    "redistribution": null
+    "redistribution": "incertaine : modélisé sur des plans image BuildingsHouseOld0202_L (nommage type Textures.com, redistribution interdite)"
   },
   {
     "id": "apartment-building-game-asset",
     "uid": "187f41f6c7404a488857faf79c7f73c0",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/apartment-building-game-asset-187f41f6c7404a488857faf79c7f73c0",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
-    "formats": null,
-    "bytes": null,
-    "triangles": null,
+    "status": "downloaded",
+    "license": "CC-BY-4.0",
+    "author": "jsabbott",
+    "downloadable": true,
+    "formats": [
+      "glb"
+    ],
+    "bytes": 899876,
+    "triangles": 4252,
     "textures": null,
-    "redistribution": null
+    "redistribution": "CC BY : titre, auteur, lien, licence, modifications",
+    "sha256": "d6f5128a88d4e713a167b8147c4e14febea028a29b6f08d50adeba2bb77aa8ca"
   },
   {
     "id": "soviet-style-apartment-building-3d-model",
     "uid": "441cccb27b964c689a27e8df4d22eaf8",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/soviet-style-apartment-building-3d-model-441cccb27b964c689a27e8df4d22eaf8",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
-    "formats": null,
-    "bytes": null,
-    "triangles": null,
+    "status": "downloaded",
+    "license": "CC-BY-4.0",
+    "author": "daonware",
+    "downloadable": true,
+    "formats": [
+      "glb"
+    ],
+    "bytes": 638888,
+    "triangles": 13586,
     "textures": null,
-    "redistribution": null
+    "redistribution": "CC BY : titre, auteur, lien, licence, modifications",
+    "sha256": "627784ad99dd0b8b392b3f1a10af18aa3271083245f20d35e347cc8ae1cfeed7"
   },
   {
     "id": "supermarket-building",
     "uid": "09133ba8b8a149cf9590d747c45c5f16",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/supermarket-building-09133ba8b8a149cf9590d747c45c5f16",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
+    "status": "quarantine",
+    "license": "CC-BY-4.0",
+    "author": "Randonavt",
+    "downloadable": true,
     "formats": null,
-    "bytes": null,
-    "triangles": null,
+    "bytes": 2460168,
+    "triangles": 989,
     "textures": null,
-    "redistribution": null
+    "redistribution": "incertaine : textures photographiques de tiers (enseigne, affiches, intérieurs)"
   },
   {
     "id": "warehouse",
     "uid": "02097a13aec040068629eacc75dffc5e",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/warehouse-02097a13aec040068629eacc75dffc5e",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
-    "formats": null,
-    "bytes": null,
-    "triangles": null,
+    "status": "downloaded",
+    "license": "CC-BY-4.0",
+    "author": "prankscare99",
+    "downloadable": true,
+    "formats": [
+      "glb"
+    ],
+    "bytes": 1394248,
+    "triangles": 886,
     "textures": null,
-    "redistribution": null
+    "redistribution": "CC BY : titre, auteur, lien, licence, modifications",
+    "sha256": "701899b29524ea88a5e7b696308797ecf95b3873c3c49021a5e246a9844ffade"
   },
   {
     "id": "low-poly-pbr-city-house-vr-free-vr",
     "uid": "56502836a90940e6a3796cddc1d405d2",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/low-poly-pbr-city-house-vr-free-vr-56502836a90940e6a3796cddc1d405d2",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
+    "status": "quarantine",
+    "license": "CC-BY-4.0",
+    "author": "3d_origami",
+    "downloadable": true,
     "formats": null,
-    "bytes": null,
-    "triangles": null,
+    "bytes": 10557832,
+    "triangles": 59590,
     "textures": null,
-    "redistribution": null
+    "redistribution": "incertaine : textures photographiques de tiers (enseigne, affiches, intérieurs)"
   },
   {
     "id": "oslo-opera-house",
     "uid": "ecc562e4573f47b8a4c8ff41d9f0a6a0",
     "kind": "model",
     "source": "https://sketchfab.com/3d-models/oslo-opera-house-ecc562e4573f47b8a4c8ff41d9f0a6a0",
-    "status": "blocked",
-    "license": null,
-    "author": null,
-    "downloadable": null,
+    "status": "excluded",
+    "license": "CC-BY-4.0",
+    "author": "monserrathroand",
+    "downloadable": true,
     "formats": null,
     "bytes": null,
-    "triangles": null,
+    "triangles": 5218,
     "textures": null,
-    "redistribution": null
+    "redistribution": "à arbitrer : droits architecturaux (Snøhetta) non établis"
   },
   {
     "id": "Concrete034",
@@ -126,9 +138,13 @@
     "usage": "béton",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "Concrete034_1K-JPG.zip",
+    "bytes": 3657575,
+    "sha256": "5839d284d94ffb8d2a56df742ec522b13dd311c52dbd42b8fd33f0409ceedb81",
+    "author": "ambientCG"
   },
   {
     "id": "Plaster001",
@@ -137,9 +153,13 @@
     "usage": "enduit",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "Plaster001_1K-JPG.zip",
+    "bytes": 7414156,
+    "sha256": "944b4831016e42ace4a89422e4e7190912ca2f7fed6f561354c48ec7bb54d3a4",
+    "author": "ambientCG"
   },
   {
     "id": "Bricks051",
@@ -148,9 +168,13 @@
     "usage": "brique",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "Bricks051_1K-JPG.zip",
+    "bytes": 7497159,
+    "sha256": "c23d3d459e1a73f3d8a0b83606571c6172e485f544ff4605d1cb37eb637bfdfd",
+    "author": "ambientCG"
   },
   {
     "id": "PavingStones150",
@@ -159,9 +183,13 @@
     "usage": "pavage",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "PavingStones150_1K-JPG.zip",
+    "bytes": 5336973,
+    "sha256": "bcaffad6b5ae522394a740b698dbf1b478ff9daca465a3acca20ddbc45e1442f",
+    "author": "ambientCG"
   },
   {
     "id": "RoofingTiles014A",
@@ -170,9 +198,13 @@
     "usage": "toiture",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "RoofingTiles014A_1K-JPG.zip",
+    "bytes": 5001373,
+    "sha256": "b928f75b476df36417e01b6ab60057cb94f65abd035d7a1eaf7ea884ee0f1521",
+    "author": "ambientCG"
   },
   {
     "id": "Facade011",
@@ -181,9 +213,13 @@
     "usage": "façade",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "Facade011_1K-JPG.zip",
+    "bytes": 6074553,
+    "sha256": "9570707240c6229452b615d00f66b887996aae82ac2f783568d77eb8097bcd3a",
+    "author": "ambientCG"
   },
   {
     "id": "Facade021C",
@@ -192,9 +228,13 @@
     "usage": "façade",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "Facade021C_1K-JPG.zip",
+    "bytes": 6006398,
+    "sha256": "74e2cc30ec7b0d47c0480243041aa6fb9e3dfe47ce41366ff018aa408bb48c77",
+    "author": "ambientCG"
   },
   {
     "id": "Facade022C",
@@ -203,9 +243,13 @@
     "usage": "façade",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "Facade022C_1K-JPG.zip",
+    "bytes": 6877807,
+    "sha256": "0b7636bc2bbb8b7ab87464977614c7b37b7eb28fe0fbc84848625c6541fca5bc",
+    "author": "ambientCG"
   },
   {
     "id": "CorrugatedSteel005",
@@ -214,9 +258,13 @@
     "usage": "bardage acier",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": true,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "CorrugatedSteel005_1K-JPG.zip",
+    "bytes": 5894008,
+    "sha256": "4198faced790c75c551750d323ef384ea1ab353463b2067f44f8e5f5ff2d1a09",
+    "author": "ambientCG"
   },
   {
     "id": "CorrugatedSteel009",
@@ -225,9 +273,13 @@
     "usage": "bardage acier",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": true,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "CorrugatedSteel009_1K-JPG.zip",
+    "bytes": 3912365,
+    "sha256": "fa917cba8bbf4ceb645cf27e4c1a4a17621d3b1ad44a4125997cdd05662711fb",
+    "author": "ambientCG"
   },
   {
     "id": "WoodSiding001",
@@ -236,9 +288,13 @@
     "usage": "bardage bois",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "WoodSiding001_1K-JPG.zip",
+    "bytes": 7245494,
+    "sha256": "7374c3bd21ca1f38f16a7cff63080605bb017d75bbd9c8d82c700d0d490327bb",
+    "author": "ambientCG"
   },
   {
     "id": "Metal032",
@@ -247,9 +303,13 @@
     "usage": "métal",
     "license": "CC0-1.0",
     "proof": "https://docs.ambientcg.com/license/",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": true,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "listing CC0 (page ambientCG, 18 déc.)",
+    "file": "Metal032_1K-JPG.zip",
+    "bytes": 3650556,
+    "sha256": "9e4f363905a647958c273154fa125d2a6440892d0e583f9b3af24bb08b5afc3c",
+    "author": "ambientCG"
   },
   {
     "id": "asphalt_02",
@@ -270,9 +330,17 @@
     "usage": "ardoise",
     "license": "CC0-1.0",
     "proof": "https://polyhaven.com/license",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "Poly Haven CC0 (politique du site ; API sans champ licence)",
+    "author": "Rob Tuytel",
+    "files": {
+      "roof_slates_02_arm_1k.jpg": 224234,
+      "roof_slates_02_diff_1k.jpg": 515626,
+      "roof_slates_02_nor_gl_1k.jpg": 763206,
+      "roof_slates_02_rough_1k.jpg": 307076
+    },
+    "verified": "md5 fournisseur"
   },
   {
     "id": "corrugated_iron",
@@ -281,9 +349,18 @@
     "usage": "tôle",
     "license": "CC0-1.0",
     "proof": "https://polyhaven.com/license",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": true,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "Poly Haven CC0 (politique du site ; API sans champ licence)",
+    "author": "Jenelle van Heerden, Dimitrios Savva",
+    "files": {
+      "corrugated_iron_arm_1k.jpg": 513485,
+      "corrugated_iron_diff_1k.jpg": 719557,
+      "corrugated_iron_metal_1k.jpg": 251113,
+      "corrugated_iron_nor_gl_1k.jpg": 755185,
+      "corrugated_iron_rough_1k.jpg": 455677
+    },
+    "verified": "md5 fournisseur"
   },
   {
     "id": "wood_inlaid_concrete_wall",
@@ -292,9 +369,17 @@
     "usage": "béton",
     "license": "CC0-1.0",
     "proof": "https://polyhaven.com/license",
-    "status": "blocked",
+    "status": "downloaded",
     "metal": false,
-    "licenseScope": "provider policy, individual listing pending"
+    "licenseScope": "Poly Haven CC0 (politique du site ; API sans champ licence)",
+    "author": "Amal Kumar",
+    "files": {
+      "wood_inlaid_concrete_wall_arm_1k.jpg": 620277,
+      "wood_inlaid_concrete_wall_diff_1k.jpg": 661021,
+      "wood_inlaid_concrete_wall_nor_gl_1k.jpg": 1010022,
+      "wood_inlaid_concrete_wall_rough_1k.jpg": 372323
+    },
+    "verified": "md5 fournisseur"
   },
   {
     "id": "atlas_windows_historic",
@@ -308,7 +393,8 @@
     "width": 1024,
     "height": 1024,
     "format": "JPEG",
-    "alpha": false
+    "alpha": false,
+    "note": "SHA-256 reconfirmé depuis Drive (dossier Atlas) ; une seconde copie identique en taille dans un autre dossier"
   },
   {
     "id": "atlas_windows_residential",
@@ -322,7 +408,8 @@
     "width": 1024,
     "height": 1024,
     "format": "JPEG",
-    "alpha": false
+    "alpha": false,
+    "note": "SHA-256 reconfirmé depuis Drive (dossier Atlas) ; une seconde copie identique en taille dans un autre dossier"
   },
   {
     "id": "atlas_windows_commercial_glass",
@@ -336,34 +423,39 @@
     "width": 1024,
     "height": 1024,
     "format": "JPEG",
-    "alpha": false
+    "alpha": false,
+    "note": "SHA-256 reconfirmé depuis Drive (dossier Atlas) ; une seconde copie identique en taille dans un autre dossier"
   },
   {
     "id": "atlas_balcony_railing",
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing"
+    "status": "missing",
+    "note": "absent de Drive (recherche par nom, 18 déc.)"
   },
   {
     "id": "atlas_retail_front",
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing"
+    "status": "missing",
+    "note": "absent de Drive (recherche par nom, 18 déc.)"
   },
   {
     "id": "atlas_industrial_docks",
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing"
+    "status": "missing",
+    "note": "absent de Drive (recherche par nom, 18 déc.)"
   },
   {
     "id": "decal_ground_ao",
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing"
+    "status": "missing",
+    "note": "absent de Drive (recherche par nom, 18 déc.)"
   }
 ]
