@@ -1,0 +1,681 @@
+[
+ {
+  "id": "tree_small_02",
+  "source": {
+   "tris": 2062487,
+   "bytes": 115328490
+  },
+  "variants": [
+   {
+    "name": "tree_small_02",
+    "size": [
+     2.92,
+     4.55,
+     4.29
+    ],
+    "lods": [
+     {
+      "lod": 0,
+      "file": "models/tree_small_02/tree_small_02_lod0.glb",
+      "bytes": 21492,
+      "tris": 711,
+      "trunk": [
+       {
+        "tris": 687,
+        "err": 0.03011300414800644,
+        "method": "attributes"
+       }
+      ]
+     },
+     {
+      "lod": 1,
+      "file": "models/tree_small_02/tree_small_02_lod1.glb",
+      "bytes": 2136,
+      "tris": 8,
+      "trunk": null
+     }
+    ],
+    "atlases": {
+     "cards_diff": {
+      "512": {
+       "file": "impostors/tree_small_02_cards_diff_512.webp",
+       "bytes": 116078
+      },
+      "1024": {
+       "file": "impostors/tree_small_02_cards_diff_1024.webp",
+       "bytes": 156274
+      }
+     },
+     "cards_nor": {
+      "256": {
+       "file": "impostors/tree_small_02_cards_nor_256.webp",
+       "bytes": 37020
+      },
+      "512": {
+       "file": "impostors/tree_small_02_cards_nor_512.webp",
+       "bytes": 125486
+      }
+     },
+     "cross_diff": {
+      "256": {
+       "file": "impostors/tree_small_02_cross_diff_256.webp",
+       "bytes": 24992
+      },
+      "512": {
+       "file": "impostors/tree_small_02_cross_diff_512.webp",
+       "bytes": 33082
+      }
+     },
+     "cross_nor": {
+      "128": {
+       "file": "impostors/tree_small_02_cross_nor_128.webp",
+       "bytes": 8402
+      },
+      "256": {
+       "file": "impostors/tree_small_02_cross_nor_256.webp",
+       "bytes": 26744
+      }
+     },
+     "imp": {
+      "256": {
+       "file": "impostors/tree_small_02_imp_256.webp",
+       "bytes": 30284
+      },
+      "512": {
+       "file": "impostors/tree_small_02_imp_512.webp",
+       "bytes": 44632
+      }
+     }
+    },
+    "impostor": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "width": 5.936,
+     "height": 4.783,
+     "centerY": 2.253
+    }
+   }
+  ]
+ },
+ {
+  "id": "fir_sapling_medium",
+  "source": {
+   "tris": 1533513,
+   "bytes": 87511667
+  },
+  "variants": [
+   {
+    "name": "fir_sapling_medium_a",
+    "size": [
+     4.98,
+     8.82,
+     5.27
+    ],
+    "lods": [
+     {
+      "lod": 0,
+      "file": "models/fir_sapling_medium/fir_sapling_medium_a_lod0.glb",
+      "bytes": 13844,
+      "tris": 369,
+      "trunk": [
+       {
+        "tris": 345,
+        "err": 0.017335133627057076,
+        "method": "attributes"
+       }
+      ]
+     },
+     {
+      "lod": 1,
+      "file": "models/fir_sapling_medium/fir_sapling_medium_a_lod1.glb",
+      "bytes": 2168,
+      "tris": 8,
+      "trunk": null
+     }
+    ],
+    "atlases": {
+     "cards_diff": {
+      "512": {
+       "file": "impostors/fir_sapling_medium_a_cards_diff_512.webp",
+       "bytes": 128692
+      },
+      "1024": {
+       "file": "impostors/fir_sapling_medium_a_cards_diff_1024.webp",
+       "bytes": 139152
+      }
+     },
+     "cards_nor": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_a_cards_nor_256.webp",
+       "bytes": 46710
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_a_cards_nor_512.webp",
+       "bytes": 149782
+      }
+     },
+     "cross_diff": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_a_cross_diff_256.webp",
+       "bytes": 39852
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_a_cross_diff_512.webp",
+       "bytes": 47928
+      }
+     },
+     "cross_nor": {
+      "128": {
+       "file": "impostors/fir_sapling_medium_a_cross_nor_128.webp",
+       "bytes": 13848
+      },
+      "256": {
+       "file": "impostors/fir_sapling_medium_a_cross_nor_256.webp",
+       "bytes": 46698
+      }
+     },
+     "imp": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_a_imp_256.webp",
+       "bytes": 45220
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_a_imp_512.webp",
+       "bytes": 67870
+      }
+     }
+    },
+    "impostor": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "width": 5.548,
+     "height": 9.262,
+     "centerY": 4.327
+    }
+   },
+   {
+    "name": "fir_sapling_medium_b",
+    "size": [
+     4.27,
+     7.79,
+     3.96
+    ],
+    "lods": [
+     {
+      "lod": 0,
+      "file": "models/fir_sapling_medium/fir_sapling_medium_b_lod0.glb",
+      "bytes": 13808,
+      "tris": 415,
+      "trunk": [
+       {
+        "tris": 391,
+        "err": 0.013661111705005169,
+        "method": "attributes"
+       }
+      ]
+     },
+     {
+      "lod": 1,
+      "file": "models/fir_sapling_medium/fir_sapling_medium_b_lod1.glb",
+      "bytes": 2172,
+      "tris": 8,
+      "trunk": null
+     }
+    ],
+    "atlases": {
+     "cards_diff": {
+      "512": {
+       "file": "impostors/fir_sapling_medium_b_cards_diff_512.webp",
+       "bytes": 112398
+      },
+      "1024": {
+       "file": "impostors/fir_sapling_medium_b_cards_diff_1024.webp",
+       "bytes": 126180
+      }
+     },
+     "cards_nor": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_b_cards_nor_256.webp",
+       "bytes": 40970
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_b_cards_nor_512.webp",
+       "bytes": 128790
+      }
+     },
+     "cross_diff": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_b_cross_diff_256.webp",
+       "bytes": 34112
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_b_cross_diff_512.webp",
+       "bytes": 40494
+      }
+     },
+     "cross_nor": {
+      "128": {
+       "file": "impostors/fir_sapling_medium_b_cross_nor_128.webp",
+       "bytes": 12316
+      },
+      "256": {
+       "file": "impostors/fir_sapling_medium_b_cross_nor_256.webp",
+       "bytes": 39382
+      }
+     },
+     "imp": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_b_imp_256.webp",
+       "bytes": 38876
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_b_imp_512.webp",
+       "bytes": 56368
+      }
+     }
+    },
+    "impostor": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "width": 4.536,
+     "height": 8.184,
+     "centerY": 3.779
+    }
+   },
+   {
+    "name": "fir_sapling_medium_c",
+    "size": [
+     4.31,
+     5.91,
+     4.01
+    ],
+    "lods": [
+     {
+      "lod": 0,
+      "file": "models/fir_sapling_medium/fir_sapling_medium_c_lod0.glb",
+      "bytes": 13820,
+      "tris": 405,
+      "trunk": [
+       {
+        "tris": 381,
+        "err": 0.017380163073539734,
+        "method": "attributes"
+       }
+      ]
+     },
+     {
+      "lod": 1,
+      "file": "models/fir_sapling_medium/fir_sapling_medium_c_lod1.glb",
+      "bytes": 2168,
+      "tris": 8,
+      "trunk": null
+     }
+    ],
+    "atlases": {
+     "cards_diff": {
+      "512": {
+       "file": "impostors/fir_sapling_medium_c_cards_diff_512.webp",
+       "bytes": 124710
+      },
+      "1024": {
+       "file": "impostors/fir_sapling_medium_c_cards_diff_1024.webp",
+       "bytes": 149480
+      }
+     },
+     "cards_nor": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_c_cards_nor_256.webp",
+       "bytes": 44292
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_c_cards_nor_512.webp",
+       "bytes": 142210
+      }
+     },
+     "cross_diff": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_c_cross_diff_256.webp",
+       "bytes": 36094
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_c_cross_diff_512.webp",
+       "bytes": 44886
+      }
+     },
+     "cross_nor": {
+      "128": {
+       "file": "impostors/fir_sapling_medium_c_cross_nor_128.webp",
+       "bytes": 13016
+      },
+      "256": {
+       "file": "impostors/fir_sapling_medium_c_cross_nor_256.webp",
+       "bytes": 42088
+      }
+     },
+     "imp": {
+      "256": {
+       "file": "impostors/fir_sapling_medium_c_imp_256.webp",
+       "bytes": 41370
+      },
+      "512": {
+       "file": "impostors/fir_sapling_medium_c_imp_512.webp",
+       "bytes": 62656
+      }
+     }
+    },
+    "impostor": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "width": 4.569,
+     "height": 6.202,
+     "centerY": 2.801
+    }
+   }
+  ]
+ },
+ {
+  "id": "pine_tree_01",
+  "source": {
+   "tris": 17182252,
+   "bytes": 982149009
+  },
+  "variants": [
+   {
+    "name": "pine_tree_01_a",
+    "size": [
+     7.55,
+     20.35,
+     8.3
+    ],
+    "lods": [
+     {
+      "lod": 0,
+      "file": "models/pine_tree_01/pine_tree_01_a_lod0.glb",
+      "bytes": 24548,
+      "tris": 877,
+      "trunk": [
+       {
+        "tris": 164,
+        "err": 0.0213936734944582,
+        "method": "attributes"
+       },
+       {
+        "tris": 689,
+        "err": 0.003877239301800728,
+        "method": "attributes"
+       }
+      ]
+     },
+     {
+      "lod": 1,
+      "file": "models/pine_tree_01/pine_tree_01_a_lod1.glb",
+      "bytes": 2140,
+      "tris": 8,
+      "trunk": null
+     }
+    ],
+    "atlases": {
+     "cards_diff": {
+      "512": {
+       "file": "impostors/pine_tree_01_a_cards_diff_512.webp",
+       "bytes": 106042
+      },
+      "1024": {
+       "file": "impostors/pine_tree_01_a_cards_diff_1024.webp",
+       "bytes": 115954
+      }
+     },
+     "cards_nor": {
+      "256": {
+       "file": "impostors/pine_tree_01_a_cards_nor_256.webp",
+       "bytes": 40502
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_a_cards_nor_512.webp",
+       "bytes": 119490
+      }
+     },
+     "cross_diff": {
+      "256": {
+       "file": "impostors/pine_tree_01_a_cross_diff_256.webp",
+       "bytes": 32522
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_a_cross_diff_512.webp",
+       "bytes": 40776
+      }
+     },
+     "cross_nor": {
+      "128": {
+       "file": "impostors/pine_tree_01_a_cross_nor_128.webp",
+       "bytes": 11408
+      },
+      "256": {
+       "file": "impostors/pine_tree_01_a_cross_nor_256.webp",
+       "bytes": 36036
+      }
+     },
+     "imp": {
+      "256": {
+       "file": "impostors/pine_tree_01_a_imp_256.webp",
+       "bytes": 38080
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_a_imp_512.webp",
+       "bytes": 54248
+      }
+     }
+    },
+    "impostor": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "width": 9.109,
+     "height": 21.371,
+     "centerY": 10.097
+    }
+   },
+   {
+    "name": "pine_tree_01_b",
+    "size": [
+     7.2,
+     14.85,
+     7.57
+    ],
+    "lods": [
+     {
+      "lod": 0,
+      "file": "models/pine_tree_01/pine_tree_01_b_lod0.glb",
+      "bytes": 26316,
+      "tris": 914,
+      "trunk": [
+       {
+        "tris": 126,
+        "err": 0.030587082728743553,
+        "method": "attributes"
+       },
+       {
+        "tris": 764,
+        "err": 0.0064101326279342175,
+        "method": "attributes"
+       }
+      ]
+     },
+     {
+      "lod": 1,
+      "file": "models/pine_tree_01/pine_tree_01_b_lod1.glb",
+      "bytes": 2132,
+      "tris": 8,
+      "trunk": null
+     }
+    ],
+    "atlases": {
+     "cards_diff": {
+      "512": {
+       "file": "impostors/pine_tree_01_b_cards_diff_512.webp",
+       "bytes": 101384
+      },
+      "1024": {
+       "file": "impostors/pine_tree_01_b_cards_diff_1024.webp",
+       "bytes": 114880
+      }
+     },
+     "cards_nor": {
+      "256": {
+       "file": "impostors/pine_tree_01_b_cards_nor_256.webp",
+       "bytes": 39938
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_b_cards_nor_512.webp",
+       "bytes": 116752
+      }
+     },
+     "cross_diff": {
+      "256": {
+       "file": "impostors/pine_tree_01_b_cross_diff_256.webp",
+       "bytes": 30762
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_b_cross_diff_512.webp",
+       "bytes": 38284
+      }
+     },
+     "cross_nor": {
+      "128": {
+       "file": "impostors/pine_tree_01_b_cross_nor_128.webp",
+       "bytes": 11330
+      },
+      "256": {
+       "file": "impostors/pine_tree_01_b_cross_nor_256.webp",
+       "bytes": 34526
+      }
+     },
+     "imp": {
+      "256": {
+       "file": "impostors/pine_tree_01_b_imp_256.webp",
+       "bytes": 37092
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_b_imp_512.webp",
+       "bytes": 52908
+      }
+     }
+    },
+    "impostor": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "width": 8.292,
+     "height": 15.587,
+     "centerY": 7.336
+    }
+   },
+   {
+    "name": "pine_tree_01_c",
+    "size": [
+     7.59,
+     17.53,
+     7.83
+    ],
+    "lods": [
+     {
+      "lod": 0,
+      "file": "models/pine_tree_01/pine_tree_01_c_lod0.glb",
+      "bytes": 26104,
+      "tris": 916,
+      "trunk": [
+       {
+        "tris": 268,
+        "err": 0.02061890996992588,
+        "method": "attributes"
+       },
+       {
+        "tris": 624,
+        "err": 0.0035721492022275925,
+        "method": "attributes"
+       }
+      ]
+     },
+     {
+      "lod": 1,
+      "file": "models/pine_tree_01/pine_tree_01_c_lod1.glb",
+      "bytes": 2132,
+      "tris": 8,
+      "trunk": null
+     }
+    ],
+    "atlases": {
+     "cards_diff": {
+      "512": {
+       "file": "impostors/pine_tree_01_c_cards_diff_512.webp",
+       "bytes": 110392
+      },
+      "1024": {
+       "file": "impostors/pine_tree_01_c_cards_diff_1024.webp",
+       "bytes": 126554
+      }
+     },
+     "cards_nor": {
+      "256": {
+       "file": "impostors/pine_tree_01_c_cards_nor_256.webp",
+       "bytes": 41004
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_c_cards_nor_512.webp",
+       "bytes": 125538
+      }
+     },
+     "cross_diff": {
+      "256": {
+       "file": "impostors/pine_tree_01_c_cross_diff_256.webp",
+       "bytes": 32134
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_c_cross_diff_512.webp",
+       "bytes": 39994
+      }
+     },
+     "cross_nor": {
+      "128": {
+       "file": "impostors/pine_tree_01_c_cross_nor_128.webp",
+       "bytes": 11220
+      },
+      "256": {
+       "file": "impostors/pine_tree_01_c_cross_nor_256.webp",
+       "bytes": 35876
+      }
+     },
+     "imp": {
+      "256": {
+       "file": "impostors/pine_tree_01_c_imp_256.webp",
+       "bytes": 37388
+      },
+      "512": {
+       "file": "impostors/pine_tree_01_c_imp_512.webp",
+       "bytes": 53424
+      }
+     }
+    },
+    "impostor": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "width": 8.779,
+     "height": 18.403,
+     "centerY": 8.67
+    }
+   }
+  ]
+ }
+]

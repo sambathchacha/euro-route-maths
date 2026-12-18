@@ -1,0 +1,121 @@
+{
+ "concrete_road_barrier": {
+  "views": 8,
+  "cols": 4,
+  "rows": 2,
+  "elevationDeg": 10,
+  "radius": 0.849,
+  "center": [
+   -0.002,
+   0.407,
+   0.027
+  ],
+  "size": [
+   1.541,
+   0.818,
+   0.63
+  ]
+ },
+ "boulder_01": {
+  "views": 8,
+  "cols": 4,
+  "rows": 2,
+  "elevationDeg": 10,
+  "radius": 1.126,
+  "center": [
+   -0.119,
+   0.43,
+   -0.034
+  ],
+  "size": [
+   1.255,
+   0.998,
+   1.817
+  ]
+ },
+ "rock_face_01": {
+  "views": 8,
+  "cols": 4,
+  "rows": 2,
+  "elevationDeg": 10,
+  "radius": 3.178,
+  "center": [
+   0.335,
+   1.746,
+   -1.551
+  ],
+  "size": [
+   4.92,
+   3.56,
+   3.824
+  ]
+ },
+ "fern_02.fern_02_a": {
+  "views": 8,
+  "cols": 4,
+  "rows": 2,
+  "elevationDeg": 10,
+  "radius": 0.421,
+  "center": [
+   -0.022,
+   0.115,
+   -0.005
+  ],
+  "size": [
+   0.552,
+   0.287,
+   0.613
+  ]
+ },
+ "fern_02.fern_02_b": {
+  "views": 8,
+  "cols": 4,
+  "rows": 2,
+  "elevationDeg": 10,
+  "radius": 0.678,
+  "center": [
+   -0.032,
+   0.183,
+   0.025
+  ],
+  "size": [
+   0.985,
+   0.428,
+   0.893
+  ]
+ },
+ "fern_02.fern_02_c": {
+  "views": 8,
+  "cols": 4,
+  "rows": 2,
+  "elevationDeg": 10,
+  "radius": 0.59,
+  "center": [
+   0.008,
+   0.144,
+   -0.032
+  ],
+  "size": [
+   0.872,
+   0.346,
+   0.759
+  ]
+ },
+ "fern_02.fern_02_d": {
+  "views": 8,
+  "cols": 4,
+  "rows": 2,
+  "elevationDeg": 10,
+  "radius": 0.421,
+  "center": [
+   -0.004,
+   0.093,
+   -0.055
+  ],
+  "size": [
+   0.573,
+   0.213,
+   0.593
+  ]
+ }
+}

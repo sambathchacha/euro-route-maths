@@ -1,0 +1,296 @@
+[
+ {
+  "id": "concrete_road_barrier",
+  "lot": "batiments",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 512,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "source": {
+   "tris": 60928,
+   "bytes": 10970422
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/concrete_road_barrier/concrete_road_barrier_lod0.glb",
+    "bytes": 12044,
+    "texTier": "high",
+    "tris": 498,
+    "variants": [
+     {
+      "name": "concrete_road_barrier",
+      "tris": 498,
+      "verts": 347,
+      "err": 0.026800524443387985,
+      "method": "attributes"
+     }
+    ]
+   },
+   {
+    "lod": 1,
+    "file": "models/concrete_road_barrier/concrete_road_barrier_lod1.glb",
+    "bytes": 5812,
+    "texTier": "low",
+    "tris": 160,
+    "variants": [
+     {
+      "name": "concrete_road_barrier",
+      "tris": 160,
+      "verts": 137,
+      "err": 0.0996742695569992,
+      "method": "attributes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fern_02",
+  "lot": "vegetation",
+  "tiers": {
+   "ultra": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "source": {
+   "tris": 6232,
+   "bytes": 3393249
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/fern_02/fern_02_lod0.glb",
+    "bytes": 54516,
+    "texTier": "high",
+    "tris": 2399,
+    "variants": [
+     {
+      "name": "fern_02_b",
+      "tris": 600,
+      "verts": 483,
+      "err": 0.016084883362054825,
+      "method": "attributes"
+     },
+     {
+      "name": "fern_02_c",
+      "tris": 600,
+      "verts": 478,
+      "err": 0.015590962022542953,
+      "method": "attributes"
+     },
+     {
+      "name": "fern_02_a",
+      "tris": 600,
+      "verts": 408,
+      "err": 0.007040907628834248,
+      "method": "attributes"
+     },
+     {
+      "name": "fern_02_d",
+      "tris": 599,
+      "verts": 413,
+      "err": 0.0075558559037745,
+      "method": "attributes"
+     }
+    ]
+   },
+   {
+    "lod": 1,
+    "file": "models/fern_02/fern_02_lod1.glb",
+    "bytes": 20336,
+    "texTier": "low",
+    "tris": 720,
+    "variants": [
+     {
+      "name": "fern_02_b",
+      "tris": 180,
+      "verts": 136,
+      "err": 0.24129663407802582,
+      "method": "attributes"
+     },
+     {
+      "name": "fern_02_c",
+      "tris": 180,
+      "verts": 140,
+      "err": 0.15572845935821533,
+      "method": "attributes"
+     },
+     {
+      "name": "fern_02_a",
+      "tris": 180,
+      "verts": 150,
+      "err": 0.021600646898150444,
+      "method": "attributes"
+     },
+     {
+      "name": "fern_02_d",
+      "tris": 180,
+      "verts": 151,
+      "err": 0.02314210869371891,
+      "method": "attributes"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "boulder_01",
+  "lot": "route_sol_roche",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "source": {
+   "tris": 66122,
+   "bytes": 13536339
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/boulder_01/boulder_01_lod0.glb",
+    "bytes": 21896,
+    "texTier": "high",
+    "tris": 1367,
+    "variants": [
+     {
+      "name": "boulder_01",
+      "tris": 1367,
+      "verts": 583,
+      "err": 0.024910444393754005,
+      "method": "sloppy"
+     }
+    ]
+   },
+   {
+    "lod": 1,
+    "file": "models/boulder_01/boulder_01_lod1.glb",
+    "bytes": 4908,
+    "texTier": "low",
+    "tris": 200,
+    "variants": [
+     {
+      "name": "boulder_01",
+      "tris": 200,
+      "verts": 84,
+      "err": 0.03937215730547905,
+      "method": "sloppy"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rock_face_01",
+  "lot": "route_sol_roche",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "source": {
+   "tris": 20174,
+   "bytes": 10209699
+  },
+  "lods": [
+   {
+    "lod": 0,
+    "file": "models/rock_face_01/rock_face_01_lod0.glb",
+    "bytes": 39096,
+    "texTier": "high",
+    "tris": 2000,
+    "variants": [
+     {
+      "name": "rock_face_01",
+      "tris": 2000,
+      "verts": 1252,
+      "err": 0.01951858587563038,
+      "method": "attributes"
+     }
+    ]
+   },
+   {
+    "lod": 1,
+    "file": "models/rock_face_01/rock_face_01_lod1.glb",
+    "bytes": 12544,
+    "texTier": "low",
+    "tris": 499,
+    "variants": [
+     {
+      "name": "rock_face_01",
+      "tris": 499,
+      "verts": 375,
+      "err": 0.07930923998355865,
+      "method": "attributes"
+     }
+    ]
+   },
+   {
+    "lod": 2,
+    "file": "models/rock_face_01/rock_face_01_lod2.glb",
+    "bytes": 5764,
+    "texTier": "low",
+    "tris": 149,
+    "variants": [
+     {
+      "name": "rock_face_01",
+      "tris": 149,
+      "verts": 141,
+      "err": 0.3136734366416931,
+      "method": "attributes"
+     }
+    ]
+   }
+  ]
+ }
+]

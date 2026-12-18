@@ -1,0 +1,355 @@
+[
+ {
+  "id": "asphalt_02",
+  "lot": "route_sol_roche",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "low": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   }
+  },
+  "license": "CC0 Poly Haven",
+  "source": {
+   "files": {
+    "diff": "raw/Commun/asphalt_02/asphalt_02_diff_2k.png",
+    "nor": "raw/Commun/asphalt_02/asphalt_02_nor_gl_2k.png",
+    "rough": "raw/Commun/asphalt_02/asphalt_02_rough_2k.png"
+   },
+   "bytes": 22099227
+  },
+  "sizes": {
+   "256": 16388,
+   "512": 151236,
+   "1024": 852464
+  }
+ },
+ {
+  "id": "gravel_road",
+  "lot": "route_sol_roche",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 Poly Haven",
+  "source": {
+   "files": {
+    "diff": "raw/Commun/gravel_road/gravel_road_diff_2k.png",
+    "nor": "raw/Commun/gravel_road/gravel_road_nor_gl_2k.png",
+    "rough": "raw/Commun/gravel_road/gravel_road_rough_2k.png"
+   },
+   "bytes": 50541867
+  },
+  "sizes": {
+   "256": 18568,
+   "512": 69642,
+   "1024": 259478
+  }
+ },
+ {
+  "id": "grass_ground",
+  "lot": "route_sol_roche",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 1024,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 512,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 Poly Haven",
+  "source": {
+   "files": {
+    "diff": "raw/Commun/grass_ground/grass_ground_diff_2k.png",
+    "nor": "raw/Commun/grass_ground/grass_ground_nor_gl_2k.png",
+    "rough": "raw/Commun/grass_ground/grass_ground_rough_2k.png"
+   },
+   "bytes": 54349528
+  },
+  "sizes": {
+   "256": 10440,
+   "512": 90942,
+   "1024": 560496
+  }
+ },
+ {
+  "id": "rock_face",
+  "lot": "route_sol_roche",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 Poly Haven",
+  "source": {
+   "files": {
+    "diff": "raw/Scandinavie/rock_face/rock_face_diff_2k.png",
+    "nor": "raw/Scandinavie/rock_face/rock_face_nor_gl_2k.png",
+    "rough": "raw/Scandinavie/rock_face/rock_face_rough_2k.png"
+   },
+   "bytes": 50741668
+  },
+  "sizes": {
+   "256": 20234,
+   "512": 90538,
+   "1024": 372858
+  }
+ },
+ {
+  "id": "brown_mud_leaves_01",
+  "lot": "option",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 Poly Haven",
+  "source": {
+   "files": {
+    "diff": "raw/Commun/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.png",
+    "nor": "raw/Commun/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.png",
+    "rough": "raw/Commun/brown_mud_leaves_01/brown_mud_leaves_01_rough_2k.png"
+   },
+   "bytes": 54965951
+  },
+  "sizes": {
+   "256": 42608,
+   "512": 206932,
+   "1024": 883766
+  }
+ },
+ {
+  "id": "RoofingTiles012C",
+  "lot": "batiments",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 ambientCG",
+  "source": {
+   "files": {
+    "diff": "acg/RoofingTiles012C/RoofingTiles012C_2K-JPG_Color.jpg",
+    "nor": "acg/RoofingTiles012C/RoofingTiles012C_2K-JPG_NormalGL.jpg",
+    "rough": "acg/RoofingTiles012C/RoofingTiles012C_2K-JPG_Roughness.jpg",
+    "ao": "acg/RoofingTiles012C/RoofingTiles012C_2K-JPG_AmbientOcclusion.jpg"
+   },
+   "bytes": 16033770
+  },
+  "sizes": {
+   "256": 30602,
+   "512": 93716,
+   "1024": 319558
+  }
+ },
+ {
+  "id": "Asphalt001",
+  "lot": "option",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "low": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   }
+  },
+  "license": "CC0 ambientCG",
+  "source": {
+   "files": {
+    "diff": "acg/Asphalt001/Asphalt001_2K-JPG_Color.jpg",
+    "nor": "acg/Asphalt001/Asphalt001_2K-JPG_NormalGL.jpg",
+    "rough": "acg/Asphalt001/Asphalt001_2K-JPG_Roughness.jpg"
+   },
+   "bytes": 8947288
+  },
+  "sizes": {
+   "256": 29806,
+   "512": 207026,
+   "1024": 949936
+  }
+ },
+ {
+  "id": "Grass004",
+  "lot": "option",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 1024,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 512,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 ambientCG",
+  "source": {
+   "files": {
+    "diff": "acg/Grass004/Grass004_2K-JPG_Color.jpg",
+    "nor": "acg/Grass004/Grass004_2K-JPG_NormalGL.jpg",
+    "rough": "acg/Grass004/Grass004_2K-JPG_Roughness.jpg",
+    "ao": "acg/Grass004/Grass004_2K-JPG_AmbientOcclusion.jpg"
+   },
+   "bytes": 24733112
+  },
+  "sizes": {
+   "256": 41986,
+   "512": 235128,
+   "1024": 1077886
+  }
+ },
+ {
+  "id": "Gravel018",
+  "lot": "option",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 512,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 256,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 ambientCG",
+  "source": {
+   "files": {
+    "diff": "acg/Gravel018/Gravel018_2K-JPG_Color.jpg",
+    "nor": "acg/Gravel018/Gravel018_2K-JPG_NormalGL.jpg",
+    "rough": "acg/Gravel018/Gravel018_2K-JPG_Roughness.jpg",
+    "ao": "acg/Gravel018/Gravel018_2K-JPG_AmbientOcclusion.jpg"
+   },
+   "bytes": 21378619
+  },
+  "sizes": {
+   "256": 59318,
+   "512": 231714,
+   "1024": 836350
+  }
+ },
+ {
+  "id": "mossy_rock",
+  "lot": "option",
+  "tiers": {
+   "ultra": {
+    "diff": 1024,
+    "nor": 1024,
+    "orm": 512
+   },
+   "high": {
+    "diff": 1024,
+    "nor": 512,
+    "orm": 256
+   },
+   "low": {
+    "diff": 512,
+    "nor": 256,
+    "orm": 256
+   }
+  },
+  "license": "CC0 Poly Haven",
+  "source": {
+   "files": {
+    "diff": "raw/Scandinavie/mossy_rock/mossy_rock_diff_2k.png",
+    "nor": "raw/Scandinavie/mossy_rock/mossy_rock_nor_gl_2k.png",
+    "rough": "raw/Scandinavie/mossy_rock/mossy_rock_rough_2k.png"
+   },
+   "bytes": 20943493
+  },
+  "sizes": {
+   "256": 35022,
+   "512": 141520,
+   "1024": 572106
+  }
+ }
+]

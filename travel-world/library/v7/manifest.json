@@ -1,0 +1,3682 @@
+{
+ "name": "Euro-Route V7 · bibliothèque graphique",
+ "version": "7.0.0-prep.1",
+ "generated": "2026-12-18",
+ "conventions": {
+  "units": "mètre, Y vers le haut, pivot au pied",
+  "glb": "KHR_mesh_quantization, EXT_texture_webp, textures externes partagées",
+  "profiles": [
+   "low",
+   "high",
+   "ultra"
+  ],
+  "textureRemap": "Les GLB référencent le palier « high » (LOD0) ou « low » (LOD suivants). Pour un autre profil, remapper les URI selon profiles.<p>."
+ },
+ "budgetsRef": "docs/PLAN_GRAPHIQUE_V7.md#budgets-proposés-pour-une-seule-v70",
+ "defaultSet": {
+  "region": "Scandinavie",
+  "lots": [
+   "route_sol_roche",
+   "vegetation",
+   "ciel",
+   "batiments"
+  ],
+  "dusk": "grasslands_sunset (profil élevé)"
+ },
+ "assets": [
+  {
+   "id": "concrete_road_barrier",
+   "kind": "prop",
+   "lot": "batiments",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/concrete_road_barrier",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/concrete_road_barrier/concrete_road_barrier_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/concrete_road_barrier/concrete_road_barrier_2k.gltf",
+      "bytes": 2868,
+      "sha256": "9189168735EAF2E91A7D8B9D250F4644F984BF5353A2CC844F8CCEF270D743DD"
+     },
+     {
+      "path": "Commun/concrete_road_barrier/textures/concrete_road_barrier_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_arm_2k.jpg",
+      "bytes": 2515448,
+      "sha256": "8C17F77897138A5EE0F80D0B5D194FD00554371E33B9F62F6D7B6A4E640094D6"
+     },
+     {
+      "path": "Commun/concrete_road_barrier/textures/concrete_road_barrier_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_diff_2k.jpg",
+      "bytes": 3189621,
+      "sha256": "51832691E0769A04246B61222E5DF1CE7DC22E9C7162F786A314409AC76D643C"
+     },
+     {
+      "path": "Commun/concrete_road_barrier/textures/concrete_road_barrier_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/concrete_road_barrier/concrete_road_barrier_nor_gl_2k.jpg",
+      "bytes": 3888469,
+      "sha256": "8E48A287AE58A53030635C585D57A2DA72660531A907A8E6CD04836BC60BF3A3"
+     },
+     {
+      "path": "Commun/concrete_road_barrier/concrete_road_barrier.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_road_barrier/concrete_road_barrier.bin",
+      "bytes": 1374016,
+      "sha256": "64A4F9BC6E4AF64D714A252C3C13428C430A60569DEBA3D52CA6B7DD3AA70D8C"
+     }
+    ],
+    "tris": 60928,
+    "bytes": 10970422
+   },
+   "variants": [
+    "concrete_road_barrier"
+   ],
+   "lods": [
+    {
+     "lod": 0,
+     "file": "models/concrete_road_barrier/concrete_road_barrier_lod0.glb",
+     "tris": 498,
+     "bytes": 12044,
+     "texTier": "high"
+    },
+    {
+     "lod": 1,
+     "file": "models/concrete_road_barrier/concrete_road_barrier_lod1.glb",
+     "tris": 160,
+     "bytes": 5812,
+     "texTier": "low"
+    }
+   ],
+   "crossPlanes": [
+    "models/concrete_road_barrier/concrete_road_barrier_cross.glb"
+   ],
+   "impostor": {
+    "concrete_road_barrier": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "radius": 0.849,
+     "center": [
+      -0.002,
+      0.407,
+      0.027
+     ],
+     "size": [
+      1.541,
+      0.818,
+      0.63
+     ],
+     "atlas": {
+      "ultra": "impostors/concrete_road_barrier_imp_512.webp",
+      "high": "impostors/concrete_road_barrier_imp_512.webp",
+      "low": "impostors/concrete_road_barrier_imp_512.webp"
+     }
+    }
+   },
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 512,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "models/concrete_road_barrier/concrete_road_barrier_lod1.glb",
+     "tex/concrete_road_barrier/256/nor.webp",
+     "tex/concrete_road_barrier/256/diff.webp",
+     "tex/concrete_road_barrier/256/orm.webp",
+     "models/concrete_road_barrier/concrete_road_barrier_cross.glb",
+     "impostors/concrete_road_barrier_cross.webp",
+     "impostors/concrete_road_barrier_imp_512.webp"
+    ],
+    "high": [
+     "models/concrete_road_barrier/concrete_road_barrier_lod0.glb",
+     "tex/concrete_road_barrier/512/nor.webp",
+     "tex/concrete_road_barrier/512/diff.webp",
+     "tex/concrete_road_barrier/256/orm.webp",
+     "models/concrete_road_barrier/concrete_road_barrier_lod1.glb",
+     "tex/concrete_road_barrier/256/nor.webp",
+     "tex/concrete_road_barrier/256/diff.webp",
+     "models/concrete_road_barrier/concrete_road_barrier_cross.glb",
+     "impostors/concrete_road_barrier_cross.webp",
+     "impostors/concrete_road_barrier_imp_512.webp"
+    ],
+    "ultra": [
+     "models/concrete_road_barrier/concrete_road_barrier_lod0.glb",
+     "tex/concrete_road_barrier/512/nor.webp",
+     "tex/concrete_road_barrier/1024/diff.webp",
+     "tex/concrete_road_barrier/512/orm.webp",
+     "models/concrete_road_barrier/concrete_road_barrier_lod1.glb",
+     "tex/concrete_road_barrier/256/nor.webp",
+     "tex/concrete_road_barrier/256/diff.webp",
+     "models/concrete_road_barrier/concrete_road_barrier_cross.glb",
+     "impostors/concrete_road_barrier_cross.webp",
+     "impostors/concrete_road_barrier_imp_512.webp"
+    ]
+   },
+   "fallback": "géométrie procédurale existante"
+  },
+  {
+   "id": "fern_02",
+   "kind": "vegetation",
+   "lot": "vegetation",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/fern_02",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/fern_02/fern_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fern_02/fern_02_2k.gltf",
+      "bytes": 6899,
+      "sha256": "50540D37531F93FD693D5340D5B3095C9D6D2834FA05C74BEA797D54F290CB6A"
+     },
+     {
+      "path": "Commun/fern_02/textures/fern_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fern_02/fern_02_diff_2k.jpg",
+      "bytes": 993703,
+      "sha256": "9EE18172170728050871772E2CD6D8D37B52F9138E61B49B04486623F9CAF84B"
+     },
+     {
+      "path": "Commun/fern_02/textures/fern_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fern_02/fern_02_arm_2k.jpg",
+      "bytes": 850856,
+      "sha256": "1EAF9BD29E2D83A77CA5D89BDDDEBCD9216B8B4BA244644580FE5B89BBE713F1"
+     },
+     {
+      "path": "Commun/fern_02/fern_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+      "bytes": 176176,
+      "sha256": "FE1ABB762BCBBC7AD9E86925C8080437A62ADD257D9280E9142FDC85C226E64C"
+     },
+     {
+      "path": "Commun/fern_02/textures/fern_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fern_02/fern_02_nor_gl_2k.jpg",
+      "bytes": 1365615,
+      "sha256": "DFE1AC4A428D21F7C134411500177D66B8DD800C8FEC6F0040C50F44414A777B"
+     }
+    ],
+    "tris": 6232,
+    "bytes": 3393249
+   },
+   "variants": [
+    "fern_02_a",
+    "fern_02_b",
+    "fern_02_c",
+    "fern_02_d"
+   ],
+   "lods": [
+    {
+     "lod": 0,
+     "file": "models/fern_02/fern_02_lod0.glb",
+     "tris": 2399,
+     "bytes": 54516,
+     "texTier": "high"
+    },
+    {
+     "lod": 1,
+     "file": "models/fern_02/fern_02_lod1.glb",
+     "tris": 720,
+     "bytes": 20336,
+     "texTier": "low"
+    }
+   ],
+   "crossPlanes": [
+    "models/fern_02/fern_02.fern_02_a_cross.glb",
+    "models/fern_02/fern_02.fern_02_b_cross.glb",
+    "models/fern_02/fern_02.fern_02_c_cross.glb",
+    "models/fern_02/fern_02.fern_02_d_cross.glb"
+   ],
+   "impostor": {
+    "fern_02.fern_02_a": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "radius": 0.421,
+     "center": [
+      -0.022,
+      0.115,
+      -0.005
+     ],
+     "size": [
+      0.552,
+      0.287,
+      0.613
+     ],
+     "atlas": {
+      "ultra": "impostors/fern_02.fern_02_a_imp_512.webp",
+      "high": "impostors/fern_02.fern_02_a_imp_512.webp",
+      "low": "impostors/fern_02.fern_02_a_imp_512.webp"
+     }
+    },
+    "fern_02.fern_02_b": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "radius": 0.678,
+     "center": [
+      -0.032,
+      0.183,
+      0.025
+     ],
+     "size": [
+      0.985,
+      0.428,
+      0.893
+     ],
+     "atlas": {
+      "ultra": "impostors/fern_02.fern_02_b_imp_512.webp",
+      "high": "impostors/fern_02.fern_02_b_imp_512.webp",
+      "low": "impostors/fern_02.fern_02_b_imp_512.webp"
+     }
+    },
+    "fern_02.fern_02_c": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "radius": 0.59,
+     "center": [
+      0.008,
+      0.144,
+      -0.032
+     ],
+     "size": [
+      0.872,
+      0.346,
+      0.759
+     ],
+     "atlas": {
+      "ultra": "impostors/fern_02.fern_02_c_imp_512.webp",
+      "high": "impostors/fern_02.fern_02_c_imp_512.webp",
+      "low": "impostors/fern_02.fern_02_c_imp_512.webp"
+     }
+    },
+    "fern_02.fern_02_d": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "radius": 0.421,
+     "center": [
+      -0.004,
+      0.093,
+      -0.055
+     ],
+     "size": [
+      0.573,
+      0.213,
+      0.593
+     ],
+     "atlas": {
+      "ultra": "impostors/fern_02.fern_02_d_imp_512.webp",
+      "high": "impostors/fern_02.fern_02_d_imp_512.webp",
+      "low": "impostors/fern_02.fern_02_d_imp_512.webp"
+     }
+    }
+   },
+   "textureTiers": {
+    "ultra": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "models/fern_02/fern_02_lod1.glb",
+     "tex/fern_02/256/nor.webp",
+     "tex/fern_02/256/diff.webp",
+     "tex/fern_02/256/orm.webp",
+     "models/fern_02/fern_02.fern_02_a_cross.glb",
+     "impostors/fern_02.fern_02_a_cross.webp",
+     "models/fern_02/fern_02.fern_02_b_cross.glb",
+     "impostors/fern_02.fern_02_b_cross.webp",
+     "models/fern_02/fern_02.fern_02_c_cross.glb",
+     "impostors/fern_02.fern_02_c_cross.webp",
+     "models/fern_02/fern_02.fern_02_d_cross.glb",
+     "impostors/fern_02.fern_02_d_cross.webp",
+     "impostors/fern_02.fern_02_a_imp_512.webp",
+     "impostors/fern_02.fern_02_b_imp_512.webp",
+     "impostors/fern_02.fern_02_c_imp_512.webp",
+     "impostors/fern_02.fern_02_d_imp_512.webp"
+    ],
+    "high": [
+     "models/fern_02/fern_02_lod0.glb",
+     "tex/fern_02/512/nor.webp",
+     "tex/fern_02/512/diff.webp",
+     "tex/fern_02/256/orm.webp",
+     "models/fern_02/fern_02_lod1.glb",
+     "tex/fern_02/256/nor.webp",
+     "tex/fern_02/256/diff.webp",
+     "models/fern_02/fern_02.fern_02_a_cross.glb",
+     "impostors/fern_02.fern_02_a_cross.webp",
+     "models/fern_02/fern_02.fern_02_b_cross.glb",
+     "impostors/fern_02.fern_02_b_cross.webp",
+     "models/fern_02/fern_02.fern_02_c_cross.glb",
+     "impostors/fern_02.fern_02_c_cross.webp",
+     "models/fern_02/fern_02.fern_02_d_cross.glb",
+     "impostors/fern_02.fern_02_d_cross.webp",
+     "impostors/fern_02.fern_02_a_imp_512.webp",
+     "impostors/fern_02.fern_02_b_imp_512.webp",
+     "impostors/fern_02.fern_02_c_imp_512.webp",
+     "impostors/fern_02.fern_02_d_imp_512.webp"
+    ],
+    "ultra": [
+     "models/fern_02/fern_02_lod0.glb",
+     "tex/fern_02/512/nor.webp",
+     "tex/fern_02/512/diff.webp",
+     "tex/fern_02/512/orm.webp",
+     "models/fern_02/fern_02_lod1.glb",
+     "tex/fern_02/256/nor.webp",
+     "tex/fern_02/256/diff.webp",
+     "models/fern_02/fern_02.fern_02_a_cross.glb",
+     "impostors/fern_02.fern_02_a_cross.webp",
+     "models/fern_02/fern_02.fern_02_b_cross.glb",
+     "impostors/fern_02.fern_02_b_cross.webp",
+     "models/fern_02/fern_02.fern_02_c_cross.glb",
+     "impostors/fern_02.fern_02_c_cross.webp",
+     "models/fern_02/fern_02.fern_02_d_cross.glb",
+     "impostors/fern_02.fern_02_d_cross.webp",
+     "impostors/fern_02.fern_02_a_imp_512.webp",
+     "impostors/fern_02.fern_02_b_imp_512.webp",
+     "impostors/fern_02.fern_02_c_imp_512.webp",
+     "impostors/fern_02.fern_02_d_imp_512.webp"
+    ]
+   },
+   "fallback": "assets/vegetation (sprites existants)"
+  },
+  {
+   "id": "boulder_01",
+   "kind": "prop",
+   "lot": "route_sol_roche",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/boulder_01",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/boulder_01/boulder_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/boulder_01/boulder_01_2k.gltf",
+      "bytes": 2773,
+      "sha256": "52D118B56748A18509E4EC0075D07B254D72A0401793F22363C0BB3A682E7361"
+     },
+     {
+      "path": "Scandinavie/boulder_01/textures/boulder_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_nor_gl_2k.jpg",
+      "bytes": 4649207,
+      "sha256": "5174B318712AC7725CBCB55D422607F9C66D7F8D035C5412AB897B5939E2DB6B"
+     },
+     {
+      "path": "Scandinavie/boulder_01/textures/boulder_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_diff_2k.jpg",
+      "bytes": 3672483,
+      "sha256": "90BBAA17C1FE0254D2B0B6E5148264FA834953A72724D566F14AF029EEBE3CA3"
+     },
+     {
+      "path": "Scandinavie/boulder_01/boulder_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/boulder_01/boulder_01.bin",
+      "bytes": 2938808,
+      "sha256": "7F5B06503D62BD95BFE9C6B8A354A5CC8FF04A4D271A8CF87A3E3125DB4232D7"
+     },
+     {
+      "path": "Scandinavie/boulder_01/textures/boulder_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_arm_2k.jpg",
+      "bytes": 2273068,
+      "sha256": "AB52859DDE519B4822111AA60916B6D21F8A6966C67B6CEC44D1CD0775B8A86A"
+     }
+    ],
+    "tris": 66122,
+    "bytes": 13536339
+   },
+   "variants": [
+    "boulder_01"
+   ],
+   "lods": [
+    {
+     "lod": 0,
+     "file": "models/boulder_01/boulder_01_lod0.glb",
+     "tris": 1367,
+     "bytes": 21896,
+     "texTier": "high"
+    },
+    {
+     "lod": 1,
+     "file": "models/boulder_01/boulder_01_lod1.glb",
+     "tris": 200,
+     "bytes": 4908,
+     "texTier": "low"
+    }
+   ],
+   "crossPlanes": [
+    "models/boulder_01/boulder_01_cross.glb"
+   ],
+   "impostor": {
+    "boulder_01": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "radius": 1.126,
+     "center": [
+      -0.119,
+      0.43,
+      -0.034
+     ],
+     "size": [
+      1.255,
+      0.998,
+      1.817
+     ],
+     "atlas": {
+      "ultra": "impostors/boulder_01_imp_512.webp",
+      "high": "impostors/boulder_01_imp_512.webp",
+      "low": "impostors/boulder_01_imp_512.webp"
+     }
+    }
+   },
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "models/boulder_01/boulder_01_lod1.glb",
+     "tex/boulder_01/256/nor.webp",
+     "tex/boulder_01/256/diff.webp",
+     "tex/boulder_01/256/orm.webp",
+     "models/boulder_01/boulder_01_cross.glb",
+     "impostors/boulder_01_cross.webp",
+     "impostors/boulder_01_imp_512.webp"
+    ],
+    "high": [
+     "models/boulder_01/boulder_01_lod0.glb",
+     "tex/boulder_01/512/nor.webp",
+     "tex/boulder_01/512/diff.webp",
+     "tex/boulder_01/256/orm.webp",
+     "models/boulder_01/boulder_01_lod1.glb",
+     "tex/boulder_01/256/nor.webp",
+     "tex/boulder_01/256/diff.webp",
+     "models/boulder_01/boulder_01_cross.glb",
+     "impostors/boulder_01_cross.webp",
+     "impostors/boulder_01_imp_512.webp"
+    ],
+    "ultra": [
+     "models/boulder_01/boulder_01_lod0.glb",
+     "tex/boulder_01/1024/nor.webp",
+     "tex/boulder_01/1024/diff.webp",
+     "tex/boulder_01/512/orm.webp",
+     "models/boulder_01/boulder_01_lod1.glb",
+     "tex/boulder_01/256/nor.webp",
+     "tex/boulder_01/256/diff.webp",
+     "models/boulder_01/boulder_01_cross.glb",
+     "impostors/boulder_01_cross.webp",
+     "impostors/boulder_01_imp_512.webp"
+    ]
+   },
+   "fallback": "géométrie procédurale existante"
+  },
+  {
+   "id": "rock_face_01",
+   "kind": "prop",
+   "lot": "route_sol_roche",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/rock_face_01",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/rock_face_01/rock_face_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/rock_face_01/rock_face_01_2k.gltf",
+      "bytes": 2793,
+      "sha256": "5AB7FA969B57DE507DB72627D41F1B901E11AE406E52024B1C267C7C1CAAD40A"
+     },
+     {
+      "path": "Scandinavie/rock_face_01/textures/rock_face_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_face_01/rock_face_01_arm_2k.jpg",
+      "bytes": 2592972,
+      "sha256": "4738D73C0CD757971DCB32E52BA644B9E520173127108A342A3478A8586A805D"
+     },
+     {
+      "path": "Scandinavie/rock_face_01/rock_face_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_face_01/rock_face_01.bin",
+      "bytes": 476436,
+      "sha256": "873EAC0319333E92BC96DDEEDF8EBF69DC3C68FF1DFE32D8C14DDC165CDB20AC"
+     },
+     {
+      "path": "Scandinavie/rock_face_01/textures/rock_face_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_face_01/rock_face_01_nor_gl_2k.jpg",
+      "bytes": 3970196,
+      "sha256": "751749444A78CEDBB0E1FCDE38EB5CBB8AC30095FAFEC823C64F67FB7A04D8C6"
+     },
+     {
+      "path": "Scandinavie/rock_face_01/textures/rock_face_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_face_01/rock_face_01_diff_2k.jpg",
+      "bytes": 3167302,
+      "sha256": "447525A84E88138BDAECD90D6A3DD957BD81031A8652FA1809C7A3AF0033F465"
+     }
+    ],
+    "tris": 20174,
+    "bytes": 10209699
+   },
+   "variants": [
+    "rock_face_01"
+   ],
+   "lods": [
+    {
+     "lod": 0,
+     "file": "models/rock_face_01/rock_face_01_lod0.glb",
+     "tris": 2000,
+     "bytes": 39096,
+     "texTier": "high"
+    },
+    {
+     "lod": 1,
+     "file": "models/rock_face_01/rock_face_01_lod1.glb",
+     "tris": 499,
+     "bytes": 12544,
+     "texTier": "low"
+    },
+    {
+     "lod": 2,
+     "file": "models/rock_face_01/rock_face_01_lod2.glb",
+     "tris": 149,
+     "bytes": 5764,
+     "texTier": "low"
+    }
+   ],
+   "crossPlanes": [
+    "models/rock_face_01/rock_face_01_cross.glb"
+   ],
+   "impostor": {
+    "rock_face_01": {
+     "views": 8,
+     "cols": 4,
+     "rows": 2,
+     "elevationDeg": 10,
+     "radius": 3.178,
+     "center": [
+      0.335,
+      1.746,
+      -1.551
+     ],
+     "size": [
+      4.92,
+      3.56,
+      3.824
+     ],
+     "atlas": {
+      "ultra": "impostors/rock_face_01_imp_512.webp",
+      "high": "impostors/rock_face_01_imp_512.webp",
+      "low": "impostors/rock_face_01_imp_512.webp"
+     }
+    }
+   },
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "models/rock_face_01/rock_face_01_lod1.glb",
+     "tex/rock_face_01/256/nor.webp",
+     "tex/rock_face_01/256/diff.webp",
+     "tex/rock_face_01/256/orm.webp",
+     "models/rock_face_01/rock_face_01_lod2.glb",
+     "models/rock_face_01/rock_face_01_cross.glb",
+     "impostors/rock_face_01_cross.webp",
+     "impostors/rock_face_01_imp_512.webp"
+    ],
+    "high": [
+     "models/rock_face_01/rock_face_01_lod0.glb",
+     "tex/rock_face_01/512/nor.webp",
+     "tex/rock_face_01/512/diff.webp",
+     "tex/rock_face_01/256/orm.webp",
+     "models/rock_face_01/rock_face_01_lod1.glb",
+     "tex/rock_face_01/256/nor.webp",
+     "tex/rock_face_01/256/diff.webp",
+     "models/rock_face_01/rock_face_01_lod2.glb",
+     "models/rock_face_01/rock_face_01_cross.glb",
+     "impostors/rock_face_01_cross.webp",
+     "impostors/rock_face_01_imp_512.webp"
+    ],
+    "ultra": [
+     "models/rock_face_01/rock_face_01_lod0.glb",
+     "tex/rock_face_01/1024/nor.webp",
+     "tex/rock_face_01/1024/diff.webp",
+     "tex/rock_face_01/512/orm.webp",
+     "models/rock_face_01/rock_face_01_lod1.glb",
+     "tex/rock_face_01/256/nor.webp",
+     "tex/rock_face_01/256/diff.webp",
+     "models/rock_face_01/rock_face_01_lod2.glb",
+     "models/rock_face_01/rock_face_01_cross.glb",
+     "impostors/rock_face_01_cross.webp",
+     "impostors/rock_face_01_imp_512.webp"
+    ]
+   },
+   "fallback": "géométrie procédurale existante"
+  },
+  {
+   "id": "tree_small_02",
+   "kind": "tree",
+   "lot": "vegetation",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/tree_small_02",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/tree_small_02/tree_small_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/tree_small_02/tree_small_02_2k.gltf",
+      "bytes": 9075,
+      "sha256": "A1A7C8A145C811392457C111BFF8192146F655A75B5DE163EC659CD32AF17726"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_branch_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_branch_nor_gl_2k.jpg",
+      "bytes": 1781975,
+      "sha256": "368505992D867BB50ECCC00D77940A7A3EAF32F42DE9F536D105407B0D6DF3FD"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_branch_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_branch_diff_2k.jpg",
+      "bytes": 1425692,
+      "sha256": "9032DE9E063EE7E3763A6B10D19D89302F5776E85A966B6DD1C3A5634B2A80E1"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_branch_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_branch_arm_2k.jpg",
+      "bytes": 1147503,
+      "sha256": "82DA928CC4E8A45C559F6ABE8053227C7AE6CC14EB8D026A30C203AEDD087042"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_leaves_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_leaves_nor_gl_2k.jpg",
+      "bytes": 2395771,
+      "sha256": "40C956E345430562CDB4D0470C7D499AA160F1FA3DD7555D88BE2DEDF0D7FF2E"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_leaves_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_leaves_diff_2k.jpg",
+      "bytes": 961870,
+      "sha256": "6C984A46861562F2A20381C54106AA5E07CE0D3FCE785907F8D263157E7561AF"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_leaves_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_leaves_arm_2k.jpg",
+      "bytes": 2191542,
+      "sha256": "A126C0D92B60C44C0664E4D3651831970E259B0D5A1FB39EBB67081CBECACA96"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_nor_gl_2k.jpg",
+      "bytes": 4555311,
+      "sha256": "CB7897FC0AEA602964836116ECF631614ECE2970F579647FE1070BCCB428FE89"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_diff_2k.jpg",
+      "bytes": 3170612,
+      "sha256": "4AB3210B6EC6BB1181145500BCA71D1C1F81EAD6BAAA8600F5979C2CEC50C6A4"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/textures/tree_small_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_small_02/tree_small_02_arm_2k.jpg",
+      "bytes": 2586815,
+      "sha256": "E96B4E84E9786B982D01562E0D249F6E58DB1B656DD511DB7C034D6ED60B1C92"
+     },
+     {
+      "path": "Scandinavie/tree_small_02/tree_small_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_small_02/tree_small_02.bin",
+      "bytes": 95102324,
+      "sha256": "8DA6C3C389AD8748286D1B7488CD827F75EBDAD9D8F59EF7DFB0916DF5EDC634"
+     }
+    ],
+    "tris": 2062487,
+    "bytes": 115328490
+   },
+   "variants": [
+    {
+     "name": "tree_small_02",
+     "default": true,
+     "size": [
+      2.92,
+      4.55,
+      4.29
+     ],
+     "lods": [
+      {
+       "lod": 0,
+       "file": "models/tree_small_02/tree_small_02_lod0.glb",
+       "tris": 711,
+       "bytes": 21492
+      },
+      {
+       "lod": 1,
+       "file": "models/tree_small_02/tree_small_02_lod1.glb",
+       "tris": 8,
+       "bytes": 2136
+      }
+     ],
+     "impostor": {
+      "views": 8,
+      "cols": 4,
+      "rows": 2,
+      "elevationDeg": 10,
+      "width": 5.936,
+      "height": 4.783,
+      "centerY": 2.253,
+      "atlas": {
+       "low": "impostors/tree_small_02_imp_256.webp",
+       "high": "impostors/tree_small_02_imp_256.webp",
+       "ultra": "impostors/tree_small_02_imp_512.webp"
+      }
+     }
+    }
+   ],
+   "lodPolicy": {
+    "meshAbovePx": 100,
+    "crossBetweenPx": [
+     25,
+     100
+    ],
+    "impostorBelowPx": 25,
+    "hysteresis": 0.15,
+    "lowProfileMesh": false
+   },
+   "textureTiers": {
+    "trunk": {
+     "ultra": 512,
+     "high": 256
+    },
+    "cardsDiff": {
+     "ultra": 1024,
+     "high": 512
+    },
+    "cardsNor": {
+     "ultra": 512,
+     "high": 256
+    },
+    "crossDiff": {
+     "ultra": 512,
+     "high": 256,
+     "low": 256
+    },
+    "crossNor": {
+     "ultra": 256,
+     "high": 128,
+     "low": 128
+    },
+    "impostor": {
+     "ultra": 512,
+     "high": 256,
+     "low": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "models/tree_small_02/tree_small_02_lod1.glb",
+     "impostors/tree_small_02_cross_diff_256.webp",
+     "impostors/tree_small_02_cross_nor_128.webp",
+     "impostors/tree_small_02_imp_256.webp"
+    ],
+    "high": [
+     "models/tree_small_02/tree_small_02_lod0.glb",
+     "tex/tree_small_02/256/trunk_nor.webp",
+     "tex/tree_small_02/256/trunk_diff.webp",
+     "tex/tree_small_02/256/trunk_orm.webp",
+     "impostors/tree_small_02_cards_diff_512.webp",
+     "impostors/tree_small_02_cards_nor_256.webp",
+     "models/tree_small_02/tree_small_02_lod1.glb",
+     "impostors/tree_small_02_cross_diff_256.webp",
+     "impostors/tree_small_02_cross_nor_128.webp",
+     "impostors/tree_small_02_imp_256.webp"
+    ],
+    "ultra": [
+     "models/tree_small_02/tree_small_02_lod0.glb",
+     "tex/tree_small_02/512/trunk_nor.webp",
+     "tex/tree_small_02/512/trunk_diff.webp",
+     "tex/tree_small_02/512/trunk_orm.webp",
+     "impostors/tree_small_02_cards_diff_1024.webp",
+     "impostors/tree_small_02_cards_nor_512.webp",
+     "models/tree_small_02/tree_small_02_lod1.glb",
+     "impostors/tree_small_02_cross_diff_512.webp",
+     "impostors/tree_small_02_cross_nor_256.webp",
+     "impostors/tree_small_02_imp_512.webp"
+    ]
+   },
+   "fallback": "assets/vegetation/veg_sapin_01.webp, veg_bouleau_01.webp (sprites existants)"
+  },
+  {
+   "id": "fir_sapling_medium",
+   "kind": "tree",
+   "lot": "vegetation",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/fir_sapling_medium",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/fir_sapling_medium/fir_sapling_medium_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/fir_sapling_medium/fir_sapling_medium_2k.gltf",
+      "bytes": 17059,
+      "sha256": "479FA6C4CDEEBB9DAC3A7119FAFA2D882E71820332F825522E3539F91F89589A"
+     },
+     {
+      "path": "Scandinavie/fir_sapling_medium/textures/fir_sapling_medium_branches_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_branches_nor_gl_2k.jpg",
+      "bytes": 3920997,
+      "sha256": "FC12DB22E058F81340A4D4D08C0F2A50BB0A8960C9FC23A760E625BF2D9D1970"
+     },
+     {
+      "path": "Scandinavie/fir_sapling_medium/textures/fir_sapling_medium_branches_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_branches_diff_2k.jpg",
+      "bytes": 2839282,
+      "sha256": "C3DBCE0207D9B0E6D1EF3D2E3C3BA394722464C898E6D4EB6B76439ADA76E0B3"
+     },
+     {
+      "path": "Scandinavie/fir_sapling_medium/textures/fir_sapling_medium_branches_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_branches_arm_2k.jpg",
+      "bytes": 2783615,
+      "sha256": "774C585E2F92082DE4BF2955ADE4F405DC73BF62899A71B1876788CE21D54784"
+     },
+     {
+      "path": "Scandinavie/fir_sapling_medium/textures/fir_sapling_medium_twigs_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_twigs_nor_gl_2k.jpg",
+      "bytes": 1611490,
+      "sha256": "874596561E6FA69AE6FC381E77180298441BD469B3918BB493436EA829CCD815"
+     },
+     {
+      "path": "Scandinavie/fir_sapling_medium/textures/fir_sapling_medium_twigs_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_twigs_diff_2k.jpg",
+      "bytes": 908300,
+      "sha256": "6B2ABDB5D0BF01D44AEA517A1010A41CC63B891FFC7DABA3972180E57A8D0B7F"
+     },
+     {
+      "path": "Scandinavie/fir_sapling_medium/textures/fir_sapling_medium_twigs_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/fir_sapling_medium/fir_sapling_medium_twigs_arm_2k.jpg",
+      "bytes": 1271524,
+      "sha256": "16F785953E0C72931C478801064B8E552675E76C62A2880BEDC7E8E90593CA14"
+     },
+     {
+      "path": "Scandinavie/fir_sapling_medium/fir_sapling_medium.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_sapling_medium/fir_sapling_medium.bin",
+      "bytes": 74159400,
+      "sha256": "E3F3FABCAA1BACFC8B1FECA5E6500B13C63A0E45CD812E663D01D31B042D73B1"
+     }
+    ],
+    "tris": 1533513,
+    "bytes": 87511667
+   },
+   "variants": [
+    {
+     "name": "fir_sapling_medium_a",
+     "default": true,
+     "size": [
+      4.98,
+      8.82,
+      5.27
+     ],
+     "lods": [
+      {
+       "lod": 0,
+       "file": "models/fir_sapling_medium/fir_sapling_medium_a_lod0.glb",
+       "tris": 369,
+       "bytes": 13844
+      },
+      {
+       "lod": 1,
+       "file": "models/fir_sapling_medium/fir_sapling_medium_a_lod1.glb",
+       "tris": 8,
+       "bytes": 2168
+      }
+     ],
+     "impostor": {
+      "views": 8,
+      "cols": 4,
+      "rows": 2,
+      "elevationDeg": 10,
+      "width": 5.548,
+      "height": 9.262,
+      "centerY": 4.327,
+      "atlas": {
+       "low": "impostors/fir_sapling_medium_a_imp_256.webp",
+       "high": "impostors/fir_sapling_medium_a_imp_256.webp",
+       "ultra": "impostors/fir_sapling_medium_a_imp_512.webp"
+      }
+     }
+    },
+    {
+     "name": "fir_sapling_medium_b",
+     "default": false,
+     "size": [
+      4.27,
+      7.79,
+      3.96
+     ],
+     "lods": [
+      {
+       "lod": 0,
+       "file": "models/fir_sapling_medium/fir_sapling_medium_b_lod0.glb",
+       "tris": 415,
+       "bytes": 13808
+      },
+      {
+       "lod": 1,
+       "file": "models/fir_sapling_medium/fir_sapling_medium_b_lod1.glb",
+       "tris": 8,
+       "bytes": 2172
+      }
+     ],
+     "impostor": {
+      "views": 8,
+      "cols": 4,
+      "rows": 2,
+      "elevationDeg": 10,
+      "width": 4.536,
+      "height": 8.184,
+      "centerY": 3.779,
+      "atlas": {
+       "low": "impostors/fir_sapling_medium_b_imp_256.webp",
+       "high": "impostors/fir_sapling_medium_b_imp_256.webp",
+       "ultra": "impostors/fir_sapling_medium_b_imp_512.webp"
+      }
+     }
+    },
+    {
+     "name": "fir_sapling_medium_c",
+     "default": false,
+     "size": [
+      4.31,
+      5.91,
+      4.01
+     ],
+     "lods": [
+      {
+       "lod": 0,
+       "file": "models/fir_sapling_medium/fir_sapling_medium_c_lod0.glb",
+       "tris": 405,
+       "bytes": 13820
+      },
+      {
+       "lod": 1,
+       "file": "models/fir_sapling_medium/fir_sapling_medium_c_lod1.glb",
+       "tris": 8,
+       "bytes": 2168
+      }
+     ],
+     "impostor": {
+      "views": 8,
+      "cols": 4,
+      "rows": 2,
+      "elevationDeg": 10,
+      "width": 4.569,
+      "height": 6.202,
+      "centerY": 2.801,
+      "atlas": {
+       "low": "impostors/fir_sapling_medium_c_imp_256.webp",
+       "high": "impostors/fir_sapling_medium_c_imp_256.webp",
+       "ultra": "impostors/fir_sapling_medium_c_imp_512.webp"
+      }
+     }
+    }
+   ],
+   "lodPolicy": {
+    "meshAbovePx": 100,
+    "crossBetweenPx": [
+     25,
+     100
+    ],
+    "impostorBelowPx": 25,
+    "hysteresis": 0.15,
+    "lowProfileMesh": false
+   },
+   "textureTiers": {
+    "trunk": {
+     "ultra": 512,
+     "high": 256
+    },
+    "cardsDiff": {
+     "ultra": 1024,
+     "high": 512
+    },
+    "cardsNor": {
+     "ultra": 512,
+     "high": 256
+    },
+    "crossDiff": {
+     "ultra": 512,
+     "high": 256,
+     "low": 256
+    },
+    "crossNor": {
+     "ultra": 256,
+     "high": 128,
+     "low": 128
+    },
+    "impostor": {
+     "ultra": 512,
+     "high": 256,
+     "low": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "models/fir_sapling_medium/fir_sapling_medium_a_lod1.glb",
+     "impostors/fir_sapling_medium_a_cross_diff_256.webp",
+     "impostors/fir_sapling_medium_a_cross_nor_128.webp",
+     "impostors/fir_sapling_medium_a_imp_256.webp"
+    ],
+    "high": [
+     "models/fir_sapling_medium/fir_sapling_medium_a_lod0.glb",
+     "tex/fir_sapling_medium/256/branches_nor.webp",
+     "tex/fir_sapling_medium/256/branches_diff.webp",
+     "tex/fir_sapling_medium/256/branches_orm.webp",
+     "impostors/fir_sapling_medium_a_cards_diff_512.webp",
+     "impostors/fir_sapling_medium_a_cards_nor_256.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_a_lod1.glb",
+     "impostors/fir_sapling_medium_a_cross_diff_256.webp",
+     "impostors/fir_sapling_medium_a_cross_nor_128.webp",
+     "impostors/fir_sapling_medium_a_imp_256.webp"
+    ],
+    "ultra": [
+     "models/fir_sapling_medium/fir_sapling_medium_a_lod0.glb",
+     "tex/fir_sapling_medium/512/branches_nor.webp",
+     "tex/fir_sapling_medium/512/branches_diff.webp",
+     "tex/fir_sapling_medium/512/branches_orm.webp",
+     "impostors/fir_sapling_medium_a_cards_diff_1024.webp",
+     "impostors/fir_sapling_medium_a_cards_nor_512.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_a_lod1.glb",
+     "impostors/fir_sapling_medium_a_cross_diff_512.webp",
+     "impostors/fir_sapling_medium_a_cross_nor_256.webp",
+     "impostors/fir_sapling_medium_a_imp_512.webp"
+    ]
+   },
+   "optionProfiles": {
+    "low": [
+     "models/fir_sapling_medium/fir_sapling_medium_b_lod1.glb",
+     "impostors/fir_sapling_medium_b_cross_diff_256.webp",
+     "impostors/fir_sapling_medium_b_cross_nor_128.webp",
+     "impostors/fir_sapling_medium_b_imp_256.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_c_lod1.glb",
+     "impostors/fir_sapling_medium_c_cross_diff_256.webp",
+     "impostors/fir_sapling_medium_c_cross_nor_128.webp",
+     "impostors/fir_sapling_medium_c_imp_256.webp"
+    ],
+    "high": [
+     "models/fir_sapling_medium/fir_sapling_medium_b_lod0.glb",
+     "tex/fir_sapling_medium/256/branches_nor.webp",
+     "tex/fir_sapling_medium/256/branches_diff.webp",
+     "tex/fir_sapling_medium/256/branches_orm.webp",
+     "impostors/fir_sapling_medium_b_cards_diff_512.webp",
+     "impostors/fir_sapling_medium_b_cards_nor_256.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_b_lod1.glb",
+     "impostors/fir_sapling_medium_b_cross_diff_256.webp",
+     "impostors/fir_sapling_medium_b_cross_nor_128.webp",
+     "impostors/fir_sapling_medium_b_imp_256.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_c_lod0.glb",
+     "impostors/fir_sapling_medium_c_cards_diff_512.webp",
+     "impostors/fir_sapling_medium_c_cards_nor_256.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_c_lod1.glb",
+     "impostors/fir_sapling_medium_c_cross_diff_256.webp",
+     "impostors/fir_sapling_medium_c_cross_nor_128.webp",
+     "impostors/fir_sapling_medium_c_imp_256.webp"
+    ],
+    "ultra": [
+     "models/fir_sapling_medium/fir_sapling_medium_b_lod0.glb",
+     "tex/fir_sapling_medium/512/branches_nor.webp",
+     "tex/fir_sapling_medium/512/branches_diff.webp",
+     "tex/fir_sapling_medium/512/branches_orm.webp",
+     "impostors/fir_sapling_medium_b_cards_diff_1024.webp",
+     "impostors/fir_sapling_medium_b_cards_nor_512.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_b_lod1.glb",
+     "impostors/fir_sapling_medium_b_cross_diff_512.webp",
+     "impostors/fir_sapling_medium_b_cross_nor_256.webp",
+     "impostors/fir_sapling_medium_b_imp_512.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_c_lod0.glb",
+     "impostors/fir_sapling_medium_c_cards_diff_1024.webp",
+     "impostors/fir_sapling_medium_c_cards_nor_512.webp",
+     "models/fir_sapling_medium/fir_sapling_medium_c_lod1.glb",
+     "impostors/fir_sapling_medium_c_cross_diff_512.webp",
+     "impostors/fir_sapling_medium_c_cross_nor_256.webp",
+     "impostors/fir_sapling_medium_c_imp_512.webp"
+    ]
+   },
+   "fallback": "assets/vegetation/veg_sapin_01.webp, veg_bouleau_01.webp (sprites existants)"
+  },
+  {
+   "id": "pine_tree_01",
+   "kind": "tree",
+   "lot": "vegetation",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/pine_tree_01",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/pine_tree_01/pine_tree_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/pine_tree_01/pine_tree_01_2k.gltf",
+      "bytes": 30596,
+      "sha256": "3BA564FDA11EE173D43B1302908E51EF491F95453F2793B1B17C3BF74ED0AD0B"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_bark_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_nor_gl_2k.jpg",
+      "bytes": 3373886,
+      "sha256": "5B0CC5C45F8F42C2BB7F20518F6A06485D4EAA5444380907916E278517CC5B1E"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_bark_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_diff_2k.jpg",
+      "bytes": 2700448,
+      "sha256": "359BB1BE7AAB30F5B79D391AF9EF088503D6D135D529C9FC06BCE60ADF28EF60"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_bark_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_arm_2k.jpg",
+      "bytes": 2941366,
+      "sha256": "7AFCCADF4D239DFBCB99338067BF1B4D0C3316B42021AC2D7CDF17F8DDDB7346"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_trunk_a_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_a_nor_gl_2k.jpg",
+      "bytes": 3642074,
+      "sha256": "783E714A9916F411ED6686E2558F469E4B3E0DE407C9E2ED797F97020B7BF6E9"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_trunk_a_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_a_diff_2k.jpg",
+      "bytes": 3028704,
+      "sha256": "34DC75688C783A9ECBBD79F072449F270BAEDEDB5787F556846C03759FA2F818"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_trunk_a_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_a_arm_2k.jpg",
+      "bytes": 2974686,
+      "sha256": "EE5D9AAD98A063ED67698AB39D972A764A719986DC704957F9B2A0E18A7D4EF2"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_twig_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_twig_nor_gl_2k.jpg",
+      "bytes": 2924424,
+      "sha256": "D1275B97C77199D22AA523BB408389D1C661517FEE1A73961B2F64D0697819C2"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_twig_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_twig_diff_2k.jpg",
+      "bytes": 1623201,
+      "sha256": "288F8752514DFCFB78E5D6BC927B585605A13B050A1A79DE78044F7C0574C0FC"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_twig_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_twig_arm_2k.jpg",
+      "bytes": 1524195,
+      "sha256": "4906628F36F545DB1BB9FB3D83CE247EF1266AE2AD77942F23066030C3ABCE22"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_trunk_b_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_b_nor_gl_2k.jpg",
+      "bytes": 3269280,
+      "sha256": "E8C30AF34534AE51F24F445B4A77F650F52F3E0771EF92CE834BBC148B2AD979"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_trunk_b_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_b_diff_2k.jpg",
+      "bytes": 2548347,
+      "sha256": "CE30477F492B6AEEE5C467350024FA375EB5F95E19F4AB60A2DC778C1559B696"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/textures/pine_tree_01_trunk_b_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_trunk_b_arm_2k.jpg",
+      "bytes": 2718246,
+      "sha256": "F4C3473798C9096A9050EEAFC699D1D6AEDC13C949A24A46405DD70869E80D08"
+     },
+     {
+      "path": "Scandinavie/pine_tree_01/pine_tree_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pine_tree_01/pine_tree_01.bin",
+      "bytes": 948849556,
+      "sha256": "9955AC7E2F8FE28DC6DA8E4D478593AD830F8A23D44E39A2187EF7DFFAC2646B"
+     }
+    ],
+    "tris": 17182252,
+    "bytes": 982149009
+   },
+   "variants": [
+    {
+     "name": "pine_tree_01_a",
+     "default": true,
+     "size": [
+      7.55,
+      20.35,
+      8.3
+     ],
+     "lods": [
+      {
+       "lod": 0,
+       "file": "models/pine_tree_01/pine_tree_01_a_lod0.glb",
+       "tris": 877,
+       "bytes": 24548
+      },
+      {
+       "lod": 1,
+       "file": "models/pine_tree_01/pine_tree_01_a_lod1.glb",
+       "tris": 8,
+       "bytes": 2140
+      }
+     ],
+     "impostor": {
+      "views": 8,
+      "cols": 4,
+      "rows": 2,
+      "elevationDeg": 10,
+      "width": 9.109,
+      "height": 21.371,
+      "centerY": 10.097,
+      "atlas": {
+       "low": "impostors/pine_tree_01_a_imp_256.webp",
+       "high": "impostors/pine_tree_01_a_imp_256.webp",
+       "ultra": "impostors/pine_tree_01_a_imp_512.webp"
+      }
+     }
+    },
+    {
+     "name": "pine_tree_01_b",
+     "default": false,
+     "size": [
+      7.2,
+      14.85,
+      7.57
+     ],
+     "lods": [
+      {
+       "lod": 0,
+       "file": "models/pine_tree_01/pine_tree_01_b_lod0.glb",
+       "tris": 914,
+       "bytes": 26316
+      },
+      {
+       "lod": 1,
+       "file": "models/pine_tree_01/pine_tree_01_b_lod1.glb",
+       "tris": 8,
+       "bytes": 2132
+      }
+     ],
+     "impostor": {
+      "views": 8,
+      "cols": 4,
+      "rows": 2,
+      "elevationDeg": 10,
+      "width": 8.292,
+      "height": 15.587,
+      "centerY": 7.336,
+      "atlas": {
+       "low": "impostors/pine_tree_01_b_imp_256.webp",
+       "high": "impostors/pine_tree_01_b_imp_256.webp",
+       "ultra": "impostors/pine_tree_01_b_imp_512.webp"
+      }
+     }
+    },
+    {
+     "name": "pine_tree_01_c",
+     "default": false,
+     "size": [
+      7.59,
+      17.53,
+      7.83
+     ],
+     "lods": [
+      {
+       "lod": 0,
+       "file": "models/pine_tree_01/pine_tree_01_c_lod0.glb",
+       "tris": 916,
+       "bytes": 26104
+      },
+      {
+       "lod": 1,
+       "file": "models/pine_tree_01/pine_tree_01_c_lod1.glb",
+       "tris": 8,
+       "bytes": 2132
+      }
+     ],
+     "impostor": {
+      "views": 8,
+      "cols": 4,
+      "rows": 2,
+      "elevationDeg": 10,
+      "width": 8.779,
+      "height": 18.403,
+      "centerY": 8.67,
+      "atlas": {
+       "low": "impostors/pine_tree_01_c_imp_256.webp",
+       "high": "impostors/pine_tree_01_c_imp_256.webp",
+       "ultra": "impostors/pine_tree_01_c_imp_512.webp"
+      }
+     }
+    }
+   ],
+   "lodPolicy": {
+    "meshAbovePx": 100,
+    "crossBetweenPx": [
+     25,
+     100
+    ],
+    "impostorBelowPx": 25,
+    "hysteresis": 0.15,
+    "lowProfileMesh": false
+   },
+   "textureTiers": {
+    "trunk": {
+     "ultra": 512,
+     "high": 256
+    },
+    "cardsDiff": {
+     "ultra": 1024,
+     "high": 512
+    },
+    "cardsNor": {
+     "ultra": 512,
+     "high": 256
+    },
+    "crossDiff": {
+     "ultra": 512,
+     "high": 256,
+     "low": 256
+    },
+    "crossNor": {
+     "ultra": 256,
+     "high": 128,
+     "low": 128
+    },
+    "impostor": {
+     "ultra": 512,
+     "high": 256,
+     "low": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "models/pine_tree_01/pine_tree_01_a_lod1.glb",
+     "impostors/pine_tree_01_a_cross_diff_256.webp",
+     "impostors/pine_tree_01_a_cross_nor_128.webp",
+     "impostors/pine_tree_01_a_imp_256.webp"
+    ],
+    "high": [
+     "models/pine_tree_01/pine_tree_01_a_lod0.glb",
+     "tex/pine_tree_01/256/bark_nor.webp",
+     "tex/pine_tree_01/256/bark_diff.webp",
+     "tex/pine_tree_01/256/bark_orm.webp",
+     "tex/pine_tree_01/256/trunk_a_nor.webp",
+     "tex/pine_tree_01/256/trunk_a_diff.webp",
+     "tex/pine_tree_01/256/trunk_a_orm.webp",
+     "impostors/pine_tree_01_a_cards_diff_512.webp",
+     "impostors/pine_tree_01_a_cards_nor_256.webp",
+     "models/pine_tree_01/pine_tree_01_a_lod1.glb",
+     "impostors/pine_tree_01_a_cross_diff_256.webp",
+     "impostors/pine_tree_01_a_cross_nor_128.webp",
+     "impostors/pine_tree_01_a_imp_256.webp"
+    ],
+    "ultra": [
+     "models/pine_tree_01/pine_tree_01_a_lod0.glb",
+     "tex/pine_tree_01/512/bark_nor.webp",
+     "tex/pine_tree_01/512/bark_diff.webp",
+     "tex/pine_tree_01/512/bark_orm.webp",
+     "tex/pine_tree_01/512/trunk_a_nor.webp",
+     "tex/pine_tree_01/512/trunk_a_diff.webp",
+     "tex/pine_tree_01/512/trunk_a_orm.webp",
+     "impostors/pine_tree_01_a_cards_diff_1024.webp",
+     "impostors/pine_tree_01_a_cards_nor_512.webp",
+     "models/pine_tree_01/pine_tree_01_a_lod1.glb",
+     "impostors/pine_tree_01_a_cross_diff_512.webp",
+     "impostors/pine_tree_01_a_cross_nor_256.webp",
+     "impostors/pine_tree_01_a_imp_512.webp"
+    ]
+   },
+   "optionProfiles": {
+    "low": [
+     "models/pine_tree_01/pine_tree_01_b_lod1.glb",
+     "impostors/pine_tree_01_b_cross_diff_256.webp",
+     "impostors/pine_tree_01_b_cross_nor_128.webp",
+     "impostors/pine_tree_01_b_imp_256.webp",
+     "models/pine_tree_01/pine_tree_01_c_lod1.glb",
+     "impostors/pine_tree_01_c_cross_diff_256.webp",
+     "impostors/pine_tree_01_c_cross_nor_128.webp",
+     "impostors/pine_tree_01_c_imp_256.webp"
+    ],
+    "high": [
+     "models/pine_tree_01/pine_tree_01_b_lod0.glb",
+     "tex/pine_tree_01/256/bark_nor.webp",
+     "tex/pine_tree_01/256/bark_diff.webp",
+     "tex/pine_tree_01/256/bark_orm.webp",
+     "tex/pine_tree_01/256/trunk_b_nor.webp",
+     "tex/pine_tree_01/256/trunk_b_diff.webp",
+     "tex/pine_tree_01/256/trunk_b_orm.webp",
+     "impostors/pine_tree_01_b_cards_diff_512.webp",
+     "impostors/pine_tree_01_b_cards_nor_256.webp",
+     "models/pine_tree_01/pine_tree_01_b_lod1.glb",
+     "impostors/pine_tree_01_b_cross_diff_256.webp",
+     "impostors/pine_tree_01_b_cross_nor_128.webp",
+     "impostors/pine_tree_01_b_imp_256.webp",
+     "models/pine_tree_01/pine_tree_01_c_lod0.glb",
+     "tex/pine_tree_01/256/trunk_c_nor.webp",
+     "tex/pine_tree_01/256/trunk_c_diff.webp",
+     "tex/pine_tree_01/256/trunk_c_orm.webp",
+     "impostors/pine_tree_01_c_cards_diff_512.webp",
+     "impostors/pine_tree_01_c_cards_nor_256.webp",
+     "models/pine_tree_01/pine_tree_01_c_lod1.glb",
+     "impostors/pine_tree_01_c_cross_diff_256.webp",
+     "impostors/pine_tree_01_c_cross_nor_128.webp",
+     "impostors/pine_tree_01_c_imp_256.webp"
+    ],
+    "ultra": [
+     "models/pine_tree_01/pine_tree_01_b_lod0.glb",
+     "tex/pine_tree_01/512/bark_nor.webp",
+     "tex/pine_tree_01/512/bark_diff.webp",
+     "tex/pine_tree_01/512/bark_orm.webp",
+     "tex/pine_tree_01/512/trunk_b_nor.webp",
+     "tex/pine_tree_01/512/trunk_b_diff.webp",
+     "tex/pine_tree_01/512/trunk_b_orm.webp",
+     "impostors/pine_tree_01_b_cards_diff_1024.webp",
+     "impostors/pine_tree_01_b_cards_nor_512.webp",
+     "models/pine_tree_01/pine_tree_01_b_lod1.glb",
+     "impostors/pine_tree_01_b_cross_diff_512.webp",
+     "impostors/pine_tree_01_b_cross_nor_256.webp",
+     "impostors/pine_tree_01_b_imp_512.webp",
+     "models/pine_tree_01/pine_tree_01_c_lod0.glb",
+     "tex/pine_tree_01/512/trunk_c_nor.webp",
+     "tex/pine_tree_01/512/trunk_c_diff.webp",
+     "tex/pine_tree_01/512/trunk_c_orm.webp",
+     "impostors/pine_tree_01_c_cards_diff_1024.webp",
+     "impostors/pine_tree_01_c_cards_nor_512.webp",
+     "models/pine_tree_01/pine_tree_01_c_lod1.glb",
+     "impostors/pine_tree_01_c_cross_diff_512.webp",
+     "impostors/pine_tree_01_c_cross_nor_256.webp",
+     "impostors/pine_tree_01_c_imp_512.webp"
+    ]
+   },
+   "fallback": "assets/vegetation/veg_sapin_01.webp, veg_bouleau_01.webp (sprites existants)"
+  },
+  {
+   "id": "asphalt_02",
+   "kind": "surface",
+   "lot": "route_sol_roche",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/asphalt_02",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/asphalt_02/asphalt_02_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/asphalt_02/asphalt_02_diff_2k.png",
+      "bytes": 9989224,
+      "sha256": "0F33CC1F8142BC1C19858B95F694DBF3A7BE99A3C385462B1729CF65804AF1D3"
+     },
+     {
+      "path": "Commun/asphalt_02/asphalt_02_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/asphalt_02/asphalt_02_nor_gl_2k.png",
+      "bytes": 9122344,
+      "sha256": "F96C0A1664E556D233B3F76E8F70AB08AF5B1C342786EFB99B72B8854563440E"
+     },
+     {
+      "path": "Commun/asphalt_02/asphalt_02_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/asphalt_02/asphalt_02_rough_2k.png",
+      "bytes": 2987659,
+      "sha256": "778FC203E68DDEEE5FD42214F199A3D43498F46CDA75A60DC9286074D81C9FFF"
+     }
+    ],
+    "bytes": 22099227
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "low": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/asphalt_02/512/diff.webp",
+     "surfaces/asphalt_02/512/nor.webp",
+     "surfaces/asphalt_02/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/asphalt_02/1024/diff.webp",
+     "surfaces/asphalt_02/1024/nor.webp",
+     "surfaces/asphalt_02/512/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/asphalt_02/1024/diff.webp",
+     "surfaces/asphalt_02/1024/nor.webp",
+     "surfaces/asphalt_02/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "gravel_road",
+   "kind": "surface",
+   "lot": "route_sol_roche",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/gravel_road",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/gravel_road/gravel_road_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/gravel_road/gravel_road_diff_2k.png",
+      "bytes": 21875180,
+      "sha256": "A726578E0E085302B4A80C0E273F48D3B6CB0019FEF95E4B7532293EE9ED7471"
+     },
+     {
+      "path": "Commun/gravel_road/gravel_road_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/gravel_road/gravel_road_nor_gl_2k.png",
+      "bytes": 22110021,
+      "sha256": "18C0B8143E83B174EA03F60BF64D6CE7D182C6437A7F994CFA80B47D4422D8F1"
+     },
+     {
+      "path": "Commun/gravel_road/gravel_road_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/gravel_road/gravel_road_rough_2k.png",
+      "bytes": 6556666,
+      "sha256": "36A382F1F29A51D7654CD4210E5E8F51C81F2EC943D711B5B5E75A23F9324D79"
+     }
+    ],
+    "bytes": 50541867
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/gravel_road/256/diff.webp",
+     "surfaces/gravel_road/256/nor.webp",
+     "surfaces/gravel_road/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/gravel_road/512/diff.webp",
+     "surfaces/gravel_road/512/nor.webp",
+     "surfaces/gravel_road/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/gravel_road/1024/diff.webp",
+     "surfaces/gravel_road/1024/nor.webp",
+     "surfaces/gravel_road/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "grass_ground",
+   "kind": "surface",
+   "lot": "route_sol_roche",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/grass_ground",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/grass_ground/grass_ground_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/grass_ground/grass_ground_diff_2k.png",
+      "bytes": 23017857,
+      "sha256": "711341BCEF8C1E7317A70E6BB39E1E63878E3946E26C93B78E3835F26BD26620"
+     },
+     {
+      "path": "Commun/grass_ground/grass_ground_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/grass_ground/grass_ground_nor_gl_2k.png",
+      "bytes": 24557731,
+      "sha256": "D215B1EF91E7FDDAEF060064B3A9219551BDEC51C64A14DEED8AA7CE0E68D012"
+     },
+     {
+      "path": "Commun/grass_ground/grass_ground_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/grass_ground/grass_ground_rough_2k.png",
+      "bytes": 6773940,
+      "sha256": "4BB2ECCA7BCA7AA8A84A8B4FC604ABAD633E7D1B73C0BF62C3279A2F28554DA2"
+     }
+    ],
+    "bytes": 54349528
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 1024,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 512,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/grass_ground/512/diff.webp",
+     "surfaces/grass_ground/256/nor.webp",
+     "surfaces/grass_ground/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/grass_ground/1024/diff.webp",
+     "surfaces/grass_ground/512/nor.webp",
+     "surfaces/grass_ground/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/grass_ground/1024/diff.webp",
+     "surfaces/grass_ground/1024/nor.webp",
+     "surfaces/grass_ground/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "rock_face",
+   "kind": "surface",
+   "lot": "route_sol_roche",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/rock_face",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/rock_face/rock_face_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_face/rock_face_diff_2k.png",
+      "bytes": 21741133,
+      "sha256": "7DBDF01FC89CB43C34E872615FC05F2739209DE5C9C6DFC65FDDB375BFCA2BC9"
+     },
+     {
+      "path": "Scandinavie/rock_face/rock_face_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_face/rock_face_nor_gl_2k.png",
+      "bytes": 22682579,
+      "sha256": "B419DD13A42936D8A2803DC7FB32E46C3F578FFC5D0B4B4E83A993CB067CBF95"
+     },
+     {
+      "path": "Scandinavie/rock_face/rock_face_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_face/rock_face_rough_2k.png",
+      "bytes": 6317956,
+      "sha256": "BDB1EE6080A9FC7AA62F6EA05DC4E5DC913C5A61BF574568EB022500944D7C10"
+     }
+    ],
+    "bytes": 50741668
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/rock_face/256/diff.webp",
+     "surfaces/rock_face/256/nor.webp",
+     "surfaces/rock_face/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/rock_face/512/diff.webp",
+     "surfaces/rock_face/512/nor.webp",
+     "surfaces/rock_face/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/rock_face/1024/diff.webp",
+     "surfaces/rock_face/1024/nor.webp",
+     "surfaces/rock_face/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "brown_mud_leaves_01",
+   "kind": "surface",
+   "lot": "option",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/brown_mud_leaves_01",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.png",
+      "bytes": 23451754,
+      "sha256": "2C60338DD2C83276B7B6B93ABB637C6FE88660D7FE034CE26CE1BBCE79466071"
+     },
+     {
+      "path": "Commun/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_2k.png",
+      "bytes": 24179463,
+      "sha256": "1737073D6E4AF451ED7F818C12644D7EB197BFADEC14BA6EA00D17C9E043DB49"
+     },
+     {
+      "path": "Commun/brown_mud_leaves_01/brown_mud_leaves_01_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_mud_leaves_01/brown_mud_leaves_01_rough_2k.png",
+      "bytes": 7334734,
+      "sha256": "2814AE484902295DD2B0BE31662AADA136350874862EC387A7B8AEB2F0454EF2"
+     }
+    ],
+    "bytes": 54965951
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/brown_mud_leaves_01/256/diff.webp",
+     "surfaces/brown_mud_leaves_01/256/nor.webp",
+     "surfaces/brown_mud_leaves_01/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/brown_mud_leaves_01/512/diff.webp",
+     "surfaces/brown_mud_leaves_01/512/nor.webp",
+     "surfaces/brown_mud_leaves_01/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/brown_mud_leaves_01/1024/diff.webp",
+     "surfaces/brown_mud_leaves_01/1024/nor.webp",
+     "surfaces/brown_mud_leaves_01/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "RoofingTiles012C",
+   "kind": "surface",
+   "lot": "batiments",
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=RoofingTiles012C",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/RoofingTiles012C/RoofingTiles012C_2K-JPG.zip",
+      "url": "https://ambientcg.com/get?file=RoofingTiles012C_2K-JPG.zip",
+      "bytes": 25828955,
+      "sha256": "857DFD44485E71BB7F5220B83DE06F07EC30CE96F6F54C081AE0FC845F7F7023"
+     }
+    ],
+    "bytes": 16033770
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/RoofingTiles012C/256/diff.webp",
+     "surfaces/RoofingTiles012C/256/nor.webp",
+     "surfaces/RoofingTiles012C/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/RoofingTiles012C/512/diff.webp",
+     "surfaces/RoofingTiles012C/512/nor.webp",
+     "surfaces/RoofingTiles012C/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/RoofingTiles012C/1024/diff.webp",
+     "surfaces/RoofingTiles012C/1024/nor.webp",
+     "surfaces/RoofingTiles012C/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "Asphalt001",
+   "kind": "surface",
+   "lot": "option",
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Asphalt001",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/Asphalt001/Asphalt001_2K-JPG.zip",
+      "url": "https://ambientcg.com/get?file=Asphalt001_2K-JPG.zip",
+      "bytes": 16378624,
+      "sha256": "A3C8D259D62EA8A247149AE95D5E823E0D295873EA04A04DE8A2588FCFA89B70"
+     }
+    ],
+    "bytes": 8947288
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "low": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/Asphalt001/512/diff.webp",
+     "surfaces/Asphalt001/512/nor.webp",
+     "surfaces/Asphalt001/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/Asphalt001/1024/diff.webp",
+     "surfaces/Asphalt001/1024/nor.webp",
+     "surfaces/Asphalt001/512/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/Asphalt001/1024/diff.webp",
+     "surfaces/Asphalt001/1024/nor.webp",
+     "surfaces/Asphalt001/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "Grass004",
+   "kind": "surface",
+   "lot": "option",
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Grass004",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/Grass004/Grass004_2K-JPG.zip",
+      "url": "https://ambientcg.com/get?file=Grass004_2K-JPG.zip",
+      "bytes": 39900302,
+      "sha256": "D7D3F08E8BB1E59AED0C3DBB85EA0B46D5308481F89B6A3FD62C0EC9E862245B"
+     }
+    ],
+    "bytes": 24733112
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 1024,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 512,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/Grass004/512/diff.webp",
+     "surfaces/Grass004/256/nor.webp",
+     "surfaces/Grass004/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/Grass004/1024/diff.webp",
+     "surfaces/Grass004/512/nor.webp",
+     "surfaces/Grass004/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/Grass004/1024/diff.webp",
+     "surfaces/Grass004/1024/nor.webp",
+     "surfaces/Grass004/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "Gravel018",
+   "kind": "surface",
+   "lot": "option",
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Gravel018",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/Gravel018/Gravel018_2K-JPG.zip",
+      "url": "https://ambientcg.com/get?file=Gravel018_2K-JPG.zip",
+      "bytes": 43490569,
+      "sha256": "430D98CC9D62339CF3B7EF22CF73444ED088FBDEB2821FA8BFBAD1781926ED95"
+     }
+    ],
+    "bytes": 21378619
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 512,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 256,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/Gravel018/256/diff.webp",
+     "surfaces/Gravel018/256/nor.webp",
+     "surfaces/Gravel018/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/Gravel018/512/diff.webp",
+     "surfaces/Gravel018/512/nor.webp",
+     "surfaces/Gravel018/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/Gravel018/1024/diff.webp",
+     "surfaces/Gravel018/1024/nor.webp",
+     "surfaces/Gravel018/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "mossy_rock",
+   "kind": "surface",
+   "lot": "option",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/mossy_rock",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Scandinavie/mossy_rock/mossy_rock_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/mossy_rock/mossy_rock_diff_2k.png",
+      "bytes": 9204163,
+      "sha256": "7A5CF7886FB46F71FF76D822939B0EB4169F7D29EF504918FE7526F948511302"
+     },
+     {
+      "path": "Scandinavie/mossy_rock/mossy_rock_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/mossy_rock/mossy_rock_nor_gl_2k.png",
+      "bytes": 8716359,
+      "sha256": "B72A20FB7101BD962150C1061CD1D798C2B2D77815092543593EB23D3F0F1735"
+     },
+     {
+      "path": "Scandinavie/mossy_rock/mossy_rock_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/mossy_rock/mossy_rock_rough_2k.png",
+      "bytes": 3022971,
+      "sha256": "4A47FBA6710E48E7EF2CFAC2DD32E2E900E5D4BDF0C2B372B3D5D599831681C6"
+     }
+    ],
+    "bytes": 20943493
+   },
+   "channels": {
+    "orm": "R occlusion (255 si absente), G rugosité, B métal = 0",
+    "nor": "OpenGL +Y"
+   },
+   "tiling": true,
+   "textureTiers": {
+    "ultra": {
+     "diff": 1024,
+     "nor": 1024,
+     "orm": 512
+    },
+    "high": {
+     "diff": 1024,
+     "nor": 512,
+     "orm": 256
+    },
+    "low": {
+     "diff": 512,
+     "nor": 256,
+     "orm": 256
+    }
+   },
+   "profiles": {
+    "low": [
+     "surfaces/mossy_rock/512/diff.webp",
+     "surfaces/mossy_rock/256/nor.webp",
+     "surfaces/mossy_rock/256/orm.webp"
+    ],
+    "high": [
+     "surfaces/mossy_rock/1024/diff.webp",
+     "surfaces/mossy_rock/512/nor.webp",
+     "surfaces/mossy_rock/256/orm.webp"
+    ],
+    "ultra": [
+     "surfaces/mossy_rock/1024/diff.webp",
+     "surfaces/mossy_rock/1024/nor.webp",
+     "surfaces/mossy_rock/512/orm.webp"
+    ]
+   },
+   "fallback": "assets/terrain (WebP existants)"
+  },
+  {
+   "id": "kloofendal_38d_partly_cloudy",
+   "kind": "sky",
+   "lot": "ciel",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/kloofendal_38d_partly_cloudy",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/kloofendal_38d_partly_cloudy/kloofendal_38d_partly_cloudy_2k.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloofendal_38d_partly_cloudy_2k.hdr",
+      "bytes": 6397400,
+      "sha256": "33273776858376516EDD956DAC3D87F59C584B7093ED883F50780F318ED4B9F1"
+     }
+    ],
+    "bytes": 6397400
+   },
+   "note": "Habitations visibles sous l’horizon : utiliser au-dessus du relief ou masquer par le terrain.",
+   "irradianceSH9": [
+    [
+     1.77913,
+     1.75616,
+     1.72238
+    ],
+    [
+     1.30229,
+     1.37103,
+     1.45198
+    ],
+    [
+     -1.35781,
+     -1.31976,
+     -1.2304
+    ],
+    [
+     -0.96057,
+     -0.94308,
+     -0.89275
+    ],
+    [
+     -1.29688,
+     -1.24319,
+     -1.14728
+    ],
+    [
+     -1.79826,
+     -1.72604,
+     -1.59368
+    ],
+    [
+     0.3995,
+     0.40128,
+     0.36859
+    ],
+    [
+     1.35943,
+     1.29342,
+     1.18098
+    ],
+    [
+     -0.17316,
+     -0.14465,
+     -0.14238
+    ]
+   ],
+   "energyDelta": 0.00286,
+   "profiles": {
+    "low": [
+     "sky/kloofendal_38d_partly_cloudy/env_256.hdr",
+     "sky/kloofendal_38d_partly_cloudy/bg_512.webp"
+    ],
+    "high": [
+     "sky/kloofendal_38d_partly_cloudy/env_512.hdr",
+     "sky/kloofendal_38d_partly_cloudy/bg_1024.webp"
+    ],
+    "ultra": [
+     "sky/kloofendal_38d_partly_cloudy/env_512.hdr",
+     "sky/kloofendal_38d_partly_cloudy/bg_2048.webp"
+    ]
+   },
+   "fallback": "ciel procédural existant"
+  },
+  {
+   "id": "grasslands_sunset",
+   "kind": "sky",
+   "lot": "option",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/grasslands_sunset",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/grasslands_sunset/grasslands_sunset_2k.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/grasslands_sunset_2k.hdr",
+      "bytes": 6585113,
+      "sha256": "27C00F7083E87280CE4AD84D87E0E55E2913F3C0495A316325156DF5065A11BA"
+     }
+    ],
+    "bytes": 6585113
+   },
+   "irradianceSH9": [
+    [
+     2.37632,
+     2.45907,
+     2.80506
+    ],
+    [
+     1.43277,
+     1.77394,
+     2.39328
+    ],
+    [
+     -0.95186,
+     -0.46545,
+     -0.35468
+    ],
+    [
+     -0.97653,
+     -0.59718,
+     -0.48536
+    ],
+    [
+     -0.54418,
+     -0.47126,
+     -0.42843
+    ],
+    [
+     -0.48455,
+     -0.40224,
+     -0.37241
+    ],
+    [
+     0.46365,
+     0.06129,
+     -0.11319
+    ],
+    [
+     1.19392,
+     0.488,
+     0.26649
+    ],
+    [
+     0.37125,
+     0.05703,
+     -0.1906
+    ]
+   ],
+   "energyDelta": 0.00358,
+   "profiles": {
+    "low": [
+     "sky/grasslands_sunset/env_256.hdr",
+     "sky/grasslands_sunset/bg_512.webp"
+    ],
+    "high": [
+     "sky/grasslands_sunset/env_256.hdr",
+     "sky/grasslands_sunset/bg_1024.webp"
+    ],
+    "ultra": [
+     "sky/grasslands_sunset/env_512.hdr",
+     "sky/grasslands_sunset/bg_2048.webp"
+    ]
+   },
+   "fallback": "ciel procédural existant"
+  },
+  {
+   "id": "rural_asphalt_road",
+   "kind": "sky",
+   "lot": "option",
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/rural_asphalt_road",
+    "license": "CC0 1.0",
+    "masters": [
+     {
+      "path": "Commun/rural_asphalt_road/rural_asphalt_road_2k.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/rural_asphalt_road_2k.hdr",
+      "bytes": 5750581,
+      "sha256": "E135ECFE1852E716B202DDB23678B1063AAB41E350588EB21B2A102B2AC74D63"
+     }
+    ],
+    "bytes": 5750581
+   },
+   "irradianceSH9": [
+    [
+     2.98308,
+     2.62601,
+     2.45534
+    ],
+    [
+     2.78702,
+     2.4012,
+     2.34094
+    ],
+    [
+     -2.2585,
+     -1.89221,
+     -1.72136
+    ],
+    [
+     -1.52194,
+     -1.27621,
+     -1.17145
+    ],
+    [
+     -2.47263,
+     -2.03531,
+     -1.82027
+    ],
+    [
+     -3.45482,
+     -2.84949,
+     -2.54683
+    ],
+    [
+     0.01426,
+     0.03735,
+     0.02922
+    ],
+    [
+     2.0671,
+     1.71567,
+     1.504
+    ],
+    [
+     -1.37236,
+     -1.08513,
+     -1.01326
+    ]
+   ],
+   "energyDelta": 0.00324,
+   "profiles": {
+    "low": [
+     "sky/rural_asphalt_road/env_256.hdr",
+     "sky/rural_asphalt_road/bg_512.webp"
+    ],
+    "high": [
+     "sky/rural_asphalt_road/env_512.hdr",
+     "sky/rural_asphalt_road/bg_1024.webp"
+    ],
+    "ultra": [
+     "sky/rural_asphalt_road/env_512.hdr",
+     "sky/rural_asphalt_road/bg_2048.webp"
+    ]
+   },
+   "fallback": "ciel procédural existant"
+  }
+ ],
+ "files": {
+  "impostors/boulder_01_cross.webp": {
+   "bytes": 6682,
+   "sha256": "03b6394213b835e53cf2f598ed56023331bf97f8e8a16f2656f9f48ea9a135f1"
+  },
+  "impostors/boulder_01_imp_1024.webp": {
+   "bytes": 24936,
+   "sha256": "d80bc463e44ed6a8b42372084af27b67cfc7e1fcefe6d555b176bf87bc23e5d3",
+   "note": "variante non référencée par défaut"
+  },
+  "impostors/boulder_01_imp_512.webp": {
+   "bytes": 18944,
+   "sha256": "21b0e8369e0b82497d4b408ab8a2058d724b455ed583dc9c5eb82123584ff44d"
+  },
+  "impostors/concrete_road_barrier_cross.webp": {
+   "bytes": 5674,
+   "sha256": "830a76ffd1d84aec87beee546c3835fc4093b7736cad25606050548a6c09167f"
+  },
+  "impostors/concrete_road_barrier_imp_1024.webp": {
+   "bytes": 27024,
+   "sha256": "d3099387e25b30e602d296aa726d4d6b5d389ca5d63af74c8287c0e83de46f46",
+   "note": "variante non référencée par défaut"
+  },
+  "impostors/concrete_road_barrier_imp_512.webp": {
+   "bytes": 19290,
+   "sha256": "f7c76e9874cfdb0071ea9e7ac41ad623512cb8e8879af3ad48ef140cd8618560"
+  },
+  "impostors/fern_02.fern_02_a_cross.webp": {
+   "bytes": 4336,
+   "sha256": "e868156cc549ebb19988c1f233f7d9b1b56ac10be8ad63d39d2b6dc7987fa9e5"
+  },
+  "impostors/fern_02.fern_02_a_imp_1024.webp": {
+   "bytes": 17152,
+   "sha256": "c586aa0942211cbc5edc285cd4b4b932fed95cc72556853f56d8d942edaa3d44",
+   "note": "variante non référencée par défaut"
+  },
+  "impostors/fern_02.fern_02_a_imp_512.webp": {
+   "bytes": 18596,
+   "sha256": "64a7d6ab27a0d8eb925332acbd010f0eae75ba8ece89336124a63359120f4af4"
+  },
+  "impostors/fern_02.fern_02_b_cross.webp": {
+   "bytes": 5186,
+   "sha256": "545e4ffa4e6da17527cfe084dd38a50bb8f6f3c56526306f83613bcc2e694870"
+  },
+  "impostors/fern_02.fern_02_b_imp_1024.webp": {
+   "bytes": 20948,
+   "sha256": "98b5b94f3cdb96c378d17ef752347ccfa72773f81ac6f52c34de847cef5a5bce",
+   "note": "variante non référencée par défaut"
+  },
+  "impostors/fern_02.fern_02_b_imp_512.webp": {
+   "bytes": 19930,
+   "sha256": "38e6b2dcdc2c9683265745035acd661bb2cbfdc5aa09ab3486e7c9514343d948"
+  },
+  "impostors/fern_02.fern_02_c_cross.webp": {
+   "bytes": 4690,
+   "sha256": "a3fab4390c3e529b4cf1da2e3433306a833d9d3779d73be13a99c0e982403690"
+  },
+  "impostors/fern_02.fern_02_c_imp_1024.webp": {
+   "bytes": 19018,
+   "sha256": "99850d9cb7990bd14a4ba4d5889d2901adb96946bc1ed8672bcfaeb008c81532",
+   "note": "variante non référencée par défaut"
+  },
+  "impostors/fern_02.fern_02_c_imp_512.webp": {
+   "bytes": 19046,
+   "sha256": "545fb49fd3fc0e0e5d38a213d07419a253a5e703601c3c18b9e6ce804d2ef094"
+  },
+  "impostors/fern_02.fern_02_d_cross.webp": {
+   "bytes": 4176,
+   "sha256": "93cf0b1eac1c6b88871513e28fcc91192a082d743331a623bb3256a19e299a47"
+  },
+  "impostors/fern_02.fern_02_d_imp_1024.webp": {
+   "bytes": 16420,
+   "sha256": "54e4b362e790bbed88700728172cc4e429dfb05ffea859c0210c192b2ee26986",
+   "note": "variante non référencée par défaut"
+  },
+  "impostors/fern_02.fern_02_d_imp_512.webp": {
+   "bytes": 16956,
+   "sha256": "3d97b739f898c6faa65d3e1f26bccf918b6d46e8f75dde82fd7d924bc52c08c7"
+  },
+  "impostors/fir_sapling_medium_a_cards_diff_1024.webp": {
+   "bytes": 139152,
+   "sha256": "557f20ee3dda3c6f3671db67161c271cf277e12edf6506bc012c8e0ddc005e32"
+  },
+  "impostors/fir_sapling_medium_a_cards_diff_512.webp": {
+   "bytes": 128692,
+   "sha256": "7822174cb04bc595724ac1ebefd865716c6d06bda57f98aea657bec66159049c"
+  },
+  "impostors/fir_sapling_medium_a_cards_nor_256.webp": {
+   "bytes": 46710,
+   "sha256": "3b2c2940ebe73d9cf0e2304c6bdc68750ce9f63c1db31faac0a0db543d48f3ef"
+  },
+  "impostors/fir_sapling_medium_a_cards_nor_512.webp": {
+   "bytes": 149782,
+   "sha256": "0c1d27bf774141c380ec9d1521812ca6edefadb0b017975bd076e3beac03c2e4"
+  },
+  "impostors/fir_sapling_medium_a_cross_diff_256.webp": {
+   "bytes": 39852,
+   "sha256": "aa2133c8dd53566abfc091bca0679312081a4332bc4036f31e14d362d3d004f5"
+  },
+  "impostors/fir_sapling_medium_a_cross_diff_512.webp": {
+   "bytes": 47928,
+   "sha256": "8415c8e454e464d7d859b65e77ebafcdcab783a96ce1c45bb5798c96c664159c"
+  },
+  "impostors/fir_sapling_medium_a_cross_nor_128.webp": {
+   "bytes": 13848,
+   "sha256": "ad2e16e6cc94c0785754ec5175b7be9e0d5b10b4252507e9c2680e3d74e545ef"
+  },
+  "impostors/fir_sapling_medium_a_cross_nor_256.webp": {
+   "bytes": 46698,
+   "sha256": "7eed8f1e33cc3219e3e532cf6d58df8b8de33fb59b0f81c8ecfb807bc769868c"
+  },
+  "impostors/fir_sapling_medium_a_imp_256.webp": {
+   "bytes": 45220,
+   "sha256": "7caf849e8d20618626ab64d1ba54f9999ce812cc13550545f64796b6916debb7"
+  },
+  "impostors/fir_sapling_medium_a_imp_512.webp": {
+   "bytes": 67870,
+   "sha256": "64a78bfbd3a120569c8307bdd9fb363e976eccabf2f01faa18d2d4bde03a98ea"
+  },
+  "impostors/fir_sapling_medium_b_cards_diff_1024.webp": {
+   "bytes": 126180,
+   "sha256": "f4fcc3ec00c886b8b1d8b7a5f5437170f66f8f8e0096f718e2a312df4c9b597e"
+  },
+  "impostors/fir_sapling_medium_b_cards_diff_512.webp": {
+   "bytes": 112398,
+   "sha256": "17a4c8782f3472c1d7775353de91b1592a7e003271fa0efc64d6818e89d54129"
+  },
+  "impostors/fir_sapling_medium_b_cards_nor_256.webp": {
+   "bytes": 40970,
+   "sha256": "b3cc6edf5db1cf263c4bc8f58da25041564840cf61e9113eb0c6e3acc7d5adbb"
+  },
+  "impostors/fir_sapling_medium_b_cards_nor_512.webp": {
+   "bytes": 128790,
+   "sha256": "76bf126362ed41fe8fefee615e757429d385bc0a500e0711db27aa04dfaf73e8"
+  },
+  "impostors/fir_sapling_medium_b_cross_diff_256.webp": {
+   "bytes": 34112,
+   "sha256": "a5a0571c1ad8b138ffc597f8b6fb77da01b2a6d026ac866cbe53ae6bbd51bfea"
+  },
+  "impostors/fir_sapling_medium_b_cross_diff_512.webp": {
+   "bytes": 40494,
+   "sha256": "c9059bb381ae0a9d66ba734493e310f5cd02af653d044957f2d9dd06536fb0ae"
+  },
+  "impostors/fir_sapling_medium_b_cross_nor_128.webp": {
+   "bytes": 12316,
+   "sha256": "6d9a705dc78dc0962c91f33479e64bdc0d95da94cc35ce27783a5f33e6b347e1"
+  },
+  "impostors/fir_sapling_medium_b_cross_nor_256.webp": {
+   "bytes": 39382,
+   "sha256": "5b49d57315910acf9f5e34d5a9c186874724269c055a342e10fcb08dce60a2cd"
+  },
+  "impostors/fir_sapling_medium_b_imp_256.webp": {
+   "bytes": 38876,
+   "sha256": "2813de898506e2622ea649ffcf6b3195e2d1ae1e8abe15a75fef74ded2be3f13"
+  },
+  "impostors/fir_sapling_medium_b_imp_512.webp": {
+   "bytes": 56368,
+   "sha256": "149f68e05b84a3f20ce473139848c8327a42bc9b5559a90980ad13e62bb5ab07"
+  },
+  "impostors/fir_sapling_medium_c_cards_diff_1024.webp": {
+   "bytes": 149480,
+   "sha256": "c23b1de8ccd6213fe4312e9e5f85b1f1b01de434d7613046d2d09e090336a706"
+  },
+  "impostors/fir_sapling_medium_c_cards_diff_512.webp": {
+   "bytes": 124710,
+   "sha256": "9b57bee4fb55937c092e9c0ace2b5902ee1455ad1f9b719759a60ebec54d1a61"
+  },
+  "impostors/fir_sapling_medium_c_cards_nor_256.webp": {
+   "bytes": 44292,
+   "sha256": "7fcc2e909cf65170fbdf8af9dbc881fff863616aea49e4124f04d1e1434657c8"
+  },
+  "impostors/fir_sapling_medium_c_cards_nor_512.webp": {
+   "bytes": 142210,
+   "sha256": "4c2df7917fa602165e586caa48c478174d3155213ef17a8d124da68cbd799aad"
+  },
+  "impostors/fir_sapling_medium_c_cross_diff_256.webp": {
+   "bytes": 36094,
+   "sha256": "b609fcc4b38e696b0b5a4fec9d651917716c4c3204725c27f1216cd1d94bd654"
+  },
+  "impostors/fir_sapling_medium_c_cross_diff_512.webp": {
+   "bytes": 44886,
+   "sha256": "e780c62236487cdeeab2d25a44e59f6f307a718af261b1717cd67adfe8659536"
+  },
+  "impostors/fir_sapling_medium_c_cross_nor_128.webp": {
+   "bytes": 13016,
+   "sha256": "ce361bd91af643b370bda7cbd66a65f7d2cce36b1f9cb38e72c2700f9b435795"
+  },
+  "impostors/fir_sapling_medium_c_cross_nor_256.webp": {
+   "bytes": 42088,
+   "sha256": "86877c03fec9ff63f5eca7c30204b0f11a397db09ed1adb006fbe63c14c0e488"
+  },
+  "impostors/fir_sapling_medium_c_imp_256.webp": {
+   "bytes": 41370,
+   "sha256": "aeda15ec7c17c6dfb428201914b12e108fa6b9e66799945ea5f1ae25c9aba4fe"
+  },
+  "impostors/fir_sapling_medium_c_imp_512.webp": {
+   "bytes": 62656,
+   "sha256": "5a4fa887560e443cd1c51e58e5523b3122efb87948f72cf46988c63b721662ee"
+  },
+  "impostors/pine_tree_01_a_cards_diff_1024.webp": {
+   "bytes": 115954,
+   "sha256": "e9a1bf904781a60b9365e6ab5d39c3641e224da4e97a30c9566516fb7e2dfa4f"
+  },
+  "impostors/pine_tree_01_a_cards_diff_512.webp": {
+   "bytes": 106042,
+   "sha256": "d1841fed3f22cf38df85aed3a8e21911899c7124f939b9bac6e5a6a059f1750f"
+  },
+  "impostors/pine_tree_01_a_cards_nor_256.webp": {
+   "bytes": 40502,
+   "sha256": "679735f3e6b9746f80657afe116915f3be3b6e16e44cc576481aa9d51121b546"
+  },
+  "impostors/pine_tree_01_a_cards_nor_512.webp": {
+   "bytes": 119490,
+   "sha256": "92b907579a078aa901cb580f35724c84b0718a60a7cdd3e5375d170879dbc82a"
+  },
+  "impostors/pine_tree_01_a_cross_diff_256.webp": {
+   "bytes": 32522,
+   "sha256": "d345708cdce36ee4b46b7f796819b706d917161e7103d8598b29f3f7a22ac22e"
+  },
+  "impostors/pine_tree_01_a_cross_diff_512.webp": {
+   "bytes": 40776,
+   "sha256": "3841280760c5f803b94b644eec78a0bf1c7edfffebb277a284f349f7b5a22a90"
+  },
+  "impostors/pine_tree_01_a_cross_nor_128.webp": {
+   "bytes": 11408,
+   "sha256": "e0cf2095fceb9a9b4aa64a277ef502f8586948ec55e7465c047e0393e8561c8c"
+  },
+  "impostors/pine_tree_01_a_cross_nor_256.webp": {
+   "bytes": 36036,
+   "sha256": "3cba03bfae58b0e0acf7b1d8afb76ce66b0d923410c374889fd9067ab52c452e"
+  },
+  "impostors/pine_tree_01_a_imp_256.webp": {
+   "bytes": 38080,
+   "sha256": "ee3a5807830d3367802ed793e9725e1e1048d8dc9fe91e47dc5503ec87861125"
+  },
+  "impostors/pine_tree_01_a_imp_512.webp": {
+   "bytes": 54248,
+   "sha256": "36516b80655a28116620040d26e9396d85675fad89ea3a972b5e5739c860b890"
+  },
+  "impostors/pine_tree_01_b_cards_diff_1024.webp": {
+   "bytes": 114880,
+   "sha256": "858aa50d21021766269a9cda285c02d4ef90dbea55a409ad29dbddf14971aed2"
+  },
+  "impostors/pine_tree_01_b_cards_diff_512.webp": {
+   "bytes": 101384,
+   "sha256": "c0bbd39a60b6df9ce63a7616377ae87fb08a599185f780a471253f0bf09f2354"
+  },
+  "impostors/pine_tree_01_b_cards_nor_256.webp": {
+   "bytes": 39938,
+   "sha256": "7812b3a2a6acc4f833b8b04e2b94ee16b16f1192a8947d26e6646b93c1d07cc1"
+  },
+  "impostors/pine_tree_01_b_cards_nor_512.webp": {
+   "bytes": 116752,
+   "sha256": "2f564ac5ef0a28946c5026483802dff734fbb88ab077c10269c33e356a4d2198"
+  },
+  "impostors/pine_tree_01_b_cross_diff_256.webp": {
+   "bytes": 30762,
+   "sha256": "2a7d02cebf25c6b88a9c96bef595d84f14cc907e192b55cf166bd52a70e68a5d"
+  },
+  "impostors/pine_tree_01_b_cross_diff_512.webp": {
+   "bytes": 38284,
+   "sha256": "a7241e71d973ba831883baa5099bf326d82289372e498113c5b4c757db66391c"
+  },
+  "impostors/pine_tree_01_b_cross_nor_128.webp": {
+   "bytes": 11330,
+   "sha256": "4e9325446d88fdb5eb5c91b572fbbff1c00fe207323fe6d3bf3519079ab0ebdc"
+  },
+  "impostors/pine_tree_01_b_cross_nor_256.webp": {
+   "bytes": 34526,
+   "sha256": "1ab6ffda2e8e1ef3993f7d7af32dadb37ee366e3ce92ae596fc9d57f04d5712d"
+  },
+  "impostors/pine_tree_01_b_imp_256.webp": {
+   "bytes": 37092,
+   "sha256": "70aa289e6054ef9d2545c82b540c15e8162fe800b572becba30e9f995042c668"
+  },
+  "impostors/pine_tree_01_b_imp_512.webp": {
+   "bytes": 52908,
+   "sha256": "fde138c3ae4df8d089100139778e6b9011ece2c6a02acc8a2c7b976f0ba75685"
+  },
+  "impostors/pine_tree_01_c_cards_diff_1024.webp": {
+   "bytes": 126554,
+   "sha256": "1263740adc37c51d727d89697e33c86ed7afe6b641c1584fc1fc7197ff69ced8"
+  },
+  "impostors/pine_tree_01_c_cards_diff_512.webp": {
+   "bytes": 110392,
+   "sha256": "9c813103579dcf0898c98f579ff37fcfe6e961eda088cc3038406e85109126bd"
+  },
+  "impostors/pine_tree_01_c_cards_nor_256.webp": {
+   "bytes": 41004,
+   "sha256": "ccb8e5f7b8b0bd4ba40e2a4503fb76e4be1779c4131f82cc0483fb26191d24ec"
+  },
+  "impostors/pine_tree_01_c_cards_nor_512.webp": {
+   "bytes": 125538,
+   "sha256": "287fa119ebc9ae3ce3b3cc3c8892ec827e0746f6262ea210c9946b7329246ea5"
+  },
+  "impostors/pine_tree_01_c_cross_diff_256.webp": {
+   "bytes": 32134,
+   "sha256": "76b6da8410bf5d1798eef8f88b352747e73365323c9db9f50c8cde67c76be75f"
+  },
+  "impostors/pine_tree_01_c_cross_diff_512.webp": {
+   "bytes": 39994,
+   "sha256": "87bbffb1997737b8a48452704a93d5c9053e5197d267b0a9b2f6ad82a3721367"
+  },
+  "impostors/pine_tree_01_c_cross_nor_128.webp": {
+   "bytes": 11220,
+   "sha256": "0f9727fbe3b7debc2a0f79cca1a9c2cbcc62f53371382a6631f256786b92e05e"
+  },
+  "impostors/pine_tree_01_c_cross_nor_256.webp": {
+   "bytes": 35876,
+   "sha256": "2d6aeb3bcd8e7837c7be5aaa761b31462d50b671bf4cc3a921826e50b9822086"
+  },
+  "impostors/pine_tree_01_c_imp_256.webp": {
+   "bytes": 37388,
+   "sha256": "79131b1e627f2578449dc0066978ac4c5b9bd3cd6c6361538b01d421107c7b68"
+  },
+  "impostors/pine_tree_01_c_imp_512.webp": {
+   "bytes": 53424,
+   "sha256": "54009e3d3d8ae895698d10f61f41382d8e7200f134df60bb93339e481cf4ec9d"
+  },
+  "impostors/rock_face_01_cross.webp": {
+   "bytes": 7888,
+   "sha256": "7f3e2477d276578ed19373f4c5d417327d6170b08f407410d27bbe13395c235f"
+  },
+  "impostors/rock_face_01_imp_1024.webp": {
+   "bytes": 30648,
+   "sha256": "9ccce267379f947c52ce5d0b574f07d2871e5e2da0577f71f3fa530874db3836",
+   "note": "variante non référencée par défaut"
+  },
+  "impostors/rock_face_01_imp_512.webp": {
+   "bytes": 21266,
+   "sha256": "3936f2cad4e1c0721f2cd1071e18d30eb7ded729a35e81c9e6c5e5af6a0a2962"
+  },
+  "impostors/tree_small_02_cards_diff_1024.webp": {
+   "bytes": 156274,
+   "sha256": "83bc000b46864054e76dee415e2bd6f73a2906bb70a8c07f40ff6d8e9bf0640f"
+  },
+  "impostors/tree_small_02_cards_diff_512.webp": {
+   "bytes": 116078,
+   "sha256": "2252d57286fd6703685776eee673fe66b722024e7b27a76b156c99ac17eb21f9"
+  },
+  "impostors/tree_small_02_cards_nor_256.webp": {
+   "bytes": 37020,
+   "sha256": "0b10f037c0a923e36e76007ceddcbdc2484a44288d44a0ca4e49dc2f54709426"
+  },
+  "impostors/tree_small_02_cards_nor_512.webp": {
+   "bytes": 125486,
+   "sha256": "f3af233f3efb73d77437080501f90aea36c2f7f01941dfb23dba988115b4e743"
+  },
+  "impostors/tree_small_02_cross_diff_256.webp": {
+   "bytes": 24992,
+   "sha256": "3d0bccedc57684ad3931fb7374d89fce8e7c0013f9590d4a8b8552bf4d8b8ff8"
+  },
+  "impostors/tree_small_02_cross_diff_512.webp": {
+   "bytes": 33082,
+   "sha256": "e3078e6d309580b97e6c8991a7c8b42b2918cc5b65c9a406fc1dfadc1e43fc64"
+  },
+  "impostors/tree_small_02_cross_nor_128.webp": {
+   "bytes": 8402,
+   "sha256": "7edabfffe7818146e6162e497b8e7b115e6a86195a940fb6c626d14a407d70c9"
+  },
+  "impostors/tree_small_02_cross_nor_256.webp": {
+   "bytes": 26744,
+   "sha256": "0270f1bda1cf5644c374fb08a3c4483bd0b2a907057d6e7c5d75e9f632599eb7"
+  },
+  "impostors/tree_small_02_imp_256.webp": {
+   "bytes": 30284,
+   "sha256": "3d8ab9992be6c87a00cf54d73f825de76f14502e2e2184ff0f7f8b32edf1ac70"
+  },
+  "impostors/tree_small_02_imp_512.webp": {
+   "bytes": 44632,
+   "sha256": "eeb63a312e8dbe1ddd0ec5e8c4de281171d6e48f9bbb0a57ddf417ebc9e22800"
+  },
+  "models/boulder_01/boulder_01_cross.glb": {
+   "bytes": 1700,
+   "sha256": "ad303295f7d8ed3884b9fb6c5512ba46f501e48436b7f73ec1e4ef1de7341d65"
+  },
+  "models/boulder_01/boulder_01_lod0.glb": {
+   "bytes": 21896,
+   "sha256": "c25fa1302d95ec3deaedabea1253b7a1cb97e5db15de6911ac21cb04e8380bc2"
+  },
+  "models/boulder_01/boulder_01_lod1.glb": {
+   "bytes": 4908,
+   "sha256": "92bc233e98bfc6e1867ccd8bf2b64e5583a5e6a6371895c1701b4813d7da142b"
+  },
+  "models/concrete_road_barrier/concrete_road_barrier_cross.glb": {
+   "bytes": 1732,
+   "sha256": "6dc9a4b715ef37db94919195c26e681595e21df6b8859ee77cbbdf8dd62601db"
+  },
+  "models/concrete_road_barrier/concrete_road_barrier_lod0.glb": {
+   "bytes": 12044,
+   "sha256": "60ade9d284033f5bbb11fe5171cc6b67bafd256e1f0a2c2fa053453e937f2d49"
+  },
+  "models/concrete_road_barrier/concrete_road_barrier_lod1.glb": {
+   "bytes": 5812,
+   "sha256": "6091c84165640e49561bc901d209301bf03f01a3bb310d565523d9bec969e7a2"
+  },
+  "models/fern_02/fern_02.fern_02_a_cross.glb": {
+   "bytes": 1720,
+   "sha256": "4c9548cf921257c7f6ac446dc51c9d76485ab01f67f9230534e7bab77aba94ff"
+  },
+  "models/fern_02/fern_02.fern_02_b_cross.glb": {
+   "bytes": 1720,
+   "sha256": "e2e8d3a2bc557051165cd4c5e811f07103bbc54f92a03d43eb273e28b04d5f80"
+  },
+  "models/fern_02/fern_02.fern_02_c_cross.glb": {
+   "bytes": 1720,
+   "sha256": "f49bed035f4df9fee73641a638b955eb5d9136c8434501789fde591aada18b2e"
+  },
+  "models/fern_02/fern_02.fern_02_d_cross.glb": {
+   "bytes": 1720,
+   "sha256": "683385312b536186014a9033936ee76b96883be696278917a56a925733406d7e"
+  },
+  "models/fern_02/fern_02_lod0.glb": {
+   "bytes": 54516,
+   "sha256": "140d585e97dd46d6d2affdc5730bdd4fbe07ca26ed4109e453fa24d452fdacf5"
+  },
+  "models/fern_02/fern_02_lod1.glb": {
+   "bytes": 20336,
+   "sha256": "1d89c97b7c6947c6d0d1d2ecd107d17e184bf2e6adc6334f7eddd299c7eebeb8"
+  },
+  "models/fir_sapling_medium/fir_sapling_medium_a_lod0.glb": {
+   "bytes": 13844,
+   "sha256": "d57a7d68b47f94d6835686c7058761477f2df998f2dddecd1fde9da667359d08"
+  },
+  "models/fir_sapling_medium/fir_sapling_medium_a_lod1.glb": {
+   "bytes": 2168,
+   "sha256": "22b7f468923e7dc6f5c2dd73201f3837d4ec5ffbcc7cad57910c968e727ae8cb"
+  },
+  "models/fir_sapling_medium/fir_sapling_medium_b_lod0.glb": {
+   "bytes": 13808,
+   "sha256": "2077c6ab9dc1aa03d0d452980c1248c5e8181ce2becc2c02de99a1a4267b363f"
+  },
+  "models/fir_sapling_medium/fir_sapling_medium_b_lod1.glb": {
+   "bytes": 2172,
+   "sha256": "7034ade1f2830a297b35685360137fb17c509928cbb1f808f86b69ba19533abe"
+  },
+  "models/fir_sapling_medium/fir_sapling_medium_c_lod0.glb": {
+   "bytes": 13820,
+   "sha256": "4036bc2bcea1a8acb01f47448442de408d00641cb3cacaeb8d080b7c041e7631"
+  },
+  "models/fir_sapling_medium/fir_sapling_medium_c_lod1.glb": {
+   "bytes": 2168,
+   "sha256": "faf0336b6c0053da400f7e581aa485d909e59d780d695f922b57691ac459b636"
+  },
+  "models/pine_tree_01/pine_tree_01_a_lod0.glb": {
+   "bytes": 24548,
+   "sha256": "80fe97803fdfdca1e537488b2bca31caaf53a817415a74c1af0d6d806ae40a9c"
+  },
+  "models/pine_tree_01/pine_tree_01_a_lod1.glb": {
+   "bytes": 2140,
+   "sha256": "758084f97fefd7ab16e9e25bba7adf0dc24e144d921555094e9cb2cea33835bd"
+  },
+  "models/pine_tree_01/pine_tree_01_b_lod0.glb": {
+   "bytes": 26316,
+   "sha256": "3119d0305a5f95cefad4175d0bec2c5f351c05beef0e3b108d2d14510e1c8190"
+  },
+  "models/pine_tree_01/pine_tree_01_b_lod1.glb": {
+   "bytes": 2132,
+   "sha256": "1ea1e6d45a710f2e68038485438a85fc810318806d4a3ce87e9226554c603d6b"
+  },
+  "models/pine_tree_01/pine_tree_01_c_lod0.glb": {
+   "bytes": 26104,
+   "sha256": "0a7a5613c21e1bd87e5c2c85aab3efa6ef07a2d212400823ac7828d29effb43b"
+  },
+  "models/pine_tree_01/pine_tree_01_c_lod1.glb": {
+   "bytes": 2132,
+   "sha256": "5f90843aadf4712b412e2414b9e3707fa02fa5b1d226df5aa72351dfa0cef213"
+  },
+  "models/rock_face_01/rock_face_01_cross.glb": {
+   "bytes": 1700,
+   "sha256": "97dcc346d91c337751be78e506caf332bb81f8da3358eecf31a82631960a9e60"
+  },
+  "models/rock_face_01/rock_face_01_lod0.glb": {
+   "bytes": 39096,
+   "sha256": "166471acb1373da2d14954c30b2fd1ed8bb417331b471263be5dc7471685bbb3"
+  },
+  "models/rock_face_01/rock_face_01_lod1.glb": {
+   "bytes": 12544,
+   "sha256": "99a3946b3a1f29c56e8a65af0817e319141937ff3cbd82bb1137e148bcdc6665"
+  },
+  "models/rock_face_01/rock_face_01_lod2.glb": {
+   "bytes": 5764,
+   "sha256": "99cf43a0fc7f909d12e6e654cbae838f2397d69bc5e0c294c98f87da9a697930"
+  },
+  "models/tree_small_02/tree_small_02_lod0.glb": {
+   "bytes": 21492,
+   "sha256": "49999d04ac3b6af87b4873546bef3ed99a9ed6f012c09b6841891714ac3d9afb"
+  },
+  "models/tree_small_02/tree_small_02_lod1.glb": {
+   "bytes": 2136,
+   "sha256": "4cdbb197382e01f00a34513b1f42ecb01934e964f98343cf85e34411e23c8de6"
+  },
+  "sky/grasslands_sunset/bg_1024.webp": {
+   "bytes": 56338,
+   "sha256": "d3bcc04af96b0b634f3e4ea0f7e7ea470579fc39c2d2db43b22115565aa8b317"
+  },
+  "sky/grasslands_sunset/bg_2048.webp": {
+   "bytes": 224828,
+   "sha256": "b3ce8d3e544df7d0ff12a5eb057999dfd26c7a18b204c2d21f98087b37d4f57f"
+  },
+  "sky/grasslands_sunset/bg_512.webp": {
+   "bytes": 14518,
+   "sha256": "0c40d9e1dee5e971f7a8fe537d4ee04757220dd27a6581963d5a32f1298ab5f8"
+  },
+  "sky/grasslands_sunset/env_256.hdr": {
+   "bytes": 104779,
+   "sha256": "aa0765982630cdd9a92362a08741a372888e20b80638b0fb88f8cad32fdc4e7f"
+  },
+  "sky/grasslands_sunset/env_512.hdr": {
+   "bytes": 415950,
+   "sha256": "5f559a658f04635fad87473b14f027ee8328557ae83e46862a67fb005fd36044"
+  },
+  "sky/kloofendal_38d_partly_cloudy/bg_1024.webp": {
+   "bytes": 79412,
+   "sha256": "58ce8bb207ca3bd842ede71b218152215085138fe88d5aee9c7360417aea137d"
+  },
+  "sky/kloofendal_38d_partly_cloudy/bg_2048.webp": {
+   "bytes": 276338,
+   "sha256": "3c26c333fd44369f634e1fedb2e6478db869b7f69db6588bee7cecbc59c39e60"
+  },
+  "sky/kloofendal_38d_partly_cloudy/bg_512.webp": {
+   "bytes": 22772,
+   "sha256": "5dab8b649c25af79667773f640cfa5255ce2d3e733fa5fca0055705a544df5d4"
+  },
+  "sky/kloofendal_38d_partly_cloudy/env_256.hdr": {
+   "bytes": 106603,
+   "sha256": "2924b0010284a78ad1dcc8671b9763d7ce64ea92998cedcd9d4f4a85c226f52f"
+  },
+  "sky/kloofendal_38d_partly_cloudy/env_512.hdr": {
+   "bytes": 413061,
+   "sha256": "c738c735889d3f30ca026341188e88c0d7eec778f5c2c920ac7eb4a97e444964"
+  },
+  "sky/rural_asphalt_road/bg_1024.webp": {
+   "bytes": 35654,
+   "sha256": "011294361f6535d0113f2624f5422c45c9421e2413628d79cff14a5af2d0d619"
+  },
+  "sky/rural_asphalt_road/bg_2048.webp": {
+   "bytes": 159032,
+   "sha256": "640539441b89691d4be03325ae651d1f1758493c8f0128c804636e814c5941e0"
+  },
+  "sky/rural_asphalt_road/bg_512.webp": {
+   "bytes": 9348,
+   "sha256": "c96b5e18d43593c62a02e528c15f11009dc1983667e9e4f40cba1c188df1f8d4"
+  },
+  "sky/rural_asphalt_road/env_256.hdr": {
+   "bytes": 100051,
+   "sha256": "0e3841801d4dfe86328e17889c1aeba32f7a3feca8908c51333fbdbddfa41fd0"
+  },
+  "sky/rural_asphalt_road/env_512.hdr": {
+   "bytes": 387625,
+   "sha256": "b127e4bb7e1bdd3ba547880c7771a38308676dfc13fb46a19d5527355e06782c"
+  },
+  "surfaces/Asphalt001/1024/diff.webp": {
+   "bytes": 345382,
+   "sha256": "2f0f415dd7ba17af4e82bfb18e2b034df3fd8d5c5031cefe78a746e1a09f1eed"
+  },
+  "surfaces/Asphalt001/1024/nor.webp": {
+   "bytes": 390914,
+   "sha256": "bd7414d11b57619c9955cae8838800095b348c34d34073063545ea01e5c34b9d"
+  },
+  "surfaces/Asphalt001/1024/orm.webp": {
+   "bytes": 213640,
+   "sha256": "364c2d62fe83b7469dc46e9168c0490c6c76e5742b271a01d8e57cb2807beb8c",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/Asphalt001/256/diff.webp": {
+   "bytes": 17742,
+   "sha256": "5aecec7660ba20c85be19d0f99ba66b2fc99cf810c7c3eea48415270e388b918",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/Asphalt001/256/nor.webp": {
+   "bytes": 3906,
+   "sha256": "324199cd38eb618aa5e180caaec50c23dfc727bdf6ceebd9881d7d1e7e196252",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/Asphalt001/256/orm.webp": {
+   "bytes": 8158,
+   "sha256": "00caca7650a590fe6ba05067fb496ddc7ecfff2777cb6c797be488921d3ad274"
+  },
+  "surfaces/Asphalt001/512/diff.webp": {
+   "bytes": 87362,
+   "sha256": "c845b91d3b0cfad722cfc7560f78f364ddb60a2df062e0ff80ce12bbcadcadea"
+  },
+  "surfaces/Asphalt001/512/nor.webp": {
+   "bytes": 67838,
+   "sha256": "6ec8a150d558750ba855eaa91c0e7b345e61bede60012e19e93061137b51259f"
+  },
+  "surfaces/Asphalt001/512/orm.webp": {
+   "bytes": 51826,
+   "sha256": "5bbe91f6b37bc24375e11457cc72dd9543bb61c5c7f0572bf90a626e03d50c40"
+  },
+  "surfaces/Grass004/1024/diff.webp": {
+   "bytes": 326802,
+   "sha256": "6b418de1fa0247ff37004e68d83fc1d769295a3d36a24d7f5f8f83599589934a"
+  },
+  "surfaces/Grass004/1024/nor.webp": {
+   "bytes": 430656,
+   "sha256": "8612cf0335830132cad4b1918f780100332b88126293a9e20adf19f69da27315"
+  },
+  "surfaces/Grass004/1024/orm.webp": {
+   "bytes": 320428,
+   "sha256": "3db75a6f182bfb71676b8de7767f62ef2524eb72866c8b7f36aea3651cf25d77",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/Grass004/256/diff.webp": {
+   "bytes": 18654,
+   "sha256": "70a4d62256c04351d813636017734b2cae80bb53c3f0fcb580430a4bc4d6be2e",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/Grass004/256/nor.webp": {
+   "bytes": 14276,
+   "sha256": "513caa258941a110a2a299280a48ffdb697d272c567045dd8c2537fe6ddda904"
+  },
+  "surfaces/Grass004/256/orm.webp": {
+   "bytes": 9056,
+   "sha256": "9467fb254f78abf62ae56892d490f02669fd11b04643ba9086017ae8783ac01d"
+  },
+  "surfaces/Grass004/512/diff.webp": {
+   "bytes": 85026,
+   "sha256": "19d32184e68baa3aa8afca4b650e370c36c457cfa0900ed6f00aab7e8830b3e3"
+  },
+  "surfaces/Grass004/512/nor.webp": {
+   "bytes": 85326,
+   "sha256": "3462e244a7e5e960a4ec3a77c94fbdd73444d1e2310a0de8aaa601de7f6dc822"
+  },
+  "surfaces/Grass004/512/orm.webp": {
+   "bytes": 64776,
+   "sha256": "e7c5358a377b02741d3715a41daf070d426265ec73c1f6b3b3b11f75d5a48b63"
+  },
+  "surfaces/Gravel018/1024/diff.webp": {
+   "bytes": 218926,
+   "sha256": "1cb1f048fc3e034f72978de13d864f946a7923febe978b683d3b716b2bcb54c6"
+  },
+  "surfaces/Gravel018/1024/nor.webp": {
+   "bytes": 489648,
+   "sha256": "fe4f01184a45e617c64820d2d7a0c0c92821486fe96d691b74dbe599a8a7c5fc"
+  },
+  "surfaces/Gravel018/1024/orm.webp": {
+   "bytes": 127776,
+   "sha256": "de326f1f740b60d278ef6019131741fa7784f3bfa4e85b22fcdd8b37afac3652",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/Gravel018/256/diff.webp": {
+   "bytes": 18300,
+   "sha256": "2fd4e525e879ec517fa3adeff38304c10fea3ebabe075f9145769d7016c6f7dc"
+  },
+  "surfaces/Gravel018/256/nor.webp": {
+   "bytes": 33282,
+   "sha256": "37e8a6da45f3d45c48de7a906e1b464eeee4d095bb6bba38355ac17b6f806a44"
+  },
+  "surfaces/Gravel018/256/orm.webp": {
+   "bytes": 7736,
+   "sha256": "9b208491558873f286a8209f55624a5a4d9ce7a962283cf672c2403b4b1851ef"
+  },
+  "surfaces/Gravel018/512/diff.webp": {
+   "bytes": 65268,
+   "sha256": "d26bfd086057c77fd7f75c9fee0dd80d62e30fc58d3034a93a979857ebc8b037"
+  },
+  "surfaces/Gravel018/512/nor.webp": {
+   "bytes": 131544,
+   "sha256": "1cfc991a0fbf850636416638c0436d4efa5d8db778880c3b117d56d68f2cbe60"
+  },
+  "surfaces/Gravel018/512/orm.webp": {
+   "bytes": 34902,
+   "sha256": "ba0a046c089a7df5c28116c61525c62471e18a3a5105b548646a9188eedd2b95"
+  },
+  "surfaces/RoofingTiles012C/1024/diff.webp": {
+   "bytes": 64132,
+   "sha256": "4373c64af3aea1c8cc9fce6ce8c68a7cd964dcc08fb0720eed86604b2c7ab52d"
+  },
+  "surfaces/RoofingTiles012C/1024/nor.webp": {
+   "bytes": 143666,
+   "sha256": "4ab0b0c070cc080c87a7370000133642831d02a7febd2c2a0fdcfee3b18d753f"
+  },
+  "surfaces/RoofingTiles012C/1024/orm.webp": {
+   "bytes": 111760,
+   "sha256": "d177e5b14645bf9554bc763e9388edda5d6cef629835b7803c7f2035d76d0c8f",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/RoofingTiles012C/256/diff.webp": {
+   "bytes": 7156,
+   "sha256": "43a7c2370cf9747b175a953d4fb13c2b40666989e591a9c8f525d2583835b4ee"
+  },
+  "surfaces/RoofingTiles012C/256/nor.webp": {
+   "bytes": 11576,
+   "sha256": "43ff7335362e7a5a2e5decdd348f78af70bffed044dbcb58a6eeebc7310ab9c1"
+  },
+  "surfaces/RoofingTiles012C/256/orm.webp": {
+   "bytes": 11870,
+   "sha256": "ae6dbd3156b51c0647cd9bf139c197333719e339855486f8b2ce9ac3a677241d"
+  },
+  "surfaces/RoofingTiles012C/512/diff.webp": {
+   "bytes": 21372,
+   "sha256": "7e3899ab7f28bb315153b2346cb44e884e09516a54c81e88d9687538ce6c4a64"
+  },
+  "surfaces/RoofingTiles012C/512/nor.webp": {
+   "bytes": 36898,
+   "sha256": "ab5dac9da219d5244b6d3886bf8b7d7fc9c49dc505c0060b0e2283bb6a5a31f6"
+  },
+  "surfaces/RoofingTiles012C/512/orm.webp": {
+   "bytes": 35446,
+   "sha256": "be2fcae826643e54f9a78e7389d88f1c8c719e9982a0b3bea953aa9a8b4bab3d"
+  },
+  "surfaces/asphalt_02/1024/diff.webp": {
+   "bytes": 340104,
+   "sha256": "aa00d8b664077281b0a2e31b8bd1d4b3eafbeeb1b6dbf9193c7f103c1676ecbf"
+  },
+  "surfaces/asphalt_02/1024/nor.webp": {
+   "bytes": 322336,
+   "sha256": "1e61d6866687f22858c653484271a40ba370c5716ff91c867957ee07f9aedaae"
+  },
+  "surfaces/asphalt_02/1024/orm.webp": {
+   "bytes": 190024,
+   "sha256": "6515cad6b86e0ca3a0d88872fc72b03062041084c286927001866027c801e3ea",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/asphalt_02/256/diff.webp": {
+   "bytes": 11562,
+   "sha256": "f80dd2b189b53064c27128a4e8f1727bb260d72b96a5eeb5931d927081c0db80",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/asphalt_02/256/nor.webp": {
+   "bytes": 2166,
+   "sha256": "ea4088de55eae278289bc5389a709da69976df3282b56d44269a2e72fc0a2287",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/asphalt_02/256/orm.webp": {
+   "bytes": 2660,
+   "sha256": "2608a74186182d23dfcda557ac803bf5feb33d3b90d0512c9e6ac778ec7c8e1f"
+  },
+  "surfaces/asphalt_02/512/diff.webp": {
+   "bytes": 70968,
+   "sha256": "f2889cbc9b0b046a9f01a63469bfb8237c6dad148540f312b7865a55f85a74d3"
+  },
+  "surfaces/asphalt_02/512/nor.webp": {
+   "bytes": 48268,
+   "sha256": "938f4781acd12eefb02f64f5b4a7ba15d4537c742e783671583b595cee2d8913"
+  },
+  "surfaces/asphalt_02/512/orm.webp": {
+   "bytes": 32000,
+   "sha256": "ebcc0b7b3ee56d5cdc9c9a4009d7bc30ade8aa176021025e1aeab4bc99b613a6"
+  },
+  "surfaces/brown_mud_leaves_01/1024/diff.webp": {
+   "bytes": 323514,
+   "sha256": "ce786759b49afc3c4bc113d6f76f3eefda56b0ee3724b37cb7afa81360b1f0e7"
+  },
+  "surfaces/brown_mud_leaves_01/1024/nor.webp": {
+   "bytes": 507700,
+   "sha256": "27fec2cc65ad9005583ea1d1eed312b4dc0d2069f40b369b0e40cdcb3265560e"
+  },
+  "surfaces/brown_mud_leaves_01/1024/orm.webp": {
+   "bytes": 52552,
+   "sha256": "f44070f1fb0f88ba1778790651fd24e95208d4e009bfd8d87a6addcc7776f2df",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/brown_mud_leaves_01/256/diff.webp": {
+   "bytes": 18208,
+   "sha256": "6a51b10b7a1ea120742944b1b9980e95fc6d4193f4ec511f06c18094e28fb768"
+  },
+  "surfaces/brown_mud_leaves_01/256/nor.webp": {
+   "bytes": 22808,
+   "sha256": "a36dca2881aa4bf7bc2eee4e822e27fc1b1467eb6cd0548fe1230dd9f89562f1"
+  },
+  "surfaces/brown_mud_leaves_01/256/orm.webp": {
+   "bytes": 1592,
+   "sha256": "a35be8d1154f8ef0f62e466552b95d36ab863c6bed72d623c1059bfd33f980c4"
+  },
+  "surfaces/brown_mud_leaves_01/512/diff.webp": {
+   "bytes": 80662,
+   "sha256": "2be3c34b1d537708d85ae51ad3946efd111da3aa36680b5390d2b04fd2b7b3d3"
+  },
+  "surfaces/brown_mud_leaves_01/512/nor.webp": {
+   "bytes": 115394,
+   "sha256": "33f0feeefce20a9c09c1839f471b8e2775545f31e03f1a09b380d797526b01e3"
+  },
+  "surfaces/brown_mud_leaves_01/512/orm.webp": {
+   "bytes": 10876,
+   "sha256": "ce0aba8aa94117b4e8a5d6066221092d911beb8d5fb5348bc483d368d8c22264"
+  },
+  "surfaces/grass_ground/1024/diff.webp": {
+   "bytes": 151458,
+   "sha256": "92cae71e3fbf9ac709383e262d395213deace36708d84f8b816cd34fb95b2606"
+  },
+  "surfaces/grass_ground/1024/nor.webp": {
+   "bytes": 406036,
+   "sha256": "9fe2930d16ece533649218dc2fc7730d6f38fb99297418a7ebe7c8532002ece1"
+  },
+  "surfaces/grass_ground/1024/orm.webp": {
+   "bytes": 3002,
+   "sha256": "2e78d4d431a1e855962c409bee7155286583e94ecdef69137eab8eb94815a794",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/grass_ground/256/diff.webp": {
+   "bytes": 4834,
+   "sha256": "4c94b9cd9313b47c6b558f76b3fbb421a6c6d0e46453a855ea57bdde5994b4a1",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/grass_ground/256/nor.webp": {
+   "bytes": 5330,
+   "sha256": "5ce3760058aaa84cc3435f3a03e8ec732ca0d54987f21e2db9f60380196f8fd3"
+  },
+  "surfaces/grass_ground/256/orm.webp": {
+   "bytes": 276,
+   "sha256": "d596446a1fbfb3bb94bb166254e3d714dbc1da88ec3441830e0e339fa2483679"
+  },
+  "surfaces/grass_ground/512/diff.webp": {
+   "bytes": 26930,
+   "sha256": "baa83cd30081fa509fec28ff52ba8d163b1bebdfa083fb981fcf0a9ae12ddde9"
+  },
+  "surfaces/grass_ground/512/nor.webp": {
+   "bytes": 63116,
+   "sha256": "5ed1a58a1b48ad02ce37769d592d7980f48f97925687975e1097b2c1f873a471"
+  },
+  "surfaces/grass_ground/512/orm.webp": {
+   "bytes": 896,
+   "sha256": "dca3b43df814bbd82bcd20ed72444ca818725f8786547d652140611b6e3c9961"
+  },
+  "surfaces/gravel_road/1024/diff.webp": {
+   "bytes": 56998,
+   "sha256": "e42db8cf9ff514238b210e7f075fb2cc4b9f965f38216d39b12e502619ec02a2"
+  },
+  "surfaces/gravel_road/1024/nor.webp": {
+   "bytes": 188062,
+   "sha256": "eddae96a66d134b54120f88ab31a13f4d6421e1d41cb0871e7b204f92cf5655c"
+  },
+  "surfaces/gravel_road/1024/orm.webp": {
+   "bytes": 14418,
+   "sha256": "959395d06c186fb5ec5b6d4b740962bd16dec9a2c1243c9e7ed5521327dc2a70",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/gravel_road/256/diff.webp": {
+   "bytes": 1652,
+   "sha256": "abe5a32f16107f050fead75bdc9503a75e484d622d7c69fe269492398250187e"
+  },
+  "surfaces/gravel_road/256/nor.webp": {
+   "bytes": 16170,
+   "sha256": "1cc94be13ade67c1cfd0379542fd7ec619eb0a2a8a5e5424eab8041837a01994"
+  },
+  "surfaces/gravel_road/256/orm.webp": {
+   "bytes": 746,
+   "sha256": "b01f901779a4dfd25e5176311403006ce86a91d622d04fc45c6a75ebe7681808"
+  },
+  "surfaces/gravel_road/512/diff.webp": {
+   "bytes": 10556,
+   "sha256": "94564696335977fb90c2c882b16a3a0997c839c08d9750aec335631c650dc862"
+  },
+  "surfaces/gravel_road/512/nor.webp": {
+   "bytes": 55280,
+   "sha256": "201cc8d4f3a89f257b3b349458a1bf5804e4f66eab6f4210bdd12a87937864d0"
+  },
+  "surfaces/gravel_road/512/orm.webp": {
+   "bytes": 3806,
+   "sha256": "3fd0c4fa9708ff8f0c432849039e542d34684853e58bba16f7b854bf4c997c0b"
+  },
+  "surfaces/mossy_rock/1024/diff.webp": {
+   "bytes": 279204,
+   "sha256": "e62cc6943ef3f2c6f4e337967da9d657215da8c0b66dc7661348ce77c13e94c7"
+  },
+  "surfaces/mossy_rock/1024/nor.webp": {
+   "bytes": 190578,
+   "sha256": "48d715b3d262b872d92c32dd6f7a09b4f17c03eef4b10228fc6983ea27564285"
+  },
+  "surfaces/mossy_rock/1024/orm.webp": {
+   "bytes": 102324,
+   "sha256": "d04033040f27ad1d6ee1e4d0109db6fe65918d28da9e81a6c0d6eb23021b8908",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/mossy_rock/256/diff.webp": {
+   "bytes": 18106,
+   "sha256": "28b689f22b685578d9b3616aae541297b340f9f3bee4e35af2c5a5bf4d4dafbc",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/mossy_rock/256/nor.webp": {
+   "bytes": 10478,
+   "sha256": "412f67d97ee11fb2e2176facf079d4ee5477d169971c0147cc0d6470e5f5bfff"
+  },
+  "surfaces/mossy_rock/256/orm.webp": {
+   "bytes": 6438,
+   "sha256": "ac899348ddb0edca189ce21e52d2f41d770436a0f98104bcb3f361d0b0a4da80"
+  },
+  "surfaces/mossy_rock/512/diff.webp": {
+   "bytes": 69242,
+   "sha256": "f94666aeb1c93edcc13db9824d74831c0879abd1dd6235c4579526213e703cf0"
+  },
+  "surfaces/mossy_rock/512/nor.webp": {
+   "bytes": 46782,
+   "sha256": "65a128907686d071e6bf47d8e6471937a75e101aca0b4546ff7fee85a46be329"
+  },
+  "surfaces/mossy_rock/512/orm.webp": {
+   "bytes": 25496,
+   "sha256": "ffd3b1d2ab94f72699aaf8cff3d8708aee16afffea9b065b4bf63456bcb1e58c"
+  },
+  "surfaces/rock_face/1024/diff.webp": {
+   "bytes": 75378,
+   "sha256": "4dea79877d4fb7c8ef9d9fe0954adddadc3bb8b287859b3dde997bbbf69692e5"
+  },
+  "surfaces/rock_face/1024/nor.webp": {
+   "bytes": 294614,
+   "sha256": "3dc800bae3789e551802ca729738a8962f42ae58d1794183dbe3904879cc9397"
+  },
+  "surfaces/rock_face/1024/orm.webp": {
+   "bytes": 2866,
+   "sha256": "38d089ccba37b4f76d85f1c90e6624a616b5b3f0a09d9db0bc1a31c4c8a26295",
+   "note": "variante non référencée par défaut"
+  },
+  "surfaces/rock_face/256/diff.webp": {
+   "bytes": 4018,
+   "sha256": "3ae13ffeb3fca4316fda9f442117f9f01767923887f9459dfe7cab2e62e7a1e3"
+  },
+  "surfaces/rock_face/256/nor.webp": {
+   "bytes": 15940,
+   "sha256": "ccdb151d0e77503fba10456f1190d6ef190bf71fd26efbca1ad83fe95cf688dd"
+  },
+  "surfaces/rock_face/256/orm.webp": {
+   "bytes": 276,
+   "sha256": "6d1939e62476792614f04eedc15b36882d43e0bcd6a0dff2332c9d3b98d88a27"
+  },
+  "surfaces/rock_face/512/diff.webp": {
+   "bytes": 17602,
+   "sha256": "1f147c4a9e670c1ad03009d70912e49d056a2f88ac29ca90cd1f5850ee617dd4"
+  },
+  "surfaces/rock_face/512/nor.webp": {
+   "bytes": 72164,
+   "sha256": "458226c038dfcc5009161528befb0845038b0c0e36ebbaa3866b1c7d28ac3dc0"
+  },
+  "surfaces/rock_face/512/orm.webp": {
+   "bytes": 772,
+   "sha256": "19fecd9b84edc42e3950594a2e4b09196e5bd7822ef1c6e9bd09d4fbfa4aa6f0"
+  },
+  "tex/boulder_01/1024/diff.webp": {
+   "bytes": 211882,
+   "sha256": "6e7e3fb266e745092d058ed90fc6ffe02ccd1d9e7622034293cd028d4424acaa"
+  },
+  "tex/boulder_01/1024/nor.webp": {
+   "bytes": 299280,
+   "sha256": "8a75d3414c1717b3193daaf6f0b741797434e657f90e8e5ffb7cc4f625f04e85"
+  },
+  "tex/boulder_01/1024/orm.webp": {
+   "bytes": 59388,
+   "sha256": "95a5c38a4887771b30f6db25fa9c28e2932d00d0437cea5fecc309e9908debcd",
+   "note": "variante non référencée par défaut"
+  },
+  "tex/boulder_01/256/diff.webp": {
+   "bytes": 16110,
+   "sha256": "3b174f901b0cd5050f87c7a0179f65f7eb3842d84437ff2fe854d8b184d5875f"
+  },
+  "tex/boulder_01/256/nor.webp": {
+   "bytes": 19004,
+   "sha256": "b9c38b38650766941d2edba9e15d72ce262373587504cbeac3e65548c246c980"
+  },
+  "tex/boulder_01/256/orm.webp": {
+   "bytes": 6962,
+   "sha256": "f2995451ac47d2147dfa00f762cada78f40da5fd3f66cc702e57f8970d3ed385"
+  },
+  "tex/boulder_01/512/diff.webp": {
+   "bytes": 60680,
+   "sha256": "ba989124f1356917c053f4998c4123ea7abc34c8ca2d0c0b22bc2f8aad1fa802"
+  },
+  "tex/boulder_01/512/nor.webp": {
+   "bytes": 81950,
+   "sha256": "a1631a6fdfe71807249a15f1ac677000ace2ec043de14be292ebfaf55ce5cea5"
+  },
+  "tex/boulder_01/512/orm.webp": {
+   "bytes": 21252,
+   "sha256": "09d48676346cafe44c6c3f8a69c2a2885815e38823e49a211d8834e1dc5a5c1e"
+  },
+  "tex/concrete_road_barrier/1024/diff.webp": {
+   "bytes": 132012,
+   "sha256": "00ba4497259201684bba45a3467ce5c4ca391c281a658a342d6a1c5b621d3fcd"
+  },
+  "tex/concrete_road_barrier/1024/nor.webp": {
+   "bytes": 187574,
+   "sha256": "55fb53e5b7ee4b09091c6719fe1548fc5fdb26f914bf99ff77745660966e6347",
+   "note": "variante non référencée par défaut"
+  },
+  "tex/concrete_road_barrier/1024/orm.webp": {
+   "bytes": 31878,
+   "sha256": "470247c305a0951b0f26e174d991b2be095381c4c2fcdf9b7918b6afa26c03cb",
+   "note": "variante non référencée par défaut"
+  },
+  "tex/concrete_road_barrier/256/diff.webp": {
+   "bytes": 8768,
+   "sha256": "9446dc0c8ddeb908e9b0318a082ddd67583c5b968de5e6ef01961ea973701e28"
+  },
+  "tex/concrete_road_barrier/256/nor.webp": {
+   "bytes": 5746,
+   "sha256": "ff914f250207ad009bacf79a25b3809720a03c2a3b2d6e737bb9ce1f69794d6c"
+  },
+  "tex/concrete_road_barrier/256/orm.webp": {
+   "bytes": 2128,
+   "sha256": "9ec2593d3988314c14898782ee290cfc25ba4206547dcc4c0c8d9770f12aac97"
+  },
+  "tex/concrete_road_barrier/512/diff.webp": {
+   "bytes": 34180,
+   "sha256": "2a8864c3550ad80e168ee049bb07993cc7bf359a6d2f7943ae0f55cc90ec9e60"
+  },
+  "tex/concrete_road_barrier/512/nor.webp": {
+   "bytes": 37550,
+   "sha256": "01aba2d2cff8a7137731d52fa7c8c47e2c3f66c4bf6d3c6f6b5c81a251a414e6"
+  },
+  "tex/concrete_road_barrier/512/orm.webp": {
+   "bytes": 8770,
+   "sha256": "2f46ca73bc9d9ab55547f590c318f82477bf48a7328975baff2e419131a107c3"
+  },
+  "tex/fern_02/1024/diff.webp": {
+   "bytes": 33164,
+   "sha256": "444b2ed5254b927db3f7282aa8f8f99aae76bb2903ebc661b28a545d48945466",
+   "note": "variante non référencée par défaut"
+  },
+  "tex/fern_02/1024/nor.webp": {
+   "bytes": 49364,
+   "sha256": "8d7cf1be8d38fd097bf92b261dbbb8e28694628949799dab8b73df48c56b85d3",
+   "note": "variante non référencée par défaut"
+  },
+  "tex/fern_02/1024/orm.webp": {
+   "bytes": 33908,
+   "sha256": "446cf650287074a9364d198e2a4748ef7219f4bd321b9db7a2376426deecb026",
+   "note": "variante non référencée par défaut"
+  },
+  "tex/fern_02/256/diff.webp": {
+   "bytes": 4110,
+   "sha256": "f8f989f27c3d54f8d7e3c0d52fc65d433a533249107a91aaaf1f27f6d997d438"
+  },
+  "tex/fern_02/256/nor.webp": {
+   "bytes": 5132,
+   "sha256": "86eb55c9261e5bd328cc9c74c58bb480b05a510954cb25602e61c51fef0962e6"
+  },
+  "tex/fern_02/256/orm.webp": {
+   "bytes": 4746,
+   "sha256": "360f29803f891b17574f843995f4a8ad771ad0bef82b22fd7dead1554730269b"
+  },
+  "tex/fern_02/512/diff.webp": {
+   "bytes": 12450,
+   "sha256": "da17ffdfd4cacf8b44a3e361ce121aac8180f0cd5411e27c1771db71f8ecef81"
+  },
+  "tex/fern_02/512/nor.webp": {
+   "bytes": 15510,
+   "sha256": "d5b04b58c81dcd6c5a55b7eee0712fbf781a5cc081bdca4b19f699b95141ee99"
+  },
+  "tex/fern_02/512/orm.webp": {
+   "bytes": 13370,
+   "sha256": "014f10b596c26f43051829bc54afaea007d409c958f43670892a087ced3bcca9"
+  },
+  "tex/fir_sapling_medium/256/branches_diff.webp": {
+   "bytes": 6814,
+   "sha256": "30c5a4eee5851792d7737542702de0c0d8f0ec7ca339a6748757eae587fc5fa4"
+  },
+  "tex/fir_sapling_medium/256/branches_nor.webp": {
+   "bytes": 21230,
+   "sha256": "5575077d61d1e503ff90648c3aea5d6a13b72635ea70ac65c9304a80777538eb"
+  },
+  "tex/fir_sapling_medium/256/branches_orm.webp": {
+   "bytes": 4310,
+   "sha256": "fe041290850abc894b3ce7de36cc80f105a3b0da40437833d1ba95d957db1022"
+  },
+  "tex/fir_sapling_medium/512/branches_diff.webp": {
+   "bytes": 32306,
+   "sha256": "219bbd337f7e0fe27d90008fb07726864e088fad49a49fe906d0b9c798ae8523"
+  },
+  "tex/fir_sapling_medium/512/branches_nor.webp": {
+   "bytes": 86556,
+   "sha256": "e03fae0b7020eccf8c9152e6ac0fc155db4ad7f6d4e9665a56e65c571c62e87e"
+  },
+  "tex/fir_sapling_medium/512/branches_orm.webp": {
+   "bytes": 20958,
+   "sha256": "ed703e57c39d536ec610930af0051e5361f49d1bf6ef461552f5adb9ed2201e5"
+  },
+  "tex/pine_tree_01/256/bark_diff.webp": {
+   "bytes": 4202,
+   "sha256": "db5f546324a7151d0b7cd6e9c72804a204f0cb68b487ef982e7859f5c94afd5a"
+  },
+  "tex/pine_tree_01/256/bark_nor.webp": {
+   "bytes": 17334,
+   "sha256": "92e9957a2b768b01c6e66578a550836cf50bf3cbe0617e94a04930a90a97c077"
+  },
+  "tex/pine_tree_01/256/bark_orm.webp": {
+   "bytes": 3706,
+   "sha256": "ad321a9927a4726a4aa99df177750211d492567d964742db58a856a75ff3eb25"
+  },
+  "tex/pine_tree_01/256/trunk_a_diff.webp": {
+   "bytes": 8594,
+   "sha256": "9533b1181817d142ef1581a47cd9a50d17bf81435ea478e268e7000728ede161"
+  },
+  "tex/pine_tree_01/256/trunk_a_nor.webp": {
+   "bytes": 13808,
+   "sha256": "7f71510083d26d3ca0a3dba44e38a72c59e440a5252055fd96c4700a580b5a83"
+  },
+  "tex/pine_tree_01/256/trunk_a_orm.webp": {
+   "bytes": 7154,
+   "sha256": "eac41de3996d2b744757be4ea68c311d8ecf7f391ef5516dd306bfc19c134913"
+  },
+  "tex/pine_tree_01/256/trunk_b_diff.webp": {
+   "bytes": 6584,
+   "sha256": "52a48d28c96ec1ad84416a780050be7c8dd9e723ad122766576c20493935b95e"
+  },
+  "tex/pine_tree_01/256/trunk_b_nor.webp": {
+   "bytes": 14068,
+   "sha256": "a4b5505f42de788b4cbeecc3816b363373b8691b3f9680d476d971e1618607a3"
+  },
+  "tex/pine_tree_01/256/trunk_b_orm.webp": {
+   "bytes": 5694,
+   "sha256": "e8d41c0cfd196a632c5cdd5b1ac8cd8d484131959f6ad33c393121cff16a92c9"
+  },
+  "tex/pine_tree_01/256/trunk_c_diff.webp": {
+   "bytes": 4202,
+   "sha256": "db5f546324a7151d0b7cd6e9c72804a204f0cb68b487ef982e7859f5c94afd5a"
+  },
+  "tex/pine_tree_01/256/trunk_c_nor.webp": {
+   "bytes": 17334,
+   "sha256": "92e9957a2b768b01c6e66578a550836cf50bf3cbe0617e94a04930a90a97c077"
+  },
+  "tex/pine_tree_01/256/trunk_c_orm.webp": {
+   "bytes": 3706,
+   "sha256": "ad321a9927a4726a4aa99df177750211d492567d964742db58a856a75ff3eb25"
+  },
+  "tex/pine_tree_01/512/bark_diff.webp": {
+   "bytes": 22608,
+   "sha256": "024ec99090dde1652a34e92a718f4ff3538efd2082af31a76eb73c1c4f8309d3"
+  },
+  "tex/pine_tree_01/512/bark_nor.webp": {
+   "bytes": 68594,
+   "sha256": "8469e043efa6b76385b692bd0c0381c9ebbda22fa615d387c1c8c35b3bc449b1"
+  },
+  "tex/pine_tree_01/512/bark_orm.webp": {
+   "bytes": 18156,
+   "sha256": "ee21b6ff11bac87d13dd2a90f3ce5214d1d4048d106bb893050163ec3f1cbc5e"
+  },
+  "tex/pine_tree_01/512/trunk_a_diff.webp": {
+   "bytes": 36316,
+   "sha256": "3434bb08f0287bfae58337cef895141f2130df7c6ed881136cbff9d1ffd41946"
+  },
+  "tex/pine_tree_01/512/trunk_a_nor.webp": {
+   "bytes": 66556,
+   "sha256": "7d19c2bcd3e6fd7a735aa39ae9643e075cbf608c3b3e327e6e79d898bfcd14c1"
+  },
+  "tex/pine_tree_01/512/trunk_a_orm.webp": {
+   "bytes": 23564,
+   "sha256": "94e6bf5be5701d01b38a035951bf325d5924ec20c560f1cfc27c2083000fb33b"
+  },
+  "tex/pine_tree_01/512/trunk_b_diff.webp": {
+   "bytes": 26698,
+   "sha256": "137521c7749057ecfd38d9db9529702c5fe7d2ef27d72bf28f0df5dd9e4e1ed3"
+  },
+  "tex/pine_tree_01/512/trunk_b_nor.webp": {
+   "bytes": 61964,
+   "sha256": "b1c706fd6707d5e04af840c098ce2965d472d57178ddfa6830751e90c8474c98"
+  },
+  "tex/pine_tree_01/512/trunk_b_orm.webp": {
+   "bytes": 18730,
+   "sha256": "0ba0be8642489cbd52eba76a35bc451fde5a0a3243fcd745582a5b17b9e02f41"
+  },
+  "tex/pine_tree_01/512/trunk_c_diff.webp": {
+   "bytes": 22608,
+   "sha256": "024ec99090dde1652a34e92a718f4ff3538efd2082af31a76eb73c1c4f8309d3"
+  },
+  "tex/pine_tree_01/512/trunk_c_nor.webp": {
+   "bytes": 68594,
+   "sha256": "8469e043efa6b76385b692bd0c0381c9ebbda22fa615d387c1c8c35b3bc449b1"
+  },
+  "tex/pine_tree_01/512/trunk_c_orm.webp": {
+   "bytes": 18156,
+   "sha256": "ee21b6ff11bac87d13dd2a90f3ce5214d1d4048d106bb893050163ec3f1cbc5e"
+  },
+  "tex/rock_face_01/1024/diff.webp": {
+   "bytes": 166334,
+   "sha256": "9f3188aaccbe877280aaf14cd9b9a13a4ee1f964f8f0d2e5fcdabdcc4d78ae16"
+  },
+  "tex/rock_face_01/1024/nor.webp": {
+   "bytes": 230216,
+   "sha256": "7d7f7df0b1849550ee53fe55d8963495a21ad73e4d4431de5df7ae2b7afbfa2b"
+  },
+  "tex/rock_face_01/1024/orm.webp": {
+   "bytes": 66682,
+   "sha256": "327dcee62f4fc5a9410e04e4f9ba31833e342c45ab738da640c246472f3ab0b6",
+   "note": "variante non référencée par défaut"
+  },
+  "tex/rock_face_01/256/diff.webp": {
+   "bytes": 13028,
+   "sha256": "b05343f62458fa3f7ff6f5764d6d54a5883722c1a68422293e27c00d25278dea"
+  },
+  "tex/rock_face_01/256/nor.webp": {
+   "bytes": 15942,
+   "sha256": "47e4f8564608238ae8abc796d4fe2cdc0dcb4756fe2378086455096f8450389d"
+  },
+  "tex/rock_face_01/256/orm.webp": {
+   "bytes": 8470,
+   "sha256": "a3e763737a400921458cff51e4d0ea1ea4b24cd4228f913ce242562a9df6b33c"
+  },
+  "tex/rock_face_01/512/diff.webp": {
+   "bytes": 47042,
+   "sha256": "a3e0f6058a3f40a786ff4787bd8ad32c51833aef0b21ae8e9b7242258ca1683b"
+  },
+  "tex/rock_face_01/512/nor.webp": {
+   "bytes": 63080,
+   "sha256": "d429067ea05f5cc39596b0216b81a686e663c5a9e554b6f0c4426b535729e78e"
+  },
+  "tex/rock_face_01/512/orm.webp": {
+   "bytes": 23614,
+   "sha256": "4e258bcbe4690cf560e0c229095faecc8b9f8529af19b23a659f906b73e1a79b"
+  },
+  "tex/tree_small_02/256/trunk_diff.webp": {
+   "bytes": 12000,
+   "sha256": "8323a35d97bce962989af908def1ba2aa4326a28c40208e5583c1e7562935e3d"
+  },
+  "tex/tree_small_02/256/trunk_nor.webp": {
+   "bytes": 17912,
+   "sha256": "c688a4c99eff446cd407ecd2fb3f1718fb7c835c482dd2da0c0ef205c6abc5ed"
+  },
+  "tex/tree_small_02/256/trunk_orm.webp": {
+   "bytes": 5300,
+   "sha256": "35ddd945af2d4864abb2241cbb2eb16b792ad64a4efb00b9b293f3d2a586fe46"
+  },
+  "tex/tree_small_02/512/trunk_diff.webp": {
+   "bytes": 46524,
+   "sha256": "81ada9fce1cdf06f65322a6eaa891d0db5f633c98129f834426631eb941dfca1"
+  },
+  "tex/tree_small_02/512/trunk_nor.webp": {
+   "bytes": 86878,
+   "sha256": "6123bfc95a415da33e24097a71bd4e078878b6d552a085db83ad325ebaa67749"
+  },
+  "tex/tree_small_02/512/trunk_orm.webp": {
+   "bytes": 16542,
+   "sha256": "d9e733ef381411f9a1f9a1b0ec17b84f289c9a6b2765ef33d4a13f9b0f5ac31c"
+  }
+ }
+}

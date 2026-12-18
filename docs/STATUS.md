@@ -14,6 +14,29 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
 - Tests : 157 unitaires, `routes.test.mjs` ; e2e `balade` (nouveau), `travel creative fuel continuity journey-map menus atlas` réussis. Captures PC, tablette, mobile. `e2e4` attend désormais 4 modes (suite historique déjà en échec, voir [BUGS.md](BUGS.md)).
 - Limites : pas d’accès au garage pendant la balade (choix au départ) ; aucun essai sur appareil physique.
 
+## V7.0 · optimisation graphique (bibliothèque hors jeu, moteur non modifié)
+
+- **Résultat :** [bibliothèque V7](../travel-world/library/README.md) dans `travel-world/library/v7/`, 20 ressources, 298 fichiers, 18,1 Mio, [manifeste](../travel-world/library/v7/manifest.json) avec SHA-256, licences, LOD, paliers et replis. Ni moteur ni export modifiés, `main` intact, rien publié. Tests unitaires 157/157 et `routes.test.mjs` passés.
+- **Intégrité :** 78/78 maîtres conformes (SHA-256 du rapport, taille, MD5 Poly Haven), 4 ZIP ambientCG lisibles. 33 fichiers lus par Drive ; 45 refusés par le connecteur au-delà de 10 Mo et récupérés depuis les sources après ouverture de `dl.polyhaven.org`, `ambientcg.com` et `acg-download.struffelproductions.com` dans l’environnement.
+- **Avant → après (triangles par variante, Mio transférés en profil élevé) :**
+
+| Ressource | Maître | LOD0 | LOD suivants | Élevé |
+|---|---:|---:|---|---:|
+| `pine_tree_01` (3 var.) | 17,2 M tri · 982 Mo | ≈ 900 + 6 cartes | croisés 8 tri, imposteur | 0,296 |
+| `tree_small_02` | 2,06 M · 115 Mo | 711 | croisés, imposteur | 0,263 |
+| `fir_sapling_medium` (3 var.) | 1,53 M · 88 Mo | ≈ 400 | croisés, imposteur | 0,308 |
+| `boulder_01` | 66 k · 13,5 Mo | 1 367 | 200, croisés, imposteur | 0,228 |
+| `rock_face_01` | 20 k · 10,2 Mo | 2 000 | 499, 149, imposteur | 0,225 |
+| `concrete_road_barrier` | 61 k · 11,0 Mo | 498 | 160, imposteur | 0,127 |
+| `fern_02` (4 var.) | 1,56 k · 3,4 Mo | 600 | 180, croisés, imposteur | 0,207 |
+| 10 surfaces PBR 2K | 325 Mo | — | WebP 1024/512/256, ORM | 0,02–0,75 |
+| 3 HDRI 2K | 18,8 Mo | — | `.hdr` 512/256, fonds WebP, SH9 | 0,15–0,47 |
+
+- **Budgets (`check-budgets.mjs`, jeu par défaut Scandinavie) :** faible 0,91 Mio · 30 Mio GPU ; élevé 3,36 Mio (route/sol/roche 1,47/1,5, végétation 1,07/1,2, ciel 0,62/0,8, bâtiments 0,19/1,2) · 80 Mio GPU ; ultra 6,55 Mio · 186/192 Mio GPU. Premier affichage au palier faible : 0,91/1 Mio. Tout est conforme.
+- **Choix :** une variante par essence par défaut ; textures par profil et par carte (ORM à demi-résolution, accessoires à 512 en élevé, 1024 réservé à la route et au sol) ; cartes d’arbre éclairées par le jeu (albédo + normales courbées) plutôt qu’un éclairage figé ; ciel `env_512` (1024×512 = 1,6 Mio, hors budget) ; pas de KTX2 ni de Meshopt (gain inutile, budgets tenus sans décodeur).
+- **Limites et blocages :** pas de Blender (pas de normales cuites ; `boulder_01` simplifié en mode « sloppy »), raccords légers entre cartes d’arbre, pas d’encodeur KTX2 sur la machine, eau, bouleau, nuit et façades toujours manquants. Détail : [README](../travel-world/library/README.md#limites-connues).
+- **Suite :** intégration par le chantier 3D (remappage des URI par profil, seuils LOD en pixels, mesures PC et S24+). Ajout des fichiers voulus à la liste d’export uniquement à ce moment.
+
 ## V7.0 · collecte graphique (préparation, jeu non modifié)
 
 - **État du projet :** démo publiée `8ee64f7` (V6.5.3 + vitesse de balade, Pages `44fc104`). Branche à `f99da8c` (cible [V7](PLAN_GRAPHIQUE_V7.md), [inventaire](INVENTAIRE_V7.md), `tools/collecte-v7.ps1`). Aucun code de jeu modifié pour V7, rien publié.

@@ -1,0 +1,14 @@
+{
+  "name": "euro-route-v7-library-tools",
+  "private": true,
+  "description": "Chaîne hors jeu de la bibliothèque graphique V7 (voir ../README.md). Playwright/Chromium fourni par l'environnement.",
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "sharp": "0.35.6",
+    "three": "0.180.0"
+  }
+}

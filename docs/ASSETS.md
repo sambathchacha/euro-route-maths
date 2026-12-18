@@ -72,3 +72,8 @@ Textures du dossier Drive `V6.4_Eau_Berges_Scandinaves` (2048², JPEG) → `asse
 ### Règles de reprise
 
 GitHub reste la référence pour les ressources effectivement intégrées ; Drive conserve les sources graphiques. Pour une mission validée, sélectionner les variantes utiles, vérifier provenance/licence, qualité et transparence, optimiser les images, documenter leur correspondance source → actif local et vérifier l'export. Ne supprimer aucune variante sans autorisation. Ne pas lancer de génération en masse ni d'audit redondant.
+
+## Bibliothèque V7 (préparation, hors jeu)
+
+Dérivés optimisés de ressources CC0 Poly Haven et ambientCG dans `travel-world/library/v7/`. Le [manifeste](../travel-world/library/v7/manifest.json) donne, pour chaque ressource, la page source, la licence, les maîtres (URL, taille, SHA-256) et les transformations. Ces dérivés ne sont pas dans la liste d’export. Les maîtres restent hors Git. Voir le [README](../travel-world/library/README.md).
+
