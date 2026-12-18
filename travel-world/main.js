@@ -231,6 +231,12 @@ export function createTravelWorld(canvas, showroom = false) {
     if(abs(u)<=width) return Y(s);
     return T.MathUtils.lerp(Y(s),naturalGround(s,u),T.MathUtils.smoothstep(abs(u),width,width+4));
   }
+  // V7.3 : 0 au droit du viaduc (548) et des ponts de l'échangeur, 1 au-delà de 45 à 60 m (sans allocation).
+  function worksFade(s) {
+    let k = Math.min(1, abs(s - 548) / 45);
+    if (multi) for (const c of multi.layout.crossings) k = Math.min(k, abs(s - c.s) / 60);
+    return k;
+  }
   function naturalGround(s, u) {
     if (atSite(s) && u > 0 && u < 18) return Y(s);
     const hill = relief(s);
@@ -266,7 +272,7 @@ export function createTravelWorld(canvas, showroom = false) {
       if (natural() && far > 0) {
         // V7.3 : ruptures de pente (paliers) et plis, loin de la route ; rien près du viaduc ni des portails du tunnel.
         const r = scenery.biome.relief,
-          k = T.MathUtils.smoothstep(a, r.from, r.to) * (1 - m) * hillScale(s, u * journey.side > 0) * Math.min(1, abs(s - 548) / 45),
+          k = T.MathUtils.smoothstep(a, r.from, r.to) * (1 - m) * hillScale(s, u * journey.side > 0) * worksFade(s),
           step = 3.2,
           q = extra / step,
           bench = (Math.floor(q) + T.MathUtils.smoothstep(Math.floor(q) + 0.62, Math.floor(q) + 1, q) - q) * step,
@@ -1394,6 +1400,15 @@ export function createTravelWorld(canvas, showroom = false) {
   // V7.0 : décor du trajet pilote (bibliothèque optimisée), jamais dans les vues de présentation.
   const profile = showroom ? null : v7Profile(),
     v7 = profile ? createV7({ renderer, scene, camera, profile, sky, ambient, sun }) : null;
+  // V7.3 : activation du paysage naturel pour le trajet courant (V7 prêt, trajet pilote).
+  function naturalJourney() {
+    if (!scenery) return;
+    scenery.journey(journey, isNordicRoute(journey), placeGrass);
+    if (!natural()) return;
+    const tm = terrainMaterials(2), nm = nordicMaterials({ pine, birch: foliage, flowers: null }, 4);
+    scenery.dim(tm.tufts, tm.edgeGrass, tm.edgeGravel, nm.flowers);
+    if (vehicleShade) contact.material = vehicleShade;
+  }
   // V7.3 : paysages naturels du trajet pilote (?landscape=off : rendu V7.2).
   const scenery = v7 && landscapeEnabled() ? createLandscape({ scene, profile, v7, redraw: () => state !== "disposed" && !job && draw() }) : null;
   const natural = () => !!scenery?.active;
@@ -2037,7 +2052,7 @@ export function createTravelWorld(canvas, showroom = false) {
     if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light);
     v7?.update(quality, illuminate.light, horizon, X(s+10), Y(s+10), -s-10);
     if (natural()) {
-      scenery.update(s, illuminate.light, performance.now() / 1000, terrainMaterials(2).tufts.map);
+      scenery.update(s, illuminate.light, performance.now() / 1000, terrainMaterials(2).tufts.map, quality);
       // Roseaux : même luminosité que les autres végétaux non éclairés (la teinte V6.4 suit une autre courbe).
       const l = illuminate.light;
       shoreMaterials(2).reeds.color.multiplyScalar(brightness(scenery.biome, l) / Math.max(0.05, 1 - 0.5 * l.darkness - 0.18 * l.cloud));
@@ -2281,12 +2296,7 @@ export function createTravelWorld(canvas, showroom = false) {
         if (state === "disposed" || !isNordicRoute(journey)) return;
         clearSectors();
         resetRoad(true);
-        scenery?.journey(journey, true, placeGrass);
-        if (natural()) {
-          const tm = terrainMaterials(2), nm = nordicMaterials({ pine, birch: foliage, flowers: null }, 4);
-          scenery.dim(tm.tufts, tm.edgeGrass, tm.edgeGravel, nm.flowers);
-          if (vehicleShade) contact.material = vehicleShade;
-        }
+        naturalJourney();
         if (v7.paved) {
           const tm = terrainMaterials(2);
           for (const m of [road,tm.meadow,tm.rock,tm.gravel,tm.edgeGrass,tm.edgeGravel]) {
@@ -2296,6 +2306,8 @@ export function createTravelWorld(canvas, showroom = false) {
         if (!job) refresh();
       });
       resetRoad(true);
+      // V7.3 : V7 déjà prêt (trajet suivant) : son rappel ne revient pas, le paysage s'active ici.
+      if (v7?.paved && isNordicRoute(next)) naturalJourney();
       length = next.mode === "walk" ? 64 : next.mode === "bike" ? 216 : 1500;
       journey.km = km = distanceKm;
       phase = (next.seed % 628) / 100;

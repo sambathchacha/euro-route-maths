@@ -64,7 +64,7 @@ export function createLandscape({ scene, profile, v7, redraw = () => {} }) {
       for (const m of materials) if (m) dimmed.add(m);
     },
     // Appelé à chaque image, après la lumière du trajet.
-    update(s, light, seconds, tufts) {
+    update(s, light, seconds, tufts, quality = 1) {
       if (!biome) return;
       const k = brightness(biome, light);
       wet.value = light.rain * (1 - light.shelter);
@@ -72,7 +72,8 @@ export function createLandscape({ scene, profile, v7, redraw = () => {} }) {
       for (const m of dimmed) m.color.copy((m.userData.v73Day ||= m.color.clone())).multiplyScalar(k);
       if (grass) {
         grass.ready(tufts);
-        grass.update(s, k, seconds);
+        // Moteur ralenti (résolution réduite, comme pour les maillages d'arbres V7) : plus d'herbe 3D.
+        grass.update(s, k, seconds, quality >= 0.7);
         stats.grass = grass.count;
       }
     },
@@ -87,6 +88,7 @@ export function createLandscape({ scene, profile, v7, redraw = () => {} }) {
       grass = null;
       biome = null;
       stats.active = false;
+      stats.grass = 0;
       v7?.landscape(null);
     },
     snapshot() {

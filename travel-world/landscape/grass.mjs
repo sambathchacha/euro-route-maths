@@ -104,7 +104,9 @@ export function createGrass({ scene, spec, palette, place, seed }) {
       material.needsUpdate = true;
     },
     // Appelé à chaque image : s = position du joueur sur le trajet.
-    update(s, brightness, seconds) {
+    update(s, brightness, seconds, visible = true) {
+      mesh.visible = visible;
+      if (!visible) return;
       time.value = seconds;
       material.color.setScalar(brightness);
       const from = Math.floor((s - spec.behind) / CELL),

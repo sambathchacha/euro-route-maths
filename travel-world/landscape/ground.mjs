@@ -28,6 +28,7 @@ export function patchGround(material, { maps, biome, profile, wet }) {
         "#include <fog_vertex>\n vLandWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\n vLand = land;",
       );
     sh.fragmentShader =
+      (profile === "low" ? "#define LAND_LEAN\n" : "") +
       `uniform sampler2D landDry, landSoil, landRock;
 uniform float landWet;
 varying vec3 vLandWorld;
@@ -48,8 +49,12 @@ float landNoise(vec2 q){
           float macro = landNoise(w * 0.031) * 0.6 + landNoise(w * 0.083 + 3.1) * 0.4;
           float meso = landNoise(w * 0.19 + 7.3);
           // Herbe : seconde lecture tournée à une autre échelle, mêlée par plaques (répétition cassée).
+          #ifdef LAND_LEAN
+          vec3 col = sampledDiffuseColor.rgb;
+          #else
           vec3 second = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * w / ${s.grass2.toFixed(2)}).rgb;
           vec3 col = mix(sampledDiffuseColor.rgb, second, 0.3 + 0.4 * smoothstep(0.3, 0.7, meso));
+          #endif
           col *= mix(${v3(p.lush)}, ${v3(p.sun)}, smoothstep(0.25, 0.8, macro));
           col *= 0.9 + 0.2 * landNoise(w * 0.73 + 1.7);
           // Herbe sèche en plaques claires.
