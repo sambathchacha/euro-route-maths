@@ -82,7 +82,8 @@ def export(dest, ref):
         data = read(name)
         if name in FILES:
             html = html.replace('"'+name+'"', '"'+prefix+'/'+name+'"')
-            if name in ("js/app.js", "js/menus.js", "js/soundEngine.js"):
+            # V7.3.1 : le bundle lit le choix graphique (euroRouteMaths.graphics) ; même espace isolé que les menus.
+            if name in ("js/app.js", "js/menus.js", "js/soundEngine.js", "travel-world/public/travel.js"):
                 data = data.replace(b'euroRouteMaths.', b'euroRouteMathsDemo.')
             if b'euroRouteMaths.' in data:
                 raise ValueError("Stockage non isolé dans " + name)
