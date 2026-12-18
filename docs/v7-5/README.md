@@ -1,6 +1,6 @@
 # V7.5 · moteur graphique européen (biomes régionaux)
 
-Branche `feature/v7-european-biomes`, partie de `b974b96` (`feature/v7-urban-polish`). Aucune publication. `main`, la configuration Pages et les branches de Codex ne sont pas modifiés. Pédagogie, sauvegardes et modes de jeu ne sont pas touchés : les changements restent dans `travel-world/`, et aucun fichier de `js/` n’est modifié.
+Branche `feature/v7-european-biomes`, partie de `b974b96` (`feature/v7-urban-polish`). Démo publiée le 18 décembre : source `10d7ca5`, Pages `fa9cebe` (exécution 50396562766), voir l’[historique](../CHANGELOG.md). `main`, la configuration Pages et les branches de Codex ne sont pas modifiés. Pédagogie, sauvegardes et modes de jeu ne sont pas touchés : les changements restent dans `travel-world/`, et aucun fichier de `js/` n’est modifié.
 
 ## Inventaire
 
