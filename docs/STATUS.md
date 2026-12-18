@@ -4,7 +4,7 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
-## V7.2 · autoroutes Stockholm ↔ Oslo finalisées, sans publication
+## V7.2 · autoroutes Stockholm ↔ Oslo finalisées, démo publiée
 
 - Branche `feature/v7-multilane-integration`, sur `d0e656f`. [Détail et mesures](../travel-world/multilane/INTEGRATION.md).
 - Corrections :
@@ -16,7 +16,7 @@ La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-
   - panneaux hors des ouvrages et des arrêts ;
   - Low sous 120 appels.
 - 157 tests Node et 22 tests routes et multivoie réussis. Suites navigateur travel, balade, creative, fuel, continuity, journey-map, menus et atlas réussies. `?v7=off` et `?multilane=off` vérifiés.
-- Mesures sous SwiftShader seulement. Refaire l’essai S24+ avant toute publication.
+- Démo publiée avec l’accord du propriétaire : source `162c7e3`, Pages `9b4bc8b` ([historique](CHANGELOG.md)). Mesures sous SwiftShader seulement ; essai S24+ à faire.
 
 ## V7 · phase 2 intégrée localement, sans publication
 
