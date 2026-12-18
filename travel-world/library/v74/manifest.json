@@ -1,0 +1,3087 @@
+{
+ "name": "Euro-Route V7.4 · bibliothèque urbaine modulaire",
+ "version": "7.4.0-prep.1",
+ "generated": "2026-12-18",
+ "conventions": {
+  "units": "mètre, Y vers le haut, pivot au pied, façade principale vers +Z",
+  "textures": "WebP ; diff sRGB ; nor OpenGL +Y ; orm = R occlusion, G rugosité, B métal ; emi = vitrages seuls",
+  "uv": "uv atlas [u0, v0, du, dv] avec flipY (v depuis le bas), glass relatif à la cellule",
+  "ao": "rampe universelle masks/ao_ground.webp sur uv1.y = hauteur / meters (distincte des soubassements)",
+  "profiles": [
+   "low",
+   "high",
+   "ultra"
+  ]
+ },
+ "budgetsRef": "docs/PLAN_GRAPHIQUE_V7.md (lot batiments)",
+ "defaultSet": {
+  "region": "Scandinavie (Stockholm, Oslo)",
+  "surfaces": [
+   "Plaster001",
+   "Bricks051",
+   "Concrete034",
+   "Metal032",
+   "WoodSiding001",
+   "roof_slates_02",
+   "CorrugatedSteel005",
+   "Facade021C",
+   "Facade011"
+  ],
+  "reuse": [
+   "RoofingTiles012C",
+   "Grass004"
+  ],
+  "atlases": [
+   "windows_historic",
+   "windows_residential",
+   "windows_commercial",
+   "retail_front",
+   "industrial_docks",
+   "balcony_railing",
+   "plinth"
+  ],
+  "models": [],
+  "note": "Variantes GLB, PavingStones150, Facade022C, Bricks, CorrugatedSteel009, corrugated_iron, wood_inlaid_concrete_wall : à la demande."
+ },
+ "surfaces": {
+  "Plaster001": {
+   "dir": "surfaces/Plaster001",
+   "use": "enduit",
+   "tile": 3,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.8313,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Plaster001",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "Plaster001/Plaster001_1K-JPG_Color.jpg",
+      "bytes": 828790,
+      "sha256": "d3fe43282859ab7293ad41f2fa3c29f02df077e5bc326cf90a65cc588a4ac5a4"
+     },
+     "nor": {
+      "file": "Plaster001/Plaster001_1K-JPG_NormalGL.jpg",
+      "bytes": 2091491,
+      "sha256": "ea293c335a0b9243f0a825573b81304b8f99e60b2c067e493d0792adf96dfc72"
+     },
+     "rough": {
+      "file": "Plaster001/Plaster001_1K-JPG_Roughness.jpg",
+      "bytes": 367391,
+      "sha256": "6028dbe3cb2ea250eacf3fb87d2c4e5ae8c2a7ff10ecad7883c27d721f2f8e88"
+     }
+    }
+   }
+  },
+  "Bricks051": {
+   "dir": "surfaces/Bricks051",
+   "use": "brique",
+   "tile": 1.1,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.4806,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Bricks051",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "Bricks051/Bricks051_1K-JPG_Color.jpg",
+      "bytes": 1352974,
+      "sha256": "9d081cd13d764a012e0ba894d00bf438d4ce5c614b3b02d6a12709c4c4060709"
+     },
+     "nor": {
+      "file": "Bricks051/Bricks051_1K-JPG_NormalGL.jpg",
+      "bytes": 1930346,
+      "sha256": "384f9a65b4115c48cc9e303a193e1b00c86e87bda65db2eeacd77ade9ccb5fe5"
+     },
+     "rough": {
+      "file": "Bricks051/Bricks051_1K-JPG_Roughness.jpg",
+      "bytes": 437614,
+      "sha256": "4d135bc907e058cbbd7178a11344d33a427ee862771966ef755e258a94597484"
+     }
+    }
+   }
+  },
+  "Concrete034": {
+   "dir": "surfaces/Concrete034",
+   "use": "béton lisse",
+   "tile": 2.4,
+   "aspect": 0.5,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.7233,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Concrete034",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "Concrete034/Concrete034_1K-JPG_Color.jpg",
+      "bytes": 269501,
+      "sha256": "8ceb9186d990b31fce785e06fdc6974c160f1d27c43f6160266f164deba713aa"
+     },
+     "nor": {
+      "file": "Concrete034/Concrete034_1K-JPG_NormalGL.jpg",
+      "bytes": 821681,
+      "sha256": "e509eb9dfa978e780fbebfd2acacc2ce158b5b7ced722ddc0759039dd51e18ca"
+     },
+     "rough": {
+      "file": "Concrete034/Concrete034_1K-JPG_Roughness.jpg",
+      "bytes": 217708,
+      "sha256": "a4a9e39857a19afd23a778e5abf44fcdf6bd7f93918f1cf6878b41933e553511"
+     }
+    }
+   }
+  },
+  "CorrugatedSteel005": {
+   "dir": "surfaces/CorrugatedSteel005",
+   "use": "panneau béton préfabriqué / tôle plane rivetée",
+   "tile": 2.4,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.6078,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=CorrugatedSteel005",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_Color.jpg",
+      "bytes": 1039858,
+      "sha256": "82d50f2081aa71ad6bbfe5733e94eeac228e9e9ddc8df1a9e3c801fa30342ca2"
+     },
+     "nor": {
+      "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_NormalGL.jpg",
+      "bytes": 999551,
+      "sha256": "5eadc958fa5b752c81fdccd4a406906ab9d93052aa65c64e235651d7648920b4"
+     },
+     "rough": {
+      "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_Roughness.jpg",
+      "bytes": 638135,
+      "sha256": "35de527844a28ed21ece7888bed83ceb0592743e15897e68995af9b465bb12a9"
+     },
+     "metal": {
+      "file": "CorrugatedSteel005/CorrugatedSteel005_1K-JPG_Metalness.jpg",
+      "bytes": 436913,
+      "sha256": "195c7428e1a5f47e976173ed186ed36a9611e834581a8fb70bc926b3b1416f7b"
+     }
+    }
+   }
+  },
+  "CorrugatedSteel009": {
+   "dir": "surfaces/CorrugatedSteel009",
+   "use": "bardage ondulé horizontal",
+   "tile": 4.6,
+   "aspect": 0.5,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.5082,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=CorrugatedSteel009",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_Color.jpg",
+      "bytes": 511931,
+      "sha256": "d873459d9752377688fd14e0e4f4b813fc787e66880ce7d06ada07831be048f0"
+     },
+     "nor": {
+      "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_NormalGL.jpg",
+      "bytes": 486696,
+      "sha256": "0682a09b02db4bd964e0297126355e7d95ebfeb31aa9c8e9835297cdc46d396a"
+     },
+     "rough": {
+      "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_Roughness.jpg",
+      "bytes": 293320,
+      "sha256": "9af07f183450a11dc59bf2cb71e91e84f8a60e866724a54e6b86f8f2fdcebbae"
+     },
+     "metal": {
+      "file": "CorrugatedSteel009/CorrugatedSteel009_1K-JPG_Metalness.jpg",
+      "bytes": 180665,
+      "sha256": "f6e180c91aac80365c74fa58e47caef4622690307bf439cfc8243fc618b885ad"
+     }
+    }
+   }
+  },
+  "Metal032": {
+   "dir": "surfaces/Metal032",
+   "use": "zinc, couvertines, auvents",
+   "tile": 2,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.5294,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Metal032",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "Metal032/Metal032_1K-JPG_Color.jpg",
+      "bytes": 701900,
+      "sha256": "49493d6ade78ccbbbd270c6a15e4b4c9b1a097e66ddf28a1073de3e85712d9af"
+     },
+     "nor": {
+      "file": "Metal032/Metal032_1K-JPG_NormalGL.jpg",
+      "bytes": 341948,
+      "sha256": "8537c1015de5cc33d20231e5b6aa27309edcb983e1c37e608d08bb00f733747d"
+     },
+     "rough": {
+      "file": "Metal032/Metal032_1K-JPG_Roughness.jpg",
+      "bytes": 404875,
+      "sha256": "55d3eee2b69008ad3701b18977495531d0e3515105102e56f40a4d1098d10bce"
+     },
+     "metal": {
+      "file": "Metal032/Metal032_1K-JPG_Metalness.jpg",
+      "bytes": 4257,
+      "sha256": "843102638fa0a5bf897888868877efab8ccdc4cb84a48e57bdb52bfb30f5e714"
+     }
+    }
+   }
+  },
+  "WoodSiding001": {
+   "dir": "surfaces/WoodSiding001",
+   "use": "bardage bois (peint par teinte)",
+   "tile": 1.4,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.1675,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=WoodSiding001",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "WoodSiding001/WoodSiding001_1K-JPG_Color.jpg",
+      "bytes": 804044,
+      "sha256": "938b3eaf2c989b3b472717a1867e4be17e4df049b203ed03baf913a5a3bd1af4"
+     },
+     "nor": {
+      "file": "WoodSiding001/WoodSiding001_1K-JPG_NormalGL.jpg",
+      "bytes": 2043111,
+      "sha256": "a794494e1b566c4ff047cd3dcc2bee6f1991db3fbbce3cbadb59733d5604e75f"
+     },
+     "rough": {
+      "file": "WoodSiding001/WoodSiding001_1K-JPG_Roughness.jpg",
+      "bytes": 431197,
+      "sha256": "83955f9450d0cbfc2c85ee613d91c4395df836f5ba2327771b8985c9a5c0bd2a"
+     }
+    }
+   }
+  },
+  "RoofingTiles014A": {
+   "dir": "surfaces/RoofingTiles014A",
+   "use": "tuiles terre cuite",
+   "tile": 2.5,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.3948,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=RoofingTiles014A",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "RoofingTiles014A/RoofingTiles014A_1K-JPG_Color.jpg",
+      "bytes": 713878,
+      "sha256": "860a5c194a4e516afc24e836b21eb9eaf52c69a4d50b6a2a5418e363b88b40c5"
+     },
+     "nor": {
+      "file": "RoofingTiles014A/RoofingTiles014A_1K-JPG_NormalGL.jpg",
+      "bytes": 837895,
+      "sha256": "39abc3b99b41e3446fd79fd81dffb86de1dff11aa7f5ea4138a0f390fa0003dc"
+     },
+     "rough": {
+      "file": "RoofingTiles014A/RoofingTiles014A_1K-JPG_Roughness.jpg",
+      "bytes": 566303,
+      "sha256": "8ab5118d1a1c06fbbff1ca27b24906aece0ad056c5c6d724e46ed3e4a17729ca"
+     }
+    }
+   }
+  },
+  "PavingStones150": {
+   "dir": "surfaces/PavingStones150",
+   "use": "pavés (sol de démonstration)",
+   "tile": 2,
+   "aspect": 0.5,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.4489,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=PavingStones150",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "PavingStones150/PavingStones150_1K-JPG_Color.jpg",
+      "bytes": 737414,
+      "sha256": "dc766b466d2ab08b8c7bcbf4c59bd3e2c76dca2076aebe63473d5aab52645e72"
+     },
+     "nor": {
+      "file": "PavingStones150/PavingStones150_1K-JPG_NormalGL.jpg",
+      "bytes": 995888,
+      "sha256": "eaf2784c0cfe4c548fdd58bcf75b79d2e5ad9a8529a9b26cdcde121b89e1e106"
+     },
+     "rough": {
+      "file": "PavingStones150/PavingStones150_1K-JPG_Roughness.jpg",
+      "bytes": 352657,
+      "sha256": "5fdfd003185f766c579a8f62cb2bd1c522800bfe426f73e81d41677f1407d586"
+     }
+    }
+   }
+  },
+  "Facade021C": {
+   "dir": "surfaces/Facade021C",
+   "use": "mur-rideau lointain (LOD1/LOD2 des tours)",
+   "tile": 43.2,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.3832,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Facade021C",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "Facade021C/Facade021C_1K-JPG_Color.jpg",
+      "bytes": 991517,
+      "sha256": "e90cf68109ec4221f639a6add0de9cf3d717604225eb03f016f1798e8abb688d"
+     },
+     "nor": {
+      "file": "Facade021C/Facade021C_1K-JPG_NormalGL.jpg",
+      "bytes": 780352,
+      "sha256": "7d22553532e390b460b13b60986ec66982fff6310205f4d51b2247c9f574df58"
+     },
+     "rough": {
+      "file": "Facade021C/Facade021C_1K-JPG_Roughness.jpg",
+      "bytes": 525838,
+      "sha256": "d4f81400766eb5c00196088a5bb5052a159df66c368cf5ac4d0809240149f41d"
+     }
+    }
+   }
+  },
+  "Facade022C": {
+   "dir": "surfaces/Facade022C",
+   "use": "mur-rideau lointain, variante brique",
+   "tile": 40,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.3215,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Facade022C",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "Facade022C/Facade022C_1K-JPG_Color.jpg",
+      "bytes": 1038759,
+      "sha256": "37b15ac0aff56fc2f0b6780e0c7377e1d30572ed2a9b085623282b66a5c5f496"
+     },
+     "nor": {
+      "file": "Facade022C/Facade022C_1K-JPG_NormalGL.jpg",
+      "bytes": 1127804,
+      "sha256": "ab855a8af46fa105c554f82a2b9def67c34fd6b988b9080f0f6d88ee6a417ae0"
+     },
+     "rough": {
+      "file": "Facade022C/Facade022C_1K-JPG_Roughness.jpg",
+      "bytes": 604746,
+      "sha256": "9f2a40dd91f3a509fdc68d4bda57ee1051da784a14a10bc7664880c18b39c7e1"
+     }
+    }
+   }
+  },
+  "Facade011": {
+   "dir": "surfaces/Facade011",
+   "use": "émissif nocturne lointain",
+   "tile": 43.2,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.0658,
+   "source": {
+    "provider": "ambientCG",
+    "page": "https://ambientcg.com/view?id=Facade011",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "Facade011/Facade011_1K-JPG_Color.jpg",
+      "bytes": 455826,
+      "sha256": "6261ebb2cdb0511ed6c0c0ba0374a1b018931ea2e289537c374f9b08c2e0c731"
+     },
+     "nor": {
+      "file": "Facade011/Facade011_1K-JPG_NormalGL.jpg",
+      "bytes": 1205392,
+      "sha256": "1dfd305f32bec9d86356bbc86fb3b41721af0734b2382780ae171e6af705e2e8"
+     },
+     "rough": {
+      "file": "Facade011/Facade011_1K-JPG_Roughness.jpg",
+      "bytes": 589767,
+      "sha256": "4785010ce41b6b3f271fa266624cbae20cfe1e7197813402840af9bc9eb5e835"
+     }
+    }
+   }
+  },
+  "roof_slates_02": {
+   "dir": "surfaces/roof_slates_02",
+   "use": "ardoise",
+   "tile": 2.5,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.5293,
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/roof_slates_02",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "roof_slates_02/roof_slates_02_diff_1k.jpg",
+      "bytes": 515626,
+      "sha256": "de3d2729ab385c5f7dd7106d3b435c737f6d2c3ea8883cea37de53cec2a34867"
+     },
+     "nor": {
+      "file": "roof_slates_02/roof_slates_02_nor_gl_1k.jpg",
+      "bytes": 763206,
+      "sha256": "32be0c0ba1565856156a315dc98a773d72f1a03415930657b8a8ad62bf60c1bf"
+     },
+     "rough": {
+      "file": "roof_slates_02/roof_slates_02_rough_1k.jpg",
+      "bytes": 307076,
+      "sha256": "737f95fdbb09e49670cbce09a78fe75c18bbaed597524db832f0227df0dce2cd"
+     },
+     "arm": {
+      "file": "roof_slates_02/roof_slates_02_arm_1k.jpg",
+      "bytes": 224234,
+      "sha256": "a43d670bb04a70d32502e8b976b0cb97dd975ccab04b8a612ac6543f2b89ad2a"
+     }
+    }
+   }
+  },
+  "corrugated_iron": {
+   "dir": "surfaces/corrugated_iron",
+   "use": "tôle ondulée verticale",
+   "tile": 2.25,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.6928,
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/corrugated_iron",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "corrugated_iron/corrugated_iron_diff_1k.jpg",
+      "bytes": 719557,
+      "sha256": "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58"
+     },
+     "nor": {
+      "file": "corrugated_iron/corrugated_iron_nor_gl_1k.jpg",
+      "bytes": 755185,
+      "sha256": "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271"
+     },
+     "rough": {
+      "file": "corrugated_iron/corrugated_iron_rough_1k.jpg",
+      "bytes": 455677,
+      "sha256": "1addcfc0210fc101f9f12c8e4dbd7a7d2642a5ef76699a8a485f00b5476af357"
+     },
+     "arm": {
+      "file": "corrugated_iron/corrugated_iron_arm_1k.jpg",
+      "bytes": 513485,
+      "sha256": "5502fae08a0b530cff8608951dc180d45c06b2f2f92f2f893c894710b7ee1792"
+     },
+     "metal": {
+      "file": "corrugated_iron/corrugated_iron_metal_1k.jpg",
+      "bytes": 251113,
+      "sha256": "9891bffb56bc778aa71568e7d050f4cd0c4b7a90e31b8e57340dec50255f6f70"
+     }
+    }
+   }
+  },
+  "wood_inlaid_concrete_wall": {
+   "dir": "surfaces/wood_inlaid_concrete_wall",
+   "use": "béton et bois (écoquartier)",
+   "tile": 3,
+   "aspect": 1,
+   "metal": false,
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.2403,
+   "source": {
+    "provider": "Poly Haven",
+    "page": "https://polyhaven.com/a/wood_inlaid_concrete_wall",
+    "license": "CC0 1.0",
+    "masters": {
+     "diff": {
+      "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_diff_1k.jpg",
+      "bytes": 661021,
+      "sha256": "25677e00c46074ef18cd048e9fdeb5683afcc9031c5e053a30f739a4b8a255ba"
+     },
+     "nor": {
+      "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_nor_gl_1k.jpg",
+      "bytes": 1010022,
+      "sha256": "eb67bf5add91b2bdb02ba052d00447c4a264008b3499dfe259b8cb5566084751"
+     },
+     "rough": {
+      "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_rough_1k.jpg",
+      "bytes": 372323,
+      "sha256": "8a3d38b1b301e3ce44317cf86b50b69b222c97f095cc559ded77cfccf31ddfce"
+     },
+     "arm": {
+      "file": "wood_inlaid_concrete_wall/wood_inlaid_concrete_wall_arm_1k.jpg",
+      "bytes": 620277,
+      "sha256": "7442d37118f16d4f8273acc71bc2330866ee623cf603c07efbd3876528a3bd43"
+     }
+    }
+   }
+  }
+ },
+ "reuse": {
+  "RoofingTiles012C": {
+   "dir": "../v7/surfaces/RoofingTiles012C",
+   "tile": 2.5,
+   "aspect": 1,
+   "use": "tuiles rouges (lot V7 batiments)",
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.3334,
+   "source": "library/v7/manifest.json"
+  },
+  "Grass004": {
+   "dir": "../v7/surfaces/Grass004",
+   "tile": 2,
+   "aspect": 1,
+   "use": "toiture végétalisée",
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.3991,
+   "source": "library/v7/manifest.json"
+  },
+  "asphalt_02": {
+   "dir": "../v7/surfaces/asphalt_02",
+   "tile": 4,
+   "aspect": 1,
+   "use": "chaussée (scène de démonstration)",
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "meanLum": 0.3522,
+   "source": "library/v7/manifest.json"
+  }
+ },
+ "atlases": {
+  "windows_historic": {
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ],
+    "emi": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "cells": {
+    "h_casement_white": {
+     "kind": "window",
+     "uv": [
+      0.037109,
+      0.548828,
+      0.273438,
+      0.394531
+     ],
+     "w": 1.45,
+     "h": 2.092,
+     "glass": [
+      [
+       0.2071,
+       0.1188,
+       0.5929,
+       0.7475
+      ]
+     ]
+    },
+    "h_french_balconet": {
+     "kind": "french",
+     "uv": [
+      0.363281,
+      0.541016,
+      0.273438,
+      0.394531
+     ],
+     "w": 1.5,
+     "h": 2.164,
+     "glass": [
+      [
+       0.1857,
+       0.2079,
+       0.6286,
+       0.6832
+      ]
+     ]
+    },
+    "h_green_casement": {
+     "kind": "window",
+     "uv": [
+      0.707031,
+      0.548828,
+      0.240234,
+      0.373047
+     ],
+     "w": 1.35,
+     "h": 2.096,
+     "glass": [
+      [
+       0.1463,
+       0.1204,
+       0.7154,
+       0.8272
+      ]
+     ]
+    },
+    "h_shopfront_green": {
+     "kind": "shop",
+     "uv": [
+      0.019531,
+      0.039062,
+      0.306641,
+      0.425781
+     ],
+     "w": 3,
+     "h": 4.166,
+     "glass": [
+      [
+       0.2102,
+       0.2385,
+       0.5732,
+       0.5046
+      ]
+     ]
+    },
+    "h_door_oak": {
+     "kind": "door",
+     "uv": [
+      0.347656,
+      0.039062,
+      0.304688,
+      0.425781
+     ],
+     "w": 2.4,
+     "h": 3.354,
+     "glass": [
+      [
+       0.2436,
+       0.2936,
+       0.5064,
+       0.4128
+      ]
+     ]
+    },
+    "h_grey_frame": {
+     "kind": "window",
+     "uv": [
+      0.724609,
+      0.089844,
+      0.203125,
+      0.326172
+     ],
+     "w": 1.3,
+     "h": 2.087,
+     "glass": [
+      [
+       0.1731,
+       0.1617,
+       0.6538,
+       0.7665
+      ]
+     ]
+    }
+   },
+   "master": {
+    "file": "atlas_windows_historic_albedo.jpg",
+    "bytes": 633180,
+    "sha256": "72e9c4a6cfd67ced2910fb04c1a94c73e02dd40a9322edcc93be5422a356d5ef",
+    "size": [
+     1024,
+     1024
+    ]
+   },
+   "emissive": true,
+   "metal": 0,
+   "source": {
+    "provider": "Gemini (Google), images générées pour Euro-Route Maths",
+    "license": "Ressource du projet, voir LICENCES.md",
+    "drive": "EuroRoute-V7/V7.4_Urbain/Atlas"
+   }
+  },
+  "windows_residential": {
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ],
+    "emi": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "cells": {
+    "r_casement_curtain": {
+     "kind": "window",
+     "uv": [
+      0.027344,
+      0.570312,
+      0.289062,
+      0.333984
+     ],
+     "w": 1.4,
+     "h": 1.618,
+     "glass": [
+      [
+       0.1216,
+       0.1404,
+       0.7838,
+       0.7836
+      ]
+     ]
+    },
+    "r_french_anthracite": {
+     "kind": "french",
+     "uv": [
+      0.353516,
+      0.521484,
+      0.292969,
+      0.441406
+     ],
+     "w": 1.5,
+     "h": 2.26,
+     "glass": [
+      [
+       0.0733,
+       0.0619,
+       0.8533,
+       0.8894
+      ]
+     ]
+    },
+    "r_white_surround": {
+     "kind": "window",
+     "uv": [
+      0.693359,
+      0.564453,
+      0.271484,
+      0.351562
+     ],
+     "w": 1.45,
+     "h": 1.878,
+     "glass": [
+      [
+       0.1655,
+       0.15,
+       0.6619,
+       0.7333
+      ]
+     ]
+    },
+    "r_shutter_white": {
+     "kind": "window",
+     "uv": [
+      0.035156,
+      0.083984,
+      0.271484,
+      0.328125
+     ],
+     "w": 1.35,
+     "h": 1.632,
+     "glass": [
+      [
+       0.1007,
+       0.1131,
+       0.8345,
+       0.3631
+      ]
+     ]
+    },
+    "r_triple_anthracite": {
+     "kind": "window",
+     "uv": [
+      0.349609,
+      0.101562,
+      0.298828,
+      0.291016
+     ],
+     "w": 1.9,
+     "h": 1.85,
+     "glass": [
+      [
+       0.085,
+       0.094,
+       0.8366,
+       0.8456
+      ]
+     ]
+    },
+    "r_cream_pleated": {
+     "kind": "window",
+     "uv": [
+      0.683594,
+      0.080078,
+      0.289062,
+      0.332031
+     ],
+     "w": 1.55,
+     "h": 1.78,
+     "glass": [
+      [
+       0.1216,
+       0.1412,
+       0.7568,
+       0.7882
+      ]
+     ]
+    }
+   },
+   "master": {
+    "file": "atlas_windows_residential_albedo.jpg",
+    "bytes": 513538,
+    "sha256": "2dde914380733ddab482cc919df8c2eae694e5a79d2aa16da989ef7c49919fe3",
+    "size": [
+     1024,
+     1024
+    ]
+   },
+   "emissive": true,
+   "metal": 0,
+   "source": {
+    "provider": "Gemini (Google), images générées pour Euro-Route Maths",
+    "license": "Ressource du projet, voir LICENCES.md",
+    "drive": "EuroRoute-V7/V7.4_Urbain/Atlas"
+   }
+  },
+  "windows_commercial": {
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ],
+    "emi": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "cells": {
+    "c_grid_blue": {
+     "kind": "window",
+     "uv": [
+      0.025391,
+      0.689453,
+      0.285156,
+      0.285156
+     ],
+     "w": 1.8,
+     "h": 1.8,
+     "glass": [
+      [
+       0.0479,
+       0.0479,
+       0.9041,
+       0.9041
+      ]
+     ]
+    },
+    "c_vertical_blind": {
+     "kind": "window",
+     "uv": [
+      0.357422,
+      0.685547,
+      0.285156,
+      0.285156
+     ],
+     "w": 1.8,
+     "h": 1.8,
+     "glass": [
+      [
+       0.0411,
+       0.0548,
+       0.9178,
+       0.911
+      ]
+     ]
+    },
+    "c_venetian": {
+     "kind": "window",
+     "uv": [
+      0.689453,
+      0.689453,
+      0.285156,
+      0.285156
+     ],
+     "w": 1.8,
+     "h": 1.8,
+     "glass": [
+      [
+       0.0411,
+       0.0411,
+       0.9178,
+       0.9178
+      ]
+     ]
+    },
+    "c_bronze_curtain": {
+     "kind": "window",
+     "uv": [
+      0.025391,
+      0.357422,
+      0.285156,
+      0.285156
+     ],
+     "w": 1.8,
+     "h": 1.8,
+     "glass": [
+      [
+       0.0616,
+       0.0616,
+       0.8767,
+       0.8767
+      ]
+     ]
+    },
+    "c_office_open": {
+     "kind": "window",
+     "uv": [
+      0.357422,
+      0.353516,
+      0.285156,
+      0.289062
+     ],
+     "w": 1.8,
+     "h": 1.825,
+     "glass": [
+      [
+       0.0411,
+       0.0541,
+       0.9178,
+       0.9054
+      ]
+     ]
+    },
+    "c_frosted": {
+     "kind": "window",
+     "uv": [
+      0.689453,
+      0.351562,
+      0.287109,
+      0.289062
+     ],
+     "w": 1.8,
+     "h": 1.812,
+     "glass": [
+      [
+       0.034,
+       0.0473,
+       0.932,
+       0.9189
+      ]
+     ]
+    },
+    "c_blind_bronze": {
+     "kind": "window",
+     "uv": [
+      0.025391,
+      0.023438,
+      0.285156,
+      0.287109
+     ],
+     "w": 1.8,
+     "h": 1.812,
+     "glass": [
+      [
+       0.0479,
+       0.0408,
+       0.9041,
+       0.9184
+      ]
+     ]
+    },
+    "c_transom": {
+     "kind": "window",
+     "uv": [
+      0.357422,
+      0.019531,
+      0.285156,
+      0.291016
+     ],
+     "w": 1.8,
+     "h": 1.837,
+     "glass": [
+      [
+       0.0411,
+       0.047,
+       0.9178,
+       0.9195
+      ]
+     ]
+    },
+    "c_curtain_black": {
+     "kind": "window",
+     "uv": [
+      0.689453,
+      0.023438,
+      0.285156,
+      0.287109
+     ],
+     "w": 1.8,
+     "h": 1.812,
+     "glass": [
+      [
+       0.0479,
+       0.0476,
+       0.9041,
+       0.9048
+      ]
+     ]
+    }
+   },
+   "master": {
+    "file": "atlas_windows_commercial_glass_albedo.jpg",
+    "bytes": 481894,
+    "sha256": "0f2274da2130a535dfcee077f02fdf032e07cf6a4e29794ff33547a0742b4bd8",
+    "size": [
+     1024,
+     1024
+    ]
+   },
+   "emissive": true,
+   "metal": 0.7,
+   "source": {
+    "provider": "Gemini (Google), images générées pour Euro-Route Maths",
+    "license": "Ressource du projet, voir LICENCES.md",
+    "drive": "EuroRoute-V7/V7.4_Urbain/Atlas"
+   }
+  },
+  "retail_front": {
+   "sizes": {
+    "diff": [
+     1408,
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ],
+    "emi": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "cells": {
+    "s_glass_anthracite": {
+     "kind": "shop",
+     "uv": [
+      0.008523,
+      0.534091,
+      0.237216,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.671,
+     "glass": [
+      [
+       0.0599,
+       0.0733,
+       0.8802,
+       0.7133
+      ]
+     ]
+    },
+    "s_black_classic": {
+     "kind": "shop",
+     "uv": [
+      0.257102,
+      0.534091,
+      0.235795,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.699,
+     "glass": [
+      [
+       0.1506,
+       0.2133,
+       0.4458,
+       0.5533
+      ],
+      [
+       0.6446,
+       0.0933,
+       0.1807,
+       0.6267
+      ]
+     ]
+    },
+    "s_glass_steel": {
+     "kind": "shop",
+     "uv": [
+      0.507102,
+      0.534091,
+      0.235795,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.699,
+     "glass": [
+      [
+       0.0542,
+       0.0733,
+       0.8855,
+       0.7
+      ]
+     ]
+    },
+    "s_green_classic": {
+     "kind": "shop",
+     "uv": [
+      0.755682,
+      0.534091,
+      0.235795,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.699,
+     "glass": [
+      [
+       0.1627,
+       0.24,
+       0.4337,
+       0.5067
+      ],
+      [
+       0.6506,
+       0.24,
+       0.1807,
+       0.4933
+      ]
+     ]
+    },
+    "s_glass_wide": {
+     "kind": "shop",
+     "uv": [
+      0.008523,
+      0.039773,
+      0.237216,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.671,
+     "glass": [
+      [
+       0.0599,
+       0.0933,
+       0.8802,
+       0.64
+      ]
+     ]
+    },
+    "s_oak_classic": {
+     "kind": "shop",
+     "uv": [
+      0.257102,
+      0.039773,
+      0.235795,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.699,
+     "glass": [
+      [
+       0.1566,
+       0.2267,
+       0.4398,
+       0.5267
+      ],
+      [
+       0.6506,
+       0.08,
+       0.1747,
+       0.6533
+      ]
+     ]
+    },
+    "s_grey_modern": {
+     "kind": "shop",
+     "uv": [
+      0.507102,
+      0.039773,
+      0.235795,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.699,
+     "glass": [
+      [
+       0.1325,
+       0.0667,
+       0.7349,
+       0.6733
+      ],
+      [
+       0.1506,
+       0.0867,
+       0.1988,
+       0.5
+      ]
+     ]
+    },
+    "s_glass_entrance": {
+     "kind": "shop",
+     "uv": [
+      0.755682,
+      0.039773,
+      0.235795,
+      0.426136
+     ],
+     "w": 5.2,
+     "h": 4.699,
+     "glass": [
+      [
+       0.0602,
+       0.04,
+       0.8795,
+       0.76
+      ]
+     ]
+    }
+   },
+   "master": {
+    "file": "atlas_retail_front_albedo.jpg",
+    "bytes": 647699,
+    "sha256": "debdcbc163cee0124f8e043274a46e8dabd41049ec2ba62910f11cb17294cb4d",
+    "size": [
+     1408,
+     704
+    ]
+   },
+   "emissive": true,
+   "metal": 0.6,
+   "source": {
+    "provider": "Gemini (Google), images générées pour Euro-Route Maths",
+    "license": "Ressource du projet, voir LICENCES.md",
+    "drive": "EuroRoute-V7/V7.4_Urbain/Atlas"
+   }
+  },
+  "industrial_docks": {
+   "sizes": {
+    "diff": [
+     1408,
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ],
+    "emi": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "cells": {
+    "d_sectional_blue": {
+     "kind": "dock",
+     "uv": [
+      0.012784,
+      0.53125,
+      0.224432,
+      0.443182
+     ],
+     "w": 4,
+     "h": 3.949,
+     "glass": [
+      [
+       0.057,
+       0.5128,
+       0.8861,
+       0.1346
+      ]
+     ]
+    },
+    "d_dock_shelter": {
+     "kind": "dock",
+     "uv": [
+      0.272727,
+      0.525568,
+      0.204545,
+      0.448864
+     ],
+     "w": 3.6,
+     "h": 3.95,
+     "glass": [
+      [
+       0.1597,
+       0.5063,
+       0.6806,
+       0.1203
+      ]
+     ]
+    },
+    "d_double_door": {
+     "kind": "door",
+     "uv": [
+      0.512784,
+      0.528409,
+      0.224432,
+      0.451705
+     ],
+     "w": 3.2,
+     "h": 3.22,
+     "glass": [
+      [
+       0.1266,
+       0.5472,
+       0.2722,
+       0.1572
+      ],
+      [
+       0.5949,
+       0.5472,
+       0.2785,
+       0.1572
+      ]
+     ]
+    },
+    "d_factory_window": {
+     "kind": "window",
+     "uv": [
+      0.762784,
+      0.525568,
+      0.224432,
+      0.448864
+     ],
+     "w": 3.6,
+     "h": 3.6,
+     "glass": [
+      [
+       0.0443,
+       0.0443,
+       0.9177,
+       0.9114
+      ]
+     ]
+    },
+    "d_rolling_grey": {
+     "kind": "dock",
+     "uv": [
+      0.012784,
+      0.025568,
+      0.224432,
+      0.448864
+     ],
+     "w": 4,
+     "h": 4
+    },
+    "d_dock_closed": {
+     "kind": "dock",
+     "uv": [
+      0.272727,
+      0.022727,
+      0.204545,
+      0.451705
+     ],
+     "w": 3.6,
+     "h": 3.975
+    },
+    "d_factory_grid": {
+     "kind": "window",
+     "uv": [
+      0.512784,
+      0.025568,
+      0.224432,
+      0.448864
+     ],
+     "w": 3.6,
+     "h": 3.6,
+     "glass": [
+      [
+       0.0253,
+       0.0316,
+       0.9494,
+       0.9367
+      ]
+     ]
+    },
+    "d_rolling_red": {
+     "kind": "dock",
+     "uv": [
+      0.771307,
+      0.028409,
+      0.214489,
+      0.448864
+     ],
+     "w": 3.8,
+     "h": 3.976
+    }
+   },
+   "master": {
+    "file": "atlas_industrial_docks_albedo.jpg",
+    "bytes": 631486,
+    "sha256": "f205eda25373e27bfb09cbb465f74226bd99f851795896bbba97ab007aa5ba67",
+    "size": [
+     1408,
+     704
+    ]
+   },
+   "emissive": true,
+   "metal": 0.6,
+   "source": {
+    "provider": "Gemini (Google), images générées pour Euro-Route Maths",
+    "license": "Ressource du projet, voir LICENCES.md",
+    "drive": "EuroRoute-V7/V7.4_Urbain/Atlas"
+   }
+  },
+  "balcony_railing": {
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "cells": {
+    "rail_ornate": {
+     "kind": "rail",
+     "uv": [
+      0.015625,
+      0.59668,
+      0.302734,
+      0.154297
+     ],
+     "w": 1.96,
+     "h": 0.999
+    },
+    "rail_bars": {
+     "kind": "rail",
+     "uv": [
+      0.351562,
+      0.59668,
+      0.296875,
+      0.154297
+     ],
+     "w": 1.92,
+     "h": 0.998
+    },
+    "rail_horizontal": {
+     "kind": "rail",
+     "uv": [
+      0.682617,
+      0.59668,
+      0.301758,
+      0.15332
+     ],
+     "w": 1.98,
+     "h": 1.006
+    },
+    "rail_mesh": {
+     "kind": "rail",
+     "uv": [
+      0.015625,
+      0.09668,
+      0.302734,
+      0.157227
+     ],
+     "w": 1.93,
+     "h": 1.002
+    },
+    "rail_bombe": {
+     "kind": "rail",
+     "uv": [
+      0.342773,
+      0.09668,
+      0.314453,
+      0.155273
+     ],
+     "w": 2,
+     "h": 0.988
+    },
+    "rail_slats": {
+     "kind": "rail",
+     "uv": [
+      0.681641,
+      0.09668,
+      0.302734,
+      0.155273
+     ],
+     "w": 1.93,
+     "h": 0.99
+    }
+   },
+   "master": {
+    "file": "atlas_balcony_railing.png",
+    "bytes": 1840032,
+    "sha256": "37e668bfabfb4932d655c0b81db6c4e2d96f484899183f571a16b9807a62b7ef",
+    "size": [
+     1024,
+     1024
+    ]
+   },
+   "emissive": false,
+   "metal": 0.85,
+   "alpha": "alphaTest 0,5, double face",
+   "clean": {
+    "dust_pixels_removed": 12762,
+    "alpha_transparent_share": 0.8926,
+    "semi_transparent_px": 59423
+   },
+   "source": {
+    "provider": "Gemini (Google), images générées pour Euro-Route Maths",
+    "license": "Ressource du projet, voir LICENCES.md",
+    "drive": "EuroRoute-V7/V7.4_Urbain/Atlas"
+   }
+  },
+  "plinth": {
+   "sizes": {
+    "diff": [
+     1024,
+     512,
+     256
+    ],
+    "nor": [
+     1024,
+     512,
+     256
+    ],
+    "orm": [
+     1024,
+     512,
+     256
+    ]
+   },
+   "cells": {
+    "p_stone": {
+     "kind": "plinth",
+     "uv": [
+      0.008789,
+      0.756836,
+      0.982422,
+      0.234375
+     ],
+     "w": 4.2,
+     "h": 1.002
+    },
+    "p_concrete": {
+     "kind": "plinth",
+     "uv": [
+      0.008789,
+      0.506836,
+      0.982422,
+      0.235352
+     ],
+     "w": 4.2,
+     "h": 1.006
+    },
+    "p_brick": {
+     "kind": "plinth",
+     "uv": [
+      0.008789,
+      0.257812,
+      0.982422,
+      0.234375
+     ],
+     "w": 4.2,
+     "h": 1.002
+    },
+    "p_plaster": {
+     "kind": "plinth",
+     "uv": [
+      0.008789,
+      0.009766,
+      0.982422,
+      0.233398
+     ],
+     "w": 4.2,
+     "h": 0.998
+    }
+   },
+   "master": {
+    "file": "decal_ground_ao.jpg",
+    "bytes": 936347,
+    "sha256": "c9ded90aada3f95366ede2dcd5bc776457830f539e207bdc50d3212233a11e9a",
+    "size": [
+     1024,
+     1024
+    ]
+   },
+   "emissive": false,
+   "metal": 0,
+   "source": {
+    "provider": "Gemini (Google), images générées pour Euro-Route Maths",
+    "license": "Ressource du projet, voir LICENCES.md",
+    "drive": "EuroRoute-V7/V7.4_Urbain/Atlas"
+   }
+  }
+ },
+ "models": {
+  "facade_brick_bay": {
+   "lods": [
+    {
+     "file": "models/facade_brick_bay/facade_brick_bay_lod0.glb",
+     "bytes": 50328,
+     "tris": 772,
+     "size": [
+      9.52,
+      8.36,
+      0.6
+     ]
+    },
+    {
+     "file": "models/facade_brick_bay/facade_brick_bay_lod1.glb",
+     "bytes": 15004,
+     "tris": 180,
+     "size": [
+      8.96,
+      8.36,
+      0.52
+     ]
+    }
+   ],
+   "textures": {
+    "diff_c32f918e7a": {
+     "256": 11178,
+     "512": 40250,
+     "1024": 211888
+    },
+    "nor_fdc138dbf5": {
+     "256": 5604,
+     "512": 32976,
+     "1024": 162134
+    },
+    "orm_7355d57bb5": {
+     "256": 5146,
+     "512": 12444
+    }
+   },
+   "source": {
+    "provider": "Sketchfab",
+    "author": "Bessarabian Femboy (https://sketchfab.com/vjuhandkx)",
+    "title": "Building facade PBR",
+    "page": "https://sketchfab.com/3d-models/building-facade-pbr-3eec0c2480d045389359443818ae6430",
+    "license": "CC BY 4.0",
+    "master": {
+     "file": "building-facade-pbr.glb",
+     "bytes": 4191200,
+     "sha256": "f22f75ddfa71baf6258b498addba9945aa6a639dc9e7e65c438046a42d8a0fae"
+    },
+    "modifications": "deux travées extraites (LOD0 et LOD1 de l'auteur), pièce de corniche flottante retirée, recentrage, textures WebP"
+   }
+  },
+  "townhouse_quoins": {
+   "lods": [
+    {
+     "file": "models/townhouse_quoins/townhouse_quoins_lod0.glb",
+     "bytes": 130252,
+     "tris": 4252,
+     "size": [
+      9.57,
+      7.8,
+      13.27
+     ]
+    }
+   ],
+   "textures": {
+    "diff_9363feb580": {
+     "256": 12418,
+     "512": 26924,
+     "1024": 55018
+    }
+   },
+   "source": {
+    "provider": "Sketchfab",
+    "author": "Jen S Abbott (https://sketchfab.com/jsabbott)",
+    "title": "Apartment Building [Game Asset]",
+    "page": "https://sketchfab.com/3d-models/apartment-building-game-asset-187f41f6c7404a488857faf79c7f73c0",
+    "license": "CC BY 4.0",
+    "master": {
+     "file": "apartment-building-game-asset.glb",
+     "bytes": 899876,
+     "sha256": "d6f5128a88d4e713a167b8147c4e14febea028a29b6f08d50adeba2bb77aa8ca"
+    },
+    "modifications": "échelle 0,65, verre réaffecté au matériau urbain partagé, textures WebP"
+   }
+  },
+  "panel_block": {
+   "lods": [
+    {
+     "file": "models/panel_block/panel_block_lod0.glb",
+     "bytes": 326700,
+     "tris": 13284,
+     "size": [
+      13.62,
+      18.03,
+      11.59
+     ]
+    },
+    {
+     "file": "models/panel_block/panel_block_lod1.glb",
+     "bytes": 44980,
+     "tris": 2703,
+     "size": [
+      13.62,
+      18.03,
+      11.59
+     ]
+    }
+   ],
+   "textures": {
+    "diff_3a68cc20ee": {
+     "256": 824,
+     "512": 1930,
+     "1024": 5582
+    }
+   },
+   "source": {
+    "provider": "Sketchfab",
+    "author": "daonware (https://sketchfab.com/daonware)",
+    "title": "Soviet-Style Apartment Building 3D Model",
+    "page": "https://sketchfab.com/3d-models/soviet-style-apartment-building-3d-model-441cccb27b964c689a27e8df4d22eaf8",
+    "license": "CC BY 4.0",
+    "master": {
+     "file": "soviet-style-apartment-building-3d-model.glb",
+     "bytes": 638888,
+     "sha256": "627784ad99dd0b8b392b3f1a10af18aa3271083245f20d35e347cc8ae1cfeed7"
+    },
+    "modifications": "mur réaffecté au matériau urbain repeint (UV en mètres), LOD1 simplifié, textures WebP"
+   }
+  },
+  "sawtooth_sheds": {
+   "lods": [
+    {
+     "file": "models/sawtooth_sheds/sawtooth_sheds_lod0.glb",
+     "bytes": 37824,
+     "tris": 869,
+     "size": [
+      47.98,
+      8.49,
+      11.71
+     ]
+    }
+   ],
+   "textures": {
+    "diff_5dcae0f071": {
+     "256": 4172,
+     "512": 12736,
+     "1024": 44140
+    }
+   },
+   "source": {
+    "provider": "Sketchfab",
+    "author": "VertexForge (https://sketchfab.com/prankscare99)",
+    "title": "Warehouse",
+    "page": "https://sketchfab.com/3d-models/warehouse-02097a13aec040068629eacc75dffc5e",
+    "license": "CC BY 4.0",
+    "master": {
+     "file": "warehouse.glb",
+     "bytes": 1394248,
+     "sha256": "701899b29524ea88a5e7b696308797ecf95b3873c3c49021a5e246a9844ffade"
+    },
+    "modifications": "échelle 0,181, simplification, textures WebP"
+   }
+  }
+ },
+ "masks": {
+  "ao_ground": {
+   "file": "masks/ao_ground.webp",
+   "bytes": 130,
+   "size": [
+    4,
+    64
+   ],
+   "meters": 1.002,
+   "min": 0.35,
+   "doc": "v = 1 en haut de la rampe, 0 au sol ; échantillonner v = clamp(hauteur / meters)",
+   "derivedFrom": "atlas plinth (decal_ground_ao.jpg)"
+  }
+ },
+ "files": {
+  "atlases/balcony_railing/diff_1024.webp": {
+   "bytes": 86658,
+   "sha256": "9e7578b6c1cf870063d34aa85077ca2e980eede75b30b3b96de159ac76b14279"
+  },
+  "atlases/balcony_railing/diff_256.webp": {
+   "bytes": 18326,
+   "sha256": "d9976ec34dfaf9f30ba63de4fc88ca8c7a07099c40155a78308550d9f5c06fc7"
+  },
+  "atlases/balcony_railing/diff_512.webp": {
+   "bytes": 51660,
+   "sha256": "2ea691a058006051a98e4ca0e5bd9c6a6d865692838ca4be986bf84a5a7b97e5"
+  },
+  "atlases/industrial_docks/diff_1024.webp": {
+   "bytes": 41376,
+   "sha256": "cd73ecdec8c0e1a9b152f33bba68d6526896e91b52d49e5b0543c88008a37358"
+  },
+  "atlases/industrial_docks/diff_1408.webp": {
+   "bytes": 72124,
+   "sha256": "f6a4b98dfd900f277f4dac77997a7bdda7040e907ea1bc3d25524bcd12bd06ec"
+  },
+  "atlases/industrial_docks/diff_256.webp": {
+   "bytes": 4488,
+   "sha256": "04638d6b45dcf0cd6ef79d61a1c67b26ccc94cfe5b126c6666979d8fee471dbe"
+  },
+  "atlases/industrial_docks/diff_512.webp": {
+   "bytes": 13360,
+   "sha256": "36a864c8a78943e28b558ea852b44a9cc0efbf4c43a7b817d92e86439b1e6bbc"
+  },
+  "atlases/industrial_docks/emi_1024.webp": {
+   "bytes": 10742,
+   "sha256": "79762a5ade3146325ca62bbed34acf3ccbe6f1993be0da9e87a01773471c554a"
+  },
+  "atlases/industrial_docks/emi_256.webp": {
+   "bytes": 1688,
+   "sha256": "299c25a54099fad4fc8fb4af92e034a25528da4fb044bb01a146eaef45453171"
+  },
+  "atlases/industrial_docks/emi_512.webp": {
+   "bytes": 4306,
+   "sha256": "0de0762aab750fc006f98c362b44f00d904834fa5dc236f8f819ac49eaa1085b"
+  },
+  "atlases/industrial_docks/nor_1024.webp": {
+   "bytes": 64944,
+   "sha256": "b8e8d7757a95dda771f977d5896059d61169c20de5a9a8c5639db8334daaef88"
+  },
+  "atlases/industrial_docks/nor_256.webp": {
+   "bytes": 5398,
+   "sha256": "713441ff14e9d11a08ba33584405f82b8dfb3a32dda85cf3d297a57103cab380"
+  },
+  "atlases/industrial_docks/nor_512.webp": {
+   "bytes": 21482,
+   "sha256": "2fbe635b09b8b2fd13d5f12d0d64e173970981c34f9c84fce24d2d1bccb94097"
+  },
+  "atlases/industrial_docks/orm_1024.webp": {
+   "bytes": 29404,
+   "sha256": "8f81a67972438b3fb9dcb9a5215279e86c08eea5b1d3f662850a5aa1140cef66"
+  },
+  "atlases/industrial_docks/orm_256.webp": {
+   "bytes": 2966,
+   "sha256": "c322131f4d9b023f9c445cf10e3cfd452b41d40c6fc487dacfe7b794b8538138"
+  },
+  "atlases/industrial_docks/orm_512.webp": {
+   "bytes": 9398,
+   "sha256": "31b595365974ed71bc47f70ad04280d77b01cf14b9dab91f7fd55c0a33c2f5f5"
+  },
+  "atlases/plinth/diff_1024.webp": {
+   "bytes": 196874,
+   "sha256": "802f6800875aa507b487c436e9dc2907a75cea0199abac548a5d97981e872259"
+  },
+  "atlases/plinth/diff_256.webp": {
+   "bytes": 11270,
+   "sha256": "c8036eacd2fe3c416ced26272826bfea769c0588930397a2e36a8b25340a605e"
+  },
+  "atlases/plinth/diff_512.webp": {
+   "bytes": 45886,
+   "sha256": "537f40159868f76303725ef05809c3388e538c28796cc6ed6eb7f9c0a8758c02"
+  },
+  "atlases/plinth/nor_1024.webp": {
+   "bytes": 243974,
+   "sha256": "ac7eca87426db5992b5931a981c965ea11cabf6e99c1dc8bd82e9a1bacaee8f2"
+  },
+  "atlases/plinth/nor_256.webp": {
+   "bytes": 21690,
+   "sha256": "551cc783eb2162ac65ea2e5828fd3ee298817934167f028ff19246ef3fe0ede5"
+  },
+  "atlases/plinth/nor_512.webp": {
+   "bytes": 90128,
+   "sha256": "196121da549af7b09667e1275d6de03b08cc06f180d1589980e18c1deaacb1b2"
+  },
+  "atlases/plinth/orm_1024.webp": {
+   "bytes": 97976,
+   "sha256": "1cd9932febadc305e74e5eb210bf6369a013bb1bd19370f4c805023831797159"
+  },
+  "atlases/plinth/orm_256.webp": {
+   "bytes": 4876,
+   "sha256": "83a73352df79f57f3b8463a52ef6bf1ff0b03c2b294afab244c04eda8aeefed0"
+  },
+  "atlases/plinth/orm_512.webp": {
+   "bytes": 23020,
+   "sha256": "cce44c7d0b4eebaaa828b37bce748b9a60454e667a1b5b0c194da3d8e1ea4987"
+  },
+  "atlases/retail_front/diff_1024.webp": {
+   "bytes": 35486,
+   "sha256": "37a37cddfe0c85b7f5dfcfab7dbc90c8cf46a97b7d061b5544fd2261c412f6c3"
+  },
+  "atlases/retail_front/diff_1408.webp": {
+   "bytes": 56840,
+   "sha256": "19d133b6455513cf73975e243d08048e14f09ce33e2656a0a5aba42e27a1c0c1"
+  },
+  "atlases/retail_front/diff_256.webp": {
+   "bytes": 5088,
+   "sha256": "6ed66d38710db422f91e3aac2068410879498856d984900668776755fb10e99b"
+  },
+  "atlases/retail_front/diff_512.webp": {
+   "bytes": 13216,
+   "sha256": "2e655a0658c2e14240b8938bf8082fa6392d752e694bcb52aec8334d3e8b0c75"
+  },
+  "atlases/retail_front/emi_1024.webp": {
+   "bytes": 14148,
+   "sha256": "46ec50bf1967898a1cdfa779b78376aee314f3d0c234317b751495897b446b07"
+  },
+  "atlases/retail_front/emi_256.webp": {
+   "bytes": 3000,
+   "sha256": "202a64da5cfe27d02e77919f39fc7cf3007540c45584e1760f9e4d6b3bf8eb9a"
+  },
+  "atlases/retail_front/emi_512.webp": {
+   "bytes": 7034,
+   "sha256": "338e8bd65f1db1d6792820d272266bae688bf742ddbd9cf0850e7672229f0680"
+  },
+  "atlases/retail_front/nor_1024.webp": {
+   "bytes": 44080,
+   "sha256": "5342ee5c5eb27155508fc6e9b6c1f12ca0e17cda6fc82b0d6c97ffb08be3af49"
+  },
+  "atlases/retail_front/nor_256.webp": {
+   "bytes": 4326,
+   "sha256": "a4f2bfb7cf4cbc9184fdc00e952b31792e877fea9acedfb3d1218d0bb80c0ef4"
+  },
+  "atlases/retail_front/nor_512.webp": {
+   "bytes": 14530,
+   "sha256": "b501bc0f865c8136e490630f52b4c6ae4bc15482eb68db7949e8dc1b9fb7a720"
+  },
+  "atlases/retail_front/orm_1024.webp": {
+   "bytes": 30984,
+   "sha256": "3f7c7de7cf3015033820e056ea603ebca0edc41735d18caeb7b959141b3d4ec3"
+  },
+  "atlases/retail_front/orm_256.webp": {
+   "bytes": 3976,
+   "sha256": "a616c458f312b336b6a9abefbc77f268e9af5d8d662695c83eda5547cb8fee84"
+  },
+  "atlases/retail_front/orm_512.webp": {
+   "bytes": 10848,
+   "sha256": "e792911374131940721791f727680f56a0ec222bbca1fcf1c9544ad2184ab8d5"
+  },
+  "atlases/windows_commercial/diff_1024.webp": {
+   "bytes": 22880,
+   "sha256": "b4928acf38fa68dd991e86013163daf8d53ecfeb68210deb229b83d0a969ab34"
+  },
+  "atlases/windows_commercial/diff_256.webp": {
+   "bytes": 3762,
+   "sha256": "5f36e77e2fa32394e94045a9c646b4af22fb9e042ad2ba6e7964668a6c722dbe"
+  },
+  "atlases/windows_commercial/diff_512.webp": {
+   "bytes": 9340,
+   "sha256": "329e9a578628b393bc8352daffbe585884b58b1a12ac2e8b0bbf6c91fb058110"
+  },
+  "atlases/windows_commercial/emi_1024.webp": {
+   "bytes": 18010,
+   "sha256": "15fd10d6c494f9fac4465847b0df8665371f84e383a0ad8a46300e7a47f19b53"
+  },
+  "atlases/windows_commercial/emi_256.webp": {
+   "bytes": 3698,
+   "sha256": "3ea103290d2cd22fa24f27059b1fd7036cf5a9f608ced3c09f941c6ec218eb34"
+  },
+  "atlases/windows_commercial/emi_512.webp": {
+   "bytes": 8174,
+   "sha256": "69a2ee2ab6151d005b51765d805f9a94c02518966c88ae15b5b296f24458df5f"
+  },
+  "atlases/windows_commercial/nor_1024.webp": {
+   "bytes": 21640,
+   "sha256": "c67dfb468effbfede80d5c43cddc00fb169f17f655a8fb8f87adc44cfd6ef77d"
+  },
+  "atlases/windows_commercial/nor_256.webp": {
+   "bytes": 3106,
+   "sha256": "fd3161303c38c15466fa74b3b5a8bf106b70a64f10d196f2f6a792b338a3e5b2"
+  },
+  "atlases/windows_commercial/nor_512.webp": {
+   "bytes": 7990,
+   "sha256": "c05dfcd134e57d8a379d2d980985636fc2943ac3d3a4e0152168b8cd95ed9a96"
+  },
+  "atlases/windows_commercial/orm_1024.webp": {
+   "bytes": 23080,
+   "sha256": "37d99119282ee0b943955df92b498b77775f0e5f0355788945249d1c9815b1e2"
+  },
+  "atlases/windows_commercial/orm_256.webp": {
+   "bytes": 3630,
+   "sha256": "c44396f8311da416d047e85a57aa3bf3a3d6dc01ab8261122e4115525564b213"
+  },
+  "atlases/windows_commercial/orm_512.webp": {
+   "bytes": 9088,
+   "sha256": "25e38fc4e14caa10184b113ecc60f02bec5c0eaa53a498bbc6979db7cf9c399f"
+  },
+  "atlases/windows_historic/diff_1024.webp": {
+   "bytes": 45532,
+   "sha256": "06770d43bef7fccf730e33c14b23651ccbb9401bc61e64070345241f6f98077d"
+  },
+  "atlases/windows_historic/diff_256.webp": {
+   "bytes": 5714,
+   "sha256": "0615ae3a4f4674502ea07d8fd1a6869f4fb4e67cce3875efcd0cb41d5c11864c"
+  },
+  "atlases/windows_historic/diff_512.webp": {
+   "bytes": 15422,
+   "sha256": "b249520ba2572d59b5507da0e364c53d0c96a378a3274e4a7d974c6dbb2988d0"
+  },
+  "atlases/windows_historic/emi_1024.webp": {
+   "bytes": 10802,
+   "sha256": "62018775e678009b681c78afd4c7f2c482d15ea908c6aac7c781d5fef108fe10"
+  },
+  "atlases/windows_historic/emi_256.webp": {
+   "bytes": 1966,
+   "sha256": "1073b20083fc4e6eb6512934b58d6bb468eecb1e8cd3e8bf7155aab7db91b748"
+  },
+  "atlases/windows_historic/emi_512.webp": {
+   "bytes": 4898,
+   "sha256": "3e482640f066d20eeb6d45a37c694f4dd97fac94af4304a3d26b3d2002db9686"
+  },
+  "atlases/windows_historic/nor_1024.webp": {
+   "bytes": 70348,
+   "sha256": "b900e9e92267e8c6dc658ced5d21b4de3eda756285ac206915c0e113a94408c6"
+  },
+  "atlases/windows_historic/nor_256.webp": {
+   "bytes": 7566,
+   "sha256": "e38625a2f215b3cc61c7742acf292987c5db93e7f817198a0b1cb0bc7816ba41"
+  },
+  "atlases/windows_historic/nor_512.webp": {
+   "bytes": 25804,
+   "sha256": "312a989204f1fdd23f2d23e7258ceb429f5f52a4734a09d3686d6ecde083eb45"
+  },
+  "atlases/windows_historic/orm_1024.webp": {
+   "bytes": 40680,
+   "sha256": "91d6fc6286d67d6a0ef0e4fefe8597b6390fd1173c2fd141bed7d83fc5e20ee0"
+  },
+  "atlases/windows_historic/orm_256.webp": {
+   "bytes": 4882,
+   "sha256": "0d91a82f025df02800e9481d386ff0c670fa5f9a6babdad61667fbbc8f42d059"
+  },
+  "atlases/windows_historic/orm_512.webp": {
+   "bytes": 13412,
+   "sha256": "4adeed41c3f218fc94609d3262d23e3e6e0dd37a523654cc57037d8a1345d648"
+  },
+  "atlases/windows_residential/diff_1024.webp": {
+   "bytes": 31226,
+   "sha256": "3704af42949e716993a85afc003d89c077797e8ef84027628eb7e2aea26f570e"
+  },
+  "atlases/windows_residential/diff_256.webp": {
+   "bytes": 4272,
+   "sha256": "6cbfd3e39582305e4fee21cbeb8bfd35775b0dffd653755dbb6511ed59b513b9"
+  },
+  "atlases/windows_residential/diff_512.webp": {
+   "bytes": 11136,
+   "sha256": "c71d5c5438721e23fd306a23e5ade37bc0f9f5de65607911f631ee04e9e9e9ea"
+  },
+  "atlases/windows_residential/emi_1024.webp": {
+   "bytes": 10032,
+   "sha256": "c2fcc21f7aeab0cb7ac0600a474948408484432bfc317b6a3673b40200e86e41"
+  },
+  "atlases/windows_residential/emi_256.webp": {
+   "bytes": 1862,
+   "sha256": "339b286d486436981d8eee986904cbdb9e16d62fdf44889c398c771d24fa52dc"
+  },
+  "atlases/windows_residential/emi_512.webp": {
+   "bytes": 4278,
+   "sha256": "26826252d75e082cbbaabde407e56b45acc95820c73424604f3ee8c75aa83ebc"
+  },
+  "atlases/windows_residential/nor_1024.webp": {
+   "bytes": 40238,
+   "sha256": "46e2f82f87e9d607ef62f5c7cc80c5dc02e88666ad0ab08e54d86111160f5ce9"
+  },
+  "atlases/windows_residential/nor_256.webp": {
+   "bytes": 5032,
+   "sha256": "41c44fb778db35942b30922af9bb69c7d0f7c5692305db34f6c679df7d91d24f"
+  },
+  "atlases/windows_residential/nor_512.webp": {
+   "bytes": 14802,
+   "sha256": "19495f11052432b964a0707f17e3738b9a6d54f92bb88c7ba81942e1eac13ed0"
+  },
+  "atlases/windows_residential/orm_1024.webp": {
+   "bytes": 32018,
+   "sha256": "8bb7b4396e3fa387b834d7f1d10ce4b737db1f3c04125d18cced9a3e719ed827"
+  },
+  "atlases/windows_residential/orm_256.webp": {
+   "bytes": 4172,
+   "sha256": "f7ba555cc87fbb6ebb767a20002a3e5a05bb1ed405df89e2dd494940a6dc3c5a"
+  },
+  "atlases/windows_residential/orm_512.webp": {
+   "bytes": 11308,
+   "sha256": "1e9d3d9fc1ea4be9541cb0f014dbcd92ab7fbe6f839141b65aa7bf9f4c7f4b2d"
+  },
+  "masks/ao_ground.webp": {
+   "bytes": 130,
+   "sha256": "2e7c3119e252ef79bf7a2072483fa7082a9fde11215c80d1741293d52a619c26"
+  },
+  "models/facade_brick_bay/facade_brick_bay_lod0.glb": {
+   "bytes": 50328,
+   "sha256": "ab8474eb0ad81583c4e0585a5f64e59b6adaaf93378f635966c34de405589b0f"
+  },
+  "models/facade_brick_bay/facade_brick_bay_lod1.glb": {
+   "bytes": 15004,
+   "sha256": "1ced908abd31f482367a653749d1387e1925016247e906a46d06468f7cd576f8"
+  },
+  "models/facade_brick_bay/tex/1024/diff_c32f918e7a.webp": {
+   "bytes": 211888,
+   "sha256": "d1496322ea52b6f1cd8a96c25e6b323c01b7082343ce0932f2991e99d360e333"
+  },
+  "models/facade_brick_bay/tex/1024/nor_fdc138dbf5.webp": {
+   "bytes": 162134,
+   "sha256": "1adc71aa40384539e0523c4337fbdb735612fc6dda490168dcff24638fdda672"
+  },
+  "models/facade_brick_bay/tex/256/diff_c32f918e7a.webp": {
+   "bytes": 11178,
+   "sha256": "7a5c195038f1a153fe64684914cdba57a6816c78ac7233e7971ce8ade123a12e"
+  },
+  "models/facade_brick_bay/tex/256/nor_fdc138dbf5.webp": {
+   "bytes": 5604,
+   "sha256": "6145005161504a812f94eab7bf9173623b537c82ec7f5518c766d90d54c694a1"
+  },
+  "models/facade_brick_bay/tex/256/orm_7355d57bb5.webp": {
+   "bytes": 5146,
+   "sha256": "e70e03a2738dab77e89a1d79b6d3ac4773cc7ec8601d531eda8efe7ec4c3807f"
+  },
+  "models/facade_brick_bay/tex/512/diff_c32f918e7a.webp": {
+   "bytes": 40250,
+   "sha256": "b379239bc7a1a8338dd79b484c569eba8c44795610c313af3bad58bea22846be"
+  },
+  "models/facade_brick_bay/tex/512/nor_fdc138dbf5.webp": {
+   "bytes": 32976,
+   "sha256": "34d2dc7df332db517d3d532c7e35801bb660f4aa5c9f1af771b10a79ae21c308"
+  },
+  "models/facade_brick_bay/tex/512/orm_7355d57bb5.webp": {
+   "bytes": 12444,
+   "sha256": "6a643609e1878d02bd7f3e68fa0328fe1821e76735077b8ad8570992bcfeeae9"
+  },
+  "models/panel_block/panel_block_lod0.glb": {
+   "bytes": 326700,
+   "sha256": "8e0705bae171ee232e5e60598c5aa7e07886ba56be1298c0f6ea9f9c5da21b87"
+  },
+  "models/panel_block/panel_block_lod1.glb": {
+   "bytes": 44980,
+   "sha256": "4b12f0b15f320ae68e4a2864faec259b0675f182f1c8991b4571c0d202feb58e"
+  },
+  "models/panel_block/tex/1024/diff_3a68cc20ee.webp": {
+   "bytes": 5582,
+   "sha256": "acd567e0b2de363ed9578cbc2c9204dd752d54d40d7e19977e6bf14005ec1ba4"
+  },
+  "models/panel_block/tex/256/diff_3a68cc20ee.webp": {
+   "bytes": 824,
+   "sha256": "fc21c52c296d1bbbeb84f50e714e01816fb9dad5ab22a7cfe7bf40851047bcea"
+  },
+  "models/panel_block/tex/512/diff_3a68cc20ee.webp": {
+   "bytes": 1930,
+   "sha256": "b057437248b581d24f0ed838ffe26d6f90562cea1b60d50871612b66dfbcbf87"
+  },
+  "models/sawtooth_sheds/sawtooth_sheds_lod0.glb": {
+   "bytes": 37824,
+   "sha256": "628fc451c4e324c222442aeca7d6389f491982a21fd2f1ad53646b78aebd67c7"
+  },
+  "models/sawtooth_sheds/tex/1024/diff_5dcae0f071.webp": {
+   "bytes": 44140,
+   "sha256": "83c92830c2d6f8097ecf37e859e86cfd09418a9768614ad87d61eb5c0ddfa137"
+  },
+  "models/sawtooth_sheds/tex/256/diff_5dcae0f071.webp": {
+   "bytes": 4172,
+   "sha256": "8a402a993b7d033311e4b6a950be5ca6e071b1d8f22929fa67e26402035c18d5"
+  },
+  "models/sawtooth_sheds/tex/512/diff_5dcae0f071.webp": {
+   "bytes": 12736,
+   "sha256": "cb7462451c38a5cdcb4115ef24d1f44176e31f6447a0b7ca74e73df1fdcd97c9"
+  },
+  "models/townhouse_quoins/tex/1024/diff_9363feb580.webp": {
+   "bytes": 55018,
+   "sha256": "70cdff6d626bcfa6a01b183acced1516816dc1306cbe65a0c1b0e211c9bd4c5c"
+  },
+  "models/townhouse_quoins/tex/256/diff_9363feb580.webp": {
+   "bytes": 12418,
+   "sha256": "7c6c519d8ae6ee8238efd229830e72877fad1b925989e9542ae5643fe4e71c6a"
+  },
+  "models/townhouse_quoins/tex/512/diff_9363feb580.webp": {
+   "bytes": 26924,
+   "sha256": "c101b7d47e3b04ee811be69a61859abd9c6c2e69e8ecb259e749ea18783f9302"
+  },
+  "models/townhouse_quoins/townhouse_quoins_lod0.glb": {
+   "bytes": 130252,
+   "sha256": "3ae0be8d007323bcf13744577c49239cb7e6bb3e5384842da12667e1fa43bf95"
+  },
+  "surfaces/Bricks051/1024/diff.webp": {
+   "bytes": 97334,
+   "sha256": "1e73c4b943459a97fd414b7fb8079669bc39ea5f91782a2fbf92fcdb110f9b42"
+  },
+  "surfaces/Bricks051/1024/nor.webp": {
+   "bytes": 209448,
+   "sha256": "dd095ace913dc9d006b5bcab2603ad527f931500281b18b444ea49d5008e2c06"
+  },
+  "surfaces/Bricks051/256/diff.webp": {
+   "bytes": 5732,
+   "sha256": "e07ca5597bbcf4f6262a8ec4da9451a10309379e965d17b60a3116fbea1564f2"
+  },
+  "surfaces/Bricks051/256/nor.webp": {
+   "bytes": 8010,
+   "sha256": "9bd6409aa5b77fdd56d7b2241cc68275e9a2e6fb5661f353947327b8512b8edd"
+  },
+  "surfaces/Bricks051/256/orm.webp": {
+   "bytes": 2378,
+   "sha256": "e10abb693a0aef8b46895c8d32b0c9f715740eb0ba7a3efe8d8cfba2fd725d5f"
+  },
+  "surfaces/Bricks051/512/diff.webp": {
+   "bytes": 16246,
+   "sha256": "b338437e0b8ef1b197307981d5bc84cfe41f788d254d7606b77a44e84d4af2f1"
+  },
+  "surfaces/Bricks051/512/nor.webp": {
+   "bytes": 41292,
+   "sha256": "f813b115648f4cd43c5dcef37750d890275df6437ddac5f4b4976c96cec83e0c"
+  },
+  "surfaces/Bricks051/512/orm.webp": {
+   "bytes": 6096,
+   "sha256": "63040a30bdf0c00fd413cff835081a3cf397c07d6be06d6f29f92e1478a6e604"
+  },
+  "surfaces/Concrete034/1024/diff.webp": {
+   "bytes": 19890,
+   "sha256": "62cca3803e6f20eebd80865aa95ff949a1a0f81c72788bdb89ba9761d9c6c3b1"
+  },
+  "surfaces/Concrete034/1024/nor.webp": {
+   "bytes": 58990,
+   "sha256": "879a9ad6633d35219877de87783cab608c615763c3f2db71b517ab723bc2121e"
+  },
+  "surfaces/Concrete034/256/diff.webp": {
+   "bytes": 1000,
+   "sha256": "3cfaed0a24c285f090de6cb4ae7c407f324804ee534504eacc4f59ef70c40009"
+  },
+  "surfaces/Concrete034/256/nor.webp": {
+   "bytes": 2512,
+   "sha256": "048e44a8051227ca7804b981d22b04d54c36addff737d48b4d589ae068b7044a"
+  },
+  "surfaces/Concrete034/256/orm.webp": {
+   "bytes": 686,
+   "sha256": "aacac281cdc46395bccc398351606facad9fe5ea9f15b9c674ffe2e6440b9d11"
+  },
+  "surfaces/Concrete034/512/diff.webp": {
+   "bytes": 3998,
+   "sha256": "d01dc6ac2118f871b02b2526f003a6828dec7088a832f04972ef5f57328250f3"
+  },
+  "surfaces/Concrete034/512/nor.webp": {
+   "bytes": 13080,
+   "sha256": "903e70a6f428eb8662e8c852fadbfc09b69d4d1756c8d31aafebb67ac245fea2"
+  },
+  "surfaces/Concrete034/512/orm.webp": {
+   "bytes": 3146,
+   "sha256": "0a1afb661a6cef185c18051eac41a688e5b8cff8cdaac2962d51131cb4b80015"
+  },
+  "surfaces/CorrugatedSteel005/1024/diff.webp": {
+   "bytes": 66510,
+   "sha256": "679e94d20893164506dde3c62cb3a89facf8a5f0399803587c7e3ebe14e04f6f"
+  },
+  "surfaces/CorrugatedSteel005/1024/nor.webp": {
+   "bytes": 21984,
+   "sha256": "78e95192eba8a027b8e248a7a415f7c492eaeae0d172fdee7f7071094eacdefa"
+  },
+  "surfaces/CorrugatedSteel005/256/diff.webp": {
+   "bytes": 4418,
+   "sha256": "060e800cbacc56f41e6305c0bc5b3d31347d1bea70c1cd0923d978a53f46456b"
+  },
+  "surfaces/CorrugatedSteel005/256/nor.webp": {
+   "bytes": 1728,
+   "sha256": "d9f2ce7c079236de4130da1b02988b91890ae39ec6391ffb108a777b752864e0"
+  },
+  "surfaces/CorrugatedSteel005/256/orm.webp": {
+   "bytes": 5468,
+   "sha256": "98f2d92d94d60b7a53d785909d23dc686f4b0a338435749acaa2155a0e0de58d"
+  },
+  "surfaces/CorrugatedSteel005/512/diff.webp": {
+   "bytes": 15816,
+   "sha256": "d0ca3d773a782f02125eb04a9fbe81cd97e25c73f91ef264e42dd2a3e010efc8"
+  },
+  "surfaces/CorrugatedSteel005/512/nor.webp": {
+   "bytes": 5286,
+   "sha256": "6a7ade2cd5b589d4d64af20138c21b1a6171d4220e7215b70eb83415ccb931c3"
+  },
+  "surfaces/CorrugatedSteel005/512/orm.webp": {
+   "bytes": 18182,
+   "sha256": "cf93134bfb6e49df2100257c657cd5ff5bd8eb5052262c8dffb6164ef2907d06"
+  },
+  "surfaces/CorrugatedSteel009/1024/diff.webp": {
+   "bytes": 30994,
+   "sha256": "ba5b16ac966eab7f7fe9f94ddfb92b50262a26d37ef8be95dc8b3dcce14ad09b"
+  },
+  "surfaces/CorrugatedSteel009/1024/nor.webp": {
+   "bytes": 17080,
+   "sha256": "47ae79b74d1adcc293eb062dcd43cee8cf0d2b7fa583513e3f97fd21db3d5c1d"
+  },
+  "surfaces/CorrugatedSteel009/256/diff.webp": {
+   "bytes": 2782,
+   "sha256": "982585e1e19eedcab50f11946071b9ad9c569eb9f014cddf51b2e96b1a356f16"
+  },
+  "surfaces/CorrugatedSteel009/256/nor.webp": {
+   "bytes": 1624,
+   "sha256": "30faf559b77959e934a0ca79e8257eb9298a19f79260238f52b662adfbb84e52"
+  },
+  "surfaces/CorrugatedSteel009/256/orm.webp": {
+   "bytes": 2820,
+   "sha256": "74d45173c16d97602b16a8da4d3b421ad635c8db7cdd8b5bbe3f1aed622bad31"
+  },
+  "surfaces/CorrugatedSteel009/512/diff.webp": {
+   "bytes": 9512,
+   "sha256": "8dc3c263380665c2650e46a7fe0158edd601e71ec1bf4c5767964f11a2e181d5"
+  },
+  "surfaces/CorrugatedSteel009/512/nor.webp": {
+   "bytes": 5192,
+   "sha256": "10c8cbb2e56d04874a27625fd446d13dc71b31d010d0bcdccd1ea4a6194d5517"
+  },
+  "surfaces/CorrugatedSteel009/512/orm.webp": {
+   "bytes": 9556,
+   "sha256": "ece02cc58fc1ebdfd225e166d2d9f3c41a41d0648ece0ea6fbd3922b0fe76da4"
+  },
+  "surfaces/Facade011/1024/diff.webp": {
+   "bytes": 48820,
+   "sha256": "6f722826eff2441309b8762755bfc94435475ca5d43ca49b99aee3b7e6c3fcf2"
+  },
+  "surfaces/Facade011/256/diff.webp": {
+   "bytes": 8142,
+   "sha256": "4947f05dfdaf84d37d57e504ceab5d207c4a692679f29888dab79245f0db9773"
+  },
+  "surfaces/Facade011/512/diff.webp": {
+   "bytes": 20010,
+   "sha256": "91d6dcdb0388cf958995cb8ca7269a24e32500c960eed664f7d1dabd8414af53"
+  },
+  "surfaces/Facade021C/1024/diff.webp": {
+   "bytes": 87072,
+   "sha256": "ebba18a2b3406eae50937ae2ed416d2aca48f933c9e738b2a8f11f360c85125d"
+  },
+  "surfaces/Facade021C/1024/nor.webp": {
+   "bytes": 32262,
+   "sha256": "ffa579a5e8240b6f361304ffb984d40607e117635b920c94016d6575d45e5a23"
+  },
+  "surfaces/Facade021C/256/diff.webp": {
+   "bytes": 9750,
+   "sha256": "41bca4851f5a547cf3b6fb9b6cd8a516715e7ece7ff5aea8a5b77f53f3462648"
+  },
+  "surfaces/Facade021C/256/nor.webp": {
+   "bytes": 4482,
+   "sha256": "66a7d6f0a437dc9ea07b3a04966f55819e2e31545bc3958a766f2e3c0662fa5f"
+  },
+  "surfaces/Facade021C/256/orm.webp": {
+   "bytes": 7760,
+   "sha256": "31eef9e3aa1676c136f3e404976c46cdf30c8cf6f3254beb1fb1fcde52e1f080"
+  },
+  "surfaces/Facade021C/512/diff.webp": {
+   "bytes": 28826,
+   "sha256": "4cc0b2d5b09e267f4da9184285254ea1f9b8ef7da24874cad2e90fcd56400880"
+  },
+  "surfaces/Facade021C/512/nor.webp": {
+   "bytes": 9524,
+   "sha256": "b1915ea22520cdce04e038127cf4275776cbc3a97121006652e0a228f3441356"
+  },
+  "surfaces/Facade021C/512/orm.webp": {
+   "bytes": 16512,
+   "sha256": "c191ffc325dee355c9867888c453176279ac6e18dd39611377969ddce5c5f7d7"
+  },
+  "surfaces/Facade022C/1024/diff.webp": {
+   "bytes": 89722,
+   "sha256": "4ca386868c07d5428d7efd812b363959e477ab8f0a9523059bac05479177ab06"
+  },
+  "surfaces/Facade022C/1024/nor.webp": {
+   "bytes": 83014,
+   "sha256": "7ed0723950d78a9c41cd602066fdabe51cf8062ab3732b9fd6fe54054d0d8aae"
+  },
+  "surfaces/Facade022C/256/diff.webp": {
+   "bytes": 9116,
+   "sha256": "3168b748f28852b7b51c15289191b095eef715505d9c466b506b2499b8b05170"
+  },
+  "surfaces/Facade022C/256/nor.webp": {
+   "bytes": 3642,
+   "sha256": "c163e74930c2032bbb9f36705c94683ebc36245c3386c9d87ae1e7f404d04965"
+  },
+  "surfaces/Facade022C/256/orm.webp": {
+   "bytes": 10368,
+   "sha256": "4d14445ff30b5b642ae25bf3738304cc538d59e4fdc6067d7b759156fab78b1d"
+  },
+  "surfaces/Facade022C/512/diff.webp": {
+   "bytes": 28522,
+   "sha256": "77177b2caa6bcc4c313b2ee8199460b520c8695da4b6e0a19d3b4a22c9b9f9ee"
+  },
+  "surfaces/Facade022C/512/nor.webp": {
+   "bytes": 10854,
+   "sha256": "c06910db6b485f7992e8fbe4185596840cf7328387bbbf9c53adef41a8ed4a25"
+  },
+  "surfaces/Facade022C/512/orm.webp": {
+   "bytes": 29274,
+   "sha256": "1aab9682ffbc28a81bf7ee71a4a12f237df82c48b506feb7da2cd13a98f7b936"
+  },
+  "surfaces/Metal032/1024/diff.webp": {
+   "bytes": 4158,
+   "sha256": "85354196e7b9cb95be954f9a3a74967a81e9e7dbc94f92f9b7b934c839ff7fb2"
+  },
+  "surfaces/Metal032/1024/nor.webp": {
+   "bytes": 1944,
+   "sha256": "7fa70cafdf99de332f4abbd438b1ed6279f8430ced3b9a379c5bc082a4a0f966"
+  },
+  "surfaces/Metal032/256/diff.webp": {
+   "bytes": 374,
+   "sha256": "74895b14232be9546eba6ef5f3590688b2d96323b48b5ebf5cbe0de326633502"
+  },
+  "surfaces/Metal032/256/nor.webp": {
+   "bytes": 196,
+   "sha256": "da0153a6ad424df6f011d9bc981f0736da3b126561d6a41e3541c175a6c6038f"
+  },
+  "surfaces/Metal032/256/orm.webp": {
+   "bytes": 394,
+   "sha256": "b420cedfd4e1c21ae23958b66fff061cf12ce1bb877ab18356394c9c3d58802d"
+  },
+  "surfaces/Metal032/512/diff.webp": {
+   "bytes": 1006,
+   "sha256": "687f5c6de6bfae1351f153a278ab6d77bf1846168a4b620762cfac3775a03918"
+  },
+  "surfaces/Metal032/512/nor.webp": {
+   "bytes": 546,
+   "sha256": "ec09ef93afcb6eab129c8bbcc53e9be72d6dc471512563f89c3d1bd513c76632"
+  },
+  "surfaces/Metal032/512/orm.webp": {
+   "bytes": 1056,
+   "sha256": "965e7de6d551e4ba158e3d2302c8bced28a2e4f8f1126dbe811319f4f0ed5ca7"
+  },
+  "surfaces/PavingStones150/1024/diff.webp": {
+   "bytes": 72332,
+   "sha256": "3ac2aa78bbd5ec7e21ac54f2df1dccb1f98d9d0aa94e667aa938a5fbdd0cf140"
+  },
+  "surfaces/PavingStones150/1024/nor.webp": {
+   "bytes": 113416,
+   "sha256": "35e7b6701e8e33acc3974eaeb539649719d667dc5b4e0aa559a14017a1961bc1"
+  },
+  "surfaces/PavingStones150/256/diff.webp": {
+   "bytes": 6006,
+   "sha256": "fa4c8b075d4d56a097f4c64e7ea4ab7914af8ffe70a1026520af7974c341332d"
+  },
+  "surfaces/PavingStones150/256/nor.webp": {
+   "bytes": 7582,
+   "sha256": "c8beeaf67ec72d67585b6282443a4f31b3dbf16045071a6c12643547c4a018c8"
+  },
+  "surfaces/PavingStones150/256/orm.webp": {
+   "bytes": 3086,
+   "sha256": "201db87eb07d198a0bb31afcb8f773a407d73b39840c0e7b27ce74d8940b1b87"
+  },
+  "surfaces/PavingStones150/512/diff.webp": {
+   "bytes": 22034,
+   "sha256": "b9b424cc82c86ca3efbd5683df639b54dc14fbd03ca556bae01387496fbe6aad"
+  },
+  "surfaces/PavingStones150/512/nor.webp": {
+   "bytes": 33318,
+   "sha256": "371d3f4ad897207601a69315af3f3870ade5d10895b62a4b6bfbd3575a358be6"
+  },
+  "surfaces/PavingStones150/512/orm.webp": {
+   "bytes": 10974,
+   "sha256": "b2e0da671022837c6107982a8e8f293f0391529825c9c43bf56bcfe999d9b00f"
+  },
+  "surfaces/Plaster001/1024/diff.webp": {
+   "bytes": 38840,
+   "sha256": "ec57499032efcf62791923f5986f6ee59dd9904b6604128a39cc0b8efad86b20"
+  },
+  "surfaces/Plaster001/1024/nor.webp": {
+   "bytes": 300042,
+   "sha256": "6e96a86ddd32ccdb5acf4906e8c7dedb4808de061f8ba1c3053e0eed0d91ce62"
+  },
+  "surfaces/Plaster001/256/diff.webp": {
+   "bytes": 842,
+   "sha256": "cc291b10014f98bcc9c78ee5e8452b099ada502abd5127d934c80b9775325527"
+  },
+  "surfaces/Plaster001/256/nor.webp": {
+   "bytes": 3908,
+   "sha256": "11e994540448c3fc80a1be553462b8ac73d276c521006ad1279d6015eb954a92"
+  },
+  "surfaces/Plaster001/256/orm.webp": {
+   "bytes": 936,
+   "sha256": "e383f25ae9e09c49babc8206bbec86349d041464f4de870b7d9193da2f5e3119"
+  },
+  "surfaces/Plaster001/512/diff.webp": {
+   "bytes": 4234,
+   "sha256": "8ff1026b55294014026adaacd329af0a4416a1b05d0b613025cfd9668fd21471"
+  },
+  "surfaces/Plaster001/512/nor.webp": {
+   "bytes": 43614,
+   "sha256": "f25e596f7e994ba66409427ad738f2b3be8d4bd0b8c4abef166f7f355b812658"
+  },
+  "surfaces/Plaster001/512/orm.webp": {
+   "bytes": 2860,
+   "sha256": "3d3de8edcce65c471256021b4568595bac7083a94074b68b43e01ef4e64211fe"
+  },
+  "surfaces/RoofingTiles014A/1024/diff.webp": {
+   "bytes": 27374,
+   "sha256": "d4e709abb0afc7ac70dfd4843dabbb2bf8656883f56c4cc7326e17e47e6a9abc"
+  },
+  "surfaces/RoofingTiles014A/1024/nor.webp": {
+   "bytes": 47900,
+   "sha256": "f922dd286b9ef2dd7363b93c7ebc1c6f84b524af234a3c8a611b531f1f851dd7"
+  },
+  "surfaces/RoofingTiles014A/256/diff.webp": {
+   "bytes": 2768,
+   "sha256": "389e51cf8784532b2463153f5fe490151c318d78b17a5d212647aab2095fe796"
+  },
+  "surfaces/RoofingTiles014A/256/nor.webp": {
+   "bytes": 7850,
+   "sha256": "c1fe9fab6ab9d2907c157198cee367adef805a8593495e87ec4152e618d3014a"
+  },
+  "surfaces/RoofingTiles014A/256/orm.webp": {
+   "bytes": 4430,
+   "sha256": "85bc771f86d6041eec7134fd520f10cc5dae009f35afeac3f473622cff68b124"
+  },
+  "surfaces/RoofingTiles014A/512/diff.webp": {
+   "bytes": 8940,
+   "sha256": "01e568abb98595d38dc9102c929b41a0281e4bd0e5ab19e8ad1d4b05569af0b7"
+  },
+  "surfaces/RoofingTiles014A/512/nor.webp": {
+   "bytes": 19024,
+   "sha256": "55ab2d629d2577b12b4b629e806a5506523d6f901b3efa74a673275afb86c8dd"
+  },
+  "surfaces/RoofingTiles014A/512/orm.webp": {
+   "bytes": 12772,
+   "sha256": "5bfec6a04efdfe5fed25552ed501e5a9e12b9645a36e299e114d84c2b10dd98e"
+  },
+  "surfaces/WoodSiding001/1024/diff.webp": {
+   "bytes": 26538,
+   "sha256": "c6d57d9161db53df339756eea94fb5167ddcf50bdb763fa52340a663bdd28f7f"
+  },
+  "surfaces/WoodSiding001/1024/nor.webp": {
+   "bytes": 274010,
+   "sha256": "4aaa50b5ee7fec1fc5c095761f754b2119709315952862398c586b5b3926e827"
+  },
+  "surfaces/WoodSiding001/256/diff.webp": {
+   "bytes": 2630,
+   "sha256": "60e26ed7761fd7c9d955160babfdda6ae31875bfe7090fb7fe18910e73a2a7a4"
+  },
+  "surfaces/WoodSiding001/256/nor.webp": {
+   "bytes": 10116,
+   "sha256": "df49dfd1c4d868e1c9cfd0f48dad73dac5bad6fe9905171fd7c28cd03eed0a03"
+  },
+  "surfaces/WoodSiding001/256/orm.webp": {
+   "bytes": 2754,
+   "sha256": "123a9b7b3c0bf84e93e222fcaa324bc17fe076d2fa9aeac493cb640a7ae0d52f"
+  },
+  "surfaces/WoodSiding001/512/diff.webp": {
+   "bytes": 8522,
+   "sha256": "fcdaecb3e1f736adda7b6457e184a2d7a7f5c19e9a0ee5b60468c43244945bf5"
+  },
+  "surfaces/WoodSiding001/512/nor.webp": {
+   "bytes": 57228,
+   "sha256": "0f40fd66228c180f78b392b783ee77485d0933d097e99fa10f2bbfdd8de5e9b8"
+  },
+  "surfaces/WoodSiding001/512/orm.webp": {
+   "bytes": 7054,
+   "sha256": "495bedf9822bdde06f4c98d30d1769df7e3502324335fecabf74ea311f3643bf"
+  },
+  "surfaces/corrugated_iron/1024/diff.webp": {
+   "bytes": 113362,
+   "sha256": "448bbe11e22edd345eb19de6e6fbb6a6182e965d3a6c4261880f7ca6001c6a34"
+  },
+  "surfaces/corrugated_iron/1024/nor.webp": {
+   "bytes": 78016,
+   "sha256": "2f7ecc18e28657df6697a0d25db5ea78814496d1119f0d5a24449bda01253f57"
+  },
+  "surfaces/corrugated_iron/256/diff.webp": {
+   "bytes": 4448,
+   "sha256": "29cbf98b55f3678010757c94328ea709d7ba0d642a327ef24cb5242f9dc0acd6"
+  },
+  "surfaces/corrugated_iron/256/nor.webp": {
+   "bytes": 1692,
+   "sha256": "0687d619af95b563855e65eb0b57b8141a1c936a1aa434162d39b437e2a5ce96"
+  },
+  "surfaces/corrugated_iron/256/orm.webp": {
+   "bytes": 1380,
+   "sha256": "e93ca7f2b9eb2f24f9682e969a2a9e9b39cb76f9a3a5998f1efeaa3c3a33fb00"
+  },
+  "surfaces/corrugated_iron/512/diff.webp": {
+   "bytes": 32464,
+   "sha256": "77f2f9f69ad8f642022d13e9a10bc3723a98a9a049bbb38fedddadc8c520d02b"
+  },
+  "surfaces/corrugated_iron/512/nor.webp": {
+   "bytes": 6204,
+   "sha256": "c8ea94e010bcd227b372e572dbcb858c22da2155d1a9d64eb1153666bca9be39"
+  },
+  "surfaces/corrugated_iron/512/orm.webp": {
+   "bytes": 4886,
+   "sha256": "ab22ca9e86d5d984ed005f05eabc250118e44139ea00abd374c95f8f2ae243f1"
+  },
+  "surfaces/roof_slates_02/1024/diff.webp": {
+   "bytes": 153310,
+   "sha256": "f1993e6bde0e2f244f1e3e4d800fdaeb8ecb7d74bc2f5f5eaca68506594bd5a4"
+  },
+  "surfaces/roof_slates_02/1024/nor.webp": {
+   "bytes": 191140,
+   "sha256": "985468706221c71dccf508487ff1b543844051244cb7254b2a18aed0e431924a"
+  },
+  "surfaces/roof_slates_02/256/diff.webp": {
+   "bytes": 14104,
+   "sha256": "abab2966a9956e65063919b67a61890ffc8206b477c5624341bcd2c9a25e4ac3"
+  },
+  "surfaces/roof_slates_02/256/nor.webp": {
+   "bytes": 14632,
+   "sha256": "2b97bda2c64531d5bea45371d2665dd27385a2e86bc9d8d08b7fce30c18241f2"
+  },
+  "surfaces/roof_slates_02/256/orm.webp": {
+   "bytes": 5094,
+   "sha256": "38a0176419bf75d488b3e5254236559ec1efb53dccf5236ac309133b4c6ee314"
+  },
+  "surfaces/roof_slates_02/512/diff.webp": {
+   "bytes": 49672,
+   "sha256": "9cb8abef7cfe16e842a9020b89a5757b3d85ea8c8258efa6b991eeb9b04e13db"
+  },
+  "surfaces/roof_slates_02/512/nor.webp": {
+   "bytes": 58876,
+   "sha256": "d97c913bfbdeea71dd1c8d7b96fb08b992280ab799c6c31a8e9eaf81d865efbe"
+  },
+  "surfaces/roof_slates_02/512/orm.webp": {
+   "bytes": 21252,
+   "sha256": "2dad95ba725146a5abf84f56accbcb71af1063aa9e813b858558d023474465d4"
+  },
+  "surfaces/wood_inlaid_concrete_wall/1024/diff.webp": {
+   "bytes": 73416,
+   "sha256": "a4274c7ca862ecd44f7498b831111f710656dfd42e7f7958f65a9c4b4499c5ac"
+  },
+  "surfaces/wood_inlaid_concrete_wall/1024/nor.webp": {
+   "bytes": 222848,
+   "sha256": "717114420c7cbdee93638d41fed17dc62cdf8a42f08febe321fad72f6c998ac2"
+  },
+  "surfaces/wood_inlaid_concrete_wall/256/diff.webp": {
+   "bytes": 4338,
+   "sha256": "806ce190e3afc2766ac281da7445532205445dc8a86830626e8e60720f3d4500"
+  },
+  "surfaces/wood_inlaid_concrete_wall/256/nor.webp": {
+   "bytes": 8880,
+   "sha256": "1a3599764e79dfa5dd88cd680fbc4907a7cc5e82f7e5ae32d7dd80114dd3da7b"
+  },
+  "surfaces/wood_inlaid_concrete_wall/256/orm.webp": {
+   "bytes": 830,
+   "sha256": "81febcfda821ff98ecb41ef190324ac4fae262b810548b0dc5547cef90da26a0"
+  },
+  "surfaces/wood_inlaid_concrete_wall/512/diff.webp": {
+   "bytes": 17358,
+   "sha256": "cee90c8a9ab2187c4829fba8fc72215f6cb958927abb9f91baf764a3f0e05866"
+  },
+  "surfaces/wood_inlaid_concrete_wall/512/nor.webp": {
+   "bytes": 48850,
+   "sha256": "a5789fb8a8e8fe115f5303eb9a214338bcd991a8d29d531d81d8c3697d2401d1"
+  },
+  "surfaces/wood_inlaid_concrete_wall/512/orm.webp": {
+   "bytes": 2830,
+   "sha256": "06a792f4fdcf2bf9a1f2372e68cd707a1e74e855db6247e7d8ea0f024edb2d46"
+  },
+  "../v7/surfaces/RoofingTiles012C/1024/diff.webp": {
+   "bytes": 64132,
+   "sha256": "4373c64af3aea1c8cc9fce6ce8c68a7cd964dcc08fb0720eed86604b2c7ab52d"
+  },
+  "../v7/surfaces/RoofingTiles012C/1024/nor.webp": {
+   "bytes": 143666,
+   "sha256": "4ab0b0c070cc080c87a7370000133642831d02a7febd2c2a0fdcfee3b18d753f"
+  },
+  "../v7/surfaces/RoofingTiles012C/1024/orm.webp": {
+   "bytes": 111760,
+   "sha256": "d177e5b14645bf9554bc763e9388edda5d6cef629835b7803c7f2035d76d0c8f"
+  },
+  "../v7/surfaces/RoofingTiles012C/256/diff.webp": {
+   "bytes": 7156,
+   "sha256": "43a7c2370cf9747b175a953d4fb13c2b40666989e591a9c8f525d2583835b4ee"
+  },
+  "../v7/surfaces/RoofingTiles012C/256/nor.webp": {
+   "bytes": 11576,
+   "sha256": "43ff7335362e7a5a2e5decdd348f78af70bffed044dbcb58a6eeebc7310ab9c1"
+  },
+  "../v7/surfaces/RoofingTiles012C/256/orm.webp": {
+   "bytes": 11870,
+   "sha256": "ae6dbd3156b51c0647cd9bf139c197333719e339855486f8b2ce9ac3a677241d"
+  },
+  "../v7/surfaces/RoofingTiles012C/512/diff.webp": {
+   "bytes": 21372,
+   "sha256": "7e3899ab7f28bb315153b2346cb44e884e09516a54c81e88d9687538ce6c4a64"
+  },
+  "../v7/surfaces/RoofingTiles012C/512/nor.webp": {
+   "bytes": 36898,
+   "sha256": "ab5dac9da219d5244b6d3886bf8b7d7fc9c49dc505c0060b0e2283bb6a5a31f6"
+  },
+  "../v7/surfaces/RoofingTiles012C/512/orm.webp": {
+   "bytes": 35446,
+   "sha256": "be2fcae826643e54f9a78e7389d88f1c8c719e9982a0b3bea953aa9a8b4bab3d"
+  },
+  "../v7/surfaces/Grass004/1024/diff.webp": {
+   "bytes": 326802,
+   "sha256": "6b418de1fa0247ff37004e68d83fc1d769295a3d36a24d7f5f8f83599589934a"
+  },
+  "../v7/surfaces/Grass004/1024/nor.webp": {
+   "bytes": 430656,
+   "sha256": "8612cf0335830132cad4b1918f780100332b88126293a9e20adf19f69da27315"
+  },
+  "../v7/surfaces/Grass004/1024/orm.webp": {
+   "bytes": 320428,
+   "sha256": "3db75a6f182bfb71676b8de7767f62ef2524eb72866c8b7f36aea3651cf25d77"
+  },
+  "../v7/surfaces/Grass004/256/diff.webp": {
+   "bytes": 18654,
+   "sha256": "70a4d62256c04351d813636017734b2cae80bb53c3f0fcb580430a4bc4d6be2e"
+  },
+  "../v7/surfaces/Grass004/256/nor.webp": {
+   "bytes": 14276,
+   "sha256": "513caa258941a110a2a299280a48ffdb697d272c567045dd8c2537fe6ddda904"
+  },
+  "../v7/surfaces/Grass004/256/orm.webp": {
+   "bytes": 9056,
+   "sha256": "9467fb254f78abf62ae56892d490f02669fd11b04643ba9086017ae8783ac01d"
+  },
+  "../v7/surfaces/Grass004/512/diff.webp": {
+   "bytes": 85026,
+   "sha256": "19d32184e68baa3aa8afca4b650e370c36c457cfa0900ed6f00aab7e8830b3e3"
+  },
+  "../v7/surfaces/Grass004/512/nor.webp": {
+   "bytes": 85326,
+   "sha256": "3462e244a7e5e960a4ec3a77c94fbdd73444d1e2310a0de8aaa601de7f6dc822"
+  },
+  "../v7/surfaces/Grass004/512/orm.webp": {
+   "bytes": 64776,
+   "sha256": "e7c5358a377b02741d3715a41daf070d426265ec73c1f6b3b3b11f75d5a48b63"
+  },
+  "../v7/surfaces/asphalt_02/1024/diff.webp": {
+   "bytes": 340104,
+   "sha256": "aa00d8b664077281b0a2e31b8bd1d4b3eafbeeb1b6dbf9193c7f103c1676ecbf"
+  },
+  "../v7/surfaces/asphalt_02/1024/nor.webp": {
+   "bytes": 322336,
+   "sha256": "1e61d6866687f22858c653484271a40ba370c5716ff91c867957ee07f9aedaae"
+  },
+  "../v7/surfaces/asphalt_02/1024/orm.webp": {
+   "bytes": 190024,
+   "sha256": "6515cad6b86e0ca3a0d88872fc72b03062041084c286927001866027c801e3ea"
+  },
+  "../v7/surfaces/asphalt_02/256/diff.webp": {
+   "bytes": 11562,
+   "sha256": "f80dd2b189b53064c27128a4e8f1727bb260d72b96a5eeb5931d927081c0db80"
+  },
+  "../v7/surfaces/asphalt_02/256/nor.webp": {
+   "bytes": 2166,
+   "sha256": "ea4088de55eae278289bc5389a709da69976df3282b56d44269a2e72fc0a2287"
+  },
+  "../v7/surfaces/asphalt_02/256/orm.webp": {
+   "bytes": 2660,
+   "sha256": "2608a74186182d23dfcda557ac803bf5feb33d3b90d0512c9e6ac778ec7c8e1f"
+  },
+  "../v7/surfaces/asphalt_02/512/diff.webp": {
+   "bytes": 70968,
+   "sha256": "f2889cbc9b0b046a9f01a63469bfb8237c6dad148540f312b7865a55f85a74d3"
+  },
+  "../v7/surfaces/asphalt_02/512/nor.webp": {
+   "bytes": 48268,
+   "sha256": "938f4781acd12eefb02f64f5b4a7ba15d4537c742e783671583b595cee2d8913"
+  },
+  "../v7/surfaces/asphalt_02/512/orm.webp": {
+   "bytes": 32000,
+   "sha256": "ebcc0b7b3ee56d5cdc9c9a4009d7bc30ade8aa176021025e1aeab4bc99b613a6"
+  }
+ }
+}

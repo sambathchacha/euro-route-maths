@@ -431,31 +431,39 @@
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing",
-    "note": "absent de Drive (recherche par nom, 18 déc.)"
+    "status": "verified",
+    "note": "Déposé par Gemini dans Drive (V7.4_Urbain/Atlas), récupéré le 18 déc. : atlas_balcony_railing.png, 1024 × 1024, RGBA, alpha réel (87,5 % transparent)",
+    "sha256": "37e668bfabfb4932d655c0b81db6c4e2d96f484899183f571a16b9807a62b7ef",
+    "bytes": 1840032
   },
   {
     "id": "atlas_retail_front",
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing",
-    "note": "absent de Drive (recherche par nom, 18 déc.)"
+    "status": "verified",
+    "note": "Déposé par Gemini dans Drive (V7.4_Urbain/Atlas), récupéré le 18 déc. : atlas_retail_front_albedo.jpg, 1408 × 704",
+    "sha256": "debdcbc163cee0124f8e043274a46e8dabd41049ec2ba62910f11cb17294cb4d",
+    "bytes": 647699
   },
   {
     "id": "atlas_industrial_docks",
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing",
-    "note": "absent de Drive (recherche par nom, 18 déc.)"
+    "status": "verified",
+    "note": "Déposé par Gemini dans Drive (V7.4_Urbain/Atlas), récupéré le 18 déc. : atlas_industrial_docks_albedo.jpg, 1408 × 704",
+    "sha256": "f205eda25373e27bfb09cbb465f74226bd99f851795896bbba97ab007aa5ba67",
+    "bytes": 631486
   },
   {
     "id": "decal_ground_ao",
     "kind": "atlas",
     "source": "Gemini / Drive privé",
     "license": null,
-    "status": "missing",
-    "note": "absent de Drive (recherche par nom, 18 déc.)"
+    "status": "verified",
+    "note": "Déposé par Gemini dans Drive (V7.4_Urbain/Atlas), récupéré le 18 déc. : decal_ground_ao.jpg, 1024 × 1024 ; quatre soubassements, pas un masque AO",
+    "sha256": "c9ded90aada3f95366ede2dcd5bc776457830f539e207bdc50d3212233a11e9a",
+    "bytes": 936347
   }
 ]

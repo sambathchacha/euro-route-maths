@@ -1,0 +1,85 @@
+{
+  "_doc": "V7.4 · cellules des atlas Gemini, en pixels du maître [x0, y0, x1, y1) (mesures sur grille, 18 déc. 2026). rect = cadre utile sans fond gris ni trottoir ; glass = vitrages (masque émissif, rugosité basse) ; w = largeur réelle (m), la hauteur suit les proportions de l'image ; kind = window | french | shop | door | dock | rail | plinth ; metal = canal B de l'ORM hors vitrage.",
+  "windows_historic": {
+    "file": "atlas_windows_historic_albedo.jpg", "metal": 0,
+    "cells": {
+      "h_casement_white":   { "kind": "window", "w": 1.45, "rect": [38, 58, 318, 462],  "glass": [[96, 112, 262, 414]] },
+      "h_french_balconet":  { "kind": "french", "w": 1.50, "rect": [372, 66, 652, 470], "glass": [[424, 110, 600, 386]] },
+      "h_green_casement":   { "kind": "window", "w": 1.35, "rect": [724, 80, 970, 462], "glass": [[760, 100, 936, 416]] },
+      "h_shopfront_green":  { "kind": "shop",   "w": 3.00, "rect": [20, 548, 334, 984], "glass": [[86, 660, 266, 880]] },
+      "h_door_oak":         { "kind": "door",   "w": 2.40, "rect": [356, 548, 668, 984], "glass": [[432, 676, 590, 856]] },
+      "h_grey_frame":       { "kind": "window", "w": 1.30, "rect": [742, 598, 950, 932], "glass": [[778, 622, 914, 878]] }
+    }
+  },
+  "windows_residential": {
+    "file": "atlas_windows_residential_albedo.jpg", "metal": 0,
+    "cells": {
+      "r_casement_curtain":  { "kind": "window", "w": 1.40, "rect": [28, 98, 324, 440],   "glass": [[64, 124, 296, 392]] },
+      "r_french_anthracite": { "kind": "french", "w": 1.50, "rect": [362, 38, 662, 490],  "glass": [[384, 60, 640, 462]] },
+      "r_white_surround":    { "kind": "window", "w": 1.45, "rect": [710, 86, 988, 446],  "glass": [[756, 128, 940, 392]] },
+      "r_shutter_white":     { "kind": "window", "w": 1.35, "rect": [36, 602, 314, 938],  "glass": [[64, 778, 296, 900]] },
+      "r_triple_anthracite": { "kind": "window", "w": 1.90, "rect": [358, 622, 664, 920], "glass": [[384, 640, 640, 892]] },
+      "r_cream_pleated":     { "kind": "window", "w": 1.55, "rect": [700, 602, 996, 942], "glass": [[736, 626, 960, 894]] }
+    }
+  },
+  "windows_commercial": {
+    "file": "atlas_windows_commercial_glass_albedo.jpg", "metal": 0.7,
+    "cells": {
+      "c_grid_blue":      { "kind": "window", "w": 1.80, "rect": [26, 26, 318, 318],   "glass": [[40, 40, 304, 304]] },
+      "c_vertical_blind": { "kind": "window", "w": 1.80, "rect": [366, 30, 658, 322],  "glass": [[378, 40, 646, 306]] },
+      "c_venetian":       { "kind": "window", "w": 1.80, "rect": [706, 26, 998, 318],  "glass": [[718, 38, 986, 306]] },
+      "c_bronze_curtain": { "kind": "window", "w": 1.80, "rect": [26, 366, 318, 658],  "glass": [[44, 384, 300, 640]] },
+      "c_office_open":    { "kind": "window", "w": 1.80, "rect": [366, 366, 658, 662], "glass": [[378, 378, 646, 646]] },
+      "c_frosted":        { "kind": "window", "w": 1.80, "rect": [706, 368, 1000, 664],"glass": [[716, 378, 990, 650]] },
+      "c_blind_bronze":   { "kind": "window", "w": 1.80, "rect": [26, 706, 318, 1000], "glass": [[40, 718, 304, 988]] },
+      "c_transom":        { "kind": "window", "w": 1.80, "rect": [366, 706, 658, 1004],"glass": [[378, 716, 646, 990]] },
+      "c_curtain_black":  { "kind": "window", "w": 1.80, "rect": [706, 706, 998, 1000],"glass": [[720, 720, 984, 986]] }
+    }
+  },
+  "retail_front": {
+    "file": "atlas_retail_front_albedo.jpg", "metal": 0.6,
+    "cells": {
+      "s_glass_anthracite": { "kind": "shop", "w": 5.2, "rect": [12, 28, 346, 328],     "glass": [[32, 92, 326, 306]] },
+      "s_black_classic":    { "kind": "shop", "w": 5.2, "rect": [362, 28, 694, 328],    "glass": [[412, 98, 560, 264], [576, 112, 636, 300]], "metal": 0 },
+      "s_glass_steel":      { "kind": "shop", "w": 5.2, "rect": [714, 28, 1046, 328],   "glass": [[732, 96, 1026, 306]] },
+      "s_green_classic":    { "kind": "shop", "w": 5.2, "rect": [1064, 28, 1396, 328],  "glass": [[1118, 104, 1262, 256], [1280, 108, 1340, 256]], "metal": 0 },
+      "s_glass_wide":       { "kind": "shop", "w": 5.2, "rect": [12, 376, 346, 676],    "glass": [[32, 456, 326, 648]] },
+      "s_oak_classic":      { "kind": "shop", "w": 5.2, "rect": [362, 376, 694, 676],   "glass": [[414, 450, 560, 608], [578, 456, 636, 652]], "metal": 0 },
+      "s_grey_modern":      { "kind": "shop", "w": 5.2, "rect": [714, 376, 1046, 676],  "glass": [[758, 454, 1002, 656], [764, 500, 830, 650]] },
+      "s_glass_entrance":   { "kind": "shop", "w": 5.2, "rect": [1064, 376, 1396, 676], "glass": [[1084, 436, 1376, 664]] }
+    }
+  },
+  "industrial_docks": {
+    "file": "atlas_industrial_docks_albedo.jpg", "metal": 0.6,
+    "cells": {
+      "d_sectional_blue":  { "kind": "dock", "w": 4.0, "rect": [18, 18, 334, 330],     "glass": [[36, 128, 316, 170]] },
+      "d_dock_shelter":    { "kind": "dock", "w": 3.6, "rect": [384, 18, 672, 334],    "glass": [[430, 136, 626, 174]] },
+      "d_double_door":     { "kind": "door", "w": 3.2, "rect": [722, 14, 1038, 332],   "glass": [[762, 108, 848, 158], [910, 108, 998, 158]] },
+      "d_factory_window":  { "kind": "window", "w": 3.6, "rect": [1074, 18, 1390, 334],"glass": [[1088, 32, 1378, 320]], "metal": 0.3 },
+      "d_rolling_grey":    { "kind": "dock", "w": 4.0, "rect": [18, 370, 334, 686],    "glass": [] },
+      "d_dock_closed":     { "kind": "dock", "w": 3.6, "rect": [384, 370, 672, 688],   "glass": [] },
+      "d_factory_grid":    { "kind": "window", "w": 3.6, "rect": [722, 370, 1038, 686],"glass": [[730, 380, 1030, 676]], "metal": 0.3 },
+      "d_rolling_red":     { "kind": "dock", "w": 3.8, "rect": [1086, 368, 1388, 684], "glass": [] }
+    }
+  },
+  "balcony_railing": {
+    "file": "atlas_balcony_railing.png", "metal": 0.85,
+    "cells": {
+      "rail_ornate":     { "kind": "rail", "w": 1.96, "rect": [16, 255, 326, 413] },
+      "rail_bars":       { "kind": "rail", "w": 1.92, "rect": [360, 255, 664, 413] },
+      "rail_horizontal": { "kind": "rail", "w": 1.98, "rect": [699, 256, 1008, 413] },
+      "rail_mesh":       { "kind": "rail", "w": 1.93, "rect": [16, 764, 326, 925] },
+      "rail_bombe":      { "kind": "rail", "w": 2.00, "rect": [351, 766, 673, 925] },
+      "rail_slats":      { "kind": "rail", "w": 1.93, "rect": [698, 766, 1008, 925] }
+    }
+  },
+  "plinth": {
+    "file": "decal_ground_ao.jpg", "metal": 0,
+    "cells": {
+      "p_stone":    { "kind": "plinth", "w": 4.2, "rect": [9, 9, 1015, 249] },
+      "p_concrete": { "kind": "plinth", "w": 4.2, "rect": [9, 264, 1015, 505] },
+      "p_brick":    { "kind": "plinth", "w": 4.2, "rect": [9, 520, 1015, 760] },
+      "p_plaster":  { "kind": "plinth", "w": 4.2, "rect": [9, 775, 1015, 1014] }
+    }
+  }
+}
