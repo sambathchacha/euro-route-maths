@@ -204,6 +204,96 @@ export function createUrban({
       .makeRotationY(Math.atan2(-dir.x, -dir.z) + turn)
       .setPosition(point(s, u));
   }
+  // V7.7 · arrivées : une composition par ville, calculée une fois (données pures fournies par l'hôte).
+  const arrivals = new Map();
+  function arrivalOf(city) {
+    if (!options.arrival) return null;
+    if (!arrivals.has(city)) {
+      let scene = null;
+      try {
+        scene = options.arrival(city) || null;
+      } catch (e) {
+        console.warn("Arrivée indisponible", e);
+      }
+      arrivals.set(city, scene);
+    }
+    return arrivals.get(city);
+  }
+  // Teintes des sols de la composition et hauteur de pose (ordre d'empilement, sans scintillement).
+  const GROUND = {
+    asphalt: [0x4a4d50, 0.03], walk: [null, 0.06], quay: [0xb9b2a4, 0.07], promenade: [0xe3d6bd, 0.07],
+    sand: [0xe0cc9c, 0.05], water: [0x3d7891, 0.045], lawn: [0x6b8a47, 0.08], meadow: [0x7d9a55, 0.035],
+    plaza: [null, 0.09], pool: [0x5b98ad, 0.12], bay: [0x4f5255, 0.075],
+  };
+  function drawArrival(scene, stop, sign, city, { lots, put, spots, verts, colors, group, pave }) {
+    const S = (a) => stop + sign * a, U = (u) => sign * u, flip = sign < 0 ? Math.PI : 0;
+    const place = (a, u, turn = 0) => frame(S(a), U(u), turn + flip);
+    for (const l of scene.lots || []) lots.push({ ...l, matrix: place(l.a, l.u, l.turn) });
+    const tone = new T.Color();
+    // Bande de sol par tronçons de 8 m (suit le relief avant l'arrivée), légère variation de teinte ; matériau PBR de
+    // l'hôte (pavés) pour les sols piétons quand il existe, UV en mètres.
+    const quad = (a0, a1, u0, u1, y, c, k = 1, mat = null) => {
+      const L = mat && (pave.get(mat) || pave.set(mat, { v: [], c: [], uv: [] }).get(mat));
+      for (let a = a0; a < a1; a += 8) {
+        const b = Math.min(a1, a + 8);
+        tone.setHex(c).multiplyScalar(k * (L ? 1 : 0.985 + 0.03 * random(Math.floor(a) * 3 + Math.floor(u0))));
+        const corner = [[a, u0], [a, u1], [b, u0], [b, u1]];
+        for (const i of sign > 0 ? [0, 2, 1, 2, 3, 1] : [0, 1, 2, 2, 1, 3]) {
+          const [x, z] = corner[i], q = point(S(x), U(z));
+          (L ? L.v : verts).push(q.x, q.y + y, q.z);
+          (L ? L.c : colors).push(tone.r, tone.g, tone.b);
+          if (L) L.uv.push(z, x);
+        }
+      }
+    };
+    const paving = city.paving ?? 0xd9d4ca, stones = options.pavement?.("plaza", city);
+    for (const f of scene.surfaces) {
+      const [c, y] = GROUND[f.kind] || [0x9a9690, 0.05];
+      if (f.kind === "asphalt") continue; // chaussée prolongée : ruban PBR de l'hôte (main.js)
+      const foot = ["walk", "plaza", "quay", "promenade"].includes(f.kind);
+      quad(f.a0, f.a1, f.u0, f.u1, y, f.color ?? c ?? paving, 1, foot ? stones : null);
+      if (f.kind === "water") quad(f.a0, f.a1, f.u0, f.u0 + Math.min(2.5, f.u1 - f.u0), y + 0.004, c, 0.78); // bord plus sombre
+    }
+    // Ombres de contact : liseré sombre autour des bâtiments alignés et sous les arbres (aucun appel de dessin en plus).
+    for (const l of scene.lots || []) {
+      const turned = Math.abs(Math.abs(l.turn) - Math.PI / 2) < 0.3;
+      if (!turned && Math.abs(l.turn) > 0.05) continue;
+      const hw = (turned ? l.depth : l.width) / 2 + 0.9, hd = (turned ? l.width : l.depth) / 2 + 0.9;
+      quad(l.a - hd, l.a + hd, l.u - hw, l.u + hw, 0.1, 0x4b4a46);
+    }
+    for (const t of scene.trees) quad(t.a - 1.6, t.a + 1.6, t.u - 1.6, t.u + 1.6, 0.1, 0x55604a);
+    // Pointillés de l'axe sur la route prolongée.
+    for (let a = 4; a < 186; a += 12) quad(a, a + 5, -0.08, 0.08, 0.035, white);
+    for (const i of scene.items) {
+      const base = place(i.a, i.u, i.rot);
+      if (i.kind === "lamp") {
+        put("lamp", base, 0, 0, 0, 1, 1, 1, 0xffffff);
+        put("glow", base, -1.62, 7.02, 0, 0.5, 0.05, 0.26, white);
+      } else if (i.kind === "bench" || i.kind === "basin" || i.kind === "bin") put(i.kind, base, 0, 0, 0, 1, 1, 1, 0xffffff);
+      else put(i.kind === "tree" ? "tree" : "box", base, 0, i.y, 0, i.w, i.h, i.d, i.color);
+    }
+    for (const t of scene.trees) {
+      const d = Math.sign(U(t.u)) || 1, s = S(t.a), u = U(t.u);
+      spots.push({ kind: "tree", s, u, d, seed: t.seed, height: 6 + random(t.seed) * 2.5, zone: "Z4", city: city.name, species: t.species, position: point(s, u), matrix: frame(s, u, d < 0 ? Math.PI : 0) });
+    }
+    for (const c of scene.cars) {
+      const d = Math.sign(U(c.u)) || 1, s = S(c.a), u = U(c.u);
+      spots.push({ kind: "car", s, u, d, seed: c.seed, position: point(s, u), matrix: frame(s, u, d < 0 ? Math.PI : 0) });
+    }
+    // Drapeaux nationaux sur mâts (aucun panneau en travers de la chaussée).
+    for (const f of scene.flags) {
+      const base = place(f.a, f.u);
+      put("box", base, 0, 4.6, 0, 0.12, 9.2, 0.12, 0xd9dcdc);
+      if (typeof document !== "undefined") {
+        const fl = flag(city);
+        if (fl) {
+          const m = new T.Mesh(flagPlane.clone(), fl);
+          m.applyMatrix4(base.clone().multiply(new T.Matrix4().makeRotationY(Math.PI / 2).setPosition(0, 8.45, -0.96)));
+          group.add(m);
+        }
+      }
+    }
+  }
   function sector(start, detail) {
     const group = new T.Group(),
       bins = { box: [], tree: [], glow: [], lamp: [], bench: [], bin: [], basin: [] },
@@ -267,6 +357,12 @@ export function createUrban({
         matrix: frame(l.s, l.u, l.rotation - (l.d * Math.PI) / 2),
       }));
     for (const { city, stop, sign, blocks } of squares) {
+      // V7.7 : arrivée composée (arrivals/templates.mjs) au lieu du parvis fermé ; le départ garde le parvis d'origine.
+      const scene = sign > 0 && arrivalOf(city);
+      if (scene) {
+        drawArrival(scene, stop, sign, city, { lots, put, spots, verts, colors, group, pave });
+        continue;
+      }
       for (const l of blocks)
         lots.push({ ...l, matrix: frame(l.s, l.u, l.turn) });
       const square = frame(stop + sign * 21, 0, sign < 0 ? Math.PI : 0);
@@ -593,6 +689,11 @@ export function createUrban({
   return {
     plan,
     update,
+    // V7.7 : composition de l'arrivée (baie d'arrêt, point de vue de la caméra), ou null.
+    get arrival() {
+      const end = plan.plazas.find((q) => q.sign > 0);
+      return end ? arrivalOf(end.city) : null;
+    },
     get count() {
       return active.size;
     },

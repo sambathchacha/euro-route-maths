@@ -17,6 +17,7 @@ import { createLandscape, landscapeEnabled, brightness } from "./landscape/index
 import { isV7Route, routeBiomes, hash as spotHash } from "./biomes/route.mjs";
 import { REGIONS } from "./biomes/regions.mjs";
 import { localize } from "./multilane/integration.mjs";
+import { DURATION as ARRIVAL, arrivalPose, arrivalCamera, arrivalOverlay } from "./arrivals/cinematic.mjs";
 import { nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL as originalTunnel, mound as originalMound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
 export { maps, vehicles, plan };
 // V7.3.1 : sélecteur graphique des Paramètres (lecture du choix mémorisé et du profil automatique de l'appareil).
@@ -1120,10 +1121,10 @@ export function createTravelWorld(canvas, showroom = false) {
   function urbanGround(p,start){
     // A flat, non-drivable apron carries sidewalks and building foundations.
     const tm=terrainMaterials(2), water=shoreMaterials(2).water;
-    const end=start+100;
+    const end=start+100, inner=start===1500&&town.arrival?(town.arrival.kind==="panorama"?8:50):105;
     for(const d of [-1,1]){
       const curb=t=>d*(multi.layout.side(multi.layout.section(t),d).paved+.03);
-      strip(start,end,curb,d*105,tm.concrete,5,20,.022,ground);
+      strip(start,end,curb,d*inner,tm.concrete,5,20,.022,ground);
       const {city}=town.plan.at(start+50);
       for(const [range,width] of [[city.water===d&&city.quay,6],[city.bridge,3]]){
         if(!range)continue;
@@ -1136,6 +1137,13 @@ export function createTravelWorld(canvas, showroom = false) {
 
       strip(start,end,-8,8,tm.concrete,5,3.2,-.01,ground);
 
+    }
+    // V7.7 : sol de l'arrivée composée jusqu'à 400 m au-delà : dalle sous le quartier, prairie au-delà (moins de béton nu).
+    if(inner<105){
+      for(const d of [-1,1]){
+        strip(1600,1900,d*4,d*inner,tm.concrete,5,20,.022,ground);
+        strip(1500,1900,d*inner,d*170,tm.meadow,8,2.8/8,.026,ground);
+      }
     }
   }
   function pilotGround(p, s, kind) {
@@ -1554,7 +1562,8 @@ export function createTravelWorld(canvas, showroom = false) {
       batch(p,true);
       if((s===-100||s===1500)&&town.plan.plazas.some(q=>q.stop===(s<0?0:1500))){
         const start=s<0?-12:1500;
-        v7.road(p,start,{end:start+12,extent:8,sample:(t,u)=>new V(X(t)+u,Y(t),-t)});
+        // V7.7 : à l'arrivée composée, la chaussée continue au-delà du point d'arrivée (190 m, arrivals/templates.mjs).
+        v7.road(p,start,{end:start+(s>0&&town.arrival?190:12),extent:s>0&&town.arrival?4.5:8,sample:(t,u)=>new V(X(t)+u,Y(t),-t)});
       }else pavedSector(p,s);
       return;
     }
@@ -1620,7 +1629,8 @@ export function createTravelWorld(canvas, showroom = false) {
       if (village && pilot() && !(town&&distanceToCity(s+50)<400))
         // V6.3 : maisons scandinaves, alignement cassé (décalages, orientations, lacunes), église au centre.
         // Deux couleurs de façade par village et par côté (variété d'un village à l'autre, peu de matériaux par secteur).
-        for (let i = 0, f = Math.floor(s / 100) * 7 + (d > 0 ? 3 : 0), palette = Object.assign([f % 4, (f + 1 + (f % 3)) % 4], { roof: f % 5 < 2 ? 1 : 0 }); i < 15; i++) {
+        // V7.7 : secteur avant le départ (s < 0) : indice ramené modulo 60 (multiple de 3, 4 et 5 : mêmes teintes pour s ≥ 0) (palette négative = maison sans matériau).
+        for (let i = 0, f = (((Math.floor(s / 100) * 7 + (d > 0 ? 3 : 0)) % 60) + 60) % 60, palette = Object.assign([f % 4, (f + 1 + (f % 3)) % 4], { roof: f % 5 < 2 ? 1 : 0 }); i < 15; i++) {
           const t = s + 8 + (i % 5) * 18 + (rnd() - 0.5) * 6,
             u = d * (20 + Math.floor(i / 5) * 17 + rnd() * 4),
             church = i === 8;
@@ -2047,7 +2057,15 @@ export function createTravelWorld(canvas, showroom = false) {
 
   let s = 0,
     slow = 0,
-    arrival = 0;
+    arrival = 0,
+    // V7.7 : progression brute de l'arrivée composée (0..1) et incrustation du nom de la ville.
+    arrivalT = 0,
+    arrivalUI = null;
+  const cinematic = () => (length === 1500 && s === length && town?.arrival) || null;
+  const closeArrival = () => {
+    arrivalUI?.remove();
+    arrivalUI = null;
+  };
   const variants = new Map();
   const contact = mesh(new T.PlaneGeometry(5, 8), shade, car, 0, 0.052, 0);
   contact.rotation.x = -PI / 2;
@@ -2133,17 +2151,24 @@ export function createTravelWorld(canvas, showroom = false) {
       (yaw(s + 5) - yaw(s - 5)) * 0.23,
       "YXZ",
     );
-    for (let w of wheels) w.rotation.x = -s / 0.35;
+    // V7.7 : la voiture quitte sa voie et se range dans la baie d'arrêt de la composition (s reste à la destination).
+    const cine = cinematic(), pose = cine && arrivalPose(cine, arrivalT);
+    if (pose) {
+      const t = s + pose.ahead, x0 = lane(s), x1 = X(s) + cine.bay.u;
+      car.position.set(x0 + (x1 - x0) * pose.side, Y(t) + 0.015, -t);
+      car.rotation.y = -atan((x1 - x0) * pose.slope);
+    }
+    for (let w of wheels) w.rotation.x = -(s + (pose?.ahead || 0)) / 0.35;
     const heavy = active?.long;
     const dist = local
         ? (bike ? 4.85 : 4.48) * (aspect < 1 ? 1.18 : 1)
         : (aspect < 1 ? 8.2 : 6.95) + (heavy ? active.half + 1.45 : 0),
-      a = heading(s - 4) + arrival * 0.47 - turnout(s) * 0.18;
+      a = heading(s - 4) + (cine ? 0 : arrival * 0.47) - turnout(s) * 0.18;
     camera.position.set(
       car.position.x + sin(a) * dist,
       Y(s - dist * cos(a)) +
         (local ? 2.24 : heavy ? 4.65 : 3.05) +
-        arrival * 0.75,
+        (cine ? 0 : arrival * 0.75),
       -s + cos(a) * dist,
     );
     const b = heading(s + 3);
@@ -2157,6 +2182,16 @@ export function createTravelWorld(canvas, showroom = false) {
       Y(s + 9) + (local ? 0.24 : heavy ? 1.12 : -0.45),
       -s - cos(b) * 9,
     );
+    if (pose) {
+      // Grue : la caméra suit d'abord la voiture, puis s'élève derrière elle et pivote vers le point de vue (monument,
+      // quai, lac) en dévoilant la destination ; léger arc latéral à mi-parcours.
+      const { p, arc } = arrivalCamera(arrivalT), f = cine.focus, side = Math.sign(f.u) || 1;
+      const t = s + pose.ahead, focus = new V(X(s) + f.u, Y(s + f.a) + f.y, -(s + f.a));
+      const chase = new V(car.position.x - sin(b) * 9, Y(s + 9) - 0.45, -t - cos(b) * 9);
+      const crane = new V(X(s) - Math.sign(cine.bay.u) * 1.6 - arc * side * 2.5, Y(t) + 9.5, -t + 12);
+      camera.position.add(new V(0, 0, -pose.ahead)).lerp(crane, p);
+      camera.lookAt(chase.lerp(new V().copy(car.position).lerp(focus, 0.55), p));
+    }
     sky.position.copy(camera.position);
     sky.scale.y = Math.max(0.85, 0.61 + relief(s) * 0.47);
     // Build visible sectors on demand. A journey contains at most 21 sectors.
@@ -2301,7 +2336,7 @@ export function createTravelWorld(canvas, showroom = false) {
     }
     job.elapsed += job.kind === "arriving" ? dt : dt * pace;
     const u = Math.min(1, job.elapsed / job.seconds);
-    if (job.kind === "arriving") arrival = u * u * (3 - 2 * u);
+    if (job.kind === "arriving") (arrival = u * u * (3 - 2 * u)), (arrivalT = u);
     else {
       // Integrate a trapezoidal speed profile, including braking over the last 18%.
       const ramp = 0.18;
@@ -2317,6 +2352,15 @@ export function createTravelWorld(canvas, showroom = false) {
     draw(job.kind==="arriving"?0:dt*pace);
     if (u === 1) stop(job.kind === "arriving" ? "arrived" : "stopped");
     else frame = requestAnimationFrame(tick);
+  }
+  function finishJob() {
+    if (job) {
+      cancelAnimationFrame(frame);
+      state = job.kind;
+      job.elapsed = job.seconds;
+      last = null;
+      tick();
+    }
   }
   function run(kind, to, seconds) {
     ensure();
@@ -2472,7 +2516,8 @@ export function createTravelWorld(canvas, showroom = false) {
       length = next.mode === "walk" ? 64 : next.mode === "bike" ? 216 : 1500;
       journey.km = km = distanceKm;
       phase = (next.seed % 628) / 100;
-      s = arrival = 0;
+      s = arrival = arrivalT = 0;
+      closeArrival();
       led.color.setHex(0xff4432);
       refresh();
     },
@@ -2519,21 +2564,25 @@ export function createTravelWorld(canvas, showroom = false) {
     },
     skip() {
       ensure();
-      if (job) {
-        cancelAnimationFrame(frame);
-        state = job.kind;
-        job.elapsed = job.seconds;
-        last = null;
-        tick();
-      }
+      finishJob();
     },
     setVehicle,
-    arrive(seconds = 1.35) {
+    // V7.7 : arrivée composée (ville du moteur urbain) : séquence de 5 s, nom de la ville dans l'interface.
+    arrive(seconds) {
       if (s !== length) throw Error("Destination not reached");
-      return run("arriving", length, seconds);
+      const cine = cinematic(), to = bio()?.to;
+      const done = run("arriving", length, seconds ?? (cine ? ARRIVAL : 1.35));
+      if (cine && to) {
+        closeArrival();
+        arrivalUI = arrivalOverlay(canvas, { name: to.name, local: to.local, flag: to.flag }, () => {
+          if (job?.kind === "arriving") finishJob();
+        });
+      }
+      return done.finally(closeArrival);
     },
     dispose() {
       if (state === "disposed") return;
+      closeArrival();
       stop("disposed");
       resetRoad();
       releaseCity();

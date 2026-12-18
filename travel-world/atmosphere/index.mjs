@@ -138,8 +138,10 @@ export function createAtmosphere(scene, renderer, {
       // V7.4.1 : en ville (light.clear de 0 à 1), voile reculé pour garder des façades nettes ;
       // la limite lointaine reste sous l'horizon des secteurs.
       const clear = light.clear || 0;
-      scene.fog.near = Math.min(range,horizon)*(.13-.10*cloud)*(1+1.35*clear);
+      // V7.7 : voile urbain encore allégé (ville et arrivée) : départ du brouillard plus loin, moins réduit par les nuages.
+      scene.fog.near = Math.min(range,horizon)*(.13-.10*cloud*(1-.5*clear))*(1+2.3*clear);
       scene.fog.far = Math.min(range,horizon)*(.94-.16*cloud-.38*fog+.03*clear);
+      scene.fog.near = Math.min(scene.fog.near, scene.fog.far*.75);
       direction.setFromSphericalCoords(1, .77+.69*Math.max(dusk,darkness), Math.PI/2-azimuth);
       u.sun.value.copy(direction).applyAxisAngle(upAxis,-yaw);
       right.set(direction.z,0,-direction.x).normalize();
