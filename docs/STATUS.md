@@ -4,6 +4,13 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7.7 · arrivées immersives, non publiée
+
+- Branche `feature/v7-immersive-arrivals` (depuis `533ccd1`). [Gabarits, séquence, mesures et captures](v7-7/README.md).
+- Six gabarits d’arrivée pour les 60 villes, route prolongée, sans mur ni panneau dans l’axe ; séquence de 5 s passable (bouton, Échap, Entrée), nom de la ville dans l’interface, carte postale inchangée.
+- Correctif V7.5 : 131 des 202 sens de trajet plantaient au départ (indice de palette négatif). La démo publiée V7.5 garde ce défaut jusqu’à une nouvelle publication.
+- Tests : 64 + 157 unitaires, e2e travel, balade, sélecteur, balayage 202 sens avec arrivée sans échec. Arrivée : Low ≤ 53, High ≤ 84, Ultra ≤ 92 appels.
+
 ## V7.5 · moteur graphique européen, démo publiée
 
 - Branche `feature/v7-european-biomes` (depuis `b974b96`). [Inventaire, profils, mesures et ressources manquantes](v7-5/README.md).
