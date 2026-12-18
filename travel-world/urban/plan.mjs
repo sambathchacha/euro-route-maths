@@ -6,9 +6,9 @@ export const profiles = {
  ultra:{range:490,near:180,pixels:2100000,calls:280,triangles:850000}
 };
 export const cities={
- stockholm:{name:'Stockholm',water:-1,quay:[0,48],bridge:[53,67],landmark:[72,89,1],
+ stockholm:{name:'Stockholm',water:-1,quay:[0,52],bridge:[52,68],landmark:[72,89,-1],
  colors:[0xd99854,0xecc88d,0xc96a50,0xeca46b,0xf5dfb6],core:['H1','H2','H3'],floors:[4,6]},
- oslo:{name:'Oslo',water:-1,quay:[22,96],landmark:[2,18,-1],
+ oslo:{name:'Oslo',water:-1,quay:[20,96],landmark:[2,18,-1],
  colors:[0xeee7d6,0xb6cbd0,0x9ca99e,0xeee1cb,0x677c8a],core:['M1','M2','R3'],floors:[5,9]}
 };
 export const zones=[
@@ -67,19 +67,40 @@ export function createPlan({layout,ends=[cities.stockholm,cities.oslo],bands=zon
  const lot=adjust({id:city.name+'-'+s+'-'+d,s,d,zone:z.id,city:city.name,
  type:pick(z.types??city.core,2),variant:Math.floor(random(n+3)*4),color:pick(city.colors,4),
  width:z.width,depth:z.depth,floors:count,height:count*3.1+1,setback:z.setback,rotation:0});
- if(!lot||random(n)>z.density)continue;
+ if(!lot||random(n)>=z.density)continue;
+ // Shorten the waterfront frontage at the edge of a canal, never over water.
+ if(city.bridge&&distance<city.bridge[0]&&distance+lot.width/2>city.bridge[0]&&lot.rotation===0){
+   lot.width=Math.min(lot.width,city.bridge[0]-distance+9);
+   lot.s=s+(s<length/2?1:-1)*(lot.width/2-9.5);
+ }
  const {width:w,depth:h,rotation:r}=lot;
- if(lot.s!==s||lot.d!==d||![w,h,lot.height,lot.floors,lot.setback].every(x=>Number.isFinite(x)&&x>0)||!Number.isFinite(r))throw Error('Invalid lot');
+ if(Math.abs(lot.s-s)+w/2>10||lot.d!==d||![w,h,lot.height,lot.floors,lot.setback].every(x=>Number.isFinite(x)&&x>0)||!Number.isFinite(r))throw Error('Invalid lot');
  const span=Math.abs(w*Math.cos(r))+Math.abs(h*Math.sin(r));
  const depth=Math.abs(h*Math.cos(r))+Math.abs(w*Math.sin(r));
- if(span>19.9||lot.setback<5)throw Error('Lot outside parcel');
- const a=s-span/2,b=s+span/2;
+ if(Math.abs(lot.s-s)+span/2>10||span>19.9||lot.setback<5)throw Error('Lot outside parcel');
+ const a=lot.s-span/2,b=lot.s+span/2;
  if(!clear(a,b,d)||street(a,b,6)||landmarks.some(v=>v[2]===d&&hit(a,b,v))||
- (city.bridge&&hit(distance-span/2,distance+span/2,city.bridge))||
+ (city.bridge&&hit(at(lot.s).distance-span/2,at(lot.s).distance+span/2,city.bridge))||
  (city.water===d&&hit(distance-span/2,distance+span/2,city.quay)))continue;
  let outer=0;
  for(let t=Math.floor(a);t<=Math.ceil(b);t++)outer=Math.max(outer,edge(t,d));
  plots.push({...lot,a,b,u:d*(outer+lot.setback+depth/2)});
  }
- return {length,at,plots,edge,clear,street,junctions,landmarks,limits};
+ // The host may reserve a pedestrian square beyond each playable end.
+ const plazas=[];
+ ends.forEach((city,i)=>{
+ const sign=i?1:-1, stop=i?length:0;
+ if(!clear(stop-2,stop+2)||!clear(stop+Math.min(0,sign*60),stop+Math.max(0,sign*60)))return;
+ const blocks=[];
+ function add(offset,u,turn,k){
+ const floors=city.floors[0]+k%3;
+ blocks.push({id:city.name+'-square-'+k,city:city.name,zone:'Z4',type:city.core[k%city.core.length],
+ s:stop+offset*sign,u,turn,variant:k%4,color:city.colors[k%city.colors.length],
+ floors,height:floors*3.1+1,width:16.5,depth:12});
+ }
+ for(const d of [-1,1])for(let j=0;j<2;j++)add(10+j*17,d*22,-d*Math.PI/2,j+(d>0?2:0));
+ for(let j=-3;j<=3;j++)add(44,j*17,sign===1?0:Math.PI,j+7);
+ plazas.push({city,stop,sign,blocks});
+ });
+ return {length,at,plots,edge,clear,street,junctions,landmarks,limits,plazas};
 }

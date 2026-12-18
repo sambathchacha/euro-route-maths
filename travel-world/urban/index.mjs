@@ -29,6 +29,11 @@ function volume(lot,base,detail,put){
  }
  }
  }
+ for(const side of sides)for(let f=0;f<n;f++){
+   const y=f*3.1+1.6;
+   if(type[0]==='M')block(side*(w/2+.03),y,0,.13,1.96,d-.7,glass);
+   else for(const z of [-.32,0,.32])block(side*(w/2+.04),y,z*d,.12,1.64,1.28,glass);
+ }
  if(type[0]==='H'){
  block(0,h-.3,d/2,w+.18,.32,.5,white);
  block(w*.26,h+.9,-2,.8,2,.9,0x854535);
@@ -43,6 +48,21 @@ export function createUrban({parent,layout,sample,profile='high',buildings,...op
  const cube=new T.BoxGeometry(),crown=new T.IcosahedronGeometry(1,profile==='low'?0:1);
  const solid=new T.MeshLambertMaterial(),glow=new T.MeshLambertMaterial(),stripe=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  let disposed=false;
+ const labels=new Map();
+ function label(city){
+ if(!labels.has(city)){
+ const canvas=document.createElement('canvas');
+ canvas.width=512;canvas.height=128;
+ const c=canvas.getContext('2d');
+ c.fillStyle='#15394b';c.fillRect(0,0,512,128);
+ c.strokeStyle='#e6c982';c.lineWidth=4;c.strokeRect(7,7,498,114);
+ c.fillStyle='white';c.font='bold 54px sans-serif';c.textAlign='center';
+ c.fillText(city.name.toUpperCase(),256,84,464);
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+ labels.set(city,new T.MeshBasicMaterial({map}));
+ }
+ return labels.get(city);
+ }
  const point=(s,u=0)=>new T.Vector3().copy(sample(s,u));
  function frame(s,u,turn=0){
  const dir=point(s+0.25).sub(point(s-0.25));
@@ -63,7 +83,32 @@ export function createUrban({parent,layout,sample,profile='high',buildings,...op
  const p=v[i];verts.push(p.x,p.y+h,p.z);colors.push(color.r,color.g,color.b);
  }
  };
+ const squares=options.plazas===false?[]:plan.plazas.filter(q=>q.stop===0?start===0:end>=plan.length);
  const lots=plan.plots.filter(l=>l.s>=start&&l.s<end).map(l=>({...l,matrix:frame(l.s,l.u,l.rotation-l.d*Math.PI/2)}));
+ for(const {city,stop,sign,blocks} of squares){
+ for(const l of blocks)lots.push({...l,matrix:frame(l.s,l.u,l.turn)});
+ const square=frame(stop+sign*21,0,sign<0?Math.PI:0);
+ put('box',square,0,.05,-4,90,.18,25,stone);
+ for(const d of sides){
+ put('box',square,10*d,.26,0,6,.45,16,0x787874);
+ put('box',square,10*d,.5,0,5.75,.12,15.7,0x789354);
+ for(const z of [-5,0,5]){
+ put('box',square,10*d,2,z,.36,4,.36,0x645143);
+ put('tree',square,10*d,5,z,4.7,5.3,4.7,trees[1]);
+ }
+ for(const z of [-7,7]){
+ put('box',square,d*5.7,2.8,z,.15,5.6,.15,steel);
+ put('glow',square,d*5.7,5.65,z,.62,.65,.62,white);
+ }
+ put('box',square,d*3.6,1.4,0,.22,2.8,.22,steel);
+ }
+ for(let x=-6;x<=6;x+=2)put('box',square,x,.56,7,.28,1,.28,steel);
+ if(typeof document!=='undefined'){
+ const signMesh=new T.Mesh(new T.PlaneGeometry(9,2.25),label(city));
+ signMesh.applyMatrix4(square.clone().multiply(new T.Matrix4().makeTranslation(0,3,0)));
+ group.add(signMesh);
+ }
+ }
  let replacement;
  if(buildings&&lots.length){
  try{replacement=buildings({lots,profile,detail,start,end});}
@@ -72,9 +117,9 @@ export function createUrban({parent,layout,sample,profile='high',buildings,...op
  if(replacement?.root)group.add(replacement.root);
  else for(const lot of lots)volume(lot,lot.matrix,detail,put);
  const tree=(s,u,k)=>{
- const h=4+random(k)*3;
+ const h=3.8+random(k)*2;
  box(s,u,h*.35,.27,h*.7,.27,0x584732);
- box(s,u,h,3.8,h*.88,3.8,trees[Math.floor(random(k+10)*4)],'tree');
+ box(s,u,h,3.25,h*.77,3.25,trees[Math.floor(random(k+10)*4)],'tree');
  };
  for(let s=start;s<end;s++){
  if(s<0||s>=plan.length)continue;
@@ -97,6 +142,7 @@ export function createUrban({parent,layout,sample,profile='high',buildings,...op
  band(s,s+1,d,0,bridge?3:water?6:5,.13,bridge?0x858785:stone);
  band(s,s+1,d,-.05,.23,.17,0xe1dfd5);
  if(water||bridge){
+ if(water)box(s+.5,u(5.96),-.46,.18,1.17,1.08,0x777977);
  const off=bridge?2.75:5.7;
  box(s+.5,u(off),.99,.1,.1,1.04,steel);
  if(s%2===0)box(s,u(off),.58,.12,1,.12,steel);
@@ -104,7 +150,7 @@ export function createUrban({parent,layout,sample,profile='high',buildings,...op
  }
  if(plan.street(s-1,s+1,8)||bridge||!plan.clear(s-3,s+3,d))continue;
  const k=s*d;
- if(s%20===2){
+ if(s%20===2 && distance>6){
  box(s,u(.84),3.7,.14,7.2,.14,steel);
  box(s,u(-.03),7.26,1.9,.13,.16,steel);
  box(s,u(-.92),7.18,.85,.14,.48,white,'glow');
@@ -186,6 +232,7 @@ export function createUrban({parent,layout,sample,profile='high',buildings,...op
  if(disposed)return;disposed=true;
  for(const part of active.values())part.release();
  active.clear();
+ for(const m of labels.values()){m.map.dispose();m.dispose()}labels.clear();
  for(const res of [cube,crown,solid,glow,stripe])res.dispose();
  }};
 }
