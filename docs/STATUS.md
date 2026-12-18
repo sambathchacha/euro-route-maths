@@ -4,6 +4,12 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7.3.1 · finitions des paysages et sélecteur graphique, sans publication
+
+- Branche `feature/v7-3-1-finitions`, depuis `defe923`. [Résultats](v7-3-1/README.md) · [Avant / après](v7-3-1/CAPTURES.md).
+- Touffes en gerbes, végétation désaturée, quadrillage des collines supprimé, traces de roulement atténuées, lointain moins délavé ; roseaux vérifiés. Paramètres → Graphismes (Automatique, Low, High, Ultra), mémorisé hors sauvegarde.
+- Plafonds tenus (Low 119/120, High 177/190, Ultra 185/280). Tests Node, routes, multivoie, paysage et suites navigateur réussis. SwiftShader seulement.
+
 ## V7.3 · paysages naturels Stockholm ↔ Oslo, démo publiée
 
 - Branche `feature/v7-natural-landscape`, depuis `15645e3`. [Résultats](v7-3/README.md) · [Avant / après](v7-3/CAPTURES.md) · [Module](../travel-world/landscape/README.md).

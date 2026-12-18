@@ -10,7 +10,7 @@ import { afterDecor } from "./nordic.js";
  * - Repli : tant que les ressources ne sont pas prêtes, ou si une seule échoue, le décor V6 reste affiché tel quel.
  *   `?v7=off` dans l'URL garde exactement le rendu V6 (comparaison, diagnostic).
  * - Profils : faible, élevé, ultra. Automatique : faible si 4 cœurs ou moins ou ≤ 4 Go annoncés, sinon élevé.
- *   L'ultra ne s'active que par `?v7=ultra` (plan V7 : facultatif, PC à GPU dédié qualifié). Aucun menu ni préférence.
+ *   L'ultra ne s'active que par `?v7=ultra` ou par le choix « Ultra » des Paramètres (V7.3.1, mémorisé localement).
  * - LOD par taille projetée à l'écran, hystérésis de 15 % : maillage > 100 px, plans croisés 25–100 px, imposteur
  *   en dessous. Pas de maillage d'arbre en profil faible, ni quand le moteur a réduit sa résolution (quality < 0,7). */
 const base = new URL(
@@ -18,10 +18,26 @@ const base = new URL(
   document.currentScript?.src || document.baseURI,
 );
 const PROFILES = ["low", "high", "ultra"];
+// V7.3.1 : choix du joueur dans Paramètres (« auto », « low », « high », « ultra »), hors sauvegarde de partie.
+// L'adresse (`?v7=`) reste prioritaire pour les essais et les comparaisons.
+export const GRAPHICS_KEY = "euroRouteMaths.graphics";
+export function graphicsChoice() {
+  try {
+    const v = localStorage.getItem(GRAPHICS_KEY);
+    return PROFILES.includes(v) ? v : "auto";
+  } catch {
+    return "auto";
+  }
+}
 export function v7Profile() {
   const q = new URLSearchParams(location.search).get("v7");
   if (q === "off" || q === "0") return null;
   if (PROFILES.includes(q)) return q;
+  const chosen = graphicsChoice();
+  if (chosen !== "auto") return chosen;
+  return autoProfile();
+}
+export function autoProfile() {
   const cores = navigator.hardwareConcurrency || 4,
     mem = navigator.deviceMemory;
   return cores <= 4 || (mem && mem <= 4) ? "low" : "high";
@@ -84,7 +100,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
   const assets = {}; // nom → { levels:[{px, parts:[{mesh, local}]}], imp, list:[] }
   // V7.3 : brouillard de la végétation teinté vers les crêtes du ciel (plus d'arbres blancs à l'horizon) et
   // luminosité commune des imposteurs. Inactif (0) hors paysage V7.3 : rendu V7.2 identique.
-  const veil = { on: { value: 0 }, color: { value: new T.Color(1, 1, 1) } };
+  const veil = { on: { value: 0 }, color: { value: new T.Color(1, 1, 1) }, sat: { value: 1 }, cap: { value: 1 } };
   let scenery = null;
   function veiled(m) {
     const before = m.onBeforeCompile;
@@ -92,7 +108,9 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
       before?.call(m, sh, r);
       sh.uniforms.v7VeilOn = veil.on;
       sh.uniforms.v7Veil = veil.color;
-      sh.fragmentShader = "uniform float v7VeilOn;\nuniform vec3 v7Veil;\n" + sh.fragmentShader.replace(
+      sh.uniforms.v7Sat = veil.sat;
+      sh.uniforms.v7FogCap = veil.cap;
+      sh.fragmentShader = "uniform float v7VeilOn, v7Sat, v7FogCap;\nuniform vec3 v7Veil;\n" + sh.fragmentShader.replace(
         "#include <fog_fragment>",
         `#ifdef USE_FOG
           #ifdef FOG_EXP2
@@ -100,7 +118,10 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
           #else
             float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
           #endif
-          gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * mix( vec3( 1.0 ), v7Veil, v7VeilOn ), fogFactor );
+          // V7.3.1 : feuillage un peu désaturé, brouillard plus progressif mais complet à la limite (sat = 1, exposant 1
+          // hors paysage : V7.2 identique).
+          gl_FragColor.rgb = mix( vec3( dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), gl_FragColor.rgb, v7Sat );
+          gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * mix( vec3( 1.0 ), v7Veil, v7VeilOn ), pow( fogFactor, v7FogCap ) );
         #endif`,
       );
     };
@@ -580,6 +601,8 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }
       scenery = options;
       veil.on.value = options ? 1 : 0;
       if (options) veil.color.value.copy(options.veil);
+      veil.sat.value = options?.saturation ?? 1;
+      veil.cap.value = options?.fogCurve ?? 1;
     },
     bush(kind, x, y, z, h, rot, sector) {
       if (!ready) return false;

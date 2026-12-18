@@ -15,6 +15,12 @@ Couche optionnelle au-dessus de V7 (`v7.js`) et du multivoie. Elle ne décide de
 - `grass.mjs` : herbe instanciée, une `InstancedMesh`, cellules de 2 m recyclées autour du joueur.
 - `index.mjs` : `createLandscape` (cycle de vie : `journey`, `ground`, `dim`, `update`, `clear`, `snapshot`).
 
+## V7.3.1
+
+- Biome : `saturation` (végétation), `distance` (brouillard progressif `fogCurve`, teinte `tint`, sol lointain `from`/`to`/`scale`), `road.tracks` (traces de roulement).
+- Touffes en gerbes (géométrie évasée, masque en dôme). Roche et relief V7 effacés au loin.
+- Profil graphique : `v7.js` (`graphicsChoice`, `autoProfile`), exposé par `TravelWorld.graphics` pour Paramètres → Graphismes (`js/menus.js`). Ordre : `?v7=`, puis choix mémorisé, puis automatique.
+
 ## Points d'accroche
 
 - `main.js` : rives, relief (`naturalGround`, effacé près des ouvrages par `worksFade`), lisières (`edges`), obstacles pour l'herbe, roseaux, ombre de contact `vehicleShade`, `snapshot().natural`.

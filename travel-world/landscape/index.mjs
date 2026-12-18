@@ -37,11 +37,11 @@ export function createLandscape({ scene, profile, v7, redraw = () => {} }) {
       biome = v7?.paved ? biomeFor(journey, nordic) : null;
       seed = ((journey.seed * 31 + 7) % 2147483646) + 1;
       stats.active = !!biome;
-      v7?.landscape(biome ? { veil: veil.setRGB(...biome.veil), brightness: (l) => brightness(biome, l) } : null);
+      v7?.landscape(biome ? { veil: veil.setRGB(...biome.veil), saturation: biome.saturation, fogCurve: biome.distance.fogCurve, brightness: (l) => brightness(biome, l) } : null);
       grass?.dispose();
       grass = null;
       const spec = biome?.grass[profile];
-      if (spec) grass = createGrass({ scene, spec, palette: biome.ground.palette, place: placeGrass, seed });
+      if (spec) grass = createGrass({ scene, spec: { ...spec, saturation: biome.saturation }, palette: biome.ground.palette, place: placeGrass, seed });
     },
     // Sol de la prairie V7 : une seule fois par matériau, dès que les textures de la prairie sont prêtes.
     ground(material) {

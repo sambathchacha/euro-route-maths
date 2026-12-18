@@ -386,7 +386,72 @@
         },
         "nav-action",
       );
+      // V7.3.1 : qualité graphique du trajet 3D, mémorisée sur l'appareil (hors sauvegarde et code de transfert).
+      // Groupe de boutons radio : clic, toucher ou flèches du clavier. Appliqué au prochain trajet.
+      const G = window.TravelWorld?.graphics,
+        gKey = G?.key || "euroRouteMaths.graphics",
+        gValues = ["auto", "low", "high", "ultra"],
+        gNames = { auto: "Automatique", low: "Low", high: "High", ultra: "Ultra" };
+      let gChoice = "auto";
+      try {
+        const saved = localStorage.getItem(gKey);
+        if (gValues.includes(saved)) gChoice = saved;
+      } catch {}
+      const gNote = h("p", { id: "graphics-note", class: "settings-note" });
+      const gButtons = gValues.map((v, i) =>
+        h(
+          "button",
+          {
+            type: "button",
+            role: "radio",
+            class: "graphics-option",
+            "data-graphics": v,
+            onclick: () => pickGraphics(v),
+            onkeydown: (e) => {
+              const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+              if (!step) return;
+              e.preventDefault();
+              const next = gValues[(i + step + gValues.length) % gValues.length];
+              pickGraphics(next);
+              gButtons[gValues.indexOf(next)].focus();
+            },
+          },
+          gNames[v],
+        ),
+      );
+      function pickGraphics(v) {
+        if (v !== gChoice) ERM.Sound.pick();
+        gChoice = v;
+        try {
+          if (v === "auto") localStorage.removeItem(gKey);
+          else localStorage.setItem(gKey, v);
+        } catch {}
+        refresh();
+      }
+      const graphics = h(
+        "div",
+        { class: "settings-graphics" },
+        h("span", { id: "graphics-label", class: "settings-label" }, "Graphismes"),
+        h(
+          "div",
+          { role: "radiogroup", class: "graphics-options", "aria-labelledby": "graphics-label", "aria-describedby": "graphics-note" },
+          gButtons,
+        ),
+        gNote,
+      );
       function refresh() {
+        gButtons.forEach((b, i) => {
+          const on = gValues[i] === gChoice;
+          b.setAttribute("aria-checked", on ? "true" : "false");
+          b.tabIndex = on ? 0 : -1;
+        });
+        const auto = G?.auto?.();
+        gNote.textContent =
+          (gChoice === "auto"
+            ? "Selon l’appareil" + (auto ? " : " + gNames[auto] : "") + ". "
+            : gChoice === "ultra"
+              ? "Pour un ordinateur puissant. "
+              : "") + "S’applique au prochain trajet.";
         sound.textContent =
           "Son · " + (ERM.Sound.isMuted() ? "Désactivé" : "Activé");
         movement.textContent =
@@ -396,7 +461,7 @@
       section(
         "Paramètres",
         "",
-        h("div", { class: "settings-list" }, sound, movement),
+        h("div", { class: "settings-list" }, sound, movement, graphics),
       );
     };
     $("menu-album").innerHTML = icon("album") + " Album";

@@ -10,7 +10,9 @@ export function patchGround(material, { maps, biome, profile, wet }) {
   const g = biome.ground,
     p = g.palette,
     m = g.mix,
-    s = g.scale;
+    s = g.scale,
+    d = biome.distance ?? { fogCurve: 1, tint: 0, from: 1e5, to: 2e5, scale: 1 },
+    sat = biome.saturation ?? 1;
   const previous = material.onBeforeCompile;
   const uniforms = {
     landDry: { value: maps.dry },
@@ -69,17 +71,42 @@ float landNoise(vec2 q){
           float slope = vLand.z + (meso - 0.5) * 0.2;
           float rocky = smoothstep(${m.rockSlope[0].toFixed(2)}, ${m.rockSlope[1].toFixed(2)}, slope);
           rocky = max(rocky, smoothstep(${m.outcrop[0].toFixed(2)}, ${m.outcrop[1].toFixed(2)}, landNoise(w * 0.085 + 11.0)) * smoothstep(0.16, 0.36, slope));
+          // V7.3.1 : au loin, la roche (texture très contrastée) dessinait un quadrillage sur les collines : elle
+          // s'efface et ne reste que sur les affleurements proches.
+          float far = smoothstep(${d.from.toFixed(1)}, ${d.to.toFixed(1)}, distance(cameraPosition, vLandWorld));
+          rocky *= 1.0 - 0.85 * far;
           vec3 rock = texture2D(landRock, w / ${s.rock.toFixed(2)}).rgb * ${v3(p.rock)};
           col = mix(col, rock, rocky);
           // Pluie : sol plus sombre et plus saturé.
           col *= 1.0 - ${m.wet.toFixed(2)} * landWet;
+          // V7.3.1 : au loin (collines), relecture tournée à grande échelle et teinte lente : le motif de l'herbe ne
+          // se répète plus en damier sur les pentes. Low : teinte seule, sans lecture supplémentaire.
+          #ifndef LAND_LEAN
+          vec3 wide = texture2D(map, mat2(0.6, 0.8, -0.8, 0.6) * w / ${(s.grass2 * d.scale).toFixed(2)}).rgb * ${v3(p.lush)};
+          col = mix(col, mix(col, wide, 1.0 - rocky), far * 0.55);
+          #endif
+          col *= mix(1.0, 0.84 + 0.32 * landNoise(w * 0.011 + 5.0), far);
+          col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, ${sat.toFixed(2)});
           diffuseColor.rgb = diffuse * col;
         }
+        #endif`,
+      )
+      // V7.3.1 : le relief V7 (carte de normales répétée) dessinait un quadrillage sur les collines : il s'efface au
+      // loin. Sans effet si le nuanceur V7 change.
+      .replace(
+        "diffuseColor.rgb *= clamp(1.0 + v7Relief *",
+        `diffuseColor.rgb *= clamp(1.0 + v7Relief * (1.0 - 0.85 * smoothstep(${(d.from * 0.8).toFixed(1)}, ${(d.to * 0.8).toFixed(1)}, distance(cameraPosition, vLandWorld))) *`,
+      )
+      .replace(
+        "#include <fog_fragment>",
+        `#ifdef USE_FOG
+          float fogFactor = pow(smoothstep(fogNear, fogFar, vFogDepth), ${d.fogCurve.toFixed(2)});
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * mix(vec3(1.0), ${v3(biome.veil)}, ${d.tint.toFixed(2)}), fogFactor);
         #endif`,
       );
   };
   const key = material.customProgramCacheKey?.() ?? "";
-  material.customProgramCacheKey = () => key + "-land-" + profile;
+  material.customProgramCacheKey = () => key + "-land731-" + profile;
   material.needsUpdate = true;
   return uniforms;
 }
@@ -91,7 +118,8 @@ export function patchLawn(material, { dry, biome, profile }) {
   material.userData.v73Lawn = true;
   const g = biome.ground,
     p = g.palette,
-    s = g.scale;
+    s = g.scale,
+    tracks = biome.road?.tracks ?? 1;
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = (sh, renderer) => {
     previous?.call(material, sh, renderer);
@@ -114,13 +142,17 @@ vec3 landLawn(vec3 lawn, vec2 q){
   vec3 c = mix(lawn, second, 0.3 + 0.4 * smoothstep(0.3, 0.7, meso));
   c *= mix(${v3(p.lush)}, ${v3(p.sun)}, smoothstep(0.25, 0.8, macro)) * (0.9 + 0.2 * landNoise(q * 0.73 + 1.7));
   vec3 dry = texture2D(landDry, q / ${s.dry.toFixed(2)}).rgb * ${v3(p.dry)};
-  return mix(c, dry, smoothstep(0.5, 0.78, macro * 0.7 + meso * 0.3) * ${g.mix.dry.toFixed(2)});
+  c = mix(c, dry, smoothstep(0.5, 0.78, macro * 0.7 + meso * 0.3) * ${g.mix.dry.toFixed(2)});
+  return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, ${(biome.saturation ?? 1).toFixed(2)});
 }
 void main()`,
       )
-      .replace("lawn*vec3(1.23,1.19,1.03)", "landLawn(lawn,p)*vec3(1.23,1.19,1.03)");
+      .replace("lawn*vec3(1.23,1.19,1.03)", "landLawn(lawn,p)*vec3(1.23,1.19,1.03)")
+      // V7.3.1 : traces de roulement atténuées (teinte et brillance).
+      .replace("-.23*tracks", `-${(0.23 * tracks).toFixed(3)}*tracks`)
+      .replace("-.08*tracks", `-${(0.08 * tracks).toFixed(3)}*tracks`);
   };
   const key = material.customProgramCacheKey?.() ?? "";
-  material.customProgramCacheKey = () => key + "-lawn-" + profile;
+  material.customProgramCacheKey = () => key + "-lawn731-" + profile;
   material.needsUpdate = true;
 }

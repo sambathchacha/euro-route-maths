@@ -369,6 +369,49 @@
   padding: 18px;
   font-size: 20px;
 }
+/* V7.3.1 : sélecteur graphique (Automatique, Low, High, Ultra). */
+.settings-graphics {
+  display: grid;
+  gap: 8px;
+}
+.settings-label {
+  font-size: 20px;
+  font-weight: 700;
+}
+.graphics-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.settings-list .graphics-option {
+  padding: 14px 4px;
+  font-size: 17px;
+  min-height: 56px;
+  border-radius: 12px;
+  border: 2px solid #ffffff55;
+  background: #ffffff14;
+  color: inherit;
+  cursor: pointer;
+}
+.settings-list .graphics-option[aria-checked="true"] {
+  background: #0055a4;
+  border-color: #fff;
+  font-weight: 700;
+}
+.settings-list .graphics-option:focus-visible {
+  outline: 3px solid #f4a261;
+  outline-offset: 2px;
+}
+.settings-note {
+  margin: 0;
+  font-size: 15px;
+  opacity: 0.85;
+}
+@media (max-width: 380px) {
+  .graphics-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 #garage {
   background: #010a1bdd;
 }

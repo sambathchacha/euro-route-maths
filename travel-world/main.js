@@ -7,10 +7,12 @@ import { climate } from "./climate.js";
 import { coachwork } from "./fleet.js";
 import catalog from "./catalog.json" with { type: "json" };
 import { maps, vehicles, plan } from "./regions.mjs";
-import { createV7, v7Profile } from "./v7.js";
+import { createV7, v7Profile, graphicsChoice, autoProfile, GRAPHICS_KEY } from "./v7.js";
 import { createLandscape, landscapeEnabled, brightness } from "./landscape/index.mjs";
 import { isNordicRoute, nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL as originalTunnel, mound as originalMound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
 export { maps, vehicles, plan };
+// V7.3.1 : sélecteur graphique des Paramètres (lecture du choix mémorisé et du profil automatique de l'appareil).
+export const graphics = { key: GRAPHICS_KEY, choice: graphicsChoice, auto: autoProfile, options: ["auto", "low", "high", "ultra"] };
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export function createTravelWorld(canvas, showroom = false) {

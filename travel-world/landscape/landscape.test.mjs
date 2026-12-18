@@ -49,8 +49,8 @@ function fakeShader(kind) {
     vertexShader: "void main(){\n#include <fog_vertex>\n}",
     fragmentShader:
       kind === "road"
-        ? "uniform sampler2D grass;\nvoid main(){\n vec3 x=lawn*vec3(1.23,1.19,1.03);\n}"
-        : "void main(){\n#include <map_fragment>\n#include <fog_fragment>\n}",
+        ? "uniform sampler2D grass;\nvoid main(){\n vec3 x=lawn*vec3(1.23,1.19,1.03);\n float a=1.-.23*tracks; float r=.5-.08*tracks;\n}"
+        : "void main(){\n#include <map_fragment>\n diffuseColor.rgb *= clamp(1.0 + v7Relief * (x), 0.55, 1.35);\n#include <fog_fragment>\n}",
   };
 }
 
@@ -64,7 +64,12 @@ test("nuanceur du sol : couches, attribut et clé de programme propres", () => {
   assert.match(sh.fragmentShader, /landSoil/);
   assert.match(sh.fragmentShader, /landRock/);
   assert.deepEqual(Object.keys(sh.uniforms).sort(), ["landDry", "landRock", "landSoil", "landWet"]);
-  assert.equal(material.customProgramCacheKey(), "v7-ground-relief-land-high");
+  assert.equal(material.customProgramCacheKey(), "v7-ground-relief-land731-high");
+  // V7.3.1 : lecture lointaine, désaturation et brouillard progressif (complet à la limite : pas de plafond).
+  assert.match(sh.fragmentShader, /distance\(cameraPosition, vLandWorld\)/);
+  assert.match(sh.fragmentShader, /pow\(smoothstep\(fogNear, fogFar, vFogDepth\), 1\.60\)/);
+  assert.doesNotMatch(sh.fragmentShader, /#include <fog_fragment>/);
+  assert.match(sh.fragmentShader, /v7Relief \* \(1\.0 - 0\.85 \* smoothstep/);
   assert.ok(material.needsUpdate);
 });
 
@@ -75,6 +80,8 @@ test("pelouse de la route : modifiée une seule fois, sans effet sur un nuanceur
   const sh = fakeShader("road");
   material.onBeforeCompile(sh);
   assert.equal(sh.fragmentShader.match(/landLawn\(lawn,p\)/g).length, 1);
+  assert.match(sh.fragmentShader, /-0\.104\*tracks/); // traces de roulement atténuées (0,23 × 0,45)
+  assert.match(sh.fragmentShader, /-0\.036\*tracks/);
   const other = fakeShader("ground");
   material.onBeforeCompile(other);
   assert.doesNotMatch(other.fragmentShader, /landLawn/);

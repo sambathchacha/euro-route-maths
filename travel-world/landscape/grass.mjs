@@ -16,7 +16,8 @@ function tuftGeometry() {
       c = Math.cos(a) * 0.5,
       s = Math.sin(a) * 0.5,
       i = pos.length / 3;
-    pos.push(-c, 0, -s, c, 0, s, c, 1, s, -c, 1, -s);
+    // Base resserrée, sommet évasé : une gerbe plutôt qu'un panneau droit.
+    pos.push(-c * 0.62, 0, -s * 0.62, c * 0.62, 0, s * 0.62, c * 1.22, 1, s * 1.22, -c * 1.22, 1, -s * 1.22);
     uv.push(0, 0, 1, 0, 1, 1, 0, 1);
     idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
@@ -33,22 +34,36 @@ export function createGrass({ scene, spec, palette, place, seed }) {
   // Fenêtre de texture (40 % de la largeur) choisie par touffe.
   const window = new Float32Array(cap);
   geometry.setAttribute("tuft", new T.InstancedBufferAttribute(window, 1));
-  const time = { value: 0 };
+  const time = { value: 0 },
+    saturation = { value: spec.saturation ?? 1 };
   const material = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, alphaTest: 0.42, visible: false });
   material.onBeforeCompile = (sh) => {
     sh.uniforms.grassTime = time;
     sh.vertexShader =
-      "attribute float tuft;\nuniform float grassTime;\n" +
+      "attribute float tuft;\nuniform float grassTime;\nvarying vec2 vTuft;\n" +
       sh.vertexShader
-        .replace("#include <uv_vertex>", "#include <uv_vertex>\n vMapUv.x = tuft + vMapUv.x * 0.4;")
+        .replace("#include <uv_vertex>", "#include <uv_vertex>\n vTuft = uv; vMapUv.x = tuft + vMapUv.x * 0.4;")
         .replace(
           "#include <begin_vertex>",
           `#include <begin_vertex>
           vec3 base = vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]);
           transformed.x += uv.y * uv.y * 0.07 * sin(grassTime * 1.6 + base.x * 0.31 + base.z * 0.23);`,
         );
+    // Silhouette en dôme (bords et coins supérieurs effacés), pied assombri : la fenêtre de texture ne se lit plus
+    // comme un rectangle. Désaturation légère commune au biome.
+    sh.uniforms.grassSat = saturation;
+    sh.fragmentShader =
+      "varying vec2 vTuft;\nuniform float grassSat;\n" +
+      sh.fragmentShader.replace(
+        "#include <alphatest_fragment>",
+        `float edge = abs(vTuft.x - 0.5) * 2.0;
+        diffuseColor.a *= (1.0 - smoothstep(0.42, 0.98, vTuft.y + edge * edge * 0.62)) * (1.0 - smoothstep(0.72, 1.0, edge));
+        diffuseColor.rgb *= mix(0.58, 1.0, smoothstep(0.0, 0.55, vTuft.y));
+        diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), diffuseColor.rgb, grassSat);
+        #include <alphatest_fragment>`,
+      );
   };
-  material.customProgramCacheKey = () => "v73-grass";
+  material.customProgramCacheKey = () => "v731-grass";
   const mesh = new T.InstancedMesh(geometry, material, cap);
   mesh.count = 0;
   mesh.frustumCulled = false; // la fenêtre suit toujours la caméra
@@ -81,7 +96,8 @@ export function createGrass({ scene, spec, palette, place, seed }) {
         cell = r() * 0.6;
       const spot = place(t, side, off);
       if (!spot) continue;
-      M.compose(P.set(spot.x, spot.y - 0.05, spot.z), Q.setFromAxisAngle(UP, turn), S.set(w * h, h, w * h));
+      const flip = cell > 0.3 ? -1 : 1; // une touffe sur deux en miroir, sans tirage supplémentaire
+      M.compose(P.set(spot.x, spot.y - 0.05, spot.z), Q.setFromAxisAngle(UP, turn), S.set(flip * w * h, h, w * h));
       M.toArray(out.matrices, out.n * 16);
       C.copy(lush).lerp(sun, tone).multiplyScalar(spec.tone * (0.85 + 0.3 * r()));
       C.toArray(out.colors, out.n * 3);

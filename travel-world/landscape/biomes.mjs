@@ -63,6 +63,14 @@ export const SCANDINAVIA = Object.freeze({
   relief: { terrace: 1.6, crease: 1.1, from: 16, to: 46 },
   // Atmosphère de la végétation lointaine : teinte vers laquelle converge le brouillard (crêtes du ciel V7).
   veil: [0.6, 0.71, 0.77],
+  // V7.3.1 : végétation légèrement désaturée (herbe, sols, feuillage) ; 1 = couleurs des textures.
+  saturation: 0.84,
+  // V7.3.1 : lointain moins délavé. fogCurve : exposant du brouillard du sol et du feuillage (> 1 : moins de voile à
+  // mi-distance, brouillard complet à la limite, sans bord visible) ; tint : part du voile dans la couleur du
+  // brouillard du sol. Sol lointain (from → to m) relu à une échelle plus large (scale ×).
+  distance: { fogCurve: 1.6, tint: 0.45, from: 35, to: 150, scale: 3.4 },
+  // V7.3.1 : traces de roulement atténuées (1 = V7.2).
+  road: { tracks: 0.45 },
   // Luminosité des surfaces non éclairées : nuit, nuages, tunnel.
   night: { darkness: 0.8, cloud: 0.17, shelter: 0.35 },
 });
