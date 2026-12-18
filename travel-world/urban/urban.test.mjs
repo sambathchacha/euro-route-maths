@@ -165,3 +165,39 @@ test("bibliothèque : identité changée sans reconstruire la géométrie, parta
   lib.dispose();
   assert.equal(lib.stats().materials, 0);
 });
+
+test("fournisseur du moteur urbain : lots tenus dans leur emprise, secteur fusionné et libéré", async () => {
+  const { lotConfig, lotBounds, createBuildingProvider, LIMITS } = await import("./provider.mjs");
+  // dimensions des bandes du plan V7.4 de Codex (Z1–Z4, parvis) et lots raccourcis près d'un pont
+  const sizes = [[17, 14], [16, 13], [18, 24], [16, 18], [16.5, 12], [11, 14]];
+  const lots = [];
+  let id = 0;
+  for (const type of Object.keys(TEMPLATES)) for (const [w, d] of sizes) for (const floors of [1, 4, 9])
+    lots.push({ id: "l" + id++, city: id % 2 ? "stockholm" : "oslo", zone: "Z4", type, variant: id % 4, color: 0xd99854, floors, width: w, depth: d, height: floors * 3.1 + 1, s: 0, u: 0, matrix: new T.Matrix4() });
+  let fallback = 0;
+  for (const lot of lots) {
+    const c = lotConfig(lot);
+    assert.ok(c, lot.type);
+    if (c.fallback) fallback++;
+    else if (lot.width >= 16 && !(lot.type === "M2" && lot.depth < 14) && !(/^C[12]$/.test(lot.type) && lot.depth < 13)) assert.equal(c.template, lot.type);
+    const b = lotBounds(c);
+    assert.ok(b.max[0] - b.min[0] <= lot.width + LIMITS.MARGIN + 1e-6, `${lot.type} ${lot.width} largeur`);
+    assert.ok(b.min[2] >= -lot.depth / 2 - 1e-6, `${lot.type} arrière`);
+    assert.ok(b.max[2] <= lot.depth / 2 + LIMITS.FRONT + 1e-6, `${lot.type} saillie`);
+    assert.deepEqual(lotConfig(lot).params, c.params, "déterministe");
+  }
+  assert.ok(fallback / lots.length < 0.25, `replis ${fallback}`);
+  globalThis.Image = class { set src(v) { setTimeout(() => this.onerror?.(), 0); } };
+  const provider = await createBuildingProvider({ profile: "high", baseURL: V74.href, fetchJSON: async () => manifest });
+  const sector = lots.filter(l => l.width === 17).slice(0, 12);
+  const near = provider.buildSector({ lots: sector, profile: "high", detail: true });
+  const far = provider.buildSector({ lots: sector, profile: "high", detail: false });
+  // 12 gabarits différents et 2 villes dans un même secteur (pire cas) : un maillage par matériau partagé,
+  // contre une dizaine par bâtiment sans fusion
+  assert.ok(near.root.children.length <= 30, `appels ${near.root.children.length}`);
+  assert.ok(far.root.children.length < near.root.children.length);
+  assert.equal(provider.buildSector({ lots: sector, profile: "low", detail: true }), null, "profil différent → volumes du moteur");
+  near.release(); near.release(); far.release();
+  assert.equal(provider.stats().sectors, 0);
+  provider.dispose();
+});

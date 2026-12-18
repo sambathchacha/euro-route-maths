@@ -4,6 +4,7 @@
  * Régions livrées : Stockholm et Oslo. `base` sert de repli et de point de départ pour les futures régions
  * (ajouter une entrée dans STYLES, sans toucher aux gabarits). Aucune donnée pédagogique ni de progression ici. */
 
+const fore = p => p.fore ?? 13;
 const pick = (arr, R) => arr[Math.floor(R() * arr.length) % arr.length];
 const mid = (b, n) => b === Math.floor((n - 1) / 2);
 
@@ -215,8 +216,9 @@ export const TEMPLATES = {
       bands: [{ floor: "eave", profile: "slab", group: "METAL", below: 1.1 }],
       roof: { type: "flat", parapet: 1.0 },
       extras: [
-        { type: "canopy", w: 22, d: 4.2, h: 4.6, thick: 0.5, z: p.depth / 2 + 2.1, posts: [[-10, 1.8], [0, 1.8], [10, 1.8]] },
-        { type: "box", w: 12, d: 0.25, h: 1.5, y: 4.7, z: p.depth / 2 + 0.15, group: "METAL" }, // enseigne vierge, sans marque
+        // auvent et enseigne proportionnés à la façade (petits lots du moteur urbain : jamais plus larges que le bâtiment)
+        { type: "canopy", w: Math.min(22, p.width - 2), d: 4.2, h: 4.6, thick: 0.5, z: p.depth / 2 + 2.1, posts: [-1, 0, 1].map(k => [k * (Math.min(22, p.width - 2) / 2 - 1), 1.8]) },
+        { type: "box", w: Math.min(12, p.width - 6), d: 0.25, h: 1.5, y: 4.7, z: p.depth / 2 + 0.15, group: "METAL" }, // enseigne vierge, sans marque
         { type: "dockRun", edge: 2, count: 2 },
       ],
       facades: {
@@ -236,11 +238,11 @@ export const TEMPLATES = {
       bands: [{ floor: "eave", profile: "slab", group: "METAL", below: 0.7 }],
       roof: { type: "flat", parapet: 0.7 },
       extras: [
-        { type: "canopy", w: 6 + p.pumps * 5, d: 13, h: 5.0, thick: 1.0, z: 14, posts: Array.from({ length: p.pumps }, (_, i) => [(i - (p.pumps - 1) / 2) * 5, 0]), lightBand: true },
+        // aire de distribution de profondeur « fore » à « gap » m de la boutique (13 et 3 par défaut, réduites sur les petits lots)
+        { type: "canopy", w: 6 + p.pumps * 5, d: fore(p), h: 5.0, thick: 1.0, z: 4.5 + (p.gap ?? 3) + fore(p) / 2, posts: Array.from({ length: p.pumps }, (_, i) => [(i - (p.pumps - 1) / 2) * 5, 0]), lightBand: true },
         ...Array.from({ length: p.pumps }, (_, i) => [
-          { type: "box", w: 1.4, d: 5, h: 0.22, x: (i - (p.pumps - 1) / 2) * 5, z: 14, group: "TRIM", keep: true },
-          { type: "box", w: 0.7, d: 1.1, h: 1.8, x: (i - (p.pumps - 1) / 2) * 5, z: 12.6, y: 0.22, group: "METAL" },
-          { type: "box", w: 0.7, d: 1.1, h: 1.8, x: (i - (p.pumps - 1) / 2) * 5, z: 15.4, y: 0.22, group: "METAL" },
+          { type: "box", w: 1.4, d: Math.min(5, fore(p) - 2), h: 0.22, x: (i - (p.pumps - 1) / 2) * 5, z: 4.5 + (p.gap ?? 3) + fore(p) / 2, group: "TRIM", keep: true },
+          ...[-1, 1].map(k => ({ type: "box", w: 0.7, d: 1.1, h: 1.8, x: (i - (p.pumps - 1) / 2) * 5, z: 4.5 + (p.gap ?? 3) + fore(p) / 2 + k * Math.min(1.4, (fore(p) - 2) / 2 - 0.6), y: 0.22, group: "METAL" })),
         ]).flat(),
       ],
       facades: {

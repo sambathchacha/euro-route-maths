@@ -1,5 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { buildShape, CELL_SLOTS, AO_METERS, footprint as fpPoints } from "./geometry.mjs";
 import { TEMPLATES, MODEL_VARIANTS, identityFor, paramsFor } from "./catalog.mjs";
 
@@ -208,6 +209,9 @@ vec2 urbanCoord() {
         .replace("#include <color_fragment>", `#include <color_fragment>
 #if defined( URBAN_PAINT ) && defined( USE_MAP )
   { vec4 tc = texture2D( map, urbanUv ); diffuseColor.rgb = diffuse * clamp( dot( tc.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) / uMeanLum, 0.55, 1.45 ); }
+  #ifdef USE_COLOR
+    diffuseColor.rgb *= vColor.rgb; // teinte par sommet (lots fusionnés d'un secteur)
+  #endif
 #endif
 #ifdef USE_AOMAP
   diffuseColor.rgb *= mix( 1.0, texture2D( aoMap, vAoMapUv ).r, uAoDirect );
@@ -249,8 +253,8 @@ vec2 urbanCoord() {
     });
     return { rects, aspects };
   }
-  function material(group, spec) {
-    const key = group + ":" + JSON.stringify(spec);
+  function material(group, spec, vertexColors = false) {
+    const key = group + ":" + JSON.stringify(spec) + (vertexColors ? ":vc" : "");
     if (materials.has(key)) return materials.get(key);
     let m;
     if (spec.atlas) {
@@ -279,6 +283,7 @@ vec2 urbanCoord() {
       m = new T.MeshStandardMaterial({ color: spec.color, roughness: spec.rough ?? 0.1, metalness: spec.metal ?? 0.3, emissive: new T.Color(spec.emissive || "#000000"), emissiveIntensity: 1.2 });
       patch(m, { lit: true });
     }
+    m.vertexColors = vertexColors;
     m.name = "urban:" + key.slice(0, 80);
     for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"]) {
       const r = m[k] && texRec.get(m[k]);
@@ -495,8 +500,62 @@ vec2 urbanCoord() {
     return { textures: tex, geometry: geo, total: tex + geo };
   }
 
+  /** Fusion d'un secteur : un maillage par matériau partagé pour tous les lots (teintes par sommet).
+   *  entries : [{ template, style, seed, params, identity, tint, matrix }] ; lod 0, 1 ou 2. Synchrone. */
+  function batch(entries, lod) {
+    const parts = new Map(), white = new T.Color(1, 1, 1), c = new T.Color();
+    let tris = 0;
+    for (const e of entries) {
+      const t = TEMPLATES[e.template];
+      if (!t) throw new Error("gabarit inconnu " + e.template);
+      const res = buildShape(t.shape(paramsFor(e.template, e.seed ?? 1, e.params)), lod);
+      const ident = identityFor(e.style || "base", e.template, e.seed ?? 1, { identity: e.identity, recolor: false });
+      for (const [g, geo] of Object.entries(res.groups)) {
+        let spec = ident[g];
+        if (!spec) { geo.dispose(); continue; }
+        const vc = !!spec.surface;
+        if (vc) {
+          c.copy(spec.tint ? new T.Color(spec.tint) : white);
+          if (g === "WALL" && e.tint != null && spec.paint) c.set(e.tint);
+          spec = { ...spec, tint: "#ffffff" };
+          const n = geo.attributes.position.count, col = new Float32Array(n * 3);
+          for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+          geo.setAttribute("color", new T.BufferAttribute(col, 3));
+        }
+        geo.applyMatrix4(e.matrix);
+        const key = g + ":" + JSON.stringify(spec);
+        if (!parts.has(key)) parts.set(key, { group: g, material: material(g, spec, vc), geos: [] });
+        parts.get(key).geos.push(geo);
+      }
+    }
+    const root = new T.Group();
+    root.name = "urban:secteur";
+    for (const { group, material: m, geos } of parts.values()) {
+      const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+      if (geos.length > 1) geos.forEach(x => x.dispose());
+      geo.computeBoundingSphere();
+      tris += geo.index.count / 3;
+      const mesh = new T.Mesh(geo, m);
+      mesh.userData.group = group;
+      mesh.castShadow = tier.shadows && lod < 2 && !["RAIL", "WIN", "SHOP", "CURTAIN", "ENTRY", "DOCK", "PLINTH", "GLASS"].includes(group);
+      mesh.receiveShadow = tier.shadows && lod < 2;
+      mesh.matrixAutoUpdate = false;
+      root.add(mesh);
+    }
+    let released = false;
+    return {
+      root, triangles: tris, calls: root.children.length,
+      release() {
+        if (released) return;
+        released = true;
+        root.removeFromParent();
+        for (const m of root.children) m.geometry.dispose();
+      },
+    };
+  }
+
   return {
-    manifest, profile, tier, shared, building, instanced, model,
+    manifest, profile, tier, shared, building, instanced, model, batch,
     setNight(v) { shared.uNight.value = v; },
     setWet(v) { shared.uWet.value = v; },
     setNightFill(v) { shared.uNightFill.value = v; },

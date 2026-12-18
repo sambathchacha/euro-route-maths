@@ -20,6 +20,8 @@ Base V7.3.1 `92faec7`. Le [registre JSON](../tools/collecte-v74.json) recense 31
 
 Mesures SwiftShader (logiciel), sans le ciel : atmosphère V7 en plus, de 0,5 / 11,5 / 27,5 Mio (ombres et HDR). Jeu nordique par défaut : 0,18 / 0,71 / 1,65 Mio, sous le lot « bâtiments » (0,53 / 1,2 / 2,4 Mio). Bibliothèque complète, toutes identités : textures résidentes estimées à 13 / 43 / 100 Mio, sous 60 % des plafonds V7 (48 / 96 / 192). Budgets V7 inchangés.
 
+**Compatibilité avec le moteur de Codex** (`feature/v7-urban-engine`, `37f78ac`, non fusionné) : `urban/provider.mjs` suit son contrat de fournisseur de bâtiments (lots ajustés à l’emprise, secteurs fusionnés par matériau). Rejoué dans sa scène : 58 / 83 / 88 appels et 29 k / 127 k / 131 k triangles au maximum, sous ses plafonds 120 / 190 / 280 et 180 k / 420 k / 850 k, avec libération à zéro. Détails dans [l’intégration](../travel-world/urban/INTEGRATION.md#compatibilité-avec-le-moteur-urbain-de-codex-featurev7-urban-engine-37f78ac).
+
 **Limites.**
 
 - La rue historique compte environ 200 appels de rendu en High : fusion par secteur et par identité à prévoir à l’assemblage.

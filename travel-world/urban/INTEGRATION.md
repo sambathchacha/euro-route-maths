@@ -84,3 +84,38 @@ node build-urban-manifest.mjs ../v74
 ```bash
 node check-urban-budgets.mjs
 ```
+
+## Compatibilité avec le moteur urbain de Codex (`feature/v7-urban-engine`, `37f78ac`)
+
+[`provider.mjs`](provider.mjs) applique le contrat « Fournisseur de bâtiments » du README de Codex, sans importer ni modifier son moteur. Les deux modules ne sont pas fusionnés.
+
+```js
+import { createBuildingProvider } from "./provider.mjs";
+const provider = await createBuildingProvider({ renderer, profile, baseURL: "library/v74/" }); // avant createUrban
+const urban = createUrban({ ...options, profile, buildings: provider.buildSector });
+urban.update(s, { direction, ...light }); provider.update(light); // darkness, rain, shelter
+urban.dispose(); provider.dispose();
+```
+
+- **Repère.** Pose par `lot.matrix`, pivot au centre du pied, +Z vers la rue. Façade principale côté rue, comme dans le catalogue.
+- **Emprise.** `lotConfig(lot)` ajuste les paramètres du gabarit `lot.type` au volume réellement construit :
+  - largeur ≤ `lot.width` + 0,9 (corniches et avant-toits) ;
+  - fond aligné sur le fond du lot ;
+  - saillie côté rue ≤ 4, sous le recul minimal de 5 (balcons, auvents, aire de la station).
+
+  Si le volume ne tient pas, il est réduit par paliers, puis le lot passe à un gabarit étroit (H2, puis R3). Ce repli touche 1 lot sur 54 sur le plan réel (lot raccourci au pont) ; ailleurs, seuls C1 et C2 sur une profondeur de 12 (absente des bandes actuelles) basculent. Le résultat est déterministe et mis en cache par `lot.id`.
+- **Identité.** `lot.city` choisit le style (`stockholm`, `oslo`, sinon `base`). `lot.color` teinte l’enduit des gabarits H et R. `lot.variant` et `lot.id` donnent la graine.
+- **Étages.** `lot.floors` est respecté dans les bornes structurelles du gabarit : C1 a au moins 6 niveaux, R3 au plus 2, M1, M2 et I1 un seul. La hauteur réelle suit les hauteurs d’étage du gabarit et les toitures, pas `lot.height` (3,1 m par étage + 1). L’écart peut atteindre +12 m avec une mansarde H1 et +24 m pour une tour C1 sur un lot d’un étage. Le moteur n’utilise `height` que pour ses volumes de substitution.
+- **LOD et appels.** `detail: true` donne le LOD0 (LOD1 en Low), `false` les volumes LOD2. Chaque secteur est fusionné en un maillage par matériau partagé, avec la teinte des lots en couleur de sommet : au plus 12 appels par secteur sur le plan réel, 30 dans le pire cas synthétique (12 gabarits et 2 villes). Montage synchrone de 13 à 18 ms par secteur (Node). `release()` est idempotent et libère les buffers du secteur ; matériaux et textures sont libérés à la fermeture du catalogue.
+- **Profil.** Si `profile` diffère de celui du catalogue, le fournisseur renvoie `null` et le moteur affiche ses volumes. Recréer alors le catalogue avec le nouveau profil.
+- **Nuit et pluie.** Le contrat actuel ne transmet pas la lumière au fournisseur. L’hôte appelle `provider.update(light)` juste après `urban.update`. Point à ajouter au contrat lors de la fusion.
+
+Recette dans la scène de Codex, sur une copie locale hors dépôt avec `buildings: provider.buildSector` : 8 vues par profil, plus 5 sauts. Ses propres captures et contrôles ont été rejoués sous Chromium SwiftShader 1024 × 576.
+
+| Profil | Appels max (moteur seul) / plafond | Triangles max (moteur seul) / plafond | Après `dispose` |
+|---|---:|---:|---|
+| Low | 58 (31) / 120 | 29 287 (36 006) / 180 000 | 0 géométrie, 0 texture |
+| High | 83 (42) / 190 | 127 322 (76 936) / 420 000 | 0 géométrie, 0 texture |
+| Ultra | 88 (47) / 280 | 131 470 (81 084) / 850 000 | 0 géométrie, 0 texture |
+
+Textures de la bibliothèque en High : 23 Mio ; réseau 0,46 Mio pour le trajet complet. Aucune erreur de console. Captures : `urban-demo/captures/09` à `11`. Les variantes GLB ne sont pas proposées au moteur, car leur chargement est asynchrone : il faudrait les précharger avant le montage.
