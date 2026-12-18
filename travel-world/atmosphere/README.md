@@ -1,0 +1,10 @@
+# Atmosphère V7 · [référence simplifiée](captures/high-reference.jpg) avec lumières et brouillard de dbc722c, ciel uni
+| Profil · appels / triangles, ombres incluses | Journée | Coucher de soleil | Ciel couvert |
+|---|---|---|---|
+| Faible · 18 / 17 222 | ![Jour](captures/low-day.jpg) | ![Soir](captures/low-sunset.jpg) | ![Couvert](captures/low-overcast.jpg) |
+| Élevé · 27 / 25 898 | ![Jour](captures/high-day.jpg) | ![Soir](captures/high-sunset.jpg) | ![Couvert](captures/high-overcast.jpg) |
+| Ultra · 27 / 25 898 | ![Jour](captures/ultra-day.jpg) | ![Soir](captures/ultra-sunset.jpg) | ![Couvert](captures/ultra-overcast.jpg) |
+1. Importer `createAtmosphere` de `./atmosphere/index.mjs` avec Three 0.180.0. Remplacer ciel et lumières sur la scène dédiée. Garder contacts, ombres des objets proches et récepteurs. Prévoir les fichiers [sky CC0](../library/v7/manifest.json) dans le futur export local.
+2. Appeler `const a = createAtmosphere(scene, renderer, { profile:'high', mood:'sunset', baseURL:new URL('library/v7/sky/', document.baseURI), maxBytes:496000 })` (low/high/ultra, day/sunset/overcast, azimut en radians depuis +X vers +Z via `azimuth`, `horizon:190` à pied). Avant chaque rendu, appeler `a.update(camera, cibleProche)` en coordonnées monde. Après le premier rendu, lancer `a.load()` hors boucle, puis `a.dispose()` avant remplacement ou sortie.
+3. Depuis travel-world avec Three installé localement, lancer `python -m http.server 8153 --bind 127.0.0.1`, puis dans un dossier temporaire `python /chemin/vers/atmosphere/test.py` avec Playwright et Chromium. Scène fixe 1120 × 630, Chromium 156 SwiftShader, 158 tests Node réussis avec routes. Replis testés sans budget, sans HDR, sans ciel réseau et sur annulation.
+4. Maxima observés par ambiance pour le ciel seul, hors code et décor, de 22 772 / 492 473 / 689 399 octets. Réserver le solde du trajet via `maxBytes`. Estimation GPU résidente de 0,5 / 11,5 / 27,5 Mio (WebP décodé RGBA8, PMREM RGBA16F, une ombre couleur + profondeur 1024² ou 1536²), hors allocations transitoires. Préfiltrage PMREM au chargement, pic et cadence à mesurer sur PC et S24+ avant intégration.
