@@ -24,7 +24,7 @@ export function random(n){
 }
 const hit=(a,b,[l,r])=>a<r && b>l;
 export function createPlan({layout,ends=[cities.stockholm,cities.oslo],bands=zones,
- exclusions=[],reserve,seed=74, streets=[40,120,220],adjust=x=>x}){
+ exclusions=[],reserve,seed=74, streets=[30,110,230],adjust=x=>x}){
  const length=layout.length;
  if(ends.length!==2 || !bands.length || bands.at(-1).end*2>length ||
  bands.some((z,i)=>!(z.end>(bands[i-1]?.end??0))||z.density<0||z.density>1))
