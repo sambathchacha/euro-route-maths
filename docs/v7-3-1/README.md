@@ -1,6 +1,6 @@
 # V7.3.1 · finitions des paysages et sélecteur graphique
 
-Branche `feature/v7-3-1-finitions`, depuis `defe923` (V7.3). Aucune publication. [Avant / après](CAPTURES.md) · [Module paysage](../../travel-world/landscape/README.md)
+Branche `feature/v7-3-1-finitions`, depuis `defe923` (V7.3). Démo publiée : source `b27974d`, Pages `c2af2c5`. [Avant / après](CAPTURES.md) · [Module paysage](../../travel-world/landscape/README.md)
 
 ## Corrections
 
