@@ -1,6 +1,6 @@
 # V7.4 · Stockholm ↔ Oslo
 
-Base V7.3.1 `92faec7`, moteur `37f78ac`, bâtiments `1c80ab3`. Aucune publication.
+Base V7.3.1 `92faec7`, moteur `37f78ac`, bâtiments `1c80ab3`. Démo publiée depuis `ead3b86` (Pages `a1d3c93`, voir l’[historique](../CHANGELOG.md)).
 
 ## Parcours et repli
 

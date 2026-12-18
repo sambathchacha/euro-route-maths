@@ -36,4 +36,10 @@ Sept images générées avec Gemini pour Euro-Route Maths et déposées par le p
 
 Transformations : cellules mesurées sur grille (`library/tools/urban-cells.json`), gouttières comblées par diffusion (aucun fond gris autour des fenêtres), normales et ORM dérivés des mêmes images, masques émissifs limités aux vitrages, garde-corps nettoyé (12 762 pixels parasites retirés). La rampe `masks/ao_ground.webp` est dérivée des quatre soubassements mais reste distincte de leurs textures.
 
-Comme pour les autres lots Gemini ([ASSETS.md](../../../docs/ASSETS.md)), la confirmation écrite des droits reste à archiver par le propriétaire avant toute publication.
+**Confirmation du propriétaire (18 décembre 2026, avant la publication de la démo V7.4)** :
+
+> Je confirme avoir commandé la génération des sept atlas avec Gemini pour Euro-Route Maths.
+>
+> J'autorise leur utilisation, leur modification et leur diffusion dans la démo, sous réserve des conditions d'utilisation de Gemini et des éventuels droits de tiers.
+
+Portée : les sept atlas ci-dessus et leurs dérivés (normales, ORM, masques, rampe `ao_ground`), dans la démo. Toute autre diffusion reste à confirmer.

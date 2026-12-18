@@ -4,6 +4,12 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7.4 · villes Stockholm ↔ Oslo, démo publiée
+
+- Branche `feature/v7-urban-integration` (`ead3b86`), moteur de Codex et gabarits de Claude. [Résultats](v7-4/README.md).
+- Crédits vérifiés avant diffusion. Les atlas Gemini sont diffusés sur confirmation écrite du propriétaire, archivée dans le [registre](../travel-world/library/v74/LICENCES.md).
+- Démo publiée avec l’accord du propriétaire : source `ead3b86`, Pages `a1d3c93` ([historique](CHANGELOG.md)). Site officiel et `main` inchangés.
+
 ## V7.3.1 · finitions des paysages et sélecteur graphique, démo publiée
 
 - Branche `feature/v7-3-1-finitions`, depuis `defe923`. [Résultats](v7-3-1/README.md) · [Avant / après](v7-3-1/CAPTURES.md).
