@@ -38,18 +38,24 @@ export function localize(spec, L) {
   };
 }
 
-export function createE18(journey, profile, surface, sample, transform = spec => spec) {
+export function createE18(journey, profile, surface, sample, transform = spec => spec, path=null) {
   const reverse = journey.from === "oslo" && journey.to === "stockholm"; // V7.5 : miroir réservé au pilote
   const spec=e18For(journey), effective=transform(spec);
   const layout = createLayout(effective, { reverse });
+  if(path){
+    // Les voies britanniques et irlandaises sont symétriques, sans bretelles latérales.
+    const {laneU,playerU}=layout;
+    layout.playerU=s=>playerU(s)*path.direction(s);
+    layout.laneU=(sec,d,k)=>laneU(sec,d,k)*path.direction(sec.s);
+  }
   if (journey.pump != null)
     layout.accesses.push({
       from: journey.pump - 38,
       to: journey.pump + 38,
-      side: 1,
+      side: path?.side(journey.pump)??1,
     });
   if (["peage", "parking"].includes(journey.game))
-    layout.accesses.push({ from: 1496, to: 1520, side: 1 });
+    layout.accesses.push({ from: 1496, to: 1520, side: path?.side(1500)??1 });
   const traffic = createTraffic({ layout, profile, seed: journey.seed });
   const materials = defaultMaterials();
   materials.surface.dispose();
@@ -86,7 +92,7 @@ export function createE18(journey, profile, surface, sample, transform = spec =>
     return layout.extent(s)[u < 0 ? 0 : 1];
   }
   return {
-    layout,
+    layout,path,
     traffic,
     edge,
     reserve,

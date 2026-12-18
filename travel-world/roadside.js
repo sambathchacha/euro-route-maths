@@ -266,14 +266,17 @@ export function roadside({
       }),
     );
     signs.add(m);
-    mesh(new T.PlaneGeometry(w, h), m, p, x, y, z);
+    const face=mesh(new T.PlaneGeometry(w, h), m, p, x, y, z);
+    if(p.scale.x<0)face.scale.x=-1;
   }
   function site(p, t, game, final, service = false) {
     const g = new T.Group();
     p.add(g);
     const route=lanes();
-    const shift=route ? (t===383 && !service ? 14 : route.edge(t)-4) : 0;
-    g.position.set(X(t)+shift, Y(t), -t);
+    const side=route?.path?.side(t)??1;
+    g.scale.x=side;
+    const shift=route ? (t===383 && !service && route.layout.pads.length ? 14 : route.edge(t)-4) : 0;
+    g.position.set(X(t)+side*shift, Y(t), -t);
     g.rotation.y = service ? 0 : yaw(t);
     g.rotation.x = (Y(t + 2) - Y(t - 2)) / 4;
     const station = game === "station",
@@ -339,6 +342,11 @@ export function roadside({
   }
   return function decorate(p, start, style, journey) {
     const local = journey.map === "alsace";
+    const path=lanes()?.path;
+    if(path?.transfer && start===path.start){
+      const t=start+12;
+      panel(p,path.transfer.name,X(t)+path.side(t)*7,Y(t)+3,-t,6,1.3,"#12548c");
+    }
     if (journey.pump != null && start === Math.floor(journey.pump / 100) * 100)
       site(p, journey.pump, "station", false, true);
     for (const t of [375, 750, 1125, 1500]) {

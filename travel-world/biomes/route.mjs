@@ -2,6 +2,8 @@
  * transitions douces entre deux régions voisines, et configuration des villes de départ et d'arrivée.
  * Aucun appel au générateur aléatoire de la scène : les choix discrets utilisent un hachage de la position,
  * pour que l'ordre des tirages (et donc Stockholm–Oslo) reste identique. Données pures, testables sous Node. */
+import {route} from "../atlas/index.mjs";
+import {corridor} from "./corridor.mjs";
 import catalog from "../catalog.json" with { type: "json" };
 import { REGIONS, regionAt } from "./regions.mjs";
 import { CITIES, COUNTRIES } from "./cities.mjs";
@@ -44,8 +46,9 @@ const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 /* Régions des 15 tronçons : les deux premiers et les deux derniers prennent la région de la ville (abords urbains),
  * les autres la région du point interpolé entre les deux villes. */
-export function partRegions(j) {
+export function partRegions(j, data=route(j)) {
   if (nordic(j)) return Array(PARTS).fill("scandinavia");
+  if(data)return data.parts;
   const m = catalog.maps[j.map];
   const a = m.cities[j.from], b = m.cities[j.to];
   const ca = CITIES[j.from], cb = CITIES[j.to];
@@ -84,7 +87,8 @@ const cityConfig = (id, map) => {
  * sans consommer le générateur de la scène. */
 export function routeBiomes(j) {
   if (!isV7Route(j, true)) return null;
-  const ids = partRegions(j);
+  const data=nordic(j)?null:route(j);
+  const ids = partRegions(j,data);
   const regions = ids.map((id) => REGIONS[id]);
   const size = LENGTH / PARTS;
   const index = (s) => Math.max(0, Math.min(PARTS - 1, Math.floor(s / size)));
@@ -118,8 +122,14 @@ export function routeBiomes(j) {
   for (const id of ids) counts[id] = (counts[id] || 0) + 1;
   const dominant = Object.entries(counts).sort((x, y) => y[1] - x[1] || ids.indexOf(x[0]) - ids.indexOf(y[0]))[0][0];
   const from = cityConfig(j.from, j.map), to = cityConfig(j.to, j.map);
+  if(data)for(const [city,identity] of [[from,data.departure],[to,data.arrival]]){
+    city.identity=identity;
+    city.colors=identity.palette.map(hex=>parseInt(hex.slice(1),16));
+    city.core=identity.zones[0].templates;
+  }
   const road = (catalog.maps[j.map].routes.find((r) => (r.a === j.from && r.b === j.to) || (r.a === j.to && r.b === j.from))?.road || "").split(" · ")[0];
   return {
+    corridor:data?corridor(data):null,
     ids,
     regions,
     dominant,

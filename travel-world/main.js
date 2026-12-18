@@ -1,4 +1,5 @@
 import {createBuildingProvider} from "./urban/provider.mjs";
+import {regionalRoad} from "./biomes/corridor.mjs";
 import {cityRoute,mountCity} from "./urban/pilot.mjs";
 import {createUrbanProps} from "./urban/props.mjs";
 const urbanBase=new URL("../library/v74/",document.currentScript?.src||document.baseURI);
@@ -172,7 +173,7 @@ export function createTravelWorld(canvas, showroom = false) {
   const Y = (s) =>
     journey.map === "alsace"
       ? 0.47 * sin(s / 23 + phase)
-      : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s)*cityBlend(s);
+      : (3 * cos(s / 81 + phase) + 1.2 * sin(s / 44)) * relief(s)*cityBlend(s) + (bio()?.corridor?.altitude(s)??0);
   const yaw = (s) => -atan((X(s + 1) - X(s - 1)) / 2);
   let multi=null, tunnelShift=0, TUNNEL=originalTunnel;
   const mound=t=>originalMound(t-tunnelShift);
@@ -186,8 +187,8 @@ export function createTravelWorld(canvas, showroom = false) {
       try {
         const sample=(t,u=0)=>new V(X(t)+u,ground(t,u),-t);
         const useCity=urbanEnabled&&!urbanFailed&&catalogue;
-        const L=bio()?.labels;
-        multi=createE18(journey,profile,v7.multiMaterial,sample,useCity?spec=>localize(cityRoute(spec,L),L):L?spec=>localize(spec,L):undefined);
+        const L=bio()?.labels, path=bio()?.corridor;
+        multi=createE18(journey,profile,v7.multiMaterial,sample,path?spec=>regionalRoad(localize(useCity?cityRoute(spec,L):spec,L),path):useCity?spec=>localize(cityRoute(spec,L),L):L?spec=>localize(spec,L):undefined,path);
         if(useCity){
           urbanProps ||= createUrbanProps({v7,profile,roots:parkedRoots,fleet:pilotModels({low:320,high:384,ultra:480}[profile])});
           town=mountCity(scene,journey,multi,sample,catalogue,urbanProps.build,bio());
@@ -2122,7 +2123,7 @@ export function createTravelWorld(canvas, showroom = false) {
         : 1 - T.MathUtils.smoothstep(abs(t - journey.pump), 6, 43);
     const lane = (t) => {
       if(!multi) return X(t) + (local ? 0.34 : 1.88) + 5.18 * turnout(t);
-      return X(t)+T.MathUtils.lerp(multi.layout.playerU(t),multi.edge(t)+3.06,turnout(t));
+      return X(t)+T.MathUtils.lerp(multi.layout.playerU(t),(multi.path?.side(t)??1)*(multi.edge(t)+3.06),turnout(t));
     };
     const heading = (t) => -atan((lane(t + 1) - lane(t - 1)) / 2);
     car.position.set(lane(s), Y(s) + 0.015 + 0.075 * turnout(s), -s);
@@ -2181,7 +2182,9 @@ export function createTravelWorld(canvas, showroom = false) {
       }
     }
 
-    moveTraffic(s, journey, conditions, multi?.traffic.update(s,dt));
+    const vehicles=multi?.traffic.update(s,dt);
+    moveTraffic(s, journey, conditions, multi?.path?.transfer?
+      vehicles.filter(a=>multi.path.at(a.s).mode==="car"):vehicles);
     conditions = illuminate(s, journey, camera, tunnelShift);
     // V7.5 : eau, relief de l'horizon et brume de la région, fondus aux frontières (Scandinavie : valeurs neutres).
     const here = bio() && Math.max(0, Math.min(1499.9, s));
@@ -2252,6 +2255,7 @@ export function createTravelWorld(canvas, showroom = false) {
       urban: town?{...catalogue.stats(),zone:town.plan.at(s).zone?.id??null,active:town.count}:null,
       multilane: multi?.layout.section(s).type ?? null,
       natural: scenery?.snapshot() ?? null,
+      region:bio()?.at(s), crossing:multi?.path?.at(s).mode,
       offset: car.position.x - X(s),
       color: "#" + red.color.getHexString(),
       remainingMeters: Math.round(km * 1000 * (1 - progress)),

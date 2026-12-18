@@ -116,11 +116,15 @@ export function createPlan({
     );
   const edge = (s, d) =>
     Math.max(layout.extent(s)[d < 0 ? 0 : 1], reserve?.(s, d) ?? 0);
+  const districts=ends.map(city=>city.identity?bands.map((band,i)=>{
+    const z=city.identity.zones[i];
+    return {...band,end:z.end,types:z.templates,density:z.density};
+  }):bands);
   const at = (s) => {
     const start = s < length / 2,
       city = ends[start ? 0 : 1],
       distance = start ? s : length - s;
-    const zone = bands.find((z) => distance < z.end);
+    const zone = districts[start?0:1].find((z) => distance < z.end);
     return {
       city,
       distance,

@@ -23,7 +23,7 @@ export function cityRoute(spec,L=null) {
  * quai côté gauche ; repère (stèle, drapeaux) au même endroit qu'à Oslo. */
 export function urbanCity(c) {
   if (c.urban && cities[c.urban]) return c.urban==="oslo"?{...cities.oslo,core:["C2","R2","C3"]}:cities[c.urban];
-  return {name:c.local,style:c.style,flag:c.flag,water:c.water?-1:0,quay:c.water?[20,96]:[0,0],landmark:[2,18,-1],
+  return {identity:c.identity,name:c.local,style:c.style,flag:c.flag,water:c.water?-1:0,quay:c.water?[20,96]:[0,0],landmark:[2,18,-1],
     colors:c.colors,core:c.core,floors:c.floors,paving:c.paving};
 }
 
@@ -36,7 +36,11 @@ export function cityOptions(journey,route,biomes=null) {
    setback:z.setback+(z.id==="Z4"?3:z.id==="Z3"?0.5:4),
    width:z.id==="Z4"?19:z.id==="Z3"?18:Math.min(z.width,16)}));
  const exclusions=[[812,884],[356,402],[1088,1154]];
- if(journey.pump!=null)exclusions.push([journey.pump-54,journey.pump+54,1]);
+ if(journey.pump!=null)exclusions.push([journey.pump-54,journey.pump+54,biomes?.corridor?.side(journey.pump)??1]);
+ ends.forEach((city,i)=>{
+   const slot=city.identity?.reserved[0];
+   if(slot)exclusions.push(i?[1500-slot.end,1500-slot.start,-slot.side]:[slot.start,slot.end,slot.side]);
+ });
  return {ends,bands,layout:route.layout,exclusions,streets:[30,90],
    reserve:route.reserve,plazas:true,
    adjust(l){
