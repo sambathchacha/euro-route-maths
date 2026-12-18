@@ -2,7 +2,7 @@
 // ouvrages (p pont, t tunnel), eau et caractère régional.
 const rows=`
 paris bruxelles 333 150 T p Escaut et cultures de Picardie
-bruxelles amsterdam 333 40 T p delta Rhin-Meuse et polders
+bruxelles amsterdam 333 60 T p delta Rhin-Meuse et polders
 bruxelles luxembourg 322 550 TC p Meuse et plateau ardennais
 luxembourg strasbourg 222 410 C p Moselle et col de Saverne
 luxembourg francfort 222 480 C p Moselle et Hunsrück
@@ -142,3 +142,74 @@ export const coasts=new Set(`marseille/barcelone marseille/nice nice/lyon nice/m
 lisbonne/porto londres/edimbourg copenhague/oslo copenhague/stockholm hambourg/copenhague
 caen/rennes rennes/brest brest/nantes bordeaux/biarritz toulouse/perpignan
 montpellier/perpignan montpellier/marseille belgrade/athenes bucarest/athenes`.split(/\s+/))
+
+// Cours d’eau repères, sans prétendre inventorier tous les franchissements.
+export const rivers={}
+for(const row of `
+Escaut paris/bruxelles
+Rhin bruxelles/amsterdam strasbourg/zurich strasbourg/francfort strasbourg/kehl amsterdam/francfort orangerie/kehl sxb-centre/kehl
+Meuse bruxelles/luxembourg reims/metz
+Moselle luxembourg/strasbourg luxembourg/francfort luxembourg/metz metz/nancy
+Yonne paris/lyon
+Elbe berlin/prague
+Morava prague/vienne belgrade/athenes
+Èbre barcelone/madrid
+Somme paris/londres paris/lille
+Loire paris/bordeaux tours/nantes orleans/tours orleans/clermont lyon/clermont
+Adour bordeaux/madrid bordeaux/biarritz
+Dordogne bordeaux/lyon limoges/toulouse
+Rhône lyon/marseille marseille/lyon nice/lyon montpellier/marseille
+Ain lyon/geneve annecy/dijon
+Arve geneve/milan
+Neckar kehl/munich
+Weser amsterdam/hambourg
+Fulda francfort/hambourg
+Main francfort/munich
+Oder berlin/varsovie prague/varsovie
+Danube munich/vienne budapest/belgrade belgrade/bucarest bucarest/athenes
+Leitha vienne/budapest
+Váh varsovie/budapest
+Pô milan/rome nice/milan
+Liri rome/naples
+Mondego lisbonne/porto
+Douro porto/madrid
+Guadiana lisbonne/seville
+Var marseille/nice
+Mur vienne/zagreb
+Drave budapest/zagreb
+Save zagreb/belgrade
+Tyne londres/edimbourg
+Glomma oslo/stockholm
+Marne paris/reims
+Sarre metz/strasbourg
+Vingeanne nancy/dijon
+Doubs strasbourg/besancon
+Saône besancon/dijon lyon/dijon
+Seine paris/rouen
+Risle rouen/caen
+Sélune caen/rennes
+Gouët rennes/brest
+Vilaine brest/nantes rennes/nantes
+Charente nantes/bordeaux
+Vienne tours/bordeaux
+Creuse orleans/limoges
+Sioule limoges/clermont
+Garonne bordeaux/toulouse
+Gave-de-Pau biarritz/toulouse
+Aude toulouse/perpignan montpellier/perpignan
+Tarn montpellier/clermont
+Isère lyon/grenoble grenoble/annecy
+Ill sxb-centre/sxb-gare sxb-centre/orangerie sxb-gare/illkirch selestat/colmar colmar/illkirch
+Bruche sxb-gare/molsheim
+Zorn orangerie/saverne orangerie/haguenau
+Moder haguenau/saverne
+Giessen obernai/selestat
+`.trim().split('\n')){
+  const [river,...keys]=row.split(' ')
+  for(const key of keys)rivers[key]=river
+}
+
+export const bridgeSector={'paris/londres':6,'naples/athenes':11,'montpellier/clermont':7,
+  'oslo/stockholm':2,'bucarest/athenes':2,'sxb-centre/kehl':10,'orangerie/kehl':9}
+export const tunnelSector={'naples/athenes':3,'londres/dublin':9,'copenhague/oslo':1,
+  'copenhague/stockholm':1,'geneve/milan':5,'zurich/milan':7,'nice/milan':4}
