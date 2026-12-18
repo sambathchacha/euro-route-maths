@@ -1,7 +1,7 @@
 """Run against the isolated local demo with Playwright and Chromium."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import sys, json, shutil
+import sys, shutil
 out=Path('captures')
 out.mkdir(exist_ok=True)
 with sync_playwright() as pw:
@@ -20,8 +20,21 @@ with sync_playwright() as pw:
   for name,s,d,w in views:
    row=p.evaluate('args=>pilot.seek(...args)',[s,d,w]);rows.append(row)
    if profile=='high':p.screenshot(path=str(out/(name+'.jpg')),quality=89)
+  assert all(r['pbr'] and r['skyMode'] in ('webp','hdr') for r in rows)
+  assert set(r['zone'] for r in rows)=={'Z1','Z2','Z3','Z4'}
+  # Probe the opposite direction and a cold jump after unloading both cities.
+  for s in (1500,1207,750,300,0):
+   rows.append(p.evaluate('s=>pilot.seek(s,-1)',s))
+  p.select_option('#speed','10')
+  p.click('#play')
+  p.wait_for_function('Number(document.querySelector("#distance").value)>0')
+  p.evaluate('pilot.seek(0)')
   print(profile,rows[0],errors[:2],flush=True)
   print('maxima',max(x['calls'] for x in rows),max(x['triangles'] for x in rows))
-  print('released',p.evaluate('pilot.dispose()'))
+  limit={'low':(120,180000),'high':(190,420000),'ultra':(280,850000)}[profile]
+  assert all(x['calls']<=limit[0] and x['triangles']<=limit[1] for x in rows)
+  mem=p.evaluate('pilot.dispose()')
+  print('released',mem)
+  assert not any(mem.values())
   assert not errors
   p.close()
