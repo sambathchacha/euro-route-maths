@@ -196,6 +196,7 @@ export function roadside({
   waterLevel,
   yaw,
   pilotInfra = () => null,
+  paved = () => false,
 }) {
   const steel = lit(0x82919c),
     wall = lit(0xbab5a8),
@@ -234,20 +235,22 @@ export function roadside({
     const title = station ? "STATION" : toll ? "PÉAGE" : "P   PARKING";
     const extent = service ? 38 : 12;
     // Continuous apron following the road edges, including through bends.
-    const vertices=[], indices=[], uv=[];
-    for (let i = -extent; i <= extent; i+=2) {
-      const n = vertices.length / 3;
-      for (const edge of [4,16]) {
-        vertices.push(X(t+i)+edge,Y(t+i)+.052,-t-i);
-        uv.push(edge,i);
+    if (!paved()) {
+      const vertices=[], indices=[], uv=[];
+      for (let i = -extent; i <= extent; i+=2) {
+        const n = vertices.length / 3;
+        for (const edge of [4,16]) {
+          vertices.push(X(t+i)+edge,Y(t+i)+.052,-t-i);
+          uv.push(edge,i);
+        }
+        if(n) indices.push(n-2,n-1,n,n-1,n+1,n);
       }
-      if(n) indices.push(n-2,n-1,n,n-1,n+1,n);
+      const pad = new T.BufferGeometry();
+      pad.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+      pad.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      pad.setIndex(indices); pad.computeVertexNormals();
+      mesh(pad,asphalt,p);
     }
-    const pad = new T.BufferGeometry();
-    pad.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
-    pad.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-    pad.setIndex(indices); pad.computeVertexNormals();
-    mesh(pad,asphalt,p);
     for (let i = 0; i < 6; i++)
       box(g, stripe, 12, 0.07, 10 - i * 4, 6, 0.02, 0.1);
     if (station || toll) {
@@ -314,7 +317,7 @@ export function roadside({
       p.add(g);
       g.position.set(X(t), Y(t), -t);
       g.rotation.y = yaw(t);
-      box(g, asphalt, -12, 0.014, 0, 16, 0.05, 5.8);
+      if (!paved()) box(g, asphalt, -12, 0.014, 0, 16, 0.05, 5.8);
       for (let i = 0; i < 4; i++)
         box(g, stripe, -5.7, 0.055, i * 1.3 - 2, 0.35, 0.03, 0.69);
       box(g, steel, -5, 1.48, 5, 0.12, 3, 0.12);

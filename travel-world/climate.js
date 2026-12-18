@@ -91,6 +91,9 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
     lamp.value = Math.max(darkness, shadow);
     light.darkness = darkness;
     light.cloud = cloud;
+    light.dusk = dusk;
+    light.fog = fog;
+    light.shelter = local ? 0 : T.MathUtils.smoothstep(s,805,814) * (1-T.MathUtils.smoothstep(s,878,888));
     light.rain = weather === 2 ? intensity : 0;
     return {
       weather: ["soleil", "nuages", "pluie", "brouillard"][weather],

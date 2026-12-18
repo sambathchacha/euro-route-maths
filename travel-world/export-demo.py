@@ -47,7 +47,7 @@ def export(dest, ref):
     assets.update("assets/terrain/" + key + ".webp" for key in ("herbe","gravier","beton","roche","lisiere","bord","touffes"))
     assets.update("assets/architecture/" + key + ".webp" for key in ("falun","blanc","ocre","naturel","toit_noir","toit_rouge","pierre","enduit"))
     assets.update("assets/water/" + key + ".webp" for key in ("eau_lac","sable_humide","berge_gravier","berge_roche","roseaux"))
-    # V7.0 (trajet Stockholm–Oslo) : fichiers chargés par les profils low, high et ultra, relevés en jeu (108).
+    # V7.0 (trajet Stockholm–Oslo) : fichiers chargés par les profils low, high et ultra, vérifiés par v7-check.py.
     v7 = "travel-world/library/v7/"
     for tree in ("fir_sapling_medium_a", "pine_tree_01_a", "tree_small_02"):
         assets.update(v7 + "impostors/" + tree + "_" + key + ".webp" for key in (
@@ -58,11 +58,14 @@ def export(dest, ref):
                           ("fir_sapling_medium", ("fir_sapling_medium_a",) * 2), ("pine_tree_01", ("pine_tree_01_a",) * 2),
                           ("tree_small_02", ("tree_small_02",) * 2)):
         assets.update(v7 + "models/" + folder + "/" + name + "_lod" + str(i) + ".glb" for i, name in enumerate(names))
-    assets.add(v7 + "sky/kloofendal_38d_partly_cloudy/env_512.hdr")
+    assets.update(v7 + "sky/rural_asphalt_road/" + name for name in (
+        "bg_512.webp", "bg_1024.webp", "bg_2048.webp", "env_512.hdr"))
     assets.update(v7 + "surfaces/" + key + ".webp" for key in (
         "Grass004/512/diff", "Grass004/512/nor", "Grass004/1024/diff", "Grass004/1024/nor",
-        "Gravel018/256/diff", "Gravel018/512/diff", "Gravel018/512/nor", "Gravel018/1024/diff",
-        "asphalt_02/512/diff", "asphalt_02/1024/diff",
+        "Gravel018/256/diff", "Gravel018/512/diff",
+        "brown_mud_leaves_01/256/diff", "brown_mud_leaves_01/512/diff",
+        *("Asphalt001/" + size + "/" + key for size in ("256","512","1024") for key in ("diff","nor","orm")),
+        "asphalt_02/512/diff",
         *("mossy_rock/" + size + "/" + map for size in ("256", "512") for map in ("diff", "nor", "orm")), "mossy_rock/1024/diff"))
     for prop in ("boulder_01", "rock_face_01"):
         assets.update(v7 + "tex/" + prop + "/" + key + ".webp" for key in (
@@ -71,7 +74,7 @@ def export(dest, ref):
                        ("pine_tree_01", ("bark_diff", "bark_nor", "bark_orm", "trunk_a_diff", "trunk_a_nor", "trunk_a_orm")),
                        ("tree_small_02", ("trunk_diff", "trunk_nor", "trunk_orm"))):
         assets.update(v7 + "tex/" + prop + "/" + size + "/" + map + ".webp" for size in ("256", "512") for map in maps)
-    if sum(name.startswith(v7) for name in assets) != 108:
+    if sum(name.startswith(v7) for name in assets) != 119:
         raise ValueError("Revoir la liste V7")
     dest.mkdir(parents=True, exist_ok=False)
     for name in sorted(FILES | assets):

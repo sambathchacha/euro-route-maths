@@ -1,9 +1,10 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { createAtmosphere } from "./atmosphere/index.mjs";
+import { createRoad } from "./road-realism/index.mjs";
 import { afterDecor } from "./nordic.js";
 
-/* V7.0, phase 1 : décor « immersion totale » du trajet pilote Stockholm–Oslo, dans les deux sens.
+/* V7.0, phase 2 : décor « immersion totale » du trajet pilote Stockholm–Oslo, dans les deux sens.
  * Ressources de la bibliothèque optimisée (travel-world/library/v7, voir son README et manifest.json).
  * - Purement visuel : aucune donnée de progression, de sauvegarde ou de question ne passe par ce module.
  * - Repli : tant que les ressources ne sont pas prêtes, ou si une seule échoue, le décor V6 reste affiché tel quel.
@@ -43,9 +44,7 @@ const PROPS = {
 // d'une prairie et d'un accotement scandinaves ; mossy_rock pour la roche. Lot route/sol/roche ≤ 1,5 Mio en élevé.
 const SURFACES = {
   Grass004: { low: [512, 0, 0], high: [1024, 512, 0], ultra: [1024, 1024, 0], tile: 3.2, relief: 0.9 },
-  Gravel018: { low: [256, 0, 0], high: [512, 512, 0], ultra: [1024, 512, 0], tile: 2, relief: 1.2 },
   mossy_rock: { low: [256, 256, 0], high: [512, 512, 256], ultra: [1024, 512, 512], tile: 3 },
-  asphalt_02: { low: [512, 0, 0], high: [1024, 0, 0], ultra: [1024, 0, 0], tile: 2 },
 };
 // Les GLB référencent le palier « élevé » (LOD0) ou « faible » (LOD suivants) ; l'ultra relève certaines cartes.
 const ULTRA = [
@@ -58,7 +57,7 @@ const ULTRA = [
   [/tex\/(boulder_01|rock_face_01|fern_02)\/256\/orm\.webp$/, "tex/$1/512/orm.webp"],
 ];
 
-export function createV7({ renderer, scene, camera, profile }) {
+export function createV7({ renderer, scene, camera, profile, sky, ambient, sun }) {
   const manager = new T.LoadingManager();
   if (profile === "ultra")
     manager.setURLModifier((u) => ULTRA.reduce((a, [re, to]) => a.replace(re, to), u));
@@ -66,8 +65,7 @@ export function createV7({ renderer, scene, camera, profile }) {
     images = new T.TextureLoader(manager);
   const owned = { textures: new Set(), materials: new Set(), geometries: new Set(), meshes: [] };
   const stats = { profile, ready: false, failed: null, bytes: 0, files: 0, gpuTextures: 0, instances: {}, frame: [] };
-  let env = null,
-    envTex = null,
+  let atmosphere = null,
     ready = false,
     disposed = false,
     onReady = null,
@@ -96,7 +94,11 @@ export function createV7({ renderer, scene, camera, profile }) {
     }
     m.fog = true;
     // Feuillage découpé : seuil abaissé, sinon les mipmaps érodent la couronne au loin (forêt clairsemée).
-    if (m.alphaTest > 0) m.alphaTest = 0.22;
+    if (m.alphaTest > 0) {
+      m.alphaTest = 0.22;
+      m.color.multiplyScalar(1.34);
+      m.toneMapped = false;
+    }
     if (m.map) m.map.anisotropy = profile === "low" ? 2 : 4;
     owned.materials.add(m);
     for (const k of ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap"]) if (m[k]) owned.textures.add(m[k]);
@@ -115,6 +117,7 @@ export function createV7({ renderer, scene, camera, profile }) {
   // Un niveau de détail = liste de (géométrie, matériau, matrice locale) extraite d'un GLB, filtrée par variante.
   function partsOf(root, variant, far = false) {
     const parts = [];
+    if (disposed) return parts;
     root.updateMatrixWorld(true);
     root.traverse((o) => {
       if (!o.isMesh) return;
@@ -129,6 +132,7 @@ export function createV7({ renderer, scene, camera, profile }) {
     return parts;
   }
   function addAsset(name, levels, imp = null) {
+    if (disposed) return;
     const a = { name, levels: levels.map((l) => ({ px: l.px, parts: l.parts.map((p) => ({ ...p, mesh: instanced(p.geometry, p.material, 64) })) })), imp, list: [] };
     if (imp) {
       const g = new T.PlaneGeometry(1, 1);
@@ -141,7 +145,7 @@ export function createV7({ renderer, scene, camera, profile }) {
   }
   function impostorMaterial(map) {
     owned.textures.add(map);
-    const m = new T.MeshBasicMaterial({ map, alphaTest: 0.3, side: T.DoubleSide });
+    const m = new T.MeshBasicMaterial({ map, toneMapped:false, alphaTest: 0.3, side: T.DoubleSide });
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = "attribute float cell;\n" + sh.vertexShader.replace(
         "#include <uv_vertex>",
@@ -152,14 +156,20 @@ export function createV7({ renderer, scene, camera, profile }) {
     owned.materials.add(m);
     return m;
   }
-  const texture = (url, color = true) =>
+  const fetchTexture = (url, color = true) =>
     new Promise((done, fail) =>
       images.load(new URL(url, base).href, (t) => {
+        if (disposed) { t.dispose(); fail(new Error("disposed")); return; }
         if (color) t.colorSpace = T.SRGBColorSpace;
         owned.textures.add(t);
         done(t);
       }, undefined, fail),
     );
+  const cache = new Map();
+  function texture(url, color = true) {
+    if (!cache.has(url)) cache.set(url, fetchTexture(url, color));
+    return cache.get(url);
+  }
   const model = (url) => new Promise((done, fail) => gltf.load(new URL(url, base).href, done, undefined, fail));
 
   async function load() {
@@ -172,6 +182,7 @@ export function createV7({ renderer, scene, camera, profile }) {
           model("models/" + t.glb + "_lod1.glb"),
           texture("impostors/" + t.imp.file + (profile === "ultra" ? "_imp_512.webp" : "_imp_256.webp")),
         ]);
+        if (disposed) return;
         const levels = [];
         if (l0) levels.push({ px: 100, parts: partsOf(l0.scene) });
         levels.push({ px: 25, parts: partsOf(l1.scene, null, true) });
@@ -184,6 +195,7 @@ export function createV7({ renderer, scene, camera, profile }) {
         const files = p.lods.map((_, i) => "models/" + p.id + "/" + p.id + "_lod" + i + ".glb");
         const loaded = await Promise.all(files.map((f, i) => (low && i === 0 ? null : model(f))));
         const atlas = p.imp ? await texture("impostors/" + p.id + "_imp_512.webp") : null;
+        if (disposed) return;
         for (const v of p.variants || [null]) {
           const levels = [];
           loaded.forEach((g, i) => g && levels.push({ px: p.lods[i], parts: partsOf(g.scene, v, i > 0) }));
@@ -191,18 +203,7 @@ export function createV7({ renderer, scene, camera, profile }) {
           assets[v ? k + ":" + v : k].height = p.size;
         }
       })());
-    if (!low)
-      jobs.push(new Promise((done) =>
-        new HDRLoader(manager).load(new URL("sky/kloofendal_38d_partly_cloudy/env_512.hdr", base).href, (t) => {
-          const pm = new T.PMREMGenerator(renderer);
-          envTex = pm.fromEquirectangular(t).texture;
-          t.dispose();
-          pm.dispose();
-          done();
-        }, undefined, () => done()), // sans environnement : éclairage V6 seul
-      ));
     await Promise.all(jobs);
-    if (envTex) for (const m of owned.materials) if (m.isMeshStandardMaterial) (m.envMap = envTex), (m.needsUpdate = true);
   }
 
   // Surfaces du sol. Prairie et accotement restent non éclairés, comme en V6 (même exposition que les bords, touffes et
@@ -220,6 +221,7 @@ export function createV7({ renderer, scene, camera, profile }) {
     owned.materials.add(m);
     const relief = { value: null };
     if (!lit) {
+      m.toneMapped = false;
       m.onBeforeCompile = (sh) => {
         sh.uniforms.v7Nor = relief;
         sh.uniforms.v7Relief = { value: spec.relief };
@@ -251,7 +253,6 @@ export function createV7({ renderer, scene, camera, profile }) {
         if (lit) {
           m.normalMap = nor;
           if (orm) (m.roughnessMap = orm), (m.aoMap = orm), (m.aoMapIntensity = 0.6);
-          if (envTex && m.isMeshStandardMaterial) m.envMap = envTex;
         } else if (nor) relief.value = nor;
         else m.onBeforeCompile = () => {};
         m.color.setHex(fallback.tint ?? 0xffffff);
@@ -271,59 +272,53 @@ export function createV7({ renderer, scene, camera, profile }) {
     // la normale du sol non éclairé est lue avec les UV de la couleur (même répétition)
   }
   function terrain(tm) {
-    if (!active) return tm;
+    if (!active || !ready) return tm;
     if (!surfaces) {
       surfaces = {
         ...tm,
         meadow: surface("Grass004", 0x5f8a34, tm.meadow, false),
-        gravel: surface("Gravel018", 0x8a8273, { ...tm.gravel, tint: 0xd9cfbf }, false),
         rock: surface("mossy_rock", 0x7d7871, tm.rock, true),
       };
       repeats.set(surfaces.meadow, 9 / SURFACES.Grass004.tile);
-      repeats.set(surfaces.gravel, 3 / SURFACES.Gravel018.tile);
       repeats.set(surfaces.rock, 6 / SURFACES.mossy_rock.tile);
     }
     return surfaces;
   }
-  // Route : l'asphalte peint (marquages, faisceau des phares) reste ; le scan asphalt_02 module sa couleur.
-  // Détail normalisé par la moyenne de l'image : la teinte et les marquages de la route V6 sont conservés.
-  const detail = { value: null },
-    detailK = { value: 0 },
-    detailMean = { value: 0.45 };
-  function road(m) {
-    const prev = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, r) => {
-      prev?.call(m, sh, r);
-      sh.uniforms.v7Detail = detail;
-      sh.uniforms.v7DetailK = detailK;
-      sh.uniforms.v7DetailMean = detailMean;
-      sh.fragmentShader = "uniform sampler2D v7Detail;\nuniform float v7DetailK, v7DetailMean;\n" + sh.fragmentShader.replace(
-        "#include <map_fragment>",
-        "#include <map_fragment>\n if (v7DetailK > 0.0) diffuseColor.rgb *= mix(vec3(1.0), texture2D(v7Detail, vMapUv * vec2(4.0, 6.0)).rgb / v7DetailMean, 0.75 * v7DetailK);",
-      );
-    };
-    m.customProgramCacheKey = () => "v7-road";
-    m.needsUpdate = true;
-  }
-  let roadLoading = false;
-  function loadRoad() {
-    if (roadLoading) return;
-    roadLoading = true;
-    texture(`surfaces/asphalt_02/${SURFACES.asphalt_02[profile][0]}/diff.webp`).then((t) => {
+  // L'herbe des abords et la prairie utilisent le même objet Texture.
+  const pavement = createRoad({
+    baseURL: new URL("surfaces/",base), profile,
+    async meadow() {
+      const t = await texture("surfaces/Grass004/" + SURFACES.Grass004[profile][0] + "/diff.webp");
       t.wrapS = t.wrapT = T.RepeatWrapping;
-      t.anisotropy = 4;
-      const c = document.createElement("canvas");
-      c.width = c.height = 16;
-      const g = c.getContext("2d");
-      g.drawImage(t.image, 0, 0, 16, 16);
-      const px = g.getImageData(0, 0, 16, 16).data;
-      let sum = 0;
-      const lin = (v) => ((v / 255 + 0.055) / 1.055) ** 2.4; // moyenne en linéaire, comme le shader
-      for (let i = 0; i < px.length; i += 4) sum += (lin(px[i]) + lin(px[i + 1]) + lin(px[i + 2])) / 3;
-      detailMean.value = Math.max(0.1, sum / 256);
-      detail.value = t;
-      if (active) detailK.value = 1;
-    }).catch(() => {});
+      t.anisotropy = profile === "low" ? 2 : 4;
+      t.userData.sharedMeadow = true;
+      return t;
+    },
+  });
+  const ribbons = new Map(), focus = new T.Vector3();
+  function lighting(enable) {
+    if (!!atmosphere === enable) return;
+    if (!enable) {
+      atmosphere.dispose();
+      atmosphere = null;
+      scene.add(sky,ambient,sun);
+      sky.material.map.needsUpdate = true;
+      return;
+    }
+    scene.remove(sky,ambient,sun);
+    sky.material.map.dispose();
+    atmosphere = createAtmosphere(scene,renderer,{
+      profile, baseURL:new URL("sky/",base), azimuth:-1.84,
+    });
+    const current = atmosphere;
+    stats.sky = "gradient";
+    current.load().then(mode => {
+      if (current === atmosphere) stats.sky = mode;
+    });
+  }
+  function road(p, start, options) {
+    const mesh = pavement.mount(p,{start,end:start+100,extent:20,...options});
+    if (mesh) ribbons.set(start,mesh);
   }
 
   // Instances : position, rotation, échelle, secteur (évincé avec lui).
@@ -345,9 +340,14 @@ export function createV7({ renderer, scene, camera, profile }) {
     return add(p.variants ? kind + ":" + p.variants[variant % p.variants.length] : kind, x, y, z, rot, scale, sector);
   }
   function drop(sector) {
+    pavement.remove(ribbons.get(sector));
+    ribbons.delete(sector);
     for (const a of Object.values(assets)) a.list = a.list.filter((i) => i.sector !== sector);
   }
   function clear() {
+    for (const mesh of ribbons.values()) pavement.remove(mesh);
+    ribbons.clear();
+    for (const mesh of owned.meshes) mesh.count = 0;
     for (const a of Object.values(assets)) a.list.length = 0;
   }
 
@@ -388,8 +388,14 @@ export function createV7({ renderer, scene, camera, profile }) {
   }
   let lastFrame = 0;
   // Appelé à chaque image, avant le rendu.
-  function update(quality, light = {}) {
+  function update(quality, light, horizon, x, y, z) {
     if (!active || !ready) return;
+    atmosphere.update(camera,focus.set(x,y,z),light,horizon);
+    if (pavement.material) {
+      pavement.material.userData.beam.value = Math.max(light.darkness,light.shelter);
+      pavement.material.userData.rain.value = light.rain*(1-light.shelter);
+    }
+    if (surfaces?.meadow.map) surfaces.meadow.color.setScalar(1-.66*light.darkness-.17*light.cloud);
     const now = performance.now();
     if (lastFrame) {
       stats.frame.push(now - lastFrame);
@@ -405,7 +411,6 @@ export function createV7({ renderer, scene, camera, profile }) {
       dark = light.darkness || 0,
       cloud = light.cloud || 0,
       k = 1 - 0.55 * dark - 0.2 * cloud;
-    if (envTex) for (const m of owned.materials) if (m.envMap) m.envMapIntensity = 0.35 * (1 - 0.85 * dark) * (1 - 0.4 * cloud);
     for (const a of Object.values(assets)) {
       const counts = a.levels.map(() => 0);
       let imps = 0;
@@ -447,7 +452,12 @@ export function createV7({ renderer, scene, camera, profile }) {
         }
       }
       a.levels.forEach((p, j) => {
-        for (const part of p.parts) (part.mesh.count = counts[j]), (part.mesh.instanceMatrix.needsUpdate = true);
+        for (const part of p.parts) {
+          part.mesh.count = counts[j];
+          part.mesh.instanceMatrix.needsUpdate = true;
+          // Une passe uniquement pour les arbres de premier plan.
+          part.mesh.castShadow = profile !== "low" && a.tree && j === 0 && counts[j] > 0;
+        }
       });
       if (a.imp) {
         a.imp.mesh.count = imps;
@@ -467,8 +477,7 @@ export function createV7({ renderer, scene, camera, profile }) {
       const im = t.image;
       if (im?.width) gpu += im.width * im.height * 4 * (4 / 3);
     }
-    if (envTex) gpu += 6 * 256 * 256 * 8 * 1.5;
-    stats.gpuTextures = gpu;
+    stats.gpuTextures = gpu + pavement.gpuBytes + (atmosphere?.gpuBytes || 0);
     const f = [...stats.frame].sort((a, b) => a - b);
     stats.frameP50 = f.length ? f[Math.floor(f.length * 0.5)] : null;
     stats.frameP95 = f.length ? f[Math.floor(f.length * 0.95)] : null;
@@ -484,25 +493,37 @@ export function createV7({ renderer, scene, camera, profile }) {
     // Début d'un trajet : active V7 seulement sur le trajet pilote ; charge une fois, après les textures V6.
     journey(pilot, whenReady) {
       active = !!pilot && !disposed;
-      detailK.value = active && detail.value ? 1 : 0;
+      lighting(active && ready);
       clear();
       if (!active || started) return;
       started = true;
-      afterDecor().then(loadRoad);
+
       onReady = whenReady;
       afterDecor()
-        .then(load)
+        .then(async () => {
+          if (disposed) return;
+          await load();
+          if (!disposed) stats.road = await pavement.load();
+        })
         .then(() => {
           if (disposed) return;
           ready = stats.ready = true;
-          onReady?.();
+          if (active) {
+            lighting(true);
+            onReady?.();
+          }
         })
         .catch((e) => {
+          if (disposed) return;
           stats.failed = String(e?.message || e);
+          ready = stats.ready = false;
+          lighting(false);
+          clear();
           // Repli : rien n'est affiché par V7, le décor V6 reste en place.
           for (const a of Object.values(assets)) a.list.length = 0;
         });
     },
+    get paved() { return active && ready && !!pavement.material; },
     terrain,
     road,
     tree,
@@ -515,14 +536,15 @@ export function createV7({ renderer, scene, camera, profile }) {
       return { ...stats, frame: undefined, active, instances: JSON.parse(JSON.stringify(stats.instances)) };
     },
     dispose() {
+      lighting(false);
+      pavement.dispose();
       disposed = true;
       active = false;
       for (const m of owned.meshes) scene.remove(m), m.dispose();
       for (const g of owned.geometries) g.dispose();
       for (const m of owned.materials) m.dispose();
       for (const t of owned.textures) t.dispose();
-      envTex?.dispose();
-      detail.value = null;
+
     },
   };
 }
