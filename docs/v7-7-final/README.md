@@ -42,8 +42,7 @@ Quatre JPEG 1024² (brique britannique, colombages, chalet alpin, fenêtres méd
 | Côte atlantique à circulation à gauche (GB, IE) | brique | [capture](facade-brique.jpg) |
 
 **Droits**
-- Fichiers du propriétaire, créés le 18 décembre 2026, sans métadonnée d'auteur, vraisemblablement générés par IA.
-- Crédits ajoutés, provenance à confirmer par écrit avant diffusion. Les atlas V7.4 suivaient la même règle (voir le [registre](../../travel-world/library/v74/LICENCES.md)).
+- Générées avec Gemini à la demande du propriétaire. Diffusion dans la démo et le jeu officiel confirmée par écrit le 19 décembre 2026 ([registre](../../travel-world/library/v74/LICENCES.md)).
 - Le jeu ne dépend jamais de Drive.
 
 ## Placement

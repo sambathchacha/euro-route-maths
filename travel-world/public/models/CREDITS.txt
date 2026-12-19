@@ -41,5 +41,5 @@ CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ (crédit facultatif, 
 Adaptations : sélection, fusion, pivot au pied, normalisation, décimation en trois niveaux, textures WebP, attributs quantifiés.
 
 V7.7 — Atlas de façades régionales (assets/architecture/atlas_*.webp : brique britannique, colombages, chalet alpin, fenêtres méditerranéennes)
-Images fournies par le propriétaire du projet (dossier Google Drive des atlas architecturaux, 18 décembre 2026). Images vraisemblablement générées par IA (aucune métadonnée d’auteur) ; provenance et droits à confirmer par le propriétaire avant toute redistribution publique.
+Images fournies par le propriétaire du projet (dossier Google Drive des atlas architecturaux, 18 décembre 2026). Images générées avec Gemini à la demande du propriétaire, diffusion autorisée par écrit le 19 décembre 2026 (registre travel-world/library/v74/LICENCES.md).
 Adaptations : retrait des gouttières, recadrage de 4 px, quatre tuiles de 256² par atlas 512², WebP qualité 80.
