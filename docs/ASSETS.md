@@ -77,3 +77,8 @@ GitHub reste la référence pour les ressources effectivement intégrées ; Driv
 
 Dérivés optimisés de ressources CC0 Poly Haven et ambientCG dans `travel-world/library/v7/`. Le [manifeste](../travel-world/library/v7/manifest.json) donne, pour chaque ressource, la page source, la licence, les maîtres (URL, taille, SHA-256) et les transformations. Ces dérivés ne sont pas dans la liste d’export. Les maîtres restent hors Git. Voir le [README](../travel-world/library/README.md).
 
+
+### V7.7 · arbres régionaux et atlas de façades
+
+- `travel-world/library/v77/` : 21 GLB (7 essences × 3 LOD). Umbrella Pine (rhcreations) et Date palm (borsh_and) en CC BY 4.0 ; cyprès et oliviers (Noobozkurt) en CC0. Crédits dans `public/models/CREDITS.txt` et `library/v77/CREDITS.txt`. Oliviers non chargés en jeu (modèles défectueux), fichiers conservés.
+- `assets/architecture/atlas_{british_brick,fachwerk,alpine_chalet,mediterranean_windows}.webp` : dossier Drive des atlas architecturaux (4 JPEG 1024², créés le 18 décembre 2026). Gouttières retirées, quatre tuiles de 256² par atlas 512², WebP q80, 175 Ko au total, listés dans l'export. Images vraisemblablement générées par IA : provenance et droits à confirmer par écrit avant diffusion publique.

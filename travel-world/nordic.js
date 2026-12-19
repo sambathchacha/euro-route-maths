@@ -230,6 +230,14 @@ export function architectureMaterials(anisotropy = 2) {
     ],
     stone: { m: wood("pierre", 0x848077), size: 2.2 },
     render: { m: wood("enduit", 0xe6e3db), size: 3 },
+    /* V7.7 : atlas de façades régionales (dossier Drive des atlas architecturaux, 4 tuiles de 256² par atlas 512²,
+     * gouttières retirées) : une tuile = une travée (mur et fenêtre) d'une maison. Chargés à la première maison. */
+    facades: {
+      brick: { m: wood("atlas_british_brick", 0x816b5b) },
+      fachwerk: { m: wood("atlas_fachwerk", 0x907a66) },
+      chalet: { m: wood("atlas_alpine_chalet", 0x716356) },
+      mediterranean: { m: wood("atlas_mediterranean_windows", 0x8b7c6c) },
+    },
     trim: plain(0xf2efe6),
     glass: plain(0x2b3a48),
     /* V7.5 : mur ou toit régional { tex, tint } : texture du décor (falun, blanc, ocre, naturel, pierre, enduit,

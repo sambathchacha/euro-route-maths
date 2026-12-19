@@ -1,5 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import regionalManifest from "./library/v77/manifest.json" with { type: "json" };
 import { createAtmosphere } from "./atmosphere/index.mjs";
 import { createRoad } from "./road-realism/index.mjs";
 import { afterDecor } from "./nordic.js";
@@ -50,6 +51,27 @@ const TREES = {
   leaf: { glb: "tree_small_02/tree_small_02", h: 4.55, imp: { file: "tree_small_02", w: 5.936, h: 4.783, cy: 2.253 } },
 };
 const SILHOUETTES = { leaf: "leaf", olive: "leaf", poplar: "leaf", fir: "fir", cypress: "fir", stonepine: "pine" };
+/* V7.7 · arbres régionaux (library/v77, 7 variantes × 3 LOD) : chargés à la demande, essence par essence, dès qu'un
+ * trajet en plante (jamais les 21 fichiers d'avance). Niveaux selon le profil : faible = plans croisés (LOD2) ;
+ * élevé = LOD1 de près, LOD2 au-delà ; ultra = LOD0, LOD1, LOD2. Une variante par essence et par trajet (tirée de la
+ * graine du trajet : la variété vient d'un trajet à l'autre). Tant qu'une essence n'est pas prête (ou en cas d'échec,
+ * ou avec `?v77=off`), la silhouette V7 ci-dessus la remplace. */
+export const REGIONAL = {
+  stonepine: ["umbrella_pine"],
+  cypress: ["slender_cypress", "provence_cypress"],
+  /* Oliviers (olive_ancient, olive_twisted) écartés à l'intégration : tronc conique démesuré et feuillage en éclats,
+   * noirs la nuit (imposteur LOD2 : RVB moyen 37/44/30). Les fichiers restent dans la bibliothèque ; la silhouette
+   * V7 de l'olivier reste en place, sans téléchargement. */
+  palm: ["date_palm_a", "date_palm_b"],
+};
+export const REGIONAL_LEVELS = { low: [[2, 0]], high: [[1, 55], [2, 0]], ultra: [[0, 130], [1, 40], [2, 0]] };
+export const regionalVariant = (kind, seed = 0) => REGIONAL[kind][Math.abs(seed | 0) % REGIONAL[kind].length];
+export function regionalPlan(profile, kinds, seed = 0) {
+  const files = [];
+  for (const kind of kinds)
+    if (REGIONAL[kind]) for (const [lod] of REGIONAL_LEVELS[profile]) files.push(regionalManifest.trees[regionalVariant(kind, seed)].levels[lod].file);
+  return files;
+}
 // Objets : taille de référence pour la mesure en pixels, imposteur (rayon, centre) et seuils propres.
 const PROPS = {
   boulder: { id: "boulder_01", size: 1.8, lods: [100, 25], imp: { r: 1.126, c: [-0.119, 0.43, -0.034] } },
@@ -397,16 +419,64 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
   function add(name, x, y, z, rot, scale, sector, slim = 1) {
     const a = assets[name];
     if (!a) return false;
-    a.list.push({ x, y, z, rot, scale, sector, level: -1, slim });
-    return true;
+    const item = { x, y, z, rot, scale, sector, level: -1, slim };
+    a.list.push(item);
+    return item;
+  }
+  // V7.7 · arbres régionaux : chargement par essence, partagé par toutes les instances, libéré avec le monde.
+  const regionalBase = new URL("../v77/", base), regionalLoader = new GLTFLoader(), regionalState = new Map();
+  const regionalOff = typeof location !== "undefined" && new URLSearchParams(location.search).get("v77") === "off";
+  let regionalSeed = 0;
+  const waiting = []; // silhouettes de repli en attente d'un modèle régional
+  function regionalLoad(kind) {
+    if (regionalOff || regionalState.has(kind) || !REGIONAL[kind] || disposed) return;
+    const ids = [regionalVariant(kind, regionalSeed)];
+    regionalState.set(kind, "loading");
+    Promise.all(ids.map((id) => Promise.all(REGIONAL_LEVELS[profile].map(([lod]) =>
+      regionalLoader.loadAsync(new URL(regionalManifest.trees[id].levels[lod].file, regionalBase).href)))))
+      .then((byId) => {
+        if (disposed) return;
+        byId.forEach((scenes, n) => {
+          const id = ids[n], levels = REGIONAL_LEVELS[profile].map(([lod, px], j) => ({ px, parts: partsOf(scenes[j].scene, null, lod > 0) }));
+          addAsset("v77:" + id, levels);
+          assets["v77:" + id].height = regionalManifest.trees[id].height;
+          assets["v77:" + id].tree = true;
+        });
+        regionalState.set(kind, ids);
+        // Les silhouettes posées pendant le chargement cèdent la place au modèle, au même endroit (secteurs encore actifs).
+        const mine = waiting.filter((w) => w.kind === kind);
+        waiting.splice(0, waiting.length, ...waiting.filter((w) => w.kind !== kind));
+        for (const w of mine) {
+          const list = assets[w.fallback]?.list, at = list ? list.indexOf(w.item) : -1;
+          if (at < 0) continue;
+          list.splice(at, 1);
+          tree(kind, w.item.x, w.item.y, w.item.z, w.h, w.item.rot, w.item.sector);
+        }
+      })
+      .catch((e) => {
+        regionalState.set(kind, "failed");
+        waiting.splice(0, waiting.length, ...waiting.filter((w) => w.kind !== kind)); // silhouettes conservées
+        stats.regionalFailed = String(e?.message || e);
+      });
   }
   function tree(kind, x, y, z, h, rot, sector, slim = 1) {
     if (!ready) return false;
+    if (REGIONAL[kind]) {
+      const ids = regionalState.get(kind);
+      if (Array.isArray(ids)) {
+        // Variante tirée de la position (stable d'un passage à l'autre) ; silhouette réelle, sans étirement « slim ».
+        const id = ids[Math.abs(Math.floor(x * 7.3 + z * 3.1)) % ids.length];
+        return add("v77:" + id, x, y, z, rot, h / assets["v77:" + id].height, sector);
+      }
+      regionalLoad(kind);
+    }
     // Épicéa (fir_sapling) pour la plupart des conifères, pin sylvestre pour les plus grands : forêt dense comme en V6.
     // V7.5 : silhouettes régionales tirées des trois modèles existants (échelle horizontale « slim ») : cyprès et
     // sapin = fir, peuplier, olivier et feuillus larges = leaf, pin parasol = pine.
     const k = SILHOUETTES[kind] || (kind === "birch" ? "leaf" : h < 14 ? "fir" : "pine");
-    return add(k, x, y, z, rot, h / TREES[k].h, sector, slim);
+    const item = add(k, x, y, z, rot, h / TREES[k].h, sector, slim);
+    if (item && regionalState.get(kind) === "loading") waiting.push({ kind, fallback: k, item, h });
+    return item;
   }
   function prop(kind, x, y, z, rot, scale, sector, variant = 0) {
     if (!ready) return false;
@@ -414,11 +484,13 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
     return add(p.variants ? kind + ":" + p.variants[variant % p.variants.length] : kind, x, y, z, rot, scale, sector);
   }
   function drop(sector) {
+    for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].item.sector === sector) waiting.splice(i, 1);
     pavement.remove(ribbons.get(sector));
     ribbons.delete(sector);
     for (const a of Object.values(assets)) a.list = a.list.filter((i) => i.sector !== sector);
   }
   function clear() {
+    waiting.length = 0;
     for (const mesh of ribbons.values()) pavement.remove(mesh);
     ribbons.clear();
     for (const mesh of owned.meshes) mesh.count = 0;
@@ -549,7 +621,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
     }
   }
   function measure() {
-    const lib = performance.getEntriesByType("resource").filter((r) => r.name.includes("/library/v7/"));
+    const lib = performance.getEntriesByType("resource").filter((r) => /\/library\/v77?\//.test(r.name));
     stats.files = lib.length;
     stats.bytes = lib.reduce((a, r) => a + (r.transferSize || r.encodedBodySize || 0), 0);
     let gpu = 0;
@@ -627,6 +699,12 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
       veil.sat.value = options?.saturation ?? 1;
       veil.cap.value = options?.fogCurve ?? 1;
     },
+    // V7.7 : essences régionales du trajet (chargées en tâche de fond ; aucune attente).
+    regional(kinds, seed = 0) {
+      if (!regionalState.size) regionalSeed = seed; // première essence : variante fixée pour la session
+      if (!disposed && profile) for (const k of kinds) regionalLoad(k);
+    },
+    get regionalState() { return Object.fromEntries(regionalState); },
     bush(kind, x, y, z, h, rot, sector) {
       if (!ready) return false;
       return add(kind, x, y, z, rot, h / TREES[kind].h, sector);

@@ -47,7 +47,7 @@ def export(dest, ref):
     assets.update("assets/elements/" + key + ".webp" for key in ("borne","piece1","piece2","billet5","billet10","billet20"))
     assets.update("assets/vegetation/" + key + ".webp" for key in ("veg_sapin_01","veg_bouleau_01","veg_fleurs_sauvages_01"))
     assets.update("assets/terrain/" + key + ".webp" for key in ("herbe","gravier","beton","roche","lisiere","bord","touffes"))
-    assets.update("assets/architecture/" + key + ".webp" for key in ("falun","blanc","ocre","naturel","toit_noir","toit_rouge","pierre","enduit"))
+    assets.update("assets/architecture/" + key + ".webp" for key in ("falun","blanc","ocre","naturel","toit_noir","toit_rouge","pierre","enduit","atlas_british_brick","atlas_fachwerk","atlas_alpine_chalet","atlas_mediterranean_windows"))
     assets.update("assets/water/" + key + ".webp" for key in ("eau_lac","sable_humide","berge_gravier","berge_roche","roseaux"))
     # V7.0 (trajet Stockholm–Oslo) : fichiers chargés par les profils low, high et ultra, vérifiés par v7-check.py.
     v7 = "travel-world/library/v7/"
@@ -88,12 +88,21 @@ def export(dest, ref):
             continue
         name = "travel-world/library/" + rel[3:] if rel.startswith("../") else urban + rel
         assets.add(name)
+    # V7.7 : arbres régionaux (21 GLB chargés à la demande par essence), crédits CC BY / CC0 joints, empreintes vérifiées.
+    regional = "travel-world/library/v77/"
+    trees = json.loads(read(regional + "manifest.json"))["trees"]
+    sums = {regional + level["file"]: level["sha256"] for tree in trees.values() for level in tree["levels"]}
+    if len(sums) != 21:
+        raise ValueError("Revoir la liste V7.7")
+    assets.update([*sums, regional + "CREDITS.txt", regional + "LICENCES.md"])
     dest.mkdir(parents=True, exist_ok=False)
     for name in sorted(FILES | assets):
         data = read(name)
         if name.startswith(urban) and name[len(urban):] in manifest["files"]:
             if hashlib.sha256(data).hexdigest() != manifest["files"][name[len(urban):]]["sha256"]:
                 raise ValueError("Empreinte V7.4 incorrecte " + name)
+        if name in sums and hashlib.sha256(data).hexdigest() != sums[name]:
+            raise ValueError("Empreinte V7.7 incorrecte " + name)
         if name in FILES:
             html = html.replace('"'+name+'"', '"'+prefix+'/'+name+'"')
             # V7.3.1 : le bundle lit le choix graphique (euroRouteMaths.graphics) ; même espace isolé que les menus.

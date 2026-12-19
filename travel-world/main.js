@@ -304,6 +304,14 @@ export function createTravelWorld(canvas, showroom = false) {
     if(abs(u)<=width) return Y(s);
     return T.MathUtils.lerp(Y(s),naturalGround(s,u),T.MathUtils.smoothstep(abs(u),width,width+4));
   }
+  /* V7.7 : pied d'un arbre ou d'un objet, au plus bas du terrain autour de lui. Le sol dessiné est interpolé entre des
+   * sommets espacés de 2 m (long de la route) et jusqu'à 6 m (en travers) : sur une pente, le point exact du relief
+   * peut se trouver au-dessus du maillage, et l'arbre flotter. Le minimum voisin garde le pied dans le sol. */
+  function anchor(t, u, r = 3) {
+    let y = ground(t, u);
+    for (const [a, b] of [[r, 0], [-r, 0], [0, r], [0, -r]]) y = Math.min(y, ground(t + a * 0.34, u + b));
+    return y;
+  }
   // V7.3 : 0 au droit du viaduc (548) et des ponts de l'échangeur, 1 au-delà de 45 à 60 m (sans allocation).
   function worksFade(s) {
     let k = Math.min(1, abs(s - 548) / 45);
@@ -828,7 +836,36 @@ export function createTravelWorld(canvas, showroom = false) {
     const rows = church ? [3.2] : barn ? [] : storeys === 2 ? [1.6, 4.2] : [1.65],
       wh = church ? [1.1, 2.6] : [0.95, 1.15],
       doorAt = (rnd() - 0.5) * (D - 3);
+    /* V7.7 : façades régionales (atlas Drive) sur les maisons hors Scandinavie : brique (circulation à gauche, côte
+     * atlantique), colombages (centre), chalet (Alpes), volets méditerranéens. Une tuile par maison, une travée
+     * (mur et fenêtre) par étage et par tranche de 2,6 à 3,6 m ; la travée de la porte reste au mur de la région. */
+    const region = regionAt(t, 11).id,
+      atlas = church || barn || nordicMats ? null
+        : region === "atlantic" ? ((bio()?.corridor?.side?.(t) ?? 1) < 0 ? A.facades.brick : null)
+        : { central: A.facades.fachwerk, alpine: A.facades.chalet, mediterranean: A.facades.mediterranean }[region];
+    if (atlas) {
+      const tile = Math.floor(rnd() * 4), e = 1 / 512,
+        u0 = (tile % 2) * 0.5 + e, v0 = (tile < 2 ? 0.5 : 0) + e, sz = 0.5 - 2 * e,
+        bay = (x, y, z, ry, w, h) => {
+          const g = new T.PlaneGeometry(w, h), uv = g.attributes.uv;
+          for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * sz, v0 + uv.getY(i) * sz);
+          mesh(g, atlas.m, q, x, y, z).rotation.y = ry;
+        };
+      for (const k of [-1, 1]) {
+        const n = Math.max(1, Math.round(D / 3)), bw = D / n, bh = H / storeys;
+        for (let f = 0; f < storeys; f++)
+          for (let i = 0; i < n; i++) {
+            const z = -D / 2 + bw * (i + 0.5);
+            if (k > 0 && f === 0 && Math.abs(z - doorAt) < bw / 2 + 0.8) continue;
+            bay((k * (W + 0.03)) / 2, bh * (f + 0.5), z, (k * PI) / 2, bw, bh);
+          }
+        const m = Math.max(1, Math.round(W / 3));
+        for (let f = 0; f < storeys; f++)
+          for (let i = 0; i < m; i++) bay(-W / 2 + (W / m) * (i + 0.5), (H / storeys) * (f + 0.5), (k * (D + 0.03)) / 2, k > 0 ? 0 : PI, W / m, H / storeys);
+      }
+    }
     for (const k of [-1, 1]) {
+      if (atlas) break;
       const n = Math.max(1, Math.floor((D - 1.5) / 2.6));
       for (const y of rows)
         for (let i = 0; i < n; i++) {
@@ -922,7 +959,7 @@ export function createTravelWorld(canvas, showroom = false) {
         near = 6.2 + w / 2,
         u = d * (near + (dens > 0.6 && i % 3 ? rnd() * 14 : rnd() * 120)),
         x = X(t) + u,
-        y = ground(t, u);
+        y = anchor(t, u, Math.min(3, abs(u) < 12 ? 0.8 : 3));
       if (blocked(t, u) || (kind === "coast" && abs(u) > 90) || wet(t, u) || nearTunnel(t, u, w)) continue;
       shadows.push([t - 1, u + 2, h * 0.4]);
       if (abs(u) < 48) contactShadow(p, x, t, u, w * 0.75);
@@ -1011,7 +1048,7 @@ export function createTravelWorld(canvas, showroom = false) {
         h = b.height[0] + (b.height[1] - b.height[0]) * r(),
         rot = r() * PI * 2;
       if (r() > 0.35 + 0.65 * dens || !free(t, u, 1.2)) continue;
-      if (v7.bush(b.asset, X(t) + u, ground(t, u) - 0.1, -t, h, rot, s)) obstacle(s, t, u, 0.9), shadows.push([t, u, h * 0.6]);
+      if (v7.bush(b.asset, X(t) + u, anchor(t, u, abs(u) < 12 ? 0.8 : 3) - 0.1, -t, h, rot, s)) obstacle(s, t, u, 0.9), shadows.push([t, u, h * 0.6]);
     }
     for (let i = 0; i < spec.ferns; i++) {
       const t = s + r() * 100,
@@ -1530,6 +1567,14 @@ export function createTravelWorld(canvas, showroom = false) {
     v7 = profile ? createV7({ renderer, scene, camera, profile, sky, ambient, sun, cityBudget:urbanEnabled && allowMulti }) : null;
   // V7.3 : activation du paysage naturel pour le trajet courant (V7 prêt, trajet pilote).
   function naturalJourney() {
+    // V7.7 : essences régionales des régions traversées (et palmiers d'un boulevard maritime), chargées en fond.
+    const b = bio();
+    if (b && v7?.regional) {
+      const kinds = new Set();
+      for (const r of b.regions) for (const k of ["leaf", "conifer", "accent"]) if (r.vegetation[k]?.kind) kinds.add(r.vegetation[k].kind);
+      if (b.to?.region === "mediterranean" && b.to?.water) kinds.add("palm");
+      v7.regional([...kinds], journey.seed);
+    }
     if (!scenery) return;
     scenery.journey(journey, bio() || false, placeGrass);
     if (!natural()) return;
@@ -1631,10 +1676,14 @@ export function createTravelWorld(canvas, showroom = false) {
         // Deux couleurs de façade par village et par côté (variété d'un village à l'autre, peu de matériaux par secteur).
         // V7.7 : secteur avant le départ (s < 0) : indice ramené modulo 60 (multiple de 3, 4 et 5 : mêmes teintes pour s ≥ 0) (palette négative = maison sans matériau).
         for (let i = 0, f = (((Math.floor(s / 100) * 7 + (d > 0 ? 3 : 0)) % 60) + 60) % 60, palette = Object.assign([f % 4, (f + 1 + (f % 3)) % 4], { roof: f % 5 < 2 ? 1 : 0 }); i < 15; i++) {
-          const t = s + 8 + (i % 5) * 18 + (rnd() - 0.5) * 6,
-            u = d * (20 + Math.floor(i / 5) * 17 + rnd() * 4),
-            church = i === 8;
-          if (multi?.blocked(t,u,10) || (!church && rnd() < 0.18) || (nearPump(t) && u > 0 && u < 26) || nearTunnel(t, u, 12)) continue;
+          // V7.7 : les deux côtés d'un village ne se répondent plus (pas, recul et lacunes propres à chaque côté) ;
+          // une seule église par village, d'un seul côté, et au plus une tous les 300 m.
+          const g = spotHash(Math.floor(s / 100) * 31 + (d > 0 ? 7 : 3) + journey.seed),
+            step = 16 + g * 8,
+            t = s + 6 + g * 10 + (i % 5) * step + (rnd() - 0.5) * 9,
+            u = d * (20 + g * 9 + Math.floor(i / 5) * (15 + g * 6) + rnd() * 6),
+            church = i === 8 && Math.floor(s / 100) % 3 === journey.seed % 3 && d === (spotHash(Math.floor(s / 300) + journey.seed) < 0.5 ? 1 : -1);
+          if (t > s + 100 || multi?.blocked(t,u,10) || (!church && rnd() < 0.18 + 0.2 * (d > 0 ? g : 1 - g)) || (nearPump(t) && u > 0 && u < 26) || nearTunnel(t, u, 12)) continue;
           shadows.push([t - 1, u + 2, 9]);
           keep.push([t, u, nordicHouse(p, t, u, church ? "church" : "house", palette)]);
           if (natural()) obstacle(s, t, u, keep.at(-1)[2] + 1);
@@ -1658,9 +1707,11 @@ export function createTravelWorld(canvas, showroom = false) {
       if (kind === "vines" && d === (s % 200 ? 1 : -1)) {
         for (let row = 0; row < 12; row++)
           for (let j = 0; j < 25; j++) {
+            // V7.7 : rangs calés au-delà de l'emprise réelle de la route (2 × 2 voies, bretelles, accès), jamais dessus.
             const t = s + row * 8 + 4,
-              u = d * (10 + j * 1.52);
+              u = d * (Math.max(10, (multi ? multi.reserve(t, d) : 6.2) + 4) + j * 1.52);
             if (nearPump(t) && u > 0 && u < 21) continue;
+            if (multi?.blocked(t, u, 1.2) || wet(t, u) || nearTunnel(t, u, 1) || (atSite(t) && abs(u) < 26) || (town && distanceToCity(t) < 340)) continue;
             const vine = mesh(
               new T.PlaneGeometry(1.6, 1.48),
               vines,

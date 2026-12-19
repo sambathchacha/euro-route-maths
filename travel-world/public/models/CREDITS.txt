@@ -29,3 +29,17 @@ V7.4 — Apartment Building [Game Asset], Jen S Abbott (jsabbott)
 https://sketchfab.com/3d-models/apartment-building-game-asset-187f41f6c7404a488857faf79c7f73c0
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Adaptations : échelle 0,65, verre réaffecté au matériau urbain partagé, textures WebP.
+
+V7.7 — Arbres régionaux (travel-world/v77/*.glb, 21 fichiers : 7 essences × 3 niveaux de détail)
+Umbrella Pine — rhcreations (https://sketchfab.com/rhcreations), https://sketchfab.com/models/0de584cdb07a408c8e411d892cb2c9a7
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Date palm and vegetation — borsh_and (https://sketchfab.com/borsh_and), https://sketchfab.com/models/734c4537ca8547209a54df49f134824a
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Slender Cypress Tree, Provence Cypress, Centuries-Old Olive Tree, Old Twisted Olive Tree — Noobozkurt (https://sketchfab.com/noobozkurt)
+https://sketchfab.com/models/68ea3acde75945bd971f5955f621ab3a, …/fb2100b708e147d2b0a4717a8517d1a3, …/82572e3c745d4dec9ed1b5669e64f02b, …/d6563ccf8858473aac06d446d9a89a20
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ (crédit facultatif, indiqué par courtoisie)
+Adaptations : sélection, fusion, pivot au pied, normalisation, décimation en trois niveaux, textures WebP, attributs quantifiés.
+
+V7.7 — Atlas de façades régionales (assets/architecture/atlas_*.webp : brique britannique, colombages, chalet alpin, fenêtres méditerranéennes)
+Images fournies par le propriétaire du projet (dossier Google Drive des atlas architecturaux, 18 décembre 2026). Images vraisemblablement générées par IA (aucune métadonnée d’auteur) ; provenance et droits à confirmer par le propriétaire avant toute redistribution publique.
+Adaptations : retrait des gouttières, recadrage de 4 px, quatre tuiles de 256² par atlas 512², WebP qualité 80.

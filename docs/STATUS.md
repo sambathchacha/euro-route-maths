@@ -4,6 +4,14 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
+## V7.7 · intégration finale, non publiée
+
+- Branche `feature/v7-final-integration` : V7.6 et ressources régionales (`26f96c0`), plus arrivées (`f477f50`). [Détails, mesures et captures](v7-7-final/README.md).
+- Arbres régionaux GLB chargés à la demande par essence et par profil. Les oliviers sont écartés (modèles défectueux).
+- Atlas de façades régionales : provenance à confirmer avant diffusion.
+- Corrections de placement ; baie d'arrivée adaptée à la circulation à gauche.
+- Tests : unitaires, e2e trajet et balade, sélecteur et balayage des 202 sens verts. La suite navigateur historique attend le parcours sans 3D. Elle échoue sur la base, sauf `ovmap`, qui n'y passait qu'à cause du plantage de palette aujourd'hui corrigé ([détail](v7-7-final/README.md#tests)). Démo non publiée, en attente d'autorisation.
+
 ## V7.7 · arrivées immersives, non publiée
 
 - Branche `feature/v7-immersive-arrivals` (depuis `533ccd1`). [Gabarits, séquence, mesures et captures](v7-7/README.md).
