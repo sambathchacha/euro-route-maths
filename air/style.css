@@ -396,6 +396,7 @@ body.air-open {
   .air-map {
     inset: 0 0 46dvh;
   }
+  #screen-air:has(.folded) .air-zoom { bottom: 10px; }
   #screen-air:has(.folded) .air-map {
     bottom: 60px;
   }
@@ -411,7 +412,7 @@ body.air-open {
   }
   .air-zoom {
     display: flex;
-    bottom: 10dvh;
+    bottom: calc(12dvh + 10px);
     left: 6px;
   }
   .air-source {

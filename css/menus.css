@@ -879,3 +879,7 @@
 @media(max-width:600px){.choices .tiles:has(.art-world){grid-template-columns:1fr}}
 #air-link{min-height:48px;background:#075e88;border-color:#76dcff}
 .atlas-actions:has(#air-link){flex-wrap:wrap}
+@media (max-width:600px) and (orientation:portrait){
+  .choices .tiles:not(.chapters):has(.art-world) button{min-height:max(112px,14dvh)}
+  .choices .art-world:after{font-size:64px;left:auto;top:3%;right:19%;background:none}
+}
