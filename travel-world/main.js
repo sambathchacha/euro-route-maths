@@ -212,13 +212,15 @@ export function createTravelWorld(canvas, showroom = false) {
       token.provider=provider;
       await provider.preload();
       // V7.4.1 : voitures garées prêtes avant le premier montage (sinon volumes de repli jusqu'au secteur suivant).
-      parkedRoots=await pilotModels({low:320,high:384,ultra:480}[profile]).catch(()=>null);
       if(token!==loading)return;
+      const roots=await pilotModels({low:320,high:384,ultra:480}[profile]).catch(()=>null);
+      if(token!==loading)return;
+      parkedRoots=roots;
       loading=null;
       catalogue=provider;
       clearSectors();
       resetRoad(true);
-      if(!job)refresh();
+      if(!job || state==="paused")refresh();
     }).catch(error=>{
       if(token!==loading)return;
       loading=null;token.provider?.dispose();
@@ -230,7 +232,7 @@ export function createTravelWorld(canvas, showroom = false) {
     town?.dispose();town=null;
     urbanProps?.dispose();urbanProps=null;
     loading?.provider?.dispose();loading=null;
-    catalogue?.dispose();catalogue=null;
+    catalogue?.dispose();catalogue=null;parkedRoots=null;
     urbanFailed=false;
   }
   const pilot = () => isV7Route(journey);
@@ -1533,6 +1535,7 @@ export function createTravelWorld(canvas, showroom = false) {
     pilotInfra: (j) => (isV7Route(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
   const moveTraffic = traffic({
+    disposed: () => state === "disposed",
     corridor,
     textureLimit: () => urbanEnabled && allowMulti ? ({low:320,high:384,ultra:480}[profile]??0) : profile === "low" ? 512 : profile === "high" ? 768 : 0,
     // Low : quatre véhicules affichés (les plus proches), pour tenir 120 appels de dessin sur l'E18.
@@ -2294,11 +2297,11 @@ export function createTravelWorld(canvas, showroom = false) {
       town.update(s,illuminate.light);
       catalogue.update(illuminate.light);
       // A stopped car has no animation loop to display the final texture tier.
-      if(!job && pendingRedraw!==catalogue && catalogue.library.busy()){
+      if((!job || state==="paused") && pendingRedraw!==catalogue && catalogue.library.busy()){
         const owner=pendingRedraw=catalogue;
         owner.library.whenIdle().then(()=>{
           if(pendingRedraw===owner)pendingRedraw=null;
-          if(catalogue===owner && town && !job && state!=="disposed") draw();
+          if(catalogue===owner && town && (!job || state==="paused") && state!=="disposed") draw();
         });
       }
     }
@@ -2565,7 +2568,7 @@ export function createTravelWorld(canvas, showroom = false) {
             if (m.map) { m.map.dispose(); m.map.needsUpdate = true; }
           }
         }
-        if (!job) refresh();
+        if (!job || state === "paused") refresh();
       });
       resetRoad(true);
       // V7.3 : V7 déjà prêt (trajet suivant) : son rappel ne revient pas, le paysage s'active ici.

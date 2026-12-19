@@ -40,7 +40,8 @@
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     const world = TravelWorld.createTravelWorld(canvas);
-    s.controller.signal.addEventListener('abort', () => world.dispose(), { once: true });
+    // Ne pas conserver une fermeture vers chaque ancien monde jusqu'à la fin du trajet.
+    s.world = world;
     world.startJourney(s.route);
     return world;
   }
@@ -53,7 +54,7 @@
     s.paused = snap.state === 'paused';
     try {
       old.dispose();
-      const w = s.world = mount(s);
+      const w = mount(s);
       s.prepare?.(w);
       if (s.pace) w.setPace(s.pace);
       const leg = s.leg, progress = snap.progress;
@@ -81,7 +82,8 @@
     try {
       if (!s.world) {
         s.route = route;
-        s.world = mount(s);
+        signal.addEventListener('abort', () => s.world?.dispose(), { once: true });
+        mount(s);
         canvas.addEventListener('webglcontextlost', e => {
           e.preventDefault();
           fail(s, 'WebGL');

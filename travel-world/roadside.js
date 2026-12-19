@@ -14,7 +14,19 @@ const trafficBase = new URL(
 );
 // Ordre des emplacements du trafic (0 à 3 : voie opposée ; 4 et 5 : même sens).
 const PILOT_TRAFFIC = ["fourgon", "citadine", "monospace", "berline", "pickup", "camionnette"];
+// Conserver les six fichiers compressés, pas les graphes de scène du premier
+// profil. Un changement de plafond reconstruit uniquement le jeu actif.
+const binaries = new Map();
 let pilotFleet = null;
+function trafficFile(id) {
+  if (!binaries.has(id)) {
+    const loader = new T.FileLoader().setResponseType("arraybuffer");
+    const file = loader.loadAsync(new URL(id + ".glb", trafficBase).href)
+      .catch(error => { binaries.delete(id); throw error; });
+    binaries.set(id, file);
+  }
+  return binaries.get(id);
+}
 function loadPilotFleet(limit) {
   const flat = new Map(),
     loader = new GLTFLoader();
@@ -26,8 +38,8 @@ function loadPilotFleet(limit) {
   };
   return Promise.all(
     PILOT_TRAFFIC.map((id) =>
-      loader
-        .loadAsync(new URL(id + ".glb", trafficBase).href)
+      trafficFile(id)
+        .then(bytes => loader.parseAsync(bytes, trafficBase.href))
         .then((gltf) => {
           const root = gltf.scene;
           root.traverse((o) => {
@@ -61,11 +73,19 @@ function loadPilotFleet(limit) {
 
 // V7.4.1 : les voitures garées des villes réutilisent les mêmes modèles (une seule lecture des GLB).
 export function pilotModels(limit) {
-  return (pilotFleet ||= loadPilotFleet(limit));
+  if (!pilotFleet || pilotFleet.limit !== limit) {
+    const entry = pilotFleet = { limit, models: loadPilotFleet(limit) };
+    // Réessayer les fichiers manquants au trajet suivant, sans perdre les autres.
+    entry.models.then(roots => {
+      if (pilotFleet === entry && roots.includes(null)) pilotFleet = null;
+    });
+  }
+  return pilotFleet.models;
 }
 
 // Moving scenery uses travelled metres as its clock. A stopped car freezes everything.
 export function traffic({
+  disposed = () => false,
   corridor = () => null,
   textureLimit,
   visibleCars = () => Infinity,
@@ -131,9 +151,11 @@ export function traffic({
   const contacts = cars.map((g) => g.children.find((o) => o.material === shade));
   let fleet = null;
   function equip(models) {
-    models.forEach((root, i) => {
-      if (!root) return;
-      if (root.userData.lights) return void (cars[i].add(root), (cars[i].userData.model = root));
+    models.forEach((template, i) => {
+      if (!template) return;
+      // Les géométries restent partagées avec le parking, les feux et le
+      // parent Three.js appartiennent uniquement à ce monde.
+      const root = template.clone();
       const box = new T.Box3().setFromObject(root),
         w = box.max.x - box.min.x,
         h = box.max.y - box.min.y,
@@ -188,8 +210,8 @@ export function traffic({
     if (nordic && !fleet)
       fleet = new Promise((next) => setTimeout(next))
         .then(afterDecor)
-        .then(() => (pilotFleet ||= loadPilotFleet(textureLimit?.())))
-        .then(equip);
+        .then(() => disposed() ? null : pilotModels(textureLimit?.()))
+        .then(models => { if (models && !disposed()) equip(models); });
     cars.forEach((g, i) => {
       const model = g.userData.model,
         modern = !!(nordic && model);
