@@ -4,13 +4,13 @@
 
 La mission de fusion réunit `49bd4f8` et `c9b080e` sur `feature/integration-3d-pedagogie`. Aucun déploiement. Voir les [décisions de fusion](BUGS.md).
 
-## V7.7 · intégration finale, non publiée
+## V7.7 · intégration finale, démo publiée
 
 - Branche `feature/v7-final-integration` : V7.6 et ressources régionales (`26f96c0`), plus arrivées (`f477f50`). [Détails, mesures et captures](v7-7-final/README.md).
 - Arbres régionaux GLB chargés à la demande par essence et par profil. Les oliviers sont écartés (modèles défectueux).
 - Atlas de façades régionales (Gemini) : diffusion confirmée par le propriétaire le 19 décembre.
 - Corrections de placement ; baie d'arrivée adaptée à la circulation à gauche.
-- Tests : unitaires, e2e trajet et balade, sélecteur et balayage des 202 sens verts. La suite navigateur historique attend le parcours sans 3D. Elle échoue sur la base, sauf `ovmap`, qui n'y passait qu'à cause du plantage de palette aujourd'hui corrigé ([détail](v7-7-final/README.md#tests)). Démo non publiée, en attente d'autorisation.
+- Tests : unitaires, e2e trajet et balade, sélecteur et balayage des 202 sens verts. La suite navigateur historique attend le parcours sans 3D. Elle échoue sur la base, sauf `ovmap`, qui n'y passait qu'à cause du plantage de palette aujourd'hui corrigé ([détail](v7-7-final/README.md#tests)). Démo publiée avec l'accord du propriétaire : source `458c585`, Pages `45696a8` ([historique](CHANGELOG.md)), 497 fichiers servis identiques à l'export. `main` et site officiel inchangés.
 
 ## V7.7 · arrivées immersives, non publiée
 
