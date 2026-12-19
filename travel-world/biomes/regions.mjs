@@ -80,7 +80,7 @@ REGIONS.temperate = {
     saturation: 0.86,
   }),
   vegetation: {
-    forest: 0.62,
+    forest: 0.8, // route finale : bosquets et haies plus présents (0.62 en V7.5)
     broadleaf: [0.85, 0.72],
     leaf: { kind: "leaf", h: [8, 6], slim: 1.15 }, // chênes, hêtres (feuillu élargi)
     conifer: { kind: "pine", h: [9, 8], slim: 1 },
@@ -160,7 +160,7 @@ REGIONS.mediterranean = {
     saturation: 0.8,
   }),
   vegetation: {
-    forest: 0.42,
+    forest: 0.52, // route finale (0.42 en V7.5)
     broadleaf: [0.7, 0.45], // oliviers et chênes verts en lisière, pins en bosquets
     leaf: { kind: "olive", h: [3.6, 2.2], slim: 1.45 }, // olivier : feuillu bas et large
     conifer: { kind: "stonepine", h: [8, 5], slim: 1.35 }, // pin parasol : pin trapu et élargi
@@ -280,7 +280,7 @@ REGIONS.atlantic = {
     saturation: 0.86,
   }),
   vegetation: {
-    forest: 0.5,
+    forest: 0.68, // route finale : bocage plus dense (0.5 en V7.5)
     broadleaf: [0.78, 0.6],
     leaf: { kind: "leaf", h: [6, 5], slim: 1.2 }, // chênes et frênes du bocage, battus par le vent
     conifer: { kind: "pine", h: [8, 7], slim: 1 },

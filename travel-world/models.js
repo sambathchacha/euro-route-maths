@@ -56,8 +56,10 @@ function finish(source, paint) {
   return m;
 }
 
+const BEAM = new T.Color(0xfff1c8), GLOW = new T.Color(0xff2a1a);
 export function modelSlot() {
-  let current,
+  let lit = 0,
+    current,
     abort,
     axles = [],
     start,
@@ -69,6 +71,7 @@ export function modelSlot() {
     current = null;
     axles = [];
     elapsed = null;
+    lit = 0;
   }
   async function select(id, paint, attach) {
     clear();
@@ -115,6 +118,16 @@ export function modelSlot() {
     select,
     spin(s) {
       for (const w of axles) w.rotation.x = -s / w.position.y;
+    },
+    // Route finale : phares et feux arrière allumés la nuit et sous le tunnel (k de 0 à 1).
+    lights(k) {
+      if (!current || k === lit) return;
+      lit = k;
+      current.traverse((o) => {
+        const m = o.isMesh && o.material;
+        if (m?.name === "Light") m.emissive.setHex(0x181a1b).lerp(BEAM, k);
+        else if (m?.name === "Tail") m.emissive.setHex(0xc10a08).lerp(GLOW, k);
+      });
     },
     stats: () => ({
       format: current ? "glb" : "procedural",

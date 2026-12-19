@@ -1159,9 +1159,13 @@ export function createTravelWorld(canvas, showroom = false) {
     // A flat, non-drivable apron carries sidewalks and building foundations.
     const tm=terrainMaterials(2), water=shoreMaterials(2).water;
     const end=start+100, inner=start===1500&&town.arrival?(town.arrival.kind==="panorama"?8:50):105;
+    // Route finale : dalle limitée à la profondeur bâtie de la zone (lots à 30–50 m de l'axe), prairie au-delà :
+    // plus de grandes étendues de béton nu en périphérie.
+    const zone=town.plan.at(start+50).zone?.id, slab=inner<105?inner:({Z4:72,Z3:52,Z2:60,Z1:58}[zone]??105);
     for(const d of [-1,1]){
       const curb=t=>d*(multi.layout.side(multi.layout.section(t),d).paved+.03);
-      strip(start,end,curb,d*inner,tm.concrete,5,20,.022,ground);
+      strip(start,end,curb,d*slab,tm.concrete,5,20,.022,ground);
+      if(slab<inner)strip(start,end,d*slab,d*inner,tm.meadow,8,2.8/8,.026,ground);
       const {city}=town.plan.at(start+50);
       for(const [range,width] of [[city.water===d&&city.quay,6],[city.bridge,3]]){
         if(!range)continue;
@@ -2272,6 +2276,7 @@ export function createTravelWorld(canvas, showroom = false) {
     moveTraffic(s, journey, conditions, multi?.path?.transfer?
       vehicles.filter(a=>multi.path.at(a.s).mode==="car"):vehicles);
     conditions = illuminate(s, journey, camera, tunnelShift);
+    slot.lights?.(Math.round(20 * Math.max(illuminate.light.lamps || 0, illuminate.light.shelter || 0)) / 20);
     // V7.5 : eau, relief de l'horizon et brume de la région, fondus aux frontières (Scandinavie : valeurs neutres).
     const here = bio() && Math.max(0, Math.min(1499.9, s));
     if (pilot()) shoreMaterials(2).update(performance.now() / 1000, illuminate.light, here === null ? null : bio().mix(here, (r) => r.water));
