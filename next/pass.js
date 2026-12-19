@@ -17,38 +17,49 @@ function direction(text){
  })
 }
 function surface(assets){
- const asphalt=pbr(0xc5c4db,.03,.69,{map:assets.road,normalMap:assets.normal,normalScale:new T.Vector2(.47,.47),roughnessMap:assets.orm})
+ const asphalt=pbr(0x848cad,.03,.69,{map:assets.road,normalMap:assets.normal,normalScale:new T.Vector2(.47,.47),roughnessMap:assets.orm})
  asphalt.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
  #include <map_fragment>
  vec2 pos=vMapUv*5.;
  float lane=abs(mod(abs(pos.x)-1.15,3.6)-1.8);
- float rut=smoothstep(.35,0.,abs(lane-.87));
- float patch=texture2D(map,vMapUv*.202).r;
+ float rut=(1.-smoothstep(0.,.35,abs(lane-.87)));
+ float patchValue=texture2D(map,vMapUv*.202).r;
  float edge=1.-smoothstep(.2,1.8,abs(pos.x));
- diffuseColor.rgb*=(.86+.84*patch-.19*rut-.42*edge);
+ diffuseColor.rgb*=(.86+.84*patchValue-.19*rut-.42*edge);
  `).replace('#include <roughnessmap_fragment>',`
  #include <roughnessmap_fragment>
- roughnessFactor=clamp(roughnessFactor+.12-.13*rut+.19*patch,.38,.95);
+ roughnessFactor=clamp(roughnessFactor+.12-.13*rut+.19*patchValue,.38,.95);
  `)
  }
  return asphalt
 }
 export function pass(scene,opt,assets){
  const road=surface(assets)
- const white=pbr(0xeae6d9,0,.7),silver=pbr(0xb9c0c8,.58,.32),concrete=pbr(0x929298),post=pbr(0x555662,.58,.47),amber=paint(0xffbf5b)
- const grass=pbr(0xc8cb8f,0,1,{map:assets.grass,side:T.DoubleSide,vertexColors:true})
+ const white=pbr(0xeae6d9,0,.7),silver=pbr(0xb9c0c8,.58,.32),concrete=pbr(0xb7bed1,0,.81,{map:assets.concrete}),post=pbr(0x404550,.58,.47),amber=paint(0xffbf5b)
+ const grass=pbr(0xdadeab,0,1,{map:assets.grass,side:T.DoubleSide,vertexColors:true})
  grass.onBeforeCompile=shader=>{
  shader.uniforms.crag={value:assets.rock}
  shader.fragmentShader='uniform sampler2D crag;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
  vec3 rock=texture2D(crag,vMapUv*.51).rgb;
  float stone=smoothstep(.1,.59,1.-abs(inverseTransformDirection(normalize(vNormal),viewMatrix).y)+.35*rock.r);
- diffuseColor.rgb=mix(diffuseColor.rgb*texture2D(map,vMapUv).rgb,rock*vec3(.99,.88,.86),stone);
+ diffuseColor.rgb=mix(diffuseColor.rgb*texture2D(map,vMapUv).rgb,rock*vec3(.68,.66,.77),stone);
  `)
  }
- const plaster=[0xf1dfbc,0xe5ccae,0xecc38b,0xf5ebd7].map(c=>pbr(c))
- const oak=pbr(0x56352a),windowMat=pbr(0x253444,.45,.18),roof=pbr(0x4c4143)
+ const plaster=[0xf1dfbc,0xe5ccae,0xecc38b,0xf5ebd7].map(c=>pbr(c,0,.96,{map:assets.plaster}))
+ const oak=pbr(0x926351,0,.69,{map:assets.wood}),windowMat=pbr(0x253444,.45,.18),roof=pbr(0x4c4143,.2,.65,{map:assets.concrete})
  const cube=new T.BoxGeometry()
+ const crags=new T.IcosahedronGeometry(.52,3)
+ const pos=crags.attributes.position
+ for(let i=0;i<pos.count;i++){
+ let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+ let f=1+.13*Math.cos(x*16+y*7)*Math.sin(z*12-y*8)+.052*Math.cos(x*30-y*33+z*13)
+ pos.setXYZ(i,x*f,y*f,z*f)
+ }
+ crags.computeVertexNormals()
+ const cragMat=pbr(0xa6a7c7,0,.93,{map:assets.rock})
+ const lamp=paint(0xffdfad)
+ 
  const sectors=[]
  for(let id=-1;id<=Math.ceil(length/tile)+2;id++){
  const start=id*tile,r=random(50+id*17391),root=new T.Group();scene.add(root)
@@ -62,16 +73,20 @@ export function pass(scene,opt,assets){
  const geometry=[]
  const ribbons=(m,profile,at=0,to=tile,step=2)=>{
  const n=Math.ceil((to-at)/step)
- const g=grid(profile.length-1,n,(i,j)=>[frame(start+mix(at,to,j/n)).point(...profile[i])])
+ const g=grid(profile.length-1,n,(i,j)=>[frame(start+mix(at,to,j/n)).point(...profile[i]),[i*.13,(at+(to-at)*j/n)/4]])
  geometry.push([m,g])
  }
  ribbons(concrete,[[-.62,-.13],[-.62,.24],[-.31,.68],[-.29,.94],[.29,.94],[.31,.68],[.62,.24],[.62,-.13]])
  const supports=[],reflectors=[]
+ for(let j=0;j<tile;j+=5){
+ const a=frame(start+j)
+ supports.push([new T.Matrix4().makeRotationY(a.yaw).scale(new T.Vector3(.613,.32,.031)).setPosition(...a.point(0,.786))])
+ }
  for(let side of [-1,1]){
  const distances=[10.35,11,12.5,14,16,19,22,25,29,34,41,49,60,74,90,110,136,170,215]
  mesh(root,grid(distances.length-1,64,(i,j)=>{
  let s=start+j*2.5,d=side*distances[i],h=ground(s,d),pt=frame(s).point(d,h)
- let shade=(.74+.23*Math.sin(s*.081+d*.09)+.07*Math.sin(d*.39))*(1-smooth(24,93,h)*.47)
+ let shade=(.67+.27*Math.sin(s*.081+d*.09)+.07*Math.sin(d*.39))*(1-smooth(24,93,h)*.47)
  return [pt,[(pt[0]+h*side*.35)/6,(pt[2]+h*.21)/6],[shade,shade,shade]]
  }),grass,true)
  for(let d of [1.12,8.35])ribbons(white,[[side*d-.085,.019],[side*d+.085,.019]])
@@ -82,7 +97,7 @@ export function pass(scene,opt,assets){
  const a=frame(start+j)
  const matrix=(d,y,w,h,l)=>new T.Matrix4().makeRotationY(a.yaw).scale(new T.Vector3(w,h,l)).setPosition(...a.point(d,y))
  supports.push([matrix(9.86*side,.415,.12,.88,.15)])
- if(j%16===0)reflectors.push([matrix(side*9.72,.92,.16,.12,.091)],[matrix(side*.52,.7,.095,.135,.078)])
+ if(j%16===0)reflectors.push([matrix(side*9.72,.92,.16,.12,.091)],[matrix(side*.322,.778,.078,.099,.063)])
  }
  }
  instances(root,cube,post,supports);instances(root,cube,amber,reflectors,false)
@@ -113,47 +128,72 @@ export function pass(scene,opt,assets){
  // Hamlet plots on the uphill side. The masonry plinth continues into the slope.
  const village=[2,3,7,9,10,14,20,21,24,27,28].includes(id)
  if(village)for(let i=0;i<5;i++){
- let s=start+15+i*29,d=-19-r()*14,f=frame(s),a=f.yaw+.24*(r()-.5),h=ground(s,d),p=new T.Vector3(...f.point(d,h))
- let floors=2+Math.floor(r()*2),top=floors*2.65
+ let s=start+15+i*29,d=-19-r()*14,f=frame(s),a=f.yaw+.24*(r()-.5),h=ground(s,d)-1.12,p=new T.Vector3(...f.point(d,h))
+ let floors=2+Math.floor(r()*3),top=floors*2.65
  const part=(m,w,b,l,x,y,z,rz=0)=>box(m,w,b,l,...new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),a).add(p),a,0,rz)
- part(plaster[i%4],9,top+8,11,0,top*.5-4,0)
+ part(concrete,9.25,17,11.25,0,-8.5,0)
+ part(plaster[(i+id)%4],9,top,11,0,top*.5,0)
+ for(let row=0;row<8;row++)part(oak,8.52-row*1.04,.297,11,0,top+row*.233,0)
  part(oak,9.12,2.5,11.08,0,top-1.25,0)
  for(let side of [-1,1]){
  part(roof,5.92,.351,12.41,side*2.64,top+.87,0,-side*.445)
  for(let level=0;level<floors;level++){
  for(let j=-1;j<2;j++){
+ part(plaster[3],.083,1.49,.265,j*2.53,level*2.65+1.35,side*5.49)
+ part(oak,1.78,.11,.44,j*2.53,level*2.65+.57,side*5.49)
+ part(plaster[3],.27,1.48,.093,side*4.5,level*2.65+1.35,j*2.92)
  part(windowMat,1.42,1.48,.21,j*2.53,level*2.65+1.35,side*5.49)
  part(windowMat,.21,1.46,1.47,side*4.5,level*2.65+1.35,j*2.92)
  }
- if(level>0){part(oak,.23,.69,9,side*5.21,level*2.65+.35,0);part(oak,1.07,.15,9,side*4.93,level*2.65,0)}
+ if(level>0){
+ if(opt.shadow)for(let k=-8;k<=8;k++)part(oak,.13,.89,.113,side*5.21,level*2.65+.445,k*.535)
+ part(oak,.23,.118,9,side*5.21,level*2.65+.89,0);part(oak,1.07,.15,9,side*4.93,level*2.65,0)}
  }
  }
  part(plaster[1],.82,2.57,.79,2,top+1.58,-2)
  }
+ if(village||signAt!==null)for(let i=0;i<4;i++){
+ let f=frame(start+20+i*40)
+ box(post,.115,9.54,.115,...f.point(0,4.76),f.yaw)
+ for(let d of [-1,1]){
+ box(post,2.14,.095,.102,...f.point(d,9.61),f.yaw,0,d*.158)
+ box(post,1,.145,.339,...f.point(d*2.295,9.79),f.yaw)
+ box(lamp,.901,.047,.31,...f.point(d*2.295,9.71),f.yaw)
+ }
+ }
  finish()
  const trees=assets.trees.map(()=>[]),close=assets.trees.map(()=>[]),rocks=[]
- for(let i=0;i<390;i++){
+ for(let i=0;i<575;i++){
  let s=start+r()*tile,d=(r()<.52?-1:1)*(13+Math.pow(r(),1.72)*133)
- if(village&&d<0&&d>-42)continue
+ if(village&&d<0&&d>-42&&d<-14)continue
  let h=ground(s,d),f=frame(s),type=Math.floor(r()*assets.trees.length)
- let tall=(6+13*r())*(type===1?.7:1)
- if(h<-3||h>96)continue
- const matrix=new T.Matrix4().makeRotationY(r()*6.28).scale(new T.Vector3(tall,tall,tall)).setPosition(...f.point(d,h-1.25))
+ let tall=(6+14*r())*(type===1?.7:1)
+ if(village&&d<0&&d>=-17)tall*=.4
+ if(h< -1.65||h>96||d>0&&(s<650||s>3960))continue
+ const matrix=new T.Matrix4().makeRotationY(r()*6.28).scale(new T.Vector3(tall,tall,tall)).setPosition(...f.point(d,h-1.65))
  const clr=new T.Color().setRGB(.65+r()*.5,.71+r()*.5,.68+r()*.46)
- if(i<390*opt.forest&&Math.abs(d)>14&&(Math.abs(d)>32||r()>.39)) {
+ if(i<575*opt.forest&&Math.abs(d)>14&&(Math.abs(d)>32||r()>.3)) {
  trees[type].push([matrix,clr]);if(Math.abs(d)<38)close[type].push([matrix,clr])
  }
  if(d<0&&d>-33&&h>1){
- let scale=4+9*r()
- rocks.push([new T.Matrix4().makeRotationY(r()*6).scale(new T.Vector3(scale*.65,scale,scale)).setPosition(...f.point(d-2,h-.61*scale))])
+ let scale=Math.min(3+6*r(),-d-10.9)
+ rocks.push([new T.Matrix4().makeRotationY(r()*6).scale(new T.Vector3(scale*.76,scale,scale*.76)).setPosition(...f.point(d-2,h-.44*scale))])
  }
+ }
+ const shrubs=[]
+ for(let i=0;i<98;i++){
+ let d=(r()<.5?1:-1)*(11.6+7*r()),s=start+r()*tile,h=ground(s,d),size=1.1+2.55*r()
+ if(h< -1.72||r()>opt.forest)continue
+ let f=frame(s)
+ shrubs.push([new T.Matrix4().makeRotationY(f.yaw+(d<0?1:-1)*(.36+r()*.9)).scale(new T.Vector3(size,size,size)).setPosition(...f.point(d,h-.42)),new T.Color().setRGB(.56+r()*.7,.61+r()*.5,.53+r()*.51)])
  }
  const plant=(obj,matrices,parent,cast)=>obj.forEach(({g,m})=>instances(parent,g,m,matrices,cast))
+ plant(assets.scrub,shrubs,root,false)
  assets.trees.forEach(({lod,full},i)=>{
  plant(lod,trees[i],far,false)
  if(opt.shadow){plant(full,close[i],near,true);plant(lod,trees[i].filter(t=>!close[i].includes(t)),near,false)}
  })
- plant(assets.rockMesh,rocks,root,true)
+ instances(root,crags,cragMat,rocks,true)
  sectors.push({root,near,far,start})
  }
  return s=>{for(let {root,near,far,start} of sectors){

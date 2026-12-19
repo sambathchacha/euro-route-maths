@@ -19,27 +19,38 @@ export function frame(s){
 export function simulation(){
  const seed=random(515),traffic=[]
  for(const [lane,speed,start] of [[2.95,29,53],[6.55,21,29],[-2.95,-32,83],[-6.55,-25,19]]){
-  for(let base=start-3600,i=0;base<6100;base+=120,i++){
+  let previous=-1;for(let base=start-3600,i=0;base<6100;base+=120,i++){
    let at=base+(i%3===0?0:seed()*64-32)
-   traffic.push({lane,speed,at,s:at,model:i%3===0&&Math.abs(lane)>5?3:Math.floor(seed()*6),tint:seed()})
+   let model=Math.floor(seed()*6)
+ if(i===30)model=lane>5?1:lane< -5?4:lane>0?2:0
+ if(previous===model&&i!==30)model=(model+2)%6
+ previous=model
+ traffic.push({lane,speed,at,s:at,model})
   }
  }
+ traffic.reverse() // Process the lead car first so a stopped player creates a queue.
  const car={s:0,x:2.95,v:32,side:0,clock:0,brake:false}
  function reset(s=0){Object.assign(car,{s:clamp(s,0,length),x:2.95,v:32,side:0,clock:0,brake:false})
- for(const a of traffic){a.s=a.at;if(Math.abs(a.s-car.s)<12&&a.lane===car.x)a.s+=32}}
+ for(const a of traffic){a.s=a.at;if(Math.abs(a.s-car.s)<12&&a.lane===car.x)a.s+=24}}
  function tick(dt,steer,power){
  if(car.s>=length)return
  car.clock+=dt
  car.v=clamp(car.v+dt*(power>0?8.6-.085*car.v:power<0?-14: (car.v>32?-1.5:0)),0,72)
  car.brake=power<0
- car.side=mix(car.side,steer*Math.min(car.v*.45,6.6),1-Math.exp(-dt*8))
+ const target=steer?steer*6.6:clamp(((car.x<4.75?2.95:6.55)-car.x)*4,-3,3)
+ car.side=mix(car.side,clamp(target,-car.v*.45,car.v*.45),1-Math.exp(-dt*9))
  let x=clamp(car.x+car.side*dt,1.98,7.72)
  let s=car.s+car.v*dt*frame(car.s).c
+ let ahead=Infinity,lane=0
  for(const a of traffic){
- a.s+=a.speed*dt*frame(a.s).c
- if(a.lane<0||Math.abs(a.s-s)>7||Math.abs(x-a.lane)>2.02)continue
- if(Math.abs(car.x-a.lane)>2.02){x=car.x;car.side=0}
- else if(a.s>car.s){s=Math.min(s,a.s-6);car.v=Math.min(car.v,a.speed);car.brake=true}
+ if(lane!==a.lane){ahead=Infinity;lane=a.lane}
+ const before=a.s
+ a.s=Math.min(ahead-7,a.s+a.speed*dt*frame(a.s).c)
+ if(a.lane>0&&before<car.s&&Math.abs(car.x-a.lane)<2.13)a.s=Math.min(a.s,car.s-6.65)
+ ahead=a.s
+ if(a.lane<0||Math.abs(a.s-s)>7.8||Math.abs(x-a.lane)>2.13)continue
+ if(Math.abs(car.x-a.lane)>2.13){x=car.x;car.side=0}
+ else if(before>car.s){s=Math.min(s,a.s-6.65);car.brake ||= car.v>a.speed+.6;car.v=Math.min(car.v,a.speed)}
  else a.s=Math.min(a.s,s-6)
  }
  car.s=clamp(s,car.s,length);car.x=x

@@ -26,7 +26,7 @@ export function batch(parent){
  function add(g,m,x=0,y=0,z=0,ry=0,rx=0,rz=0){
  if(!groups.has(m))groups.set(m,[])
  g.rotateZ(rz).rotateX(rx).rotateY(ry).translate(x,y,z)
- groups.get(m).push(g.index?g:g.toNonIndexed())
+ groups.get(m).push(g)
  }
  return {add,box:(m,w,h,d,...args)=>add(new T.BoxGeometry(w,h,d),m,...args),finish(){
  for(let [m,gs] of groups){

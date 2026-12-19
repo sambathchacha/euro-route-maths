@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Euro-Route Next · Traversée des Alpes</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="view"></canvas><div id="vignette"></div><output id="stats"></output>
+<header><div class="flag"></div><div class="stage"><small>ZURICH <i>⟶</i> MILAN</small><strong id="place"></strong></div><b id="left"></b><div class="track"><div id="line"></div></div></header>
+<nav>
+<select id="quality" aria-label="Qualité graphique"><option value="low">Low</option><option value="high">High</option><option value="ultra">Ultra</option></select>
+<button id="cam" title="Changer de caméra (C)" aria-label="Caméra"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="pause" aria-label="Pause" title="Pause (Espace)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+<button id="hide" title="Masquer ou afficher (H)" aria-label="Interface"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</nav>
+<aside>
+<svg viewBox="0 0 160 160"><path d="M27 124A69 69 0 1 1 133 124" stroke="#fff5"/><path id="rpm" d="M27 124A69 69 0 1 1 133 124" pathLength="100" stroke-dasharray="100"/><path d="M137 41A69 69 0 0 1 143 108" stroke="#ff5022"/></svg>
+<strong id="speed">0</strong><small>KM/H</small><b id="gear">1</b>
+</aside>
+<footer><kbd>←</kbd><kbd>→</kbd> Direction <kbd>↑</kbd> Accélérer <kbd>↓</kbd> Freiner <kbd>C</kbd> Caméra <kbd>H</kbd> Interface</footer>
+<div id="touch"><button data-key="ArrowLeft">‹</button><button data-key="ArrowRight">›</button><button data-key="ArrowDown">−</button><button data-key="ArrowUp">+</button></div>
+<section id="banner" hidden><span>EURO-ROUTE &nbsp; / &nbsp; NEXT</span><h1 id="state"></h1><button id="go"></button></section>
+<div id="loading">EURO-ROUTE &nbsp; / &nbsp; NEXT &nbsp; • &nbsp; Chargement des Alpes…</div>
+<script src="drive.js"></script></body></html>

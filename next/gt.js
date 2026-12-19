@@ -6,7 +6,7 @@ import {mix,smooth} from './route.mjs'
 export function coupe(scene,shade,low){
  const root=new T.Group();scene.add(root)
  const {add,box,finish}=batch(root)
- const red=new T.MeshPhysicalMaterial({color:0xf5290d,roughness:.22,metalness:.48,clearcoat:low?0:1,clearcoatRoughness:.12,side:T.DoubleSide})
+ const red=new T.MeshPhysicalMaterial({color:0xeb2108,roughness:.22,metalness:.48,clearcoat:low?0:1,clearcoatRoughness:.12,side:T.DoubleSide})
  const carbon=pbr(0x151723,.38,.35,{side:T.DoubleSide}), rubber=pbr(0x12121a,0,.91),steel=pbr(0xb9c3cf,.84,.19),glass=pbr(0x0a1424,.45,.085,{side:T.DoubleSide,envMapIntensity:1.55})
  const light=paint(0xff3816,{toneMapped:false}), core=paint(0xffae76,{toneMapped:false}), dark=pbr(0x440311,.4,.16)
  function soft(m,w,h,d,r,...args){add(new RoundedBoxGeometry(w,h,d,3,r),m,...args)}
@@ -54,6 +54,11 @@ export function coupe(scene,shade,low){
  soft(carbon,1.87,.348,.32,.073,0,.339,2.04)
  soft(carbon,1.902,.064,.43,.028,0,.156,2.017)
  soft(carbon,1.822,.234,.235,.061,0,.706,2.079)
+ for(let i=-21;i<=21;i++)if(Math.abs(i)>7&&Math.abs(i)<14)box(steel,.007,.13,.006,i*.035,.363,2.203,0,0,.226)
+ for(let s of [-1,1]){
+ box(light,.176,.027,.02,s*.724,.521,2.187)
+ for(let j=0;j<5;j++)box(carbon,.389,.021,.036,s*.52,.913+j*.017,2.041-j*.073,0,.19)
+ }
  soft(red,1.87,.076,.26,.038,0,.86,2.087)
  for(let s of [-1,1]){
  soft(dark,.828,.137,.064,.032,s*.476,.711,2.192,s*.052,0,s*.064)
