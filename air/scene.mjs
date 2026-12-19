@@ -211,7 +211,8 @@ export function scene(canvas, quality, index, onLoss, ctx) {
     last = 0,
     first = true,
     time = 0,
-    spin = 0;
+    spin = 0,
+    lastPhase = '';
   renderer.setPixelRatio(Math.min(devicePixelRatio, { low: 1, high: 1.5, ultra: 2 }[quality] || 1));
   canvas.dataset.mode = quality;
   canvas.dataset.weather = atmo.weather;
@@ -220,6 +221,7 @@ export function scene(canvas, quality, index, onLoss, ctx) {
   canvas.addEventListener('webglcontextlost', onLoss);
   return {
     view: () => chosenView,
+    phase: () => lastPhase,
     setView(v) {
       if (VIEWS.includes(v)) chosenView = v;
     },
@@ -273,11 +275,15 @@ export function scene(canvas, quality, index, onLoss, ctx) {
       const night = env.night.value;
       dep.light(night);
       arr.light(night);
-      dep.group.visible = pose.v < 14000;
-      arr.group.visible = pose.v > tr.arr.threshold - 14000;
+      // Un seul aéroport à la fois (budget d'appels), et seulement à portée de vue.
+      const mid = tr.arr.threshold / 2;
+      dep.group.visible = pose.v < Math.min(9000, mid);
+      arr.group.visible = pose.v >= Math.max(mid, tr.arr.threshold - 9000);
+      terrain.ocean.visible = terrain.wet();
+      canvas.dataset.ocean = terrain.ocean.visible ? 1 : 0;
       terrain.ocean.position.set(camera.position.x, 0, camera.position.z);
       terrain.water(here.lat, time, 0);
-      shadow.visible = pose.h < 30 && (dep.group.visible || arr.group.visible);
+      shadow.visible = quality !== 'low' && pose.h < 30 && (dep.group.visible || arr.group.visible);
       shadow.position.set(0, 2.32, -pose.v);
       shadow.material.opacity = 1 - pose.h / 30;
       renderer.render(scene, camera);
@@ -285,7 +291,7 @@ export function scene(canvas, quality, index, onLoss, ctx) {
       canvas.dataset.calls = info.calls;
       canvas.dataset.triangles = info.triangles;
       canvas.dataset.rows = terrain.rows();
-      canvas.dataset.phase = pose.phase;
+      canvas.dataset.phase = lastPhase = pose.phase;
       canvas.dataset.view = view;
     },
     dispose() {

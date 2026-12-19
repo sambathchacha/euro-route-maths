@@ -41,6 +41,10 @@ void main(){
   vShade=cv.y;
   // S'efface quand la caméra traverse le nuage, plutôt qu'un aplat plein écran.
   vA=smoothstep(sx*0.35,sx*0.9,vDist)*fade;
+  // Vu de dessus, un billboard n'a pas d'épaisseur : on l'allège pour laisser voir le paysage.
+  vec3 wc=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz;
+  float dy=abs(cameraPosition.y-wc.y)/max(length(cameraPosition-wc),1.0);
+  vA*=1.0-0.7*smoothstep(0.3,0.8,dy);
   gl_Position=projectionMatrix*c;
 }`;
 const CLOUD_FRAG = /* glsl */ `
@@ -163,7 +167,7 @@ export function createAtmosphere(T, { quality, seed = 1, weather = 'clear' }) {
     for (let j = first; j <= last && n < count; j++) {
       const r = rng(hash('c' + j + ':' + seed)),
         local = clamp(cover + (fbm(j * 0.21, seed * 0.37) - 0.5) * 0.9, 0, 1),
-        k = Math.round(local * 5.2);
+        k = Math.round(local * 4.4);
       for (let i = 0; i < k && n < count; i++) {
         const hi = r() < 0.16,
           size = hi ? 900 + r() * 900 : 260 + r() * 520,

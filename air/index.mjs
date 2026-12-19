@@ -315,6 +315,7 @@ function create(host) {
       lost = true;
       return makeScene();
     }
+    if ($('view')) $('view').hidden = !view.setView;
     draw();
   }
   function draw() {
@@ -322,17 +323,16 @@ function create(host) {
     if (!view || !l) return;
     view.draw(l, waiting);
     $('progress').value = l.t;
-    $('status').textContent =
-      {
-        takeoff: 'Décollage',
-        landing: 'Atterrissage',
-        arrival: 'Bienvenue !',
-        exercise: 'Défi ' + (l.q + 1) + ' / 3',
-        flight: 'En vol',
-      }[l.phase] +
-      ' · ' +
-      Math.floor(l.t * 100) +
-      ' %';
+    // Phase précise de la scène 3D (montée, croisière, descente…), sinon la phase du vol.
+    const fine = { roll: 'Décollage', climb: 'Montée', cruise: 'Croisière', descent: 'Descente', final: 'Approche', rollout: 'Atterrissage' };
+    const phase =
+      l.phase === 'exercise'
+        ? 'Défi ' + (l.q + 1) + ' / 3'
+        : l.phase === 'arrival'
+          ? 'Bienvenue !'
+          : fine[view.phase?.()] || { takeoff: 'Décollage', landing: 'Atterrissage', flight: 'En vol' }[l.phase];
+    const left = Math.round(route.km * (1 - l.t));
+    $('status').textContent = phase + ' · ' + (left > 0 ? left.toLocaleString('fr-FR') + ' km restants' : 'arrivé') + ' · ' + Math.floor(l.t * 100) + ' %';
   }
   function volume() {
     audio.volume(
@@ -380,7 +380,7 @@ function create(host) {
       atlas = null;
       root.innerHTML = `<canvas id="air-sky"></canvas>${header(false)}
     <div class="air-dark air-track"><b>${from.city} → ${to.city}</b><progress id="air-progress" max="1"></progress><span id="air-status"></span></div>
-    <div id="air-controls" class="air-dark">${btn('pause', 'Pause')}<select id="air-speed" aria-label="Vitesse">${[1, 2, 5, 10].map((v) => `<option value="${v}">×${v}</option>`).join('')}</select>${btn('skip', 'Passer ▸')}</div>`;
+    <div id="air-controls" class="air-dark">${btn('pause', 'Pause')}<select id="air-speed" aria-label="Vitesse">${[1, 2, 5, 10].map((v) => `<option value="${v}">×${v}</option>`).join('')}</select>${btn('skip', 'Passer ▸')}${btn('view', '◉ Arrière')}</div>`;
       actions();
       makeScene();
       audio.start();
@@ -389,6 +389,21 @@ function create(host) {
         if (!paused) step(performance.now());
       });
       click('skip', () => step(performance.now(), true));
+      // Trois angles de caméra (3D uniquement), changement en douceur.
+      const names = { rear: 'Arrière', side: 'Côté', pano: 'Panorama' };
+      const label = () => {
+        $('view').textContent = '◉ ' + names[view?.view?.() || 'rear'];
+        $('view').ariaLabel = 'Changer de vue de caméra (' + $('view').textContent.slice(2) + ')';
+      };
+      $('view').hidden = !view?.setView;
+      label();
+      click('view', () => {
+        const order = Object.keys(names),
+          next = order[(order.indexOf(view.view()) + 1) % order.length];
+        view.setView(next);
+        label();
+        if (paused) draw();
+      });
       $('speed').value = speed;
       $('speed').onchange = (e) => {
         speed = Number(e.target.value);

@@ -17,7 +17,7 @@ const BT = {
   snow: { tint: [1, 1, 1], a: [0, 0.1, 0.2], b: [0, 0, 0.7], amp: 150, ridge: 0.4, lake: 0.3, river: 0 },
 };
 export const ROW_SETTINGS = {
-  low: { depth: 1500, ahead: 6, half: 4500, cell: 150 },
+  low: { depth: 2000, ahead: 4, half: 4500, cell: 125 },
   high: { depth: 1000, ahead: 9, half: 6000, cell: 93.75 },
   ultra: { depth: 1000, ahead: 12, half: 7500, cell: 62.5 },
 };
@@ -93,7 +93,8 @@ void main(){
   vec3 col=mix(base*(0.55+0.45*max(sunDir.y,0.0)),skyColor,fres*0.75);
   float spec=pow(max(dot(reflect(-sunDir,n),v),0.0),180.0);
   col+=sunColor*spec*1.6*(1.0-night);
-  float f=1.0-exp(-fogDensity*fogDensity*vDist*vDist);
+  float d=length(vW-cameraPosition); // par fragment : le plan n'a que 4 sommets
+  float f=1.0-exp(-fogDensity*fogDensity*d*d);
   gl_FragColor=vec4(mix(col,fogColor,f),1.0);
   #include <colorspace_fragment>
 }`;
@@ -229,6 +230,8 @@ export function createTerrain(T, { quality, track, arc, cities, airports, tex, e
       A = g.attributes.wa.array,
       B = g.attributes.wb.array,
       X = g.attributes.wx.array;
+    let lo = Infinity,
+      hi = -Infinity;
     for (let y = 0; y < ny; y++)
       for (let x = 0; x < nx; x++) {
         const k = y * nx + x,
@@ -260,6 +263,8 @@ export function createTerrain(T, { quality, track, arc, cities, airports, tex, e
         if (h > cap) h = cap + (h - cap) * 0.15;
         h = h * (1 - ap) + 2 * ap;
         heights[k] = h;
+        if (h < lo) lo = h;
+        if (h > hi) hi = h;
         P[3 * k] = u;
         P[3 * k + 1] = h;
         P[3 * k + 2] = -v;
@@ -300,7 +305,9 @@ export function createTerrain(T, { quality, track, arc, cities, airports, tex, e
     for (const name of ['position', 'normal', 'tint', 'wa', 'wb', 'wx']) g.attributes[name].needsUpdate = true;
     g.computeBoundingSphere();
     mesh.userData.row = j;
-    mesh.visible = true;
+    // Bande entièrement sous la mer : seul l'océan est dessiné (un appel de moins).
+    mesh.userData.wet = lo < 0.5;
+    mesh.visible = hi > -1;
   }
   // Océan : grand plan suivant la caméra.
   const oceanU = {
@@ -323,6 +330,8 @@ export function createTerrain(T, { quality, track, arc, cities, airports, tex, e
     ocean,
     settings: S,
     rows: () => live.size,
+    /* Faut-il dessiner l'océan ? (au moins une bande chargée touche l'eau) */
+    wet: () => [...live.values()].some((m) => m.userData.wet),
     /* Met à jour les bandes autour de v ; « budget » = nombre maximal de bandes reconstruites ce tour. */
     update(v, budget = 1) {
       const first = Math.floor((v - 1500) / S.depth),
