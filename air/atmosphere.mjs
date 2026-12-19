@@ -255,7 +255,7 @@ export function createAtmosphere(T, { quality, seed = 1, weather = 'clear' }) {
       }
       cloudU.fade.value = 1 - night * 0.55;
       // Pluie : seulement sous la couche nuageuse, à l'approche.
-      const raining = weather === 'rain' && h < base && near > 0.2;
+      const raining = quality === 'ultra' && weather === 'rain' && h < base && near > 0.2; // un appel de plus : Ultra seulement
       rain.visible = raining;
       if (raining) {
         rain.position.copy(camera.position);

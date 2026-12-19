@@ -8,18 +8,18 @@ import { land, biomes, BIOMES, fbm, noise, smooth, clamp } from './geo.mjs';
 const BT = {
   farm: { tint: [1, 1, 0.95], a: [0.86, 0.14, 0], b: [0, 0, 0], amp: 30, ridge: 0, lake: 0.6, river: 1 },
   forest: { tint: [0.86, 0.96, 0.88], a: [0.08, 0.92, 0], b: [0, 0, 0], amp: 70, ridge: 0.2, lake: 1, river: 1 },
-  alpine: { tint: [0.92, 0.92, 0.94], a: [0, 0.32, 0.68], b: [0, 0, 0], amp: 760, ridge: 1, lake: 0.3, river: 0.4 },
+  alpine: { tint: [0.92, 0.92, 0.94], a: [0, 0.32, 0.68], b: [0, 0, 0], amp: 760, ridge: 1, lake: 0.12, river: 0.4 },
   desert: { tint: [1.13, 0.95, 0.72], a: [0, 0, 1], b: [0, 0, 0], amp: 70, ridge: 0.1, lake: 0, river: 0 },
   savanna: { tint: [1.12, 1.02, 0.72], a: [0.34, 0.22, 0.44], b: [0, 0, 0], amp: 45, ridge: 0, lake: 0.15, river: 0.5 },
   tropical: { tint: [0.78, 1.06, 0.74], a: [0, 1, 0], b: [0, 0, 0], amp: 90, ridge: 0.3, lake: 0.3, river: 1 },
   rice: { tint: [1, 1, 1], a: [0, 0.14, 0], b: [0, 0.86, 0], amp: 8, ridge: 0, lake: 0.4, river: 1 },
-  plateau: { tint: [1.02, 0.93, 0.8], a: [0.28, 0, 0.72], b: [0, 0, 0], amp: 220, ridge: 0.5, lake: 0.2, river: 0.3 },
+  plateau: { tint: [1.02, 0.93, 0.8], a: [0.28, 0, 0.72], b: [0, 0, 0], amp: 220, ridge: 0.5, lake: 0.1, river: 0.3 },
   snow: { tint: [1, 1, 1], a: [0, 0.1, 0.2], b: [0, 0, 0.7], amp: 150, ridge: 0.4, lake: 0.3, river: 0 },
 };
 export const ROW_SETTINGS = {
   low: { depth: 2000, ahead: 4, half: 4500, cell: 125 },
-  high: { depth: 1000, ahead: 9, half: 6000, cell: 93.75 },
-  ultra: { depth: 1000, ahead: 12, half: 7500, cell: 62.5 },
+  high: { depth: 1000, ahead: 9, half: 6000, cell: 100 },
+  ultra: { depth: 1050, ahead: 11, half: 7500, cell: 75 },
 };
 
 const VERT = /* glsl */ `
@@ -90,7 +90,7 @@ void main(){
   vec3 v=normalize(cameraPosition-vW);
   float fres=pow(1.0-max(dot(n,v),0.0),4.0);
   vec3 base=mix(deep,shallow,0.25+0.35*c);
-  vec3 col=mix(base*(0.55+0.45*max(sunDir.y,0.0)),skyColor,fres*0.75);
+  vec3 col=mix(base*(0.55+0.45*max(sunDir.y,0.0))*(1.0-0.78*night),skyColor,fres*0.75);
   float spec=pow(max(dot(reflect(-sunDir,n),v),0.0),180.0);
   col+=sunColor*spec*1.6*(1.0-night);
   float d=length(vW-cameraPosition); // par fragment : le plan n'a que 4 sommets

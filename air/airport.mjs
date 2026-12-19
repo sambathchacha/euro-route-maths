@@ -243,8 +243,8 @@ export function createAirport(T, { threshold, heading, profile: P, quality, seed
     b.box(asphalt, 48, 0.1, -dv, 70, 0.2, 14);
     b.box(yellow, 48, 0.23, -dv, 66, 0.04, 0.5);
     // Panneaux de point d'attente (jaune et rouge), hors de la piste.
-    b.box(0xc62828, 19, 1.4, -dv - 9, 0.4, 1.6, 3.2);
-    b.box(yellow, 19, 1.4, -dv - 12.4, 0.4, 1.6, 3.2);
+    b.box(0xc62828, 30, 1.4, -dv - 9, 0.4, 1.6, 3.2);
+    b.box(yellow, 30, 1.4, -dv - 12.4, 0.4, 1.6, 3.2);
   }
   const A0 = 250,
     A1 = 1000;

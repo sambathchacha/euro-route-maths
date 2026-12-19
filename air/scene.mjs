@@ -212,7 +212,8 @@ export function scene(canvas, quality, index, onLoss, ctx) {
     first = true,
     time = 0,
     spin = 0,
-    lastPhase = '';
+    lastPhase = '',
+    terrainMs = 0;
   renderer.setPixelRatio(Math.min(devicePixelRatio, { low: 1, high: 1.5, ultra: 2 }[quality] || 1));
   canvas.dataset.mode = quality;
   canvas.dataset.weather = atmo.weather;
@@ -244,8 +245,11 @@ export function scene(canvas, quality, index, onLoss, ctx) {
         here = geo.at(s),
         heading = geo.heading(s);
       // Premier dessin : tout le terrain visible d'un coup ; ensuite une bande par image au plus (deux si en retard).
-      const pending = terrain.update(pose.v, first ? 99 : 1);
+      const t0 = performance.now(),
+        pending = terrain.update(pose.v, first ? 99 : 1);
       if (pending > 3) terrain.update(pose.v, 1);
+      const spent = performance.now() - t0;
+      if (!first) terrainMs = Math.max(terrainMs * 0.98, spent);
       first = false;
       const air = smooth(15, 320, pose.h);
       body.position.set(0, 3.79 + pose.h, -pose.v);
@@ -291,6 +295,7 @@ export function scene(canvas, quality, index, onLoss, ctx) {
       canvas.dataset.calls = info.calls;
       canvas.dataset.triangles = info.triangles;
       canvas.dataset.rows = terrain.rows();
+      canvas.dataset.terrainMs = terrainMs.toFixed(1);
       canvas.dataset.phase = lastPhase = pose.phase;
       canvas.dataset.view = view;
     },
