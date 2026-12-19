@@ -18,7 +18,7 @@ import { isV7Route, routeBiomes, hash as spotHash } from "./biomes/route.mjs";
 import { REGIONS } from "./biomes/regions.mjs";
 import { localize } from "./multilane/integration.mjs";
 import { DURATION as ARRIVAL, arrivalPose, arrivalCamera, arrivalOverlay } from "./arrivals/cinematic.mjs";
-import { nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL as originalTunnel, mound as originalMound, tileBox, architectureMaterials, scaleUV, shoreMaterials } from "./nordic.js";
+import { nordicMaterials, density, NORDIC, terrainMaterials, TUNNEL as originalTunnel, mound as originalMound, tileBox, architectureMaterials, releaseVillageMaps, scaleUV, shoreMaterials } from "./nordic.js";
 export { maps, vehicles, plan };
 // V7.3.1 : sélecteur graphique des Paramètres (lecture du choix mémorisé et du profil automatique de l'appareil).
 export const graphics = { key: GRAPHICS_KEY, choice: graphicsChoice, auto: autoProfile, options: ["auto", "low", "high", "ultra"] };
@@ -924,8 +924,8 @@ export function createTravelWorld(canvas, showroom = false) {
     const t = s + 22 + h(a * 91.7) * 56,
       u = d * (30 + h(a * 37.1) * 24);
     if (
-      (nearPump(t) && u > 0 && u < 40) ||
-      (d > 0 && atSite(t)) ||
+      (nearPump(t) && u * drivingSide(t) > 0 && abs(u) < 40) ||
+      (d === drivingSide(t) && atSite(t)) ||
       [383, 758, 1133, 1508, 156, 1056, 548].some((n) => abs(n - t) < 30) ||
       wet(t, u) ||
       nearTunnel(t, u, 30) ||
@@ -942,9 +942,9 @@ export function createTravelWorld(canvas, showroom = false) {
     const blocked = (t, u) =>
       (town&&distanceToCity(t)<340&&abs(u)<60)||
       multi?.blocked(t,u,4) ||
-      (nearPump(t) && u > 0 && u < 21) ||
+      (nearPump(t) && u * drivingSide(t) > 0 && abs(u) < 21) ||
       (village && abs(u) < 64) ||
-      (d > 0 && atSite(t) && abs(u) < 26) ||
+      (d === drivingSide(t) && atSite(t) && abs(u) < 26) ||
       (abs(u) < 21 && [383, 758, 1133, 1508, 156, 1056, 548].some((n) => abs(n - t) < 19)) ||
       (d === 1 && s % 300 === 0 && abs(t - s - 42) < 11 && abs(u) < 13) ||
       keep.some(([a, b, r]) => (a - t) ** 2 + (b - u) ** 2 < r * r);
@@ -1104,11 +1104,11 @@ export function createTravelWorld(canvas, showroom = false) {
   }
   /* V6.2 (trajet pilote) : accotement de gravier, herbe, prairies de trois teintes, et des recouvrements à bord irrégulier
    * qui cassent les lignes droites (asphalte → gravier, gravier → herbe, entre les parcelles). Mêmes textures pour tout le trajet. */
-  /* Voies d'accès asphaltées à droite de la route (roadside.js, site) : station ±38 m, péage et parking ±12 m. */
-  const aprons = () => [
+  /* Voies d'accès asphaltées du côté de la conduite (roadside.js, site) : station ±38 m, péage et parking ±12 m. */
+  const aprons = (d) => [
     ...(journey.pump != null ? [[journey.pump - 40, journey.pump + 40]] : []),
     ...(["peage", "parking"].includes(journey.game) ? [383, 758, 1133, 1508].map((t) => [t - 14, t + 14]) : []),
-  ];
+  ].filter(([a,b]) => drivingSide((a+b)/2) === d);
   // Parties de [a, b] hors des intervalles donnés (bornes paires, pas de 2 m des bandes).
   function clearOf(a, b, cuts) {
     let out = [[a, b]];
@@ -1199,10 +1199,10 @@ export function createTravelWorld(canvas, showroom = false) {
         strip(s, s + 100, d * 4, d * 6.2, tm.gravel, 3, 2.2 / 3);
         // V6.3 : pas de bord irrégulier sous une voie d'accès (station, péage, parking) : avec leur décalage de profondeur,
         // ces bandes passaient devant l'asphalte et le détachaient de la route (rectangle gris isolé dans l'herbe).
-        for (const [a, b] of d > 0 ? clearOf(s, s + 100, aprons()) : [[s, s + 100]])
+        for (const [a, b] of clearOf(s, s + 100, aprons(d)))
           strip(a, b, d * 3.92, d * 4.9, tm.edgeGravel, 3, 1, 0.012);
         strip(s, s + 100, d * 6.2, d * 9, tm.meadow, 8, 2.8 / 8);
-        for (const [a, b] of d > 0 ? clearOf(s, s + 100, aprons()) : [[s, s + 100]])
+        for (const [a, b] of clearOf(s, s + 100, aprons(d)))
           strip(a, b, d * 5.1, d * 7.6, tm.edgeGrass, 4, 1, 0.02);
       }
       if (kind === "coast" && d === journey.side) {
@@ -1244,7 +1244,7 @@ export function createTravelWorld(canvas, showroom = false) {
           wd = h * (287 / 320),
           y = Math.max(ground(t, u), waterLevel(t)) - 0.12,
           a = rnd() * PI;
-        if (v7?.paved && d > 0 && atSite(t) && u < 18) continue;
+        if (v7?.paved && d === drivingSide(t) && atSite(t) && abs(u) < 18) continue;
         if (natural()) {
           // V7.3 : tige plantée dans le fond (jamais posée sur l'eau), plus haute de la profondeur ; pas au large.
           const bed = ground(t, u), depth = waterLevel(t) - bed;
@@ -1592,7 +1592,7 @@ export function createTravelWorld(canvas, showroom = false) {
     if (vehicleShade) contact.material = vehicleShade;
   }
   // V7.3 : paysages naturels du trajet pilote (?landscape=off : rendu V7.2).
-  const scenery = v7 && landscapeEnabled() ? createLandscape({ scene, profile, v7, redraw: () => state !== "disposed" && !job && draw() }) : null;
+  const scenery = v7 && landscapeEnabled() ? createLandscape({ scene, profile, v7, redraw: () => state !== "disposed" && (!job || state === "paused") && draw() }) : null;
   const natural = () => !!scenery?.active;
 
   let conditions = {};
@@ -1657,7 +1657,7 @@ export function createTravelWorld(canvas, showroom = false) {
       for (let i = 0; kind !== "urban" && !pilot() && i < 100; i++) {
         let t = s + i,
           u = d * (5.1 + 1.6 * abs(sin(t * 374.37)));
-        if (d > 0 && atSite(t)) continue;
+        if (d === drivingSide(t) && atSite(t)) continue;
         mesh(
           new T.PlaneGeometry(0.84, 0.275),
           verge,
@@ -1670,7 +1670,7 @@ export function createTravelWorld(canvas, showroom = false) {
       for (let i = 0; !local && !multi && i < 100; i += 25) {
         let t = i + s + 8,
           x = X(t) + d * 4.75;
-        if (d > 0 && atSite(t)) continue;
+        if (d === drivingSide(t) && atSite(t)) continue;
         box(p, white, x, Y(t) + 0.46, -t, 0.14, 0.95, 0.15);
         box(p, black, x, Y(t) + 0.78, -t, 0.15, 0.23, 0.16);
       }
@@ -1719,7 +1719,7 @@ export function createTravelWorld(canvas, showroom = false) {
             // V7.7 : rangs calés au-delà de l'emprise réelle de la route (2 × 2 voies, bretelles, accès), jamais dessus.
             const t = s + row * 8 + 4,
               u = d * (Math.max(10, (multi ? multi.reserve(t, d) : 6.2) + 4) + j * 1.52);
-            if (nearPump(t) && u > 0 && u < 21) continue;
+            if (nearPump(t) && u * drivingSide(t) > 0 && abs(u) < 21) continue;
             if (multi?.blocked(t, u, 1.2) || wet(t, u) || nearTunnel(t, u, 1) || (atSite(t) && abs(u) < 26) || (town && distanceToCity(t) < 340)) continue;
             const vine = mesh(
               new T.PlaneGeometry(1.6, 1.48),
@@ -1746,7 +1746,7 @@ export function createTravelWorld(canvas, showroom = false) {
           x = X(t) + u,
           y = ground(t, u),
           h = 5 + rnd() * 8;
-        if (nearPump(t) && u > 0 && u < 21) continue;
+        if (nearPump(t) && u * drivingSide(t) > 0 && abs(u) < 21) continue;
         if (village && abs(u) < 64) continue;
         if (
           abs(u) < 21 &&
@@ -2547,6 +2547,7 @@ export function createTravelWorld(canvas, showroom = false) {
         next.mode !== journey.mode
       )
         clearSectors();
+      if (v7?.active && next.seed !== journey.seed) releaseVillageMaps();
       if(!isV7Route(next))releaseCity();
       journey = next;
       const path=v7 && bio()?.corridor;
@@ -2655,6 +2656,7 @@ export function createTravelWorld(canvas, showroom = false) {
       sharedMaterials.clear();
       scene.traverse((o) => {
         if (o.isMesh || o.isLineSegments) {
+          if (o.isInstancedMesh) resources.add(o);
           resources.add(o.geometry);
           resources.add(o.material);
           if (o.material.map) resources.add(o.material.map);

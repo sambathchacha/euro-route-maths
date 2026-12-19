@@ -138,17 +138,19 @@ export function traffic({
         box(g, tail, d * 0.61, 0.75, 2.1, 0.48, 0.17, 0.05);
       }
       box(g, rubber, 0, 0.49, -2.11, 0.94, 0.18, 0.04);
-      mesh(new T.PlaneGeometry(5, 8), shade, g, 0, 0.09, 0).rotation.x =
-        -Math.PI / 2;
       batch(g);
       scene.add(g);
       return g;
     },
   );
-  // Silhouettes dessinées (hors ombre de contact), à masquer quand le modèle du trajet pilote est prêt.
-  const drawn = cars.map((g) => g.children.filter((o) => o.material !== shade));
-  // V7.3 : plan d'ombre de contact de chaque véhicule (matériau remplacé par le paysage naturel, même passe).
-  const contacts = cars.map((g) => g.children.find((o) => o.material === shade));
+  const drawn = cars.map((g) => g.children.slice());
+  // Même empreinte et même matériau pour toutes les voitures, en une passe.
+  const plane = new T.PlaneGeometry(5, 8).rotateX(-Math.PI / 2).translate(0, 0.09, 0);
+  const contacts = new T.InstancedMesh(plane, shade, cars.length);
+  contacts.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  contacts.frustumCulled = false; // six plans au maximum, déjà filtrés avec les voitures
+  contacts.count = 0;
+  scene.add(contacts);
   let fleet = null;
   function equip(models) {
     models.forEach((template, i) => {
@@ -159,7 +161,7 @@ export function traffic({
       const box = new T.Box3().setFromObject(root),
         w = box.max.x - box.min.x,
         h = box.max.y - box.min.y,
-        lights = [];
+        lights = new T.Group();
       // Feux : petites plaques posées sur la face avant et arrière réelle, à hauteur de phare, visibles seulement la nuit.
       const y0 = box.min.y + h * 0.42,
         y1 = box.min.y + h * 0.54,
@@ -182,11 +184,11 @@ export function traffic({
         [tail, back + 0.015, 0],
       ])
         for (const d of [-1, 1]) {
-          const o = mesh(new T.PlaneGeometry(0.24, 0.08), m, root, d * w * 0.22, (y0 + y1) / 2, z);
-          o.rotation.y = turn;
-          o.visible = false;
-          lights.push(o);
+          mesh(new T.PlaneGeometry(0.24, 0.08), m, lights, d * w * 0.22, (y0 + y1) / 2, z).rotation.y = turn;
         }
+      batch(lights, true); // les quatre plaques, couleurs par sommet
+      lights.visible = false;
+      root.add(lights);
       root.userData.lights = lights;
       root.visible = false;
       cars[i].add(root);
@@ -203,8 +205,7 @@ export function traffic({
       for(const a of visible) if(!slots.includes(a)) slots[slots.indexOf(null)]=a;
     } else slots.fill(null);
     const nordic = isV7Route(journey);
-    const under = contact() || shade;
-    for (const o of contacts) if (o && o.material !== under) o.material = under;
+    contacts.material = contact() || shade;
     // V6.5.2 : véhicules chargés après les textures du décor, y compris celles de l'eau demandées plus loin dans la
     // même image (d'où le setTimeout) ; le décor passe ainsi en premier, même voiture arrêtée à une question.
     if (nordic && !fleet)
@@ -219,7 +220,7 @@ export function traffic({
         model.visible = modern;
         for (const o of drawn[i]) o.visible = !modern;
       }
-      if (modern) for (const o of model.userData.lights) o.visible = !!(light.night || light.tunnel);
+      if (modern) model.userData.lights.visible = !!(light.night || light.tunnel);
       if(vehicles){
         const a=slots[i];
         g.visible=!!a;
@@ -248,6 +249,12 @@ export function traffic({
         "YXZ",
       );
     });
+    contacts.count = 0;
+    for (const g of cars) if (g.visible) {
+      g.updateMatrix();
+      contacts.setMatrixAt(contacts.count++, g.matrix);
+    }
+    contacts.instanceMatrix.needsUpdate = true;
   };
 }
 

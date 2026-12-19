@@ -197,6 +197,18 @@ const abase = new URL(
 );
 let arch = null;
 const TINT = new T.Color();
+// Les secteurs du trajet précédent ont été retirés. Garder les images décodées
+// et les teintes partagées, libérer les cartes GPU de ses villages. Three.js
+// remet en mémoire les seules cartes effectivement dessinées au trajet suivant.
+export function releaseVillageMaps() {
+  if (!arch) return;
+  for (const { m } of [...arch.walls, ...arch.roofs, arch.stone, arch.render, ...Object.values(arch.facades)]) {
+    if (m.map) {
+      m.map.dispose();
+      m.map.needsUpdate = true;
+    }
+  }
+}
 export function architectureMaterials(anisotropy = 2) {
   if (arch) return arch;
   const loader = new T.TextureLoader(decor);
