@@ -50,7 +50,7 @@ export function regionalRoad(spec,path){
     ramps:spec.ramps.filter(r=>keep(r.gore)),
     aux:spec.aux.filter(r=>keep(r.from)).map(r=>r.from===1355?{...r,to:1394,taper:30}:r),
     crossings:exit?spec.crossings:[],pads:rest?spec.pads:[],
-    signs:spec.signs.filter(g=>g.kind==='rest'?rest:g.kind==='exit'&&g.s===1190?exit:true)}
+    signs:spec.signs.filter(g=>g.kind==='rest'?rest:g.kind==='exit'&&[1190,1450].includes(g.s)?exit:true)}
 }
 
 // Les types existants pilotent champs, eau et lisières. Ne modifier que le

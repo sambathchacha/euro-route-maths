@@ -45,3 +45,37 @@ test('Accès aux pompes et sens de circulation continus sur les traversées',()=
   }
   assert.equal(count,56)
 })
+
+import {planSigns} from '../multilane/geometry.mjs'
+
+test('Panneaux en retrait des voies, des accès et des traversées, unités locales',()=>{
+  let uk=0,ie=0
+  for(const j of journeys()){
+    for(const pump of [240,615,990,1365]){
+      const road=build(j,pump), L=road.layout
+      for(const g of planSigns(L,undefined,{NL:{speed:100}})){
+        const {s,u,dir}=g
+        const sec=L.section(s)
+        if(L.path)assert.equal(L.path.at(s).mode,'car')
+        assert.ok(Math.abs(u)-(g.speed?.55:2.2)>L.side(sec,dir).paved)
+        assert.equal(Math.sign(u),dir*(L.path?.side(s)??1))
+        assert.ok(!L.accesses.some(a=>a.side===Math.sign(u)&&s>=a.from-8&&s<=a.to+8))
+        if(g.speed){
+          const country=L.path?.country(s)
+          if(country==='GB'){
+            uk++
+            assert.equal(g.unit,'mph')
+            assert.ok(g.speed<=70)
+          }else{
+            if(country==='IE')ie++
+            if(country==='NL')assert.ok(g.speed<=100)
+            assert.equal(g.unit,'km/h')
+          }
+        }
+        if(g.kind==='rest')assert.ok(L.ramps.some(r=>r.dir===dir&&r.kind==='exit'&&Math.abs(r.gore-s)<300))
+      }
+      road.dispose()
+    }
+  }
+  assert.ok(uk>0&&ie>0)
+})

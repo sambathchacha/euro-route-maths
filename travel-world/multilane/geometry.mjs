@@ -114,13 +114,13 @@ function signAtlas(size) {
   const g = canvas.getContext("2d"),
     cells = new Map();
   g.scale(size/1024,size/1024);
-  let next = 0;
+  let nextWide = 0, nextSmall = 0;
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 4;
   function cell(key, draw, wide) {
     if (cells.has(key)) return cells.get(key);
-    const i = next++,
+    const i = wide ? nextWide++ : nextSmall++,
       x = wide ? 0 : 512 + ((i % 4) * 128),
       y = (Math.floor(i / (wide ? 1 : 4)) % 8) * 128;
     g.save();
@@ -144,7 +144,7 @@ function signAtlas(size) {
         c.fillStyle = "#fff";
         c.font = "bold 56px sans-serif";
         c.textBaseline = "middle";
-        c.fillText(text, kind === "rest" ? 120 : 26, 66);
+        c.fillText(text, kind === "rest" ? 120 : 26, 66, kind === "rest" ? 376 : sub ? 342 : 470);
         if (kind === "rest") {
           c.font = "bold 84px sans-serif";
           c.fillText("P", 34, 70);
@@ -156,7 +156,7 @@ function signAtlas(size) {
           c.strokeRect(384, 34, 96, 60);
           c.fillStyle = "#fff";
           c.font = "bold 44px sans-serif";
-          c.fillText(sub, 392, 66);
+          c.fillText(sub, 392, 66, 80);
         }
       }, true);
     },
@@ -169,8 +169,8 @@ function signAtlas(size) {
         c.fill();
       });
     },
-    speed(v) {
-      return cell("v:" + v, (c) => {
+    speed(v, unit) {
+      return cell("v:" + unit + v, (c) => {
         c.fillStyle = "#fff";
         c.beginPath();
         c.arc(64, 64, 60, 0, 7);
@@ -184,7 +184,11 @@ function signAtlas(size) {
         c.font = "bold 50px sans-serif";
         c.textAlign = "center";
         c.textBaseline = "middle";
-        c.fillText(String(v), 64, 68);
+        c.fillText(String(v), 64, unit === "mph" ? 54 : 68, 80);
+        if (unit === "mph") {
+          c.font = "bold 22px sans-serif";
+          c.fillText("mph", 64, 86);
+        }
       });
     },
   };
@@ -527,49 +531,18 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
   /* Panneaux : vitesse au début de chaque section (deux sens), direction et aire selon le tracé. */
   let placed = null;
   function placeSigns(start, end, signs, equip) {
-    placed ||= planSigns();
+    placed ||= planSigns(layout, avoid);
     for (const g of placed) if (g.s >= start && g.s < end) drawSign(g, signs, equip);
-  }
-  /* Emplacements calculés une fois pour tout le trajet : écartés des ouvrages de l'hôte et à 15 m au moins
-   * d'un autre panneau du même côté. */
-  function planSigns() {
-    const list = [];
-    for (const g of layout.segments) {
-      const v = layout.section(Math.min(layout.length, g.from + 60)).speed;
-      list.push({ s: g.from + 60, dir: 1, speed: Math.round(v / 10) * 10 });
-      const w = layout.section(Math.max(0, g.to - 60)).speed;
-      list.push({ s: g.to - 60, dir: -1, speed: Math.round(w / 10) * 10 });
-    }
-    for (const g of layout.signs || []) list.push(g);
-    const out = [];
-    // Panneaux de direction d'abord : la limitation de vitesse se décale, pas la direction.
-    list.sort((a, b) => !!a.speed - !!b.speed);
-    for (const g0 of list) {
-      // Décalage vers l'aval (au plus 60 m) tant qu'un ouvrage ou un autre panneau occupe l'emplacement.
-      for (let k = 0; k <= 12; k++) {
-        const s = g0.s + g0.dir * 5 * k,
-          u = g0.dir * (layout.path?.side(s)??1) * (layout.side(layout.section(Math.min(layout.length, Math.max(0, s))), g0.dir).paved + 1.2);
-        if (s < 0 || s > layout.length) break;
-        if (layout.path && layout.path.at(s).mode!=="car") break;
-        if (!avoid(s, u) && !out.some((o) => o.dir === g0.dir && Math.abs(o.s - s) < 15)) {
-          out.push({ ...g0, s });
-          break;
-        }
-      }
-    }
-    return out;
   }
   function drawSign(g, signs, equip) {
     {
-      const sec = layout.section(g.s),
-        e = layout.side(sec, g.dir),
-        u = g.dir * (layout.path?.side(g.s)??1) * (e.paved + 1.2),
+      const u = g.u,
         base = sample(g.s, u),
         wide = !g.speed,
         w = wide ? 4.4 : 1.1,
         h = wide ? 1.1 : 1.1,
         top = wide ? 3.6 : 2.6;
-      const cell = g.speed ? atlas.speed(g.speed) : atlas.direction(g.text, g.sub, g.kind);
+      const cell = g.speed ? atlas.speed(g.speed, g.unit) : atlas.direction(g.text, g.sub, g.kind);
       // Face tournée vers les véhicules du sens g.dir (ils arrivent de s − dir).
       const right = g.dir * (wide ? w / 2 : w / 2);
       const p = (du, dh) => {
@@ -607,4 +580,43 @@ export function createRoadBuilder({ layout, sample, materials = defaultMaterials
       atlas?.texture.dispose();
     },
   };
+}
+
+// Affichage du profil à l'emplacement final, après évitement des ouvrages.
+// La simulation et ses distances restent en unités métriques.
+export function planSigns(layout, avoid = () => false, limits = globalThis.ERM?.Data?.SPEED) {
+  const list = [...layout.signs];
+  for (const segment of layout.segments) {
+    const inset = Math.min(60, (segment.to - segment.from) / 2);
+    list.push({ s: segment.from + inset, dir: 1, segment });
+    list.push({ s: segment.to - inset, dir: -1, segment });
+  }
+  const out = [];
+  for (const {segment, ...g} of list) {
+    for (let k = 0; k <= 12; k++) {
+      const s = g.s + g.dir * 5 * k;
+      if (s < 0 || s >= layout.length || (segment && (s < segment.from || s >= segment.to))) break;
+      if (layout.path && layout.path.at(s).mode !== "car") continue;
+      const sec = layout.section(s);
+      const side = g.dir * (layout.path?.side(s) ?? 1);
+      // Le mât intérieur à 1,54 m du centre et le rectangle de 4,40 m
+      // doivent tous deux rester en dehors de la chaussée.
+      const u = side * (layout.side(sec, g.dir).paved + (segment ? 1.2 : 2.8));
+      if (avoid(s, u) || out.some(o => o.dir === g.dir && Math.abs(o.s - s) < 15)) continue;
+      if (layout.accesses.some(a => a.side === side && s >= a.from-8 && s <= a.to+8)) continue;
+      if (layout.ramps.some(r => r.dir === g.dir && r.pAt(s) >= -3 && r.pAt(s) <= r.length+3)) continue;
+      if (segment) {
+        const country = layout.path?.country(s);
+        const limit = limits?.[country];
+        const mph = country === "GB";
+        const value = Math.round(sec.speed / (mph ? 16.09344 : 10)) * 10;
+        const cap = limit && !limit.advisory ? limit.speed : mph ? 70 : Infinity;
+        g.speed = Math.min(value, cap);
+        g.unit = mph ? "mph" : "km/h";
+      }
+      out.push({...g, s, u});
+      break;
+    }
+  }
+  return out;
 }

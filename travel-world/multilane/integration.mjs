@@ -20,7 +20,10 @@ export function e18For(journey) {
   // Une bretelle sans sa voie auxiliaire (et inversement) disparaît aussi.
   ramps = ramps.filter((r) => aux.some((a) => a.dir === r.dir && a.kind === r.kind && gore(a) === r.gore));
   aux = aux.filter((a) => ramps.some((r) => r.dir === a.dir && r.kind === a.kind && gore(a) === r.gore));
-  return { ...E18, aux, ramps };
+  // Ne pas annoncer une sortie supprimée pour dégager la pompe.
+  const signs = E18.signs.filter(g => ramps.some(r =>
+    r.dir === g.dir && r.kind === "exit" && (r.gore < 750) === (g.kind === "rest")));
+  return { ...E18, aux, ramps, signs };
 }
 
 /* V7.5 : textes des panneaux d'un trajet européen (sens physique = sens du trajet, sans miroir) : sorties vers la ville
