@@ -88,3 +88,9 @@ body.air-open{overflow:hidden}
 .air-track{font-size:12px}
 .air-source{display:none!important}
 }
+.air-open #screen-game .kp-key{min-height:48px;font-size:1.35rem}
+.air-open #screen-game .kp-grid{gap:6px}
+.air-open #screen-game .arith-card{padding:5px;margin:2px auto}
+.air-open #screen-game .feedback:empty{display:none}
+.air-open #screen-game .play{gap:6px}
+body.air-open #screen-game #feedback:not(:empty){position:static;transform:none;pointer-events:none;margin:5px auto;width:fit-content}

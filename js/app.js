@@ -100,7 +100,7 @@
    * 'future' : bloc écrit par une version plus récente ; il est conservé tel quel, jamais lu ni modifié (S.skills est alors la copie brute). */
   let skillsStatus = 'absent';
   let creative = false;
-  let air = null, airRequest = null;
+  let air = null, airRequest = null, airAnswer = false;
   const airRoot = document.currentScript?.src;
   const worldEnabled = typeof URLSearchParams !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('world') !== 'off';
   const airLinks = {paris:'FR',bruxelles:'BE',amsterdam:'NL',luxembourg:'LU',berlin:'DE',prague:'CZ',vienne:'AT',rome:'IT',madrid:'ES',londres:'GB',lisbonne:'PT',copenhague:'DK',varsovie:'PL',budapest:'HU',athenes:'GR',oslo:'NO',stockholm:'SE',dublin:'IE',zagreb:'HR',belgrade:'RS',bucarest:'RO'};
@@ -170,7 +170,7 @@
   let S = load();
   function save() {
     // Defer intermediate skill writes during the synchronous answer transaction.
-    if (air && locked && air.leg()?.phase === 'exercise') return;
+    if (airAnswer) return;
     try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) { /* ignoré */ }
   }
 
@@ -1231,7 +1231,7 @@
         S.leg.game=S.mentorNotion==='reperage'?'parking':'route';
         nextQuestion();
         $('screen-game').scrollTop=0;
-      },mute:()=>{$('btn-mute').click();},stars:STARS_PER_CITY});
+      },mute:()=>{$('btn-mute').click();},flag:code=>FLAGS[code] && !['HR','RS','ES','PT'].includes(code)?flagSVG(code):null});
     air.open();
   }
   function leaveAir(){
@@ -1652,7 +1652,7 @@
   function fmtQuestion(kinds, game) {
     const sk = skillsNow(), addPos = sk ? sk.tracks.add.pos : 0, subPos = sk ? sk.tracks.sub.pos : 0;
     const extra = { game, visited: (S.visited || []).length, total: MAP && MAP.cities ? MAP.cities.length : 0 };
-    try { const r = S.leg && routeBetween(S.leg.from, S.leg.to), c = S.leg && cityById(S.leg.to); if (r) extra.km = r.km; if (c) extra.to = c.name; } catch (e) { /* contexte facultatif */ }
+    try { const r = !air && S.leg && routeBetween(S.leg.from, S.leg.to), c = !air && S.leg && cityById(S.leg.to); if (r) extra.km = r.km; if (c) extra.to = c.name; } catch (e) { /* contexte facultatif */ }
     const kind = Formats.pickKind(kinds, recentFmt);
     recentFmt.push(kind); if (recentFmt.length > 4) recentFmt.shift();
     return Formats.make(kind, Formats.levelFor(addPos, subPos), Formats.contextFor(addPos, subPos, extra));
@@ -2396,6 +2396,13 @@
 
   const recentPairs = [];
   function onCorrect(explain) {
+    if (!air) return applyCorrect(explain);
+    if (locked || air.leg()?.phase !== 'exercise') return;
+    airAnswer = true;
+    try { applyCorrect(explain); } finally { airAnswer = false; }
+    save();
+  }
+  function applyCorrect(explain) {
     if (locked) return;
     locked = true;
     if (cur.refill) {
@@ -2443,7 +2450,6 @@
     if(air){
       const owner=air, leg=S.leg;
       if(!owner.validated())return;
-      save();
       clearTimeout(pendingAdvance);
       pendingAdvance=setTimeout(()=>{if(air===owner && S.leg===leg)advance();},1300);
       return;

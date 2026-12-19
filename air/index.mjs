@@ -6,7 +6,8 @@ const style=document.createElement('style');style.textContent=css;document.head.
 const {Sound}=window.ERM
 const labels=['Petit avion à hélice','Bimoteur','Avion de ligne','Gros-porteur']
 const km=n=>n.toLocaleString('fr-FR')+' km'
-function badge(c){
+function badge(c,local){
+ if(local)return local.replace('class="flag"','class="air-flag"')
  const flag={
  FR:'<rect width="20" height="40" fill="#002395"/><rect x="40" width="20" height="40" fill="#ed2939"/>',
  JP:'<circle cx="30" cy="20" r="12" fill="#bc002d"/>',
@@ -66,7 +67,7 @@ function create(host){
   $('quality').onchange=e=>{
    profile=e.target.value
    try{localStorage.setItem(g.key,profile)}catch{}
-   if(view){makeScene();previous=0}
+   if(view&&state.leg){makeScene();previous=0}
   }
  }
  function cleanup(){
@@ -74,7 +75,7 @@ function create(host){
    cancelAnimationFrame(frame);audio.close();Sound.stopSpeak()
  }
  function map(){
-  cleanup();host.screen();calc()
+  cleanup();host.screen();calc();paused=false
   const resume=!!state.leg
   root.innerHTML=`<div class="air-map"><canvas id="air-earth" aria-label="Planisphère"></canvas>
   <div class="air-zoom air-dark">${btn('plus','+')}${btn('minus','−')}${btn('fit','◎')}</div>
@@ -84,7 +85,7 @@ function create(host){
   <button id="air-fold" aria-expanded="true">${from.city} → ${to.city} ⌄</button>
   <div class="air-scroll">
   <div class="air-row"><b>MON VOL</b>${btn('speak','▷ Écouter')}</div>
-  ${[from,to].map((c,i)=>`<button class="air-city" id="air-${i?'to':'from'}" ${resume?'disabled':''}>${badge(c)}<span><small>${i?'Destination':'Départ'} · ${c.country}</small><strong>${c.city}</strong></span>${resume?'':'<b>⌕</b>'}</button>${c.note?`<small class="air-note">${c.note}</small>`:''}`).join('')}
+  ${[from,to].map((c,i)=>`<button class="air-city" id="air-${i?'to':'from'}" ${resume?'disabled':''}>${badge(c,host.flag(c.iso))}<span><small>${i?'Destination':'Départ'} · ${c.country}</small><strong>${c.city}</strong></span>${resume?'':'<b>⌕</b>'}</button>${c.note?`<small class="air-note">${c.note}</small>`:''}`).join('')}
   <div class="air-distance"><div>Distance à vol d’oiseau<strong>${km(route.km)}</strong></div><div>Temps de jeu<strong>${Math.floor((route.seconds+8)/60)} min ${(route.seconds+8)%60} s</strong></div></div>
   <small>À ×1, hors pauses · ${free?'Sans défis':resume?state.leg.q+' / 3 défis réussis':'3 défis de maths'}</small>
   <h3>Choisis ton avion</h3><div class="air-hangar">${planes.map((p,i)=>`<button aria-label="${p} · ${labels[i]}" aria-pressed="${p===state.plane}" ${resume?'disabled':''}>${planeIcon(i)}${p}</button>`).join('')}</div>
@@ -114,7 +115,7 @@ function create(host){
  }
  function modal(html,close){
    const el=document.createElement('dialog');el.className='air-dialog air-dark'
-   el.innerHTML=html;root.append(el);el.onclose=()=>{el.remove();close?.()};el.showModal();return el
+   el.innerHTML=html;root.append(el);el.onclose=()=>{el.remove();if(!dead)close?.()};el.showModal();return el
  }
  function picker(start,list){
    const other=start?to:from
@@ -128,7 +129,7 @@ function create(host){
    function results(){
     const region=$('region').value
     const filtered=search($('search').value,['Monde','Sur la carte'].includes(region)?'':region).filter(c=>region!=='Sur la carte'||list.includes(c))
-    $('results').innerHTML=filtered.map(c=>`<button class="air-city" data-id="${c.id}" ${c===other?'disabled':''}>${badge(c)}<span>${c.country}<small>${c.city}</small></span>${state.cards.includes(c.id)?'✓':''}</button>`).join('')||'Aucun résultat'
+    $('results').innerHTML=filtered.map(c=>`<button class="air-city" data-id="${c.id}" ${c===other?'disabled':''}>${badge(c,host.flag(c.iso))}<span>${c.country}<small>${c.city}</small></span>${state.cards.includes(c.id)?'✓':''}</button>`).join('')||'Aucun résultat'
     $('results').scrollTop=0
     for(const button of $('results').children)button.onclick=()=>choose(byId.get(button.dataset.id))
    }
@@ -138,7 +139,7 @@ function create(host){
  function album(){
    const dlg=modal(`<div class="air-row"><h2>Album Monde</h2>${btn('close','Fermer')}</div>
     <p>${state.cards.length} / 195 pays · ${km(state.km)} en avion</p>
-    <div id="air-results">${state.cards.map(id=>{const c=byId.get(id);return `<button data-id="${id}" class="air-city">${badge(c)}${c.country} · ${c.city}</button>`}).join('')||'Ta première carte t’attend à l’arrivée !'}</div>`)
+    <div id="air-results">${state.cards.map(id=>{const c=byId.get(id);return `<button data-id="${id}" class="air-city">${badge(c,host.flag(c.iso))}${c.country} · ${c.city}</button>`}).join('')||'Ta première carte t’attend à l’arrivée !'}</div>`)
    click('close',()=>dlg.close())
    for(const el of $('results').children)el.onclick=()=>{
     const c=byId.get(el.dataset.id)
@@ -146,14 +147,14 @@ function create(host){
    }
  }
  function card(c,arrival=false){
-  return `<article class="air-card"><div class="air-row">${badge(c)} <b>TOUR DU MONDE</b></div>
+  return `<article class="air-card"><div class="air-row">${badge(c,host.flag(c.iso))} <b>TOUR DU MONDE</b></div>
     <canvas width="240" height="240"></canvas><h2>${c.city}</h2><strong>${c.country}</strong>
     <p>${c.city} se trouve en ${c.region}. ${c.note||''}</p>
     ${arrival?`<b>${from.city} → ${c.city} · ${km(route.km)}</b>`:''}
     <div class="air-stamp">✈ VISITÉ · ${c.iso}</div></article>`
  }
  function postcard(){
-  host.screen();waiting=true;audio.close();opened=false
+  host.screen();waiting=true;audio.close();opened=false; $('controls').hidden=true
   const dlg=modal(`${card(to,true)}${btn('continue','Continuer','air-gold')}${btn('album','Voir l’album')}`,()=>{if(!dead){from=to;to=byId.get(from.iso==='JP'?'air-FR':'air-JP');map()}})
   stamp(dlg.querySelector('canvas'),to);click('continue',()=>dlg.close());click('album',album)
  }
@@ -162,11 +163,13 @@ function create(host){
   const canvas=document.createElement('canvas')
   canvas.id='air-sky';$('sky').replaceWith(canvas)
   const quality=lost||['off','0'].includes(param)?null:profile==='auto'?g?.auto():profile
-  view=scene(canvas,quality,planes.indexOf(state.plane),()=>{
-   if(dead||!canvas.isConnected)return
+  const fallback=()=>{
+   if(dead||!canvas.isConnected||!state.leg)return
    lost=true;pause(true);makeScene()
    $('status').textContent='Mode 2D · '+$('status').textContent
-  })
+  }
+  try{view=scene(canvas,quality,planes.indexOf(state.plane),fallback)}
+  catch(e){if(!quality)throw e;console.warn('Vol en 2D',e);lost=true;return makeScene()}
   draw()
  }
  function draw(){
@@ -212,12 +215,13 @@ function create(host){
  }
  function open(){
   document.body.classList.add('air-open')
+  document.querySelector('header')?.setAttribute('inert','')
   listen(document,'visibilitychange',()=>{previous=0;volume();if(document.hidden)host.save()})
   listen(window,'pagehide',()=>{previous=0;host.save()})
   listen(window,'resize',draw)
   map()
  }
  return {open,free,present,postcard,leg:()=>state.leg,validated:()=>validate(state.leg),
-  land:()=>land(state,state.leg,free),dispose(){dead=true;host.save();events.abort();cleanup();root.replaceChildren();document.body.classList.remove('air-open')}}
+  land:()=>land(state,state.leg,free),dispose(){dead=true;host.save();events.abort();cleanup();root.replaceChildren();document.querySelector('header')?.removeAttribute('inert');document.body.classList.remove('air-open')}}
 }
 window.ERM.Air={create,read}

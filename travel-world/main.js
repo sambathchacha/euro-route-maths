@@ -2662,3 +2662,14 @@ export function createTravelWorld(canvas, showroom = false) {
     },
   };
 }
+
+// Constructeurs déjà embarqués, partagés avec le vol chargé à la demande.
+export const airKit = {
+ Scene:T.Scene,PerspectiveCamera:T.PerspectiveCamera,WebGLRenderer:T.WebGLRenderer,
+ BufferGeometry:T.BufferGeometry,Float32BufferAttribute:T.Float32BufferAttribute,
+ Mesh:T.Mesh,MeshStandardMaterial:T.MeshStandardMaterial,MeshBasicMaterial:T.MeshBasicMaterial,
+ CanvasTexture:T.CanvasTexture,SRGBColorSpace:T.SRGBColorSpace,Color:T.Color,
+ DoubleSide:T.DoubleSide,Group:T.Group,PlaneGeometry:T.PlaneGeometry,
+ InstancedMesh:T.InstancedMesh,Matrix4:T.Matrix4,Fog:T.Fog,
+ DirectionalLight:T.DirectionalLight,HemisphereLight:T.HemisphereLight
+};
