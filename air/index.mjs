@@ -1,6 +1,7 @@
 import { read, begin, tick, land, validate, search, planes, byId, cities, flight } from './state.mjs';
 import { chart, stamp, earth } from './map.mjs';
 import { scene } from './scene.mjs';
+import { scenery } from './postcard.mjs';
 import css from './style.css';
 const style = document.createElement('style');
 style.textContent = css;
@@ -262,12 +263,14 @@ function create(host) {
       el.onclick = () => {
         const c = byId.get(el.dataset.id);
         const detail = modal(card(c) + btn('return', 'Retour à l’album'));
-        stamp(detail.querySelector('canvas'), c);
+        stamp(detail.querySelector('canvas:not(.air-scene)'), c);
+        scenery(detail.querySelector('.air-scene'), c);
         click('return', () => detail.close());
       };
   }
   function card(c, arrival = false) {
     return `<article class="air-card"><div class="air-row">${badge(c, host.flag(c.iso))} <b>TOUR DU MONDE</b></div>
+    <canvas class="air-scene" width="480" height="150" aria-hidden="true"></canvas>
     <canvas width="240" height="240"></canvas><h2>${c.city}</h2><strong>${c.country}</strong>
     <p>${c.city} se trouve en ${c.region}. ${c.note || ''}</p>
     ${arrival ? `<b>${from.city} → ${c.city} · ${km(route.km)}</b>` : ''}
@@ -289,7 +292,8 @@ function create(host) {
         }
       },
     );
-    stamp(dlg.querySelector('canvas'), to);
+    stamp(dlg.querySelector('canvas:not(.air-scene)'), to);
+    scenery(dlg.querySelector('.air-scene'), to);
     click('continue', () => dlg.close());
     click('album', album);
   }

@@ -254,6 +254,15 @@ body.air-open {
 .air-card canvas {
   width: min(150px, 17vh);
 }
+.air-card canvas.air-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 16vh;
+  object-fit: cover;
+  border-radius: 10px;
+  margin: 8px 0 4px;
+}
 .air-stamp {
   transform: rotate(-6deg);
   color: #ab4a32;
