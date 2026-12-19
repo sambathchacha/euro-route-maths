@@ -245,6 +245,10 @@ export function createTravelWorld(canvas, showroom = false) {
     const c = Math.max(0, Math.min(1499.9, t));
     return REGIONS[b.pick(c, salt)];
   };
+  // Le sens de circulation appartient au trajet, y compris pendant le chargement
+  // des matériaux V7 et en cas de repli sur la route à deux voies.
+  const corridor = () => v7 ? bio()?.corridor : null;
+  const drivingSide = t => corridor()?.side(t) ?? 1;
   const nearPump = (t) => journey.pump != null && abs(t - journey.pump) < 52;
   const atSite = (t) =>
     nearPump(t) ||
@@ -279,7 +283,7 @@ export function createTravelWorld(canvas, showroom = false) {
   const shoreline = (s) => {
     const edge = 20 + 3.2 * sin(s / 23 + 1.3) + 2.1 * sin(s / 9.7 + 4) + (1 - coastWeight(s)) * 35;
     if (!v7?.paved) return edge;
-    const reserve = journey.side > 0 && journey.pump != null ? 1-T.MathUtils.smoothstep(abs(s-journey.pump),40,66) : 0;
+    const reserve = journey.pump != null && journey.side === drivingSide(journey.pump) ? 1-T.MathUtils.smoothstep(abs(s-journey.pump),40,66) : 0;
     if (natural()) {
       // V7.3 : rive sinueuse (baies de 4 à 70 m), toujours au-delà de la réserve de la chaussée, jamais plus près.
       const b = scenery.biome.shore,
@@ -319,7 +323,7 @@ export function createTravelWorld(canvas, showroom = false) {
     return k;
   }
   function naturalGround(s, u) {
-    if (atSite(s) && u > 0 && u < 18) return Y(s);
+    if (atSite(s) && u * drivingSide(s) > 0 && abs(u) < 18) return Y(s);
     const hill = relief(s);
     let bank = 0,
       flat = 0;
@@ -1124,9 +1128,9 @@ export function createTravelWorld(canvas, showroom = false) {
   function pavedSector(p, s) {
     // Les accès suivent les mêmes limites que roadside.site. Le viaduc traverse la route à 548.
     const accesses = [156, 1056].map(t => ({from:t-2.9,to:t+2.9,side:-1}));
-    if (journey.pump != null) accesses.push({from:journey.pump-38,to:journey.pump+38});
+    if (journey.pump != null) accesses.push({from:journey.pump-38,to:journey.pump+38,side:drivingSide(journey.pump)});
     if (["peage","parking"].includes(journey.game))
-      for (const t of [383,758,1133,1508]) accesses.push({from:t-12,to:t+12});
+      for (const t of [383,758,1133,1508]) accesses.push({from:t-12,to:t+12,side:drivingSide(t)});
     const options={
       accesses,
       sample(t,u) {
@@ -1479,8 +1483,8 @@ export function createTravelWorld(canvas, showroom = false) {
       }),
     );
     signs.add(surface);
-    const x = X(t) + (journey.map === "alsace" ? 4.6 : 7),
-      y = ground(t, 7);
+    const u = journey.map === "alsace" ? 4.6 : 7 * drivingSide(t), x = X(t) + u,
+      y = ground(t, u);
     for (let d of [-1, 1])
       box(p, white, x + d * 1.35, y + 1.35, -t, 0.09, 2.8, 0.1);
     mesh(
@@ -1523,11 +1527,13 @@ export function createTravelWorld(canvas, showroom = false) {
     yaw,
     plaza: () => !!town?.plan.plazas.some(q=>q.stop===1500),
     lanes: () => multi,
+    corridor,
     tunnelStart: () => TUNNEL.from,
     paved: () => !!v7?.paved,
     pilotInfra: (j) => (isV7Route(j) ? { ...terrainMaterials(2), tile: tileBox } : null),
   });
   const moveTraffic = traffic({
+    corridor,
     textureLimit: () => urbanEnabled && allowMulti ? ({low:320,high:384,ultra:480}[profile]??0) : profile === "low" ? 512 : profile === "high" ? 768 : 0,
     // Low : quatre véhicules affichés (les plus proches), pour tenir 120 appels de dessin sur l'E18.
     visibleCars: () => profile === "low" ? 4 : Infinity,
@@ -1683,7 +1689,7 @@ export function createTravelWorld(canvas, showroom = false) {
             t = s + 6 + g * 10 + (i % 5) * step + (rnd() - 0.5) * 9,
             u = d * (20 + g * 9 + Math.floor(i / 5) * (15 + g * 6) + rnd() * 6),
             church = i === 8 && Math.floor(s / 100) % 3 === journey.seed % 3 && d === (spotHash(Math.floor(s / 300) + journey.seed) < 0.5 ? 1 : -1);
-          if (t > s + 100 || multi?.blocked(t,u,10) || (!church && rnd() < 0.18 + 0.2 * (d > 0 ? g : 1 - g)) || (nearPump(t) && u > 0 && u < 26) || nearTunnel(t, u, 12)) continue;
+          if (t > s + 100 || multi?.blocked(t,u,10) || (!church && rnd() < 0.18 + 0.2 * (d > 0 ? g : 1 - g)) || (nearPump(t) && u * drivingSide(t) > 0 && abs(u) < 26) || nearTunnel(t, u, 12)) continue;
           shadows.push([t - 1, u + 2, 9]);
           keep.push([t, u, nordicHouse(p, t, u, church ? "church" : "house", palette)]);
           if (natural()) obstacle(s, t, u, keep.at(-1)[2] + 1);
@@ -1700,7 +1706,7 @@ export function createTravelWorld(canvas, showroom = false) {
         for (let i = 0; i < 15; i++) {
           let t = s + 8 + (i % 5) * 18,
             u = d * (19 + Math.floor(i / 5) * 17 + rnd() * 3);
-          if (nearPump(t) && u > 0 && u < 26) continue;
+          if (nearPump(t) && u * drivingSide(t) > 0 && abs(u) < 26) continue;
           shadows.push([t - 1, u + 2, 9]);
           house(p, X(t) + u, ground(t, u), -t, i === 8, style);
         }
@@ -2191,7 +2197,7 @@ export function createTravelWorld(canvas, showroom = false) {
         ? 0
         : 1 - T.MathUtils.smoothstep(abs(t - journey.pump), 6, 43);
     const lane = (t) => {
-      if(!multi) return X(t) + (local ? 0.34 : 1.88) + 5.18 * turnout(t);
+      if(!multi) return X(t) + (local ? 0.34 : (corridor()?.direction(t) ?? 1) * (1.88 + 5.18 * turnout(t)));
       return X(t)+T.MathUtils.lerp(multi.layout.playerU(t),(multi.path?.side(t)??1)*(multi.edge(t)+3.06),turnout(t));
     };
     const heading = (t) => -atan((lane(t + 1) - lane(t - 1)) / 2);
@@ -2214,7 +2220,7 @@ export function createTravelWorld(canvas, showroom = false) {
     const dist = local
         ? (bike ? 4.85 : 4.48) * (aspect < 1 ? 1.18 : 1)
         : (aspect < 1 ? 8.2 : 6.95) + (heavy ? active.half + 1.45 : 0),
-      a = heading(s - 4) + (cine ? 0 : arrival * 0.47) - turnout(s) * 0.18;
+      a = heading(s - 4) + (cine ? 0 : arrival * 0.47) - drivingSide(s) * turnout(s) * 0.18;
     camera.position.set(
       car.position.x + sin(a) * dist,
       Y(s - dist * cos(a)) +
@@ -2229,7 +2235,7 @@ export function createTravelWorld(canvas, showroom = false) {
           T.MathUtils.smoothstep(Math.abs(s - 375 * Math.round(s / 375)), 0, 42)
         : 0;
     camera.lookAt(
-      car.position.x - sin(b) * 9 + halt * 4.5,
+      car.position.x - sin(b) * 9 + drivingSide(s) * halt * 4.5,
       Y(s + 9) + (local ? 0.24 : heavy ? 1.12 : -0.45),
       -s - cos(b) * 9,
     );

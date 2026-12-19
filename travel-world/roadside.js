@@ -66,6 +66,7 @@ export function pilotModels(limit) {
 
 // Moving scenery uses travelled metres as its clock. A stopped car freezes everything.
 export function traffic({
+  corridor = () => null,
   textureLimit,
   visibleCars = () => Infinity,
   contact = () => null,
@@ -215,7 +216,9 @@ export function traffic({
         : s + 58 + (i - 4) * 105 + 19 * Math.sin(s / 115 + i);
       g.visible = journey.map !== "alsace" && t - s < 235 && t < 1490;
       if (!g.visible) return;
-      g.position.set(X(t) + (opposite ? -1.84 : 1.82), Y(t) + 0.05, -t);
+      const path = corridor();
+      if (path && path.at(t).mode !== "car") { g.visible = false; return; }
+      g.position.set(X(t) + (path?.side(t) ?? 1) * (opposite ? -1.84 : 1.82), Y(t) + 0.05, -t);
       g.rotation.set(
         (Y(t + 1) - Y(t - 1)) * (opposite ? -0.5 : 0.5),
         yaw(t) + (opposite ? Math.PI : 0),
@@ -227,6 +230,7 @@ export function traffic({
 }
 
 export function roadside({
+  corridor = () => null,
   mesh,
   box,
   basic,
@@ -273,7 +277,7 @@ export function roadside({
     const g = new T.Group();
     p.add(g);
     const route=lanes();
-    const side=route?.path?.side(t)??1;
+    const side=corridor()?.side(t)??1;
     g.scale.x=side;
     const shift=route ? (t===383 && !service && route.layout.pads.length ? 14 : route.edge(t)-4) : 0;
     g.position.set(X(t)+side*shift, Y(t), -t);
@@ -289,10 +293,13 @@ export function roadside({
       for (let i = -extent; i <= extent; i+=2) {
         const n = vertices.length / 3;
         for (const edge of [4,16]) {
-          vertices.push(X(t+i)+edge,Y(t+i)+.052,-t-i);
+          vertices.push(X(t+i)+side*edge,Y(t+i)+.052,-t-i);
           uv.push(edge,i);
         }
-        if(n) indices.push(n-2,n-1,n,n-1,n+1,n);
+        if(n) {
+          if(side>0) indices.push(n-2,n-1,n,n-1,n+1,n);
+          else indices.push(n-1,n-2,n,n+1,n-1,n);
+        }
       }
       const pad = new T.BufferGeometry();
       pad.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
@@ -342,10 +349,10 @@ export function roadside({
   }
   return function decorate(p, start, style, journey) {
     const local = journey.map === "alsace";
-    const path=lanes()?.path;
+    const path=corridor();
     if(path?.transfer && start===path.start){
       const t=start+12;
-      panel(p,path.transfer.name,X(t)+path.side(t)*7,Y(t)+3,-t,6,1.3,"#12548c");
+      panel(p,path.transfer.name,X(t)+path.side(t)*((lanes()?.edge(t)??4)+3.5),Y(t)+3,-t,6,1.3,"#12548c");
     }
     if (journey.pump != null && start === Math.floor(journey.pump / 100) * 100)
       site(p, journey.pump, "station", false, true);
@@ -357,7 +364,7 @@ export function roadside({
         panel(
           p,
           journey.b.name,
-          X(t + 8) + (lanes()?.edge(t+8) ?? 3.6),
+          X(t + 8) + (path?.side(t+8)??1) * (lanes()?.edge(t+8) ?? 3.6),
           Y(t + 8) + 2.5,
           -t - 8,
           3.8,

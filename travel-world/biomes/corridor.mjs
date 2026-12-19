@@ -8,14 +8,26 @@ export function corridor(data) {
   const sign=x=>x.side==='left'?-1:1
   const a=sign(sectors[0]), b=sign(sectors[14])
   const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
-  const direction=s=>a===b?a:a+(b-a)*smooth((s-start)/(end-start))
+  // Le changement de côté doit se terminer hors des séparateurs et des accès.
+  // Garder le même tracé quel que soit le niveau du réservoir à la reprise.
+  let lo=start+35, hi=end-35 // demi-longueur du raccord multivoie
+  if(a!==b){
+    for(const [centre,radius] of [[240,46],[615,46],[990,46],[1365,46],[383,22],[758,22],[1133,22]]){
+      if(centre+radius<=lo||centre-radius>=hi)continue
+      if(centre-lo>hi-centre)hi=centre-radius
+      else lo=centre+radius
+    }
+    if(hi<=lo)throw new RangeError("Traversée trop courte pour changer de côté")
+  }
+  const direction=s=>a===b?a:a+(b-a)*smooth((s-lo)/(hi-lo))
   const side=s=>direction(s)<0?-1:1
+  const country=s=>s<(first<0?750:(start+end)/2)?data.departure.code:data.arrival.code
   function altitude(s){
     const x=Math.max(0,Math.min(14,(s-50)/100)), i=Math.floor(x)
     const h=k=>sectors[k].elevation
     return (h(i)+(h(Math.min(i+1,14))-h(i))*smooth(x-i))*.009
   }
-  return {at,side,direction,altitude,start,end,kind:(i,fallback)=>terrainKind(data,i,fallback),transfer:first<0?null:sectors[first].works[0]}
+  return {at,side,direction,country,altitude,start,end,kind:(i,fallback)=>terrainKind(data,i,fallback),transfer:first<0?null:sectors[first].works[0]}
 }
 
 export function regionalRoad(spec,path){
