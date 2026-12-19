@@ -1,0 +1,1573 @@
+[
+ {
+  "id": "AD",
+  "country": "Andorre",
+  "city": "Andorre-la-Vieille",
+  "lat": 42.5,
+  "lon": 1.5165,
+  "region": "Europe"
+ },
+ {
+  "id": "AE",
+  "country": "Émirats arabes unis",
+  "city": "Abou Dabi",
+  "lat": 24.4667,
+  "lon": 54.3666,
+  "region": "Asie"
+ },
+ {
+  "id": "AF",
+  "country": "Afghanistan",
+  "city": "Kaboul",
+  "lat": 34.5186,
+  "lon": 69.1813,
+  "region": "Asie"
+ },
+ {
+  "id": "AG",
+  "country": "Antigua-et-Barbuda",
+  "city": "Saint John's",
+  "lat": 17.118,
+  "lon": -61.85,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "AL",
+  "country": "Albanie",
+  "city": "Tirana",
+  "lat": 41.3275,
+  "lon": 19.8189,
+  "region": "Europe"
+ },
+ {
+  "id": "AM",
+  "country": "Arménie",
+  "city": "Erevan",
+  "lat": 40.1831,
+  "lon": 44.5116,
+  "region": "Asie"
+ },
+ {
+  "id": "AO",
+  "country": "Angola",
+  "city": "Luanda",
+  "lat": -8.8363,
+  "lon": 13.2325,
+  "region": "Afrique"
+ },
+ {
+  "id": "AR",
+  "country": "Argentine",
+  "city": "Buenos Aires",
+  "lat": -34.6006,
+  "lon": -58.3995,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "AT",
+  "country": "Autriche",
+  "city": "Vienne",
+  "lat": 48.202,
+  "lon": 16.3647,
+  "region": "Europe"
+ },
+ {
+  "id": "AU",
+  "country": "Australie",
+  "city": "Canberra",
+  "lat": -35.283,
+  "lon": 149.129,
+  "region": "Océanie"
+ },
+ {
+  "id": "AZ",
+  "country": "Azerbaïdjan",
+  "city": "Bakou",
+  "lat": 40.3972,
+  "lon": 49.8603,
+  "region": "Asie"
+ },
+ {
+  "id": "BA",
+  "country": "Bosnie-Herzégovine",
+  "city": "Sarajevo",
+  "lat": 43.85,
+  "lon": 18.383,
+  "region": "Europe"
+ },
+ {
+  "id": "BB",
+  "country": "Barbade",
+  "city": "Bridgetown",
+  "lat": 13.102,
+  "lon": -59.6165,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "BD",
+  "country": "Bangladesh",
+  "city": "Dacca",
+  "lat": 23.725,
+  "lon": 90.4066,
+  "region": "Asie"
+ },
+ {
+  "id": "BE",
+  "country": "Belgique",
+  "city": "Bruxelles",
+  "lat": 50.8353,
+  "lon": 4.3314,
+  "region": "Europe"
+ },
+ {
+  "id": "BF",
+  "country": "Burkina Faso",
+  "city": "Ouagadougou",
+  "lat": 12.3723,
+  "lon": -1.5267,
+  "region": "Afrique"
+ },
+ {
+  "id": "BG",
+  "country": "Bulgarie",
+  "city": "Sofia",
+  "lat": 42.6853,
+  "lon": 23.3147,
+  "region": "Europe"
+ },
+ {
+  "id": "BH",
+  "country": "Bahreïn",
+  "city": "Manama",
+  "lat": 26.2361,
+  "lon": 50.5831,
+  "region": "Asie"
+ },
+ {
+  "id": "BI",
+  "country": "Burundi",
+  "city": "Gitega",
+  "lat": -3.43,
+  "lon": 29.93,
+  "region": "Afrique"
+ },
+ {
+  "id": "BJ",
+  "country": "Bénin",
+  "city": "Porto-Novo",
+  "lat": 6.5,
+  "lon": 2.63,
+  "region": "Afrique",
+  "note": "Le gouvernement siège à Cotonou."
+ },
+ {
+  "id": "BN",
+  "country": "Brunei",
+  "city": "Bandar Seri Begawan",
+  "lat": 4.8833,
+  "lon": 114.9333,
+  "region": "Asie"
+ },
+ {
+  "id": "BO",
+  "country": "Bolivie",
+  "city": "Sucre",
+  "lat": -19.041,
+  "lon": -65.2595,
+  "region": "Amérique du Sud",
+  "note": "Sucre est la capitale constitutionnelle. Le gouvernement siège à La Paz."
+ },
+ {
+  "id": "BR",
+  "country": "Brésil",
+  "city": "Brasília",
+  "lat": -15.7814,
+  "lon": -47.918,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "BS",
+  "country": "Bahamas",
+  "city": "Nassau",
+  "lat": 25.0834,
+  "lon": -77.35,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "BT",
+  "country": "Bhoutan",
+  "city": "Thimphou",
+  "lat": 27.473,
+  "lon": 89.639,
+  "region": "Asie"
+ },
+ {
+  "id": "BW",
+  "country": "Botswana",
+  "city": "Gaborone",
+  "lat": -24.6463,
+  "lon": 25.9119,
+  "region": "Afrique"
+ },
+ {
+  "id": "BY",
+  "country": "Biélorussie",
+  "city": "Minsk",
+  "lat": 53.9019,
+  "lon": 27.5647,
+  "region": "Europe"
+ },
+ {
+  "id": "BZ",
+  "country": "Belize",
+  "city": "Belmopan",
+  "lat": 17.252,
+  "lon": -88.7671,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "CA",
+  "country": "Canada",
+  "city": "Ottawa",
+  "lat": 45.4186,
+  "lon": -75.702,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "CD",
+  "country": "République démocratique du Congo",
+  "city": "Kinshasa",
+  "lat": -4.3278,
+  "lon": 15.313,
+  "region": "Afrique"
+ },
+ {
+  "id": "CF",
+  "country": "République centrafricaine",
+  "city": "Bangui",
+  "lat": 4.3666,
+  "lon": 18.5583,
+  "region": "Afrique"
+ },
+ {
+  "id": "CG",
+  "country": "République du Congo",
+  "city": "Brazzaville",
+  "lat": -4.2572,
+  "lon": 15.2827,
+  "region": "Afrique"
+ },
+ {
+  "id": "CH",
+  "country": "Suisse",
+  "city": "Berne",
+  "lat": 46.9167,
+  "lon": 7.467,
+  "region": "Europe",
+  "note": "Berne est la ville fédérale."
+ },
+ {
+  "id": "CI",
+  "country": "Côte d'Ivoire",
+  "city": "Yamoussoukro",
+  "lat": 6.8184,
+  "lon": -5.2755,
+  "region": "Afrique"
+ },
+ {
+  "id": "CL",
+  "country": "Chili",
+  "city": "Santiago",
+  "lat": -33.4481,
+  "lon": -70.669,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "CM",
+  "country": "Cameroun",
+  "city": "Yaoundé",
+  "lat": 3.8686,
+  "lon": 11.5147,
+  "region": "Afrique"
+ },
+ {
+  "id": "CN",
+  "country": "Chine",
+  "city": "Pékin",
+  "lat": 39.9308,
+  "lon": 116.3863,
+  "region": "Asie"
+ },
+ {
+  "id": "CO",
+  "country": "Colombie",
+  "city": "Bogotá",
+  "lat": 4.5984,
+  "lon": -74.0853,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "CR",
+  "country": "Costa Rica",
+  "city": "San José",
+  "lat": 9.937,
+  "lon": -84.086,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "CU",
+  "country": "Cuba",
+  "city": "La Havane",
+  "lat": 23.1339,
+  "lon": -82.3661,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "CV",
+  "country": "Cap-Vert",
+  "city": "Praia",
+  "lat": 14.9167,
+  "lon": -23.5167,
+  "region": "Afrique"
+ },
+ {
+  "id": "CY",
+  "country": "Chypre",
+  "city": "Nicosie",
+  "lat": 35.1667,
+  "lon": 33.3666,
+  "region": "Asie"
+ },
+ {
+  "id": "CZ",
+  "country": "Tchéquie",
+  "city": "Prague",
+  "lat": 50.0853,
+  "lon": 14.464,
+  "region": "Europe"
+ },
+ {
+  "id": "DE",
+  "country": "Allemagne",
+  "city": "Berlin",
+  "lat": 52.5238,
+  "lon": 13.3996,
+  "region": "Europe"
+ },
+ {
+  "id": "DJ",
+  "country": "Djibouti",
+  "city": "Djibouti",
+  "lat": 11.595,
+  "lon": 43.148,
+  "region": "Afrique"
+ },
+ {
+  "id": "DK",
+  "country": "Danemark",
+  "city": "Copenhague",
+  "lat": 55.6805,
+  "lon": 12.5615,
+  "region": "Europe"
+ },
+ {
+  "id": "DM",
+  "country": "Dominique",
+  "city": "Roseau",
+  "lat": 15.301,
+  "lon": -61.387,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "DO",
+  "country": "République dominicaine",
+  "city": "Saint-Domingue",
+  "lat": 18.472,
+  "lon": -69.902,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "DZ",
+  "country": "Algérie",
+  "city": "Alger",
+  "lat": 36.765,
+  "lon": 3.0486,
+  "region": "Afrique"
+ },
+ {
+  "id": "EC",
+  "country": "Équateur",
+  "city": "Quito",
+  "lat": -0.213,
+  "lon": -78.502,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "EE",
+  "country": "Estonie",
+  "city": "Tallinn",
+  "lat": 59.4339,
+  "lon": 24.728,
+  "region": "Europe"
+ },
+ {
+  "id": "EG",
+  "country": "Égypte",
+  "city": "Le Caire",
+  "lat": 30.0519,
+  "lon": 31.248,
+  "region": "Afrique"
+ },
+ {
+  "id": "ER",
+  "country": "Érythrée",
+  "city": "Asmara",
+  "lat": 15.3333,
+  "lon": 38.9333,
+  "region": "Afrique"
+ },
+ {
+  "id": "ES",
+  "country": "Espagne",
+  "city": "Madrid",
+  "lat": 40.402,
+  "lon": -3.6853,
+  "region": "Europe"
+ },
+ {
+  "id": "ET",
+  "country": "Éthiopie",
+  "city": "Addis-Abeba",
+  "lat": 9.0353,
+  "lon": 38.6981,
+  "region": "Afrique"
+ },
+ {
+  "id": "FI",
+  "country": "Finlande",
+  "city": "Helsinki",
+  "lat": 60.1775,
+  "lon": 24.9322,
+  "region": "Europe"
+ },
+ {
+  "id": "FJ",
+  "country": "Fidji",
+  "city": "Suva",
+  "lat": -18.133,
+  "lon": 178.4417,
+  "region": "Océanie"
+ },
+ {
+  "id": "FM",
+  "country": "Micronésie",
+  "city": "Palikir",
+  "lat": 6.9166,
+  "lon": 158.15,
+  "region": "Océanie"
+ },
+ {
+  "id": "FR",
+  "country": "France",
+  "city": "Paris",
+  "lat": 48.8686,
+  "lon": 2.3314,
+  "region": "Europe"
+ },
+ {
+  "id": "GA",
+  "country": "Gabon",
+  "city": "Libreville",
+  "lat": 0.3854,
+  "lon": 9.458,
+  "region": "Afrique"
+ },
+ {
+  "id": "GB",
+  "country": "Royaume-Uni",
+  "city": "Londres",
+  "lat": 51.5019,
+  "lon": -0.1187,
+  "region": "Europe"
+ },
+ {
+  "id": "GD",
+  "country": "Grenade",
+  "city": "Saint George’s",
+  "lat": 12.0526,
+  "lon": -61.7416,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "GE",
+  "country": "Géorgie",
+  "city": "Tbilissi",
+  "lat": 41.727,
+  "lon": 44.7888,
+  "region": "Asie"
+ },
+ {
+  "id": "GH",
+  "country": "Ghana",
+  "city": "Accra",
+  "lat": 5.552,
+  "lon": -0.2187,
+  "region": "Afrique"
+ },
+ {
+  "id": "GM",
+  "country": "Gambie",
+  "city": "Banjul",
+  "lat": 13.4539,
+  "lon": -16.5917,
+  "region": "Afrique"
+ },
+ {
+  "id": "GN",
+  "country": "Guinée",
+  "city": "Conakry",
+  "lat": 9.5335,
+  "lon": -13.6822,
+  "region": "Afrique"
+ },
+ {
+  "id": "GQ",
+  "country": "Guinée équatoriale",
+  "city": "Ciudad de la Paz",
+  "lat": 1.59,
+  "lon": 10.82,
+  "region": "Afrique"
+ },
+ {
+  "id": "GR",
+  "country": "Grèce",
+  "city": "Athènes",
+  "lat": 37.9853,
+  "lon": 23.7314,
+  "region": "Europe"
+ },
+ {
+  "id": "GT",
+  "country": "Guatemala",
+  "city": "Guatemala-Ville",
+  "lat": 14.6231,
+  "lon": -90.5289,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "GW",
+  "country": "Guinée-Bissau",
+  "city": "Bissau",
+  "lat": 11.865,
+  "lon": -15.5984,
+  "region": "Afrique"
+ },
+ {
+  "id": "GY",
+  "country": "Guyana",
+  "city": "Georgetown",
+  "lat": 6.802,
+  "lon": -58.167,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "HN",
+  "country": "Honduras",
+  "city": "Tegucigalpa",
+  "lat": 14.104,
+  "lon": -87.2195,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "HR",
+  "country": "Croatie",
+  "city": "Zagreb",
+  "lat": 45.8,
+  "lon": 16,
+  "region": "Europe"
+ },
+ {
+  "id": "HT",
+  "country": "Haïti",
+  "city": "Port-au-Prince",
+  "lat": 18.543,
+  "lon": -72.338,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "HU",
+  "country": "Hongrie",
+  "city": "Budapest",
+  "lat": 47.502,
+  "lon": 19.0814,
+  "region": "Europe"
+ },
+ {
+  "id": "ID",
+  "country": "Indonésie",
+  "city": "Jakarta",
+  "lat": -6.1725,
+  "lon": 106.8275,
+  "region": "Asie"
+ },
+ {
+  "id": "IE",
+  "country": "Irlande",
+  "city": "Dublin",
+  "lat": 53.335,
+  "lon": -6.2509,
+  "region": "Europe"
+ },
+ {
+  "id": "IL",
+  "country": "Israël",
+  "city": "Jérusalem",
+  "lat": 31.7784,
+  "lon": 35.2066,
+  "region": "Asie",
+  "note": "Israël considère Jérusalem comme sa capitale. Le statut de la ville est contesté."
+ },
+ {
+  "id": "IN",
+  "country": "Inde",
+  "city": "New Delhi",
+  "lat": 28.6,
+  "lon": 77.2,
+  "region": "Asie"
+ },
+ {
+  "id": "IQ",
+  "country": "Irak",
+  "city": "Bagdad",
+  "lat": 33.3406,
+  "lon": 44.3919,
+  "region": "Asie"
+ },
+ {
+  "id": "IR",
+  "country": "Iran",
+  "city": "Téhéran",
+  "lat": 35.6739,
+  "lon": 51.4224,
+  "region": "Asie"
+ },
+ {
+  "id": "IS",
+  "country": "Islande",
+  "city": "Reykjavík",
+  "lat": 64.15,
+  "lon": -21.95,
+  "region": "Europe"
+ },
+ {
+  "id": "IT",
+  "country": "Italie",
+  "city": "Rome",
+  "lat": 41.8979,
+  "lon": 12.4813,
+  "region": "Europe"
+ },
+ {
+  "id": "JM",
+  "country": "Jamaïque",
+  "city": "Kingston",
+  "lat": 17.9771,
+  "lon": -76.7674,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "JO",
+  "country": "Jordanie",
+  "city": "Amman",
+  "lat": 31.952,
+  "lon": 35.9314,
+  "region": "Asie"
+ },
+ {
+  "id": "JP",
+  "country": "Japon",
+  "city": "Tokyo",
+  "lat": 35.687,
+  "lon": 139.7495,
+  "region": "Asie"
+ },
+ {
+  "id": "KE",
+  "country": "Kenya",
+  "city": "Nairobi",
+  "lat": -1.2814,
+  "lon": 36.8147,
+  "region": "Afrique"
+ },
+ {
+  "id": "KG",
+  "country": "Kirghizistan",
+  "city": "Bichkek",
+  "lat": 42.875,
+  "lon": 74.5833,
+  "region": "Asie"
+ },
+ {
+  "id": "KH",
+  "country": "Cambodge",
+  "city": "Phnom Penh",
+  "lat": 11.552,
+  "lon": 104.9147,
+  "region": "Asie"
+ },
+ {
+  "id": "KI",
+  "country": "Kiribati",
+  "city": "Tarawa-Sud",
+  "lat": 1.3382,
+  "lon": 173.0176,
+  "region": "Océanie"
+ },
+ {
+  "id": "KM",
+  "country": "Comores",
+  "city": "Moroni",
+  "lat": -11.7042,
+  "lon": 43.2402,
+  "region": "Afrique"
+ },
+ {
+  "id": "KN",
+  "country": "Saint-Christophe-et-Niévès",
+  "city": "Basseterre",
+  "lat": 17.302,
+  "lon": -62.717,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "KP",
+  "country": "Corée du Nord",
+  "city": "Pyongyang",
+  "lat": 39.0214,
+  "lon": 125.7527,
+  "region": "Asie"
+ },
+ {
+  "id": "KR",
+  "country": "Corée du Sud",
+  "city": "Séoul",
+  "lat": 37.5683,
+  "lon": 126.9978,
+  "region": "Asie"
+ },
+ {
+  "id": "KW",
+  "country": "Koweït",
+  "city": "Koweït",
+  "lat": 29.3717,
+  "lon": 47.9764,
+  "region": "Asie"
+ },
+ {
+  "id": "KZ",
+  "country": "Kazakhstan",
+  "city": "Astana",
+  "lat": 51.1811,
+  "lon": 71.4278,
+  "region": "Asie"
+ },
+ {
+  "id": "LA",
+  "country": "Laos",
+  "city": "Vientiane",
+  "lat": 17.9667,
+  "lon": 102.6,
+  "region": "Asie"
+ },
+ {
+  "id": "LB",
+  "country": "Liban",
+  "city": "Beyrouth",
+  "lat": 33.8739,
+  "lon": 35.5078,
+  "region": "Asie"
+ },
+ {
+  "id": "LC",
+  "country": "Sainte-Lucie",
+  "city": "Castries",
+  "lat": 14.002,
+  "lon": -61,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "LI",
+  "country": "Liechtenstein",
+  "city": "Vaduz",
+  "lat": 47.1337,
+  "lon": 9.5167,
+  "region": "Europe"
+ },
+ {
+  "id": "LK",
+  "country": "Sri Lanka",
+  "city": "Sri Jayawardenepura Kotte",
+  "lat": 6.89,
+  "lon": 79.9,
+  "region": "Asie",
+  "note": "Le Parlement siège ici. Colombo joue aussi un rôle important."
+ },
+ {
+  "id": "LR",
+  "country": "Libéria",
+  "city": "Monrovia",
+  "lat": 6.3146,
+  "lon": -10.7997,
+  "region": "Afrique"
+ },
+ {
+  "id": "LS",
+  "country": "Lesotho",
+  "city": "Maseru",
+  "lat": -29.3167,
+  "lon": 27.4833,
+  "region": "Afrique"
+ },
+ {
+  "id": "LT",
+  "country": "Lituanie",
+  "city": "Vilnius",
+  "lat": 54.6834,
+  "lon": 25.3166,
+  "region": "Europe"
+ },
+ {
+  "id": "LU",
+  "country": "Luxembourg",
+  "city": "Luxembourg",
+  "lat": 49.6117,
+  "lon": 6.13,
+  "region": "Europe"
+ },
+ {
+  "id": "LV",
+  "country": "Lettonie",
+  "city": "Riga",
+  "lat": 56.95,
+  "lon": 24.1,
+  "region": "Europe"
+ },
+ {
+  "id": "LY",
+  "country": "Libye",
+  "city": "Tripoli",
+  "lat": 32.8925,
+  "lon": 13.18,
+  "region": "Afrique"
+ },
+ {
+  "id": "MA",
+  "country": "Maroc",
+  "city": "Rabat",
+  "lat": 34.0253,
+  "lon": -6.8364,
+  "region": "Afrique"
+ },
+ {
+  "id": "MC",
+  "country": "Monaco",
+  "city": "Monaco",
+  "lat": 43.7396,
+  "lon": 7.4069,
+  "region": "Europe"
+ },
+ {
+  "id": "MD",
+  "country": "Moldavie",
+  "city": "Chișinău",
+  "lat": 47.005,
+  "lon": 28.8577,
+  "region": "Europe"
+ },
+ {
+  "id": "ME",
+  "country": "Monténégro",
+  "city": "Podgorica",
+  "lat": 42.466,
+  "lon": 19.2663,
+  "region": "Europe"
+ },
+ {
+  "id": "MG",
+  "country": "Madagascar",
+  "city": "Antananarivo",
+  "lat": -18.9147,
+  "lon": 47.5147,
+  "region": "Afrique"
+ },
+ {
+  "id": "MH",
+  "country": "Îles Marshall",
+  "city": "Majuro",
+  "lat": 7.103,
+  "lon": 171.38,
+  "region": "Océanie"
+ },
+ {
+  "id": "MK",
+  "country": "Macédoine du Nord",
+  "city": "Skopje",
+  "lat": 42,
+  "lon": 21.4335,
+  "region": "Europe"
+ },
+ {
+  "id": "ML",
+  "country": "Mali",
+  "city": "Bamako",
+  "lat": 12.652,
+  "lon": -8.002,
+  "region": "Afrique"
+ },
+ {
+  "id": "MM",
+  "country": "Birmanie",
+  "city": "Naypyidaw",
+  "lat": 19.7685,
+  "lon": 96.1167,
+  "region": "Asie"
+ },
+ {
+  "id": "MN",
+  "country": "Mongolie",
+  "city": "Oulan-Bator",
+  "lat": 47.9186,
+  "lon": 106.9147,
+  "region": "Asie"
+ },
+ {
+  "id": "MR",
+  "country": "Mauritanie",
+  "city": "Nouakchott",
+  "lat": 18.0864,
+  "lon": -15.9753,
+  "region": "Afrique"
+ },
+ {
+  "id": "MT",
+  "country": "Malte",
+  "city": "La Valette",
+  "lat": 35.8997,
+  "lon": 14.5147,
+  "region": "Europe"
+ },
+ {
+  "id": "MU",
+  "country": "Maurice",
+  "city": "Port-Louis",
+  "lat": -20.1666,
+  "lon": 57.5,
+  "region": "Afrique"
+ },
+ {
+  "id": "MV",
+  "country": "Maldives",
+  "city": "Malé",
+  "lat": 4.1667,
+  "lon": 73.4999,
+  "region": "Asie"
+ },
+ {
+  "id": "MW",
+  "country": "Malawi",
+  "city": "Lilongwe",
+  "lat": -13.9833,
+  "lon": 33.7833,
+  "region": "Afrique"
+ },
+ {
+  "id": "MX",
+  "country": "Mexique",
+  "city": "Mexico",
+  "lat": 19.4444,
+  "lon": -99.1329,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "MY",
+  "country": "Malaisie",
+  "city": "Kuala Lumpur",
+  "lat": 3.1686,
+  "lon": 101.698,
+  "region": "Asie",
+  "note": "De nombreux services du gouvernement se trouvent à Putrajaya."
+ },
+ {
+  "id": "MZ",
+  "country": "Mozambique",
+  "city": "Maputo",
+  "lat": -25.9533,
+  "lon": 32.5872,
+  "region": "Afrique"
+ },
+ {
+  "id": "NA",
+  "country": "Namibie",
+  "city": "Windhoek",
+  "lat": -22.57,
+  "lon": 17.0835,
+  "region": "Afrique"
+ },
+ {
+  "id": "NE",
+  "country": "Niger",
+  "city": "Niamey",
+  "lat": 13.5187,
+  "lon": 2.1147,
+  "region": "Afrique"
+ },
+ {
+  "id": "NG",
+  "country": "Nigéria",
+  "city": "Abuja",
+  "lat": 9.0853,
+  "lon": 7.5314,
+  "region": "Afrique"
+ },
+ {
+  "id": "NI",
+  "country": "Nicaragua",
+  "city": "Managua",
+  "lat": 12.155,
+  "lon": -86.2704,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "NL",
+  "country": "Pays-Bas",
+  "city": "Amsterdam",
+  "lat": 52.3519,
+  "lon": 4.9147,
+  "region": "Europe",
+  "note": "Le gouvernement siège à La Haye."
+ },
+ {
+  "id": "NO",
+  "country": "Norvège",
+  "city": "Oslo",
+  "lat": 59.9186,
+  "lon": 10.748,
+  "region": "Europe"
+ },
+ {
+  "id": "NP",
+  "country": "Népal",
+  "city": "Katmandou",
+  "lat": 27.7186,
+  "lon": 85.3147,
+  "region": "Asie"
+ },
+ {
+  "id": "NR",
+  "country": "Nauru",
+  "city": "Yaren",
+  "lat": -0.547,
+  "lon": 166.92,
+  "region": "Océanie",
+  "note": "Yaren accueille le gouvernement. Nauru n’a pas de capitale officielle."
+ },
+ {
+  "id": "NZ",
+  "country": "Nouvelle-Zélande",
+  "city": "Wellington",
+  "lat": -41.3,
+  "lon": 174.7833,
+  "region": "Océanie"
+ },
+ {
+  "id": "OM",
+  "country": "Oman",
+  "city": "Mascate",
+  "lat": 23.6133,
+  "lon": 58.5933,
+  "region": "Asie"
+ },
+ {
+  "id": "PA",
+  "country": "Panama",
+  "city": "Panama",
+  "lat": 8.97,
+  "lon": -79.535,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "PE",
+  "country": "Pérou",
+  "city": "Lima",
+  "lat": -12.0461,
+  "lon": -77.052,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "PG",
+  "country": "Papouasie-Nouvelle-Guinée",
+  "city": "Port Moresby",
+  "lat": -9.4647,
+  "lon": 147.1925,
+  "region": "Océanie"
+ },
+ {
+  "id": "PH",
+  "country": "Philippines",
+  "city": "Manille",
+  "lat": 14.6061,
+  "lon": 120.9803,
+  "region": "Asie"
+ },
+ {
+  "id": "PK",
+  "country": "Pakistan",
+  "city": "Islamabad",
+  "lat": 33.7019,
+  "lon": 73.1647,
+  "region": "Asie"
+ },
+ {
+  "id": "PL",
+  "country": "Pologne",
+  "city": "Varsovie",
+  "lat": 52.2519,
+  "lon": 20.9981,
+  "region": "Europe"
+ },
+ {
+  "id": "PS",
+  "country": "Palestine",
+  "city": "Jérusalem-Est",
+  "lat": 31.79,
+  "lon": 35.23,
+  "region": "Asie",
+  "note": "Jérusalem-Est est revendiquée comme capitale. L’administration siège à Ramallah. Le statut de Jérusalem est contesté."
+ },
+ {
+  "id": "PT",
+  "country": "Portugal",
+  "city": "Lisbonne",
+  "lat": 38.7247,
+  "lon": -9.1468,
+  "region": "Europe"
+ },
+ {
+  "id": "PW",
+  "country": "Palaos",
+  "city": "Ngerulmud",
+  "lat": 7.5,
+  "lon": 134.62,
+  "region": "Océanie"
+ },
+ {
+  "id": "PY",
+  "country": "Paraguay",
+  "city": "Asunción",
+  "lat": -25.2945,
+  "lon": -57.6435,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "QA",
+  "country": "Qatar",
+  "city": "Doha",
+  "lat": 25.2866,
+  "lon": 51.533,
+  "region": "Asie"
+ },
+ {
+  "id": "RO",
+  "country": "Roumanie",
+  "city": "Bucarest",
+  "lat": 44.4353,
+  "lon": 26.098,
+  "region": "Europe"
+ },
+ {
+  "id": "RS",
+  "country": "Serbie",
+  "city": "Belgrade",
+  "lat": 44.8206,
+  "lon": 20.466,
+  "region": "Europe"
+ },
+ {
+  "id": "RU",
+  "country": "Russie",
+  "city": "Moscou",
+  "lat": 55.7541,
+  "lon": 37.6136,
+  "region": "Europe"
+ },
+ {
+  "id": "RW",
+  "country": "Rwanda",
+  "city": "Kigali",
+  "lat": -1.9516,
+  "lon": 30.0586,
+  "region": "Afrique"
+ },
+ {
+  "id": "SA",
+  "country": "Arabie saoudite",
+  "city": "Riyad",
+  "lat": 24.6428,
+  "lon": 46.7708,
+  "region": "Asie"
+ },
+ {
+  "id": "SB",
+  "country": "Îles Salomon",
+  "city": "Honiara",
+  "lat": -9.438,
+  "lon": 159.9498,
+  "region": "Océanie"
+ },
+ {
+  "id": "SC",
+  "country": "Seychelles",
+  "city": "Victoria",
+  "lat": -4.6166,
+  "lon": 55.45,
+  "region": "Afrique"
+ },
+ {
+  "id": "SD",
+  "country": "Soudan",
+  "city": "Khartoum",
+  "lat": 15.59,
+  "lon": 32.5322,
+  "region": "Afrique"
+ },
+ {
+  "id": "SE",
+  "country": "Suède",
+  "city": "Stockholm",
+  "lat": 59.3527,
+  "lon": 18.0954,
+  "region": "Europe"
+ },
+ {
+  "id": "SG",
+  "country": "Singapour",
+  "city": "Singapour",
+  "lat": 1.295,
+  "lon": 103.8539,
+  "region": "Asie"
+ },
+ {
+  "id": "SI",
+  "country": "Slovénie",
+  "city": "Ljubljana",
+  "lat": 46.0553,
+  "lon": 14.515,
+  "region": "Europe"
+ },
+ {
+  "id": "SK",
+  "country": "Slovaquie",
+  "city": "Bratislava",
+  "lat": 48.15,
+  "lon": 17.117,
+  "region": "Europe"
+ },
+ {
+  "id": "SL",
+  "country": "Sierra Leone",
+  "city": "Freetown",
+  "lat": 8.472,
+  "lon": -13.2362,
+  "region": "Afrique"
+ },
+ {
+  "id": "SM",
+  "country": "Saint-Marin",
+  "city": "Saint-Marin",
+  "lat": 43.9361,
+  "lon": 12.4418,
+  "region": "Europe"
+ },
+ {
+  "id": "SN",
+  "country": "Sénégal",
+  "city": "Dakar",
+  "lat": 14.7178,
+  "lon": -17.4751,
+  "region": "Afrique"
+ },
+ {
+  "id": "SO",
+  "country": "Somalie",
+  "city": "Mogadiscio",
+  "lat": 2.0686,
+  "lon": 45.3647,
+  "region": "Afrique"
+ },
+ {
+  "id": "SR",
+  "country": "Suriname",
+  "city": "Paramaribo",
+  "lat": 5.835,
+  "lon": -55.167,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "SS",
+  "country": "Soudan du Sud",
+  "city": "Djouba",
+  "lat": 4.85,
+  "lon": 31.58,
+  "region": "Afrique"
+ },
+ {
+  "id": "ST",
+  "country": "Sao Tomé-et-Principe",
+  "city": "São Tomé",
+  "lat": 0.3334,
+  "lon": 6.7333,
+  "region": "Afrique"
+ },
+ {
+  "id": "SV",
+  "country": "Salvador",
+  "city": "San Salvador",
+  "lat": 13.7119,
+  "lon": -89.205,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "SY",
+  "country": "Syrie",
+  "city": "Damas",
+  "lat": 33.502,
+  "lon": 36.2981,
+  "region": "Asie"
+ },
+ {
+  "id": "SZ",
+  "country": "Eswatini",
+  "city": "Mbabane",
+  "lat": -26.3167,
+  "lon": 31.1333,
+  "region": "Afrique",
+  "note": "Mbabane est la capitale administrative. Lobamba est la capitale royale et législative."
+ },
+ {
+  "id": "TD",
+  "country": "Tchad",
+  "city": "N'Djaména",
+  "lat": 12.115,
+  "lon": 15.0472,
+  "region": "Afrique"
+ },
+ {
+  "id": "TG",
+  "country": "Togo",
+  "city": "Lomé",
+  "lat": 6.1339,
+  "lon": 1.2208,
+  "region": "Afrique"
+ },
+ {
+  "id": "TH",
+  "country": "Thaïlande",
+  "city": "Bangkok",
+  "lat": 13.7519,
+  "lon": 100.5147,
+  "region": "Asie"
+ },
+ {
+  "id": "TJ",
+  "country": "Tadjikistan",
+  "city": "Douchanbé",
+  "lat": 38.56,
+  "lon": 68.7739,
+  "region": "Asie"
+ },
+ {
+  "id": "TL",
+  "country": "Timor oriental",
+  "city": "Dili",
+  "lat": -8.5594,
+  "lon": 125.5795,
+  "region": "Asie"
+ },
+ {
+  "id": "TM",
+  "country": "Turkménistan",
+  "city": "Achgabat",
+  "lat": 37.95,
+  "lon": 58.3833,
+  "region": "Asie"
+ },
+ {
+  "id": "TN",
+  "country": "Tunisie",
+  "city": "Tunis",
+  "lat": 36.8028,
+  "lon": 10.1797,
+  "region": "Afrique"
+ },
+ {
+  "id": "TO",
+  "country": "Tonga",
+  "city": "Nukuʻalofa",
+  "lat": -21.1385,
+  "lon": -175.2206,
+  "region": "Océanie"
+ },
+ {
+  "id": "TR",
+  "country": "Turquie",
+  "city": "Ankara",
+  "lat": 39.9292,
+  "lon": 32.8624,
+  "region": "Asie"
+ },
+ {
+  "id": "TT",
+  "country": "Trinité-et-Tobago",
+  "city": "Port-d'Espagne",
+  "lat": 10.652,
+  "lon": -61.517,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "TV",
+  "country": "Tuvalu",
+  "city": "Funafuti",
+  "lat": -8.5167,
+  "lon": 179.2166,
+  "region": "Océanie"
+ },
+ {
+  "id": "TZ",
+  "country": "Tanzanie",
+  "city": "Dodoma",
+  "lat": -6.16,
+  "lon": 35.75,
+  "region": "Afrique"
+ },
+ {
+  "id": "UA",
+  "country": "Ukraine",
+  "city": "Kyiv",
+  "lat": 50.4353,
+  "lon": 30.5147,
+  "region": "Europe"
+ },
+ {
+  "id": "UG",
+  "country": "Ouganda",
+  "city": "Kampala",
+  "lat": 0.3186,
+  "lon": 32.5814,
+  "region": "Afrique"
+ },
+ {
+  "id": "US",
+  "country": "États-Unis",
+  "city": "Washington",
+  "lat": 38.9015,
+  "lon": -77.0114,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "UY",
+  "country": "Uruguay",
+  "city": "Montevideo",
+  "lat": -34.8561,
+  "lon": -56.173,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "UZ",
+  "country": "Ouzbékistan",
+  "city": "Tachkent",
+  "lat": 41.3136,
+  "lon": 69.293,
+  "region": "Asie"
+ },
+ {
+  "id": "VA",
+  "country": "Vatican",
+  "city": "Cité du Vatican",
+  "lat": 41.9033,
+  "lon": 12.4534,
+  "region": "Europe"
+ },
+ {
+  "id": "VC",
+  "country": "Saint-Vincent-et-les-Grenadines",
+  "city": "Kingstown",
+  "lat": 13.1483,
+  "lon": -61.2121,
+  "region": "Amérique du Nord"
+ },
+ {
+  "id": "VE",
+  "country": "Venezuela",
+  "city": "Caracas",
+  "lat": 10.5029,
+  "lon": -66.919,
+  "region": "Amérique du Sud"
+ },
+ {
+  "id": "VN",
+  "country": "Viêt Nam",
+  "city": "Hanoï",
+  "lat": 21.0353,
+  "lon": 105.8481,
+  "region": "Asie"
+ },
+ {
+  "id": "VU",
+  "country": "Vanuatu",
+  "city": "Port-Vila",
+  "lat": -17.7334,
+  "lon": 168.3166,
+  "region": "Océanie"
+ },
+ {
+  "id": "WS",
+  "country": "Samoa",
+  "city": "Apia",
+  "lat": -13.8415,
+  "lon": -171.7386,
+  "region": "Océanie"
+ },
+ {
+  "id": "YE",
+  "country": "Yémen",
+  "city": "Sanaa",
+  "lat": 15.3567,
+  "lon": 44.2046,
+  "region": "Asie"
+ },
+ {
+  "id": "ZA",
+  "country": "Afrique du Sud",
+  "city": "Pretoria",
+  "lat": -25.705,
+  "lon": 28.2275,
+  "region": "Afrique",
+  "note": "Pretoria est la capitale administrative. Le Cap et Bloemfontein ont aussi des fonctions de capitale."
+ },
+ {
+  "id": "ZM",
+  "country": "Zambie",
+  "city": "Lusaka",
+  "lat": -15.4147,
+  "lon": 28.2814,
+  "region": "Afrique"
+ },
+ {
+  "id": "ZW",
+  "country": "Zimbabwe",
+  "city": "Harare",
+  "lat": -17.8158,
+  "lon": 31.0428,
+  "region": "Afrique"
+ }
+]
