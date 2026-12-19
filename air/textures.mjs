@@ -195,20 +195,22 @@ export function lights(size = 256) {
   return paint(size, size, (c, w, h) => {
     c.fillStyle = '#000';
     c.fillRect(0, 0, w, h);
-    const r = rng(0.44),
-      step = w / 16;
-    c.fillStyle = '#ffcf7a';
-    for (let i = 0; i <= 16; i++)
-      for (let k = 0; k < w; k += 3) {
-        c.globalAlpha = 0.5 + r() * 0.5;
-        c.fillRect(i * step - 0.5, k, 1.2, 1.2);
-        c.fillRect(k, i * step - 0.5, 1.2, 1.2);
+    const r = rng(0.44);
+    // Grappes de lumières le long de rues irrégulières, pas une grille.
+    for (let k = 0; k < 40; k++) {
+      let x = r() * w,
+        y = r() * h,
+        a = r() * 6.3;
+      for (let j = 0; j < 40; j++) {
+        a += (r() - 0.5) * 0.6;
+        x = (x + Math.cos(a) * 3 + w) % w;
+        y = (y + Math.sin(a) * 3 + h) % h;
+        c.globalAlpha = 0.45 + r() * 0.55;
+        c.fillStyle = r() < 0.75 ? '#ffc874' : '#eaf2ff';
+        c.fillRect(x, y, 1.3, 1.3);
       }
-    c.globalAlpha = 1;
-    for (let k = 0; k < 700; k++) {
-      c.fillStyle = r() < 0.7 ? '#ffe2a8' : '#e9f3ff';
-      c.fillRect(r() * w, r() * h, 1, 1);
     }
+    c.globalAlpha = 1;
   });
 }
 /* Rizières : casiers inondés, diguettes claires, reflets du ciel. */

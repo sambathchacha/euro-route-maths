@@ -57,10 +57,15 @@ export function builder(T, uv = false) {
     vault(color, x, y, z, w, h, d, ry = 0) {
       add(proto('vault', () => new T.CylinderGeometry(1, 1, 1, 14, 1, false, -Math.PI / 2, Math.PI)), color, x, y, z, w / 2, d, h, -Math.PI / 2, ry, 0);
     },
+    /* Toit en pyramide à base rectangulaire (w × d). */
+    roof(color, x, y, z, w, h, d) {
+      add(proto('cone4', () => new T.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4)), color, x, y, z, w / Math.SQRT2, h, d / Math.SQRT2);
+    },
     /* Quadrilatère texturé (uv 0..1) posé à plat ou vertical. */
     plane(color, x, y, z, w, d, rx = -Math.PI / 2, ry = 0, rz = 0) {
       add(proto('plane', () => new T.PlaneGeometry(1, 1)), color, x, y, z, w, d, 1, rx, ry, rz);
     },
+    protoBox: () => proto('box', () => new T.BoxGeometry(1, 1, 1)),
     count: () => pos.length / 3,
     geometry() {
       const g = new T.BufferGeometry();

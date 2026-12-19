@@ -2671,5 +2671,14 @@ export const airKit = {
  CanvasTexture:T.CanvasTexture,SRGBColorSpace:T.SRGBColorSpace,Color:T.Color,
  DoubleSide:T.DoubleSide,Group:T.Group,PlaneGeometry:T.PlaneGeometry,
  InstancedMesh:T.InstancedMesh,Matrix4:T.Matrix4,Fog:T.Fog,
- DirectionalLight:T.DirectionalLight,HemisphereLight:T.HemisphereLight
+ DirectionalLight:T.DirectionalLight,HemisphereLight:T.HemisphereLight,
+ // V9.1 · immersion aérienne : terrain, aéroports, ciel et nuages.
+ ShaderMaterial:T.ShaderMaterial,MeshLambertMaterial:T.MeshLambertMaterial,MeshPhongMaterial:T.MeshPhongMaterial,
+ BufferAttribute:T.BufferAttribute,InstancedBufferAttribute:T.InstancedBufferAttribute,
+ Vector3:T.Vector3,Quaternion:T.Quaternion,Euler:T.Euler,Matrix3:T.Matrix3,
+ BoxGeometry:T.BoxGeometry,CylinderGeometry:T.CylinderGeometry,ConeGeometry:T.ConeGeometry,
+ IcosahedronGeometry:T.IcosahedronGeometry,SphereGeometry:T.SphereGeometry,
+ RepeatWrapping:T.RepeatWrapping,BackSide:T.BackSide,FogExp2:T.FogExp2,
+ LineSegments:T.LineSegments,LineBasicMaterial:T.LineBasicMaterial,
+ LinearMipmapLinearFilter:T.LinearMipmapLinearFilter
 };

@@ -1,3 +1,13 @@
+import { aircraft } from './aircraft.mjs';
+import { createTerrain, ROW_SETTINGS } from './terrain.mjs';
+import { createAirport } from './airport.mjs';
+import { createAtmosphere, weatherOf } from './atmosphere.mjs';
+import { createFlightCamera, VIEWS } from './camera.mjs';
+import { track as makeTrack, RUNWAY, ROLL } from './track.mjs';
+import { arc as makeArc, clock as makeClock, hash, smooth } from './geo.mjs';
+import { profileOf } from './profiles.mjs';
+import * as tx from './textures.mjs';
+export { VIEWS };
 const clamp = (x) => Math.min(1, Math.max(0, x));
 function motion(l) {
   const depart = l.phase === 'takeoff',
@@ -97,416 +107,127 @@ function flat(canvas, i) {
     },
   };
 }
-const navy = 0x104479,
-  blue = 0x197fc3,
-  white = 0xf6faff,
-  gold = 0xffae19,
-  glass = 0x15344f;
-// Une seule géométrie par groupe rigide. Les anneaux suivent l'axe du fuselage.
-function batch(T) {
-  const pos = [],
-    rgb = [];
-  const color = new T.Color();
-  function tri(col, a, b, c) {
-    pos.push(...a, ...b, ...c);
-    color.setHex(col);
-    for (let i = 0; i < 3; i++) rgb.push(color.r, color.g, color.b);
-  }
-  function quad(col, a, b, c, d) {
-    tri(col, a, b, c);
-    tri(col, c, d, a);
-  }
-  function solid(col, bot, top) {
-    quad(col, ...bot);
-    quad(col, ...top);
-    bot.forEach((v, i) => {
-      const j = (i + 1) % 4;
-      quad(col, v, bot[j], top[j], top[i]);
+/* V9.1 · scène de vol 3D : terrain par secteurs sous l'orthodromie, aéroports régionaux, ciel et météo, avion et
+ * caméra. Tout se déduit de l'état du vol (phase, elapsed, t) : reprise, pause et accélération restent exactes. */
+const KM = (a, b) => {
+  const r = Math.PI / 180,
+    h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(Math.min(1, h)));
+};
+/* Capitales proches de la trajectoire, projetées en coordonnées de piste (taches urbaines du terrain). */
+function nearby(arc, tr, list, from, to, half) {
+  // Seulement les capitales à moins de 250 km de la route ; tache urbaine d'environ 25 km de rayon.
+  const out = [],
+    reach = Math.min(250, half * tr.lateral * 0.8),
+    r = Math.min(420, Math.max(140, 25 / tr.lateral));
+  const samples = Array.from({ length: 241 }, (_, i) => arc.at(i / 240));
+  for (const c of list) {
+    if (c.id === from.id || c.id === to.id) continue;
+    let best = Infinity,
+      s = 0;
+    samples.forEach((p, i) => {
+      const d = KM(p, c);
+      if (d < best) (best = d), (s = i / 240);
     });
+    if (best > reach || s <= 0 || s >= 1) continue;
+    const side = KM(arc.at(s, best), c) < KM(arc.at(s, -best), c) ? 1 : -1;
+    out.push({ u: (side * best) / tr.lateral, v: ROLL + s * tr.Vtot, r });
   }
-  function box(col, x, y, z, w, h, d) {
-    const ring = (y) => [
-      [x - w / 2, y, z - d / 2],
-      [x + w / 2, y, z - d / 2],
-      [x + w / 2, y, z + d / 2],
-      [x - w / 2, y, z + d / 2],
-    ];
-    solid(col, ring(y - h / 2), ring(y + h / 2));
-  }
-  function tube(x, y, rows, paint, n = 32) {
-    let last;
-    rows.forEach(([z, r, h = r, up = 0], k) => {
-      const ring = Array.from({ length: n }, (_, i) => [
-        x + r * Math.cos((i * 2 * Math.PI) / n),
-        y + up + h * Math.sin((i * 2 * Math.PI) / n),
-        z,
-      ]);
-      if (k)
-        ring.forEach((p, i) => {
-          const col = typeof paint === 'function' ? paint(i, k, n) : paint;
-          quad(col, last[i], last[(i + 1) % n], ring[(i + 1) % n], p);
-        });
-      last = ring;
-    });
-  }
-  function mesh() {
-    const geo = new T.BufferGeometry();
-    geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
-    geo.computeVertexNormals();
-    return new T.Mesh(
-      geo,
-      new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.5 }),
-    );
-  }
-  return { box, tube, quad, solid, mesh, tri };
+  return out;
 }
-function airplane(T, i) {
-  const body = new T.Group(),
-    m = batch(T),
-    gear = batch(T),
-    props = [];
-  const jet = i >= 2,
-    r = [0.82, 0.91, 1, 1.15][i],
-    len = [5.2, 6, 8, 9.3][i],
-    span = [7.3, 8.2, 9, 10.8][i],
-    sweep = [0.65, 0.95, 3.8, 4.35][i];
-  const hull = [
-    [-len, 0, 0, -0.09],
-    [-len * 0.97, 0.34, 0.31, -0.1],
-    [-len * 0.89, 0.64, 0.59, -0.09],
-    [-len * 0.77, 0.85, 0.85],
-    [-len * 0.65, 1, 1],
-    [-len * 0.46, 1, 1],
-    [0, 1, 1],
-    [len * 0.29, 0.97, 0.96],
-    [len * 0.56, 0.76, 0.72, 0.13],
-    [len * 0.82, 0.42, 0.4, 0.36],
-    [len, 0.1, 0.1, 0.51],
-    [len + 0.04, 0, 0, 0.51],
-  ];
-  m.tube(
-    0,
-    0,
-    hull.map(([z, w, h, u]) => [z, w * r, h * r, u]),
-    (j, k) => {
-      if (k === 1) return navy;
-      if (k === 4 && j >= 2 && j <= 13 && j !== 7 && j !== 8) return glass;
-      if (!jet && k === 5 && (j < 6 || (j > 9 && j < 16))) return glass;
-      if (j === 17 || j === 30) return gold;
-      return j > 17 && j < 30 ? navy : white;
-    },
-  );
-  function prop(x, y, z) {
-    const p = batch(T);
-    p.box(0x203147, 0, 0, 0, 0.16, 2.7, 0.06);
-    for (const s of [-1, 1]) p.box(gold, 0, s * 1.25, 0, 0.17, 0.23, 0.07);
-    p.tube(
-      0,
-      0,
-      [
-        [-0.38, 0],
-        [-0.15, 0.21],
-        [0.09, 0.22],
-      ],
-      white,
-    );
-    const blade = p.mesh();
-    blade.position.set(x, y, z);
-    props.push(blade);
-    body.add(blade);
-  }
-  if (!i) prop(0, 0, -len - 0.06);
-  for (const s of [-1, 1]) {
-    const wing = (x, end, y, h, z, tip, w, d, col) => {
-      const outline = [
-        [x * s, y, z],
-        [end * s, h, tip],
-        [end * s, h, tip + d],
-        [x * s, y, z + w],
-      ];
-      m.solid(
-        col,
-        outline,
-        outline.map(([a, b, c], j) => [a, b + (j > 1 ? 0.045 : 0.15), c]),
-      );
-    };
-    wing(0.36, span * 0.88, -0.25, 0.18, -1.7, -1.7 + sweep, jet ? 3.7 : 2.55, 1.25, white);
-    wing(0.36, span * 0.88, -0.235, 0.195, -1.5, -1.5 + sweep, 0.12, 0.1, blue);
-    wing(span * 0.88, span * 0.94, 0.18, 0.23, -1.7 + sweep, -1.62 + sweep, 1.25, 1.16, gold);
-    wing(span * 0.94, span, 0.23, jet ? 1.16 : 0.48, -1.62 + sweep, -1.26 + sweep, 1.16, 0.85, navy);
-    wing(0.07, span * 0.38, 0.44, 0.74, len * 0.62, len * 0.84, 1.58, 0.78, white);
-    wing(span * 0.35, span * 0.38, 0.73, 0.75, len * 0.82, len * 0.84, 0.88, 0.8, blue);
-    for (let j = 0; j < (jet ? 16 : 3); j++) {
-      const z = -len * 0.45 + j * (jet ? 0.089 : 0.28) * len;
-      m.tube(
-        s * r,
-        0.26,
-        [
-          [z - 0.125, 0],
-          [z - 0.1, 0.05, 0.15],
-          [z + 0.1, 0.05, 0.15],
-          [z + 0.125, 0],
-        ],
-        glass,
-        10,
-      );
-    }
-    for (let j = 0; j < (i === 3 ? 2 : i ? 1 : 0); j++) {
-      const x = s * span * (0.36 + j * 0.29),
-        z = -1.9 + (jet ? j * 1.45 : 0),
-        y = jet ? -0.56 : 0;
-      m.tube(
-        x,
-        y,
-        [
-          [z - 0.75, 0],
-          [z - 0.75, 0.5],
-          [z - 0.66, 0.57],
-          [z - 0.35, 0.58],
-          [z - 0.26, 0.58],
-          [z + 1.35, 0.49],
-          [z + 1.65, 0.34],
-          [z + 1.65, 0],
-        ],
-        (_, k) => [0, glass, white, blue, gold, navy, glass, 0x151d27][k],
-      );
-      if (!jet) prop(x, y, z - 0.8);
-    }
-    gear.box(0x808598, s * 0.95, -0.98, 0.65, 0.11, 1.15, 0.15);
-    gear.box(0x1b2533, s * 0.95, -1.54, 0.65, 0.3, 0.49, 0.5);
-  }
-  gear.box(0xb8c3ce, 0, -1.05, -len * 0.63, 0.12, 1, 0.15);
-  gear.box(glass, 0, -1.55, -len * 0.63, 0.21, 0.45, 0.46);
-  const fin = (a, b, c, d, col) =>
-    m.solid(col, ...[-0.075, 0.075].map((x) => [a, b, c, d].map(([y, z]) => [x, y, z * len])));
-  fin([0.33, 0.51], [3.1, 0.94], [3.1, 1.03], [0.42, 0.98], navy);
-  fin([1.02, 0.588], [1.56, 0.68], [2.58, 1.022], [2.04, 1.012], blue);
-  for (const s of [-0.079, 0.079]) {
-    m.quad(
-      gold,
-      [s, 1.55, len * 0.69],
-      [s, 1.7, len * 0.716],
-      [s, 2.8, len * 1.018],
-      [s, 2.58, len * 1.02],
-    );
-    m.tri(white, [s, 1.15, len * 0.73], [s, 1.78, len * 0.958], [s, 1.06, len * 0.87]);
-  }
-  const wheels = gear.mesh();
-  body.add(m.mesh(), wheels);
-  return { body, wheels, props, span };
-}
-function airport(T, random) {
-  const m = batch(T);
-  m.box(0x8caa61, 0, -0.22, 0, 1400, 0.3, 1800);
-  m.box(0x424e62, 0, -0.05, -140, 34, 0.1, 640);
-  for (let z = 160; z > -460; z -= 12) {
-    m.box(white, 0, 0.015, z, 0.46, 0.02, 6);
-    for (const s of [-1, 1]) {
-      m.box(white, s * 15, 0.015, z, 0.25, 0.02, 12);
-      m.box(gold, s * 16, 0.14, z, 0.3, 0.28, 0.3);
-      if (z % 120 === 4)
-        for (let k = 0; k < 6; k++) m.box(white, s * (3 + k * 1.9), 0.015, z, 1.24, 0.02, 6);
-    }
-  }
-  m.box(0x737f83, 78, 0, -170, 104, 0.02, 540);
-  for (let j = 0; j < 5; j++) {
-    const z = -46 - j * 112,
-      x = 85;
-    m.box(0x43657a, x, 6, z, 30, 12, 100);
-    m.box(white, x, 12, z, 37, 1, 109);
-    for (let k = 0; k < 24; k++) m.box(0xc9d2d7, 69, 6, z - 46 + k * 4, 0.6, 12, 0.44);
-    for (let k = 0; k < 3; k++) {
-      m.box(white, 57, 4, z - 32 + k * 32, 26, 3.6, 4);
-      m.box(navy, 57, 4, z - 32 + k * 32, 26, 1.2, 4.1);
-    }
-    m.box(0xacb7bf, -87, 6, z, 45, 12, 66);
-    m.box(blue, -87, 12, z, 47, 1.3, 68);
-    m.box(0x607a8d, -64, 4, z, 1, 8, 56);
-    for (let k = 0; k < 19; k++) {
-      m.box(0x304f72, -63.4, 6, z - 27 + 3 * k, 0.16, 1.8, 2.7);
-      m.box(0x93afba, -63.4, 3, z - 27 + 3 * k, 0.13, 5, 0.06);
-    }
-    for (const s of [-1, 1]) {
-      m.box(0x4a5565, s * 24, 5, z, 0.18, 10, 0.18);
-      m.box(0xfff9cd, s * 24, 10, z, 1.1, 0.24, 2.9);
-    }
-  }
-  for (const z of [-164, -528]) {
-    m.box(white, -53, 14, z, 6, 28, 6);
-    m.box(navy, -53, 26, z, 12, 2, 12);
-    m.box(0x326383, -53, 29, z, 11, 5, 11);
-    m.box(white, -53, 32, z, 13, 1, 13);
-    m.box(gold, -53, 33, z, 11, 0.8, 11);
-    for (let k = 0; k < 5; k++) m.box(white, -47.4, 29, z - 5 + k * 2.5, 0.4, 5, 0.3);
-    m.box(white, -53, 37, z, 0.3, 10, 0.3);
-    m.box(0xfc3522, -53, 42, z, 0.6, 0.7, 0.6);
-  }
-  for (let j = 0; j < 155; j++) {
-    const x = random() * 1050 - 525,
-      z = -720 - random() * 145,
-      h = random() * 31 + 14;
-    m.solid(
-      j % 2 ? 0x476879 : 0x53817b,
-      [
-        [x - 88, 0, z],
-        [x, 0, z - 90],
-        [x + 88, 0, z],
-        [x, 0, z + 88],
-      ],
-      [
-        [x - 9, h, z],
-        [x, h, z - 6],
-        [x + 10, h, z],
-        [x, h, z + 9],
-      ],
-    );
-    const a = -40 - random() * 18,
-      b = 150 - random() * 580;
-    const top = 3 + random() * 5;
-    m.solid(
-      j % 2 ? 0x23604d : 0x466834,
-      [
-        [a - 2, 1, b],
-        [a, 1, b - 2],
-        [a + 2, 1, b],
-        [a, 1, b + 2],
-      ],
-      [
-        [a - 0.2, top, b],
-        [a, top, b - 0.2],
-        [a + 0.2, top, b],
-        [a, top, b + 0.2],
-      ],
-    );
-    m.box(0x634737, a, 0.65, b, 0.3, 1.3, 0.3);
-  }
-  return m.mesh();
-}
-function paint(w, h, fn) {
-  const img = document.createElement('canvas');
-  img.width = w;
-  img.height = h;
-  fn(img.getContext('2d'));
-  return img;
-}
-function sky(c) {
-  const g = c.createLinearGradient(0, 0, 0, 1024);
-  ['#1658a5', '#408fdb', '#8acdf3', '#ffdfb6', '#f9d1ab', '#86a5c1', '#577caa'].forEach((col, i) =>
-    g.addColorStop(i / 6, col),
-  );
-  c.fillStyle = g;
-  c.fillRect(0, 0, 1024, 1024);
-  c.save();
-  c.scale(0.7, 1);
-  const sun = c.createRadialGradient(1140, 238, 2, 1140, 238, 410);
-  [
-    [0, '#fffff8'],
-    [0.065, '#ffffef'],
-    [0.075, '#fff5cef0'],
-    [0.2, '#ffdea4a0'],
-    [1, '#ffbd5200'],
-  ].forEach(([s, col]) => sun.addColorStop(s, col));
-  c.fillStyle = sun;
-  c.fillRect(0, 0, 1500, 1024);
-  c.restore();
-}
-function cloud(c, random) {
-  // Baked density field. Light from above right samples the same field at two distances.
-  const grid = Float32Array.from({ length: 65536 }, random);
-  const lerp = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
-  function noise(x, y) {
-    let a = Math.floor(x),
-      b = Math.floor(y),
-      t = x - a;
-    const at = (u, v) => grid[(u & 255) + 256 * (v & 255)];
-    return lerp(lerp(at(a, b), at(a + 1, b), t), lerp(at(a, b + 1), at(a + 1, b + 1), t), y - b);
-  }
-  const lobes = [
-    [110, 155, 57],
-    [172, 136, 68],
-    [238, 128, 95],
-    [305, 148, 62],
-    [372, 158, 50],
-    [272, 171, 68],
-  ];
-  const field = new Float32Array(512 * 256),
-    img = c.createImageData(512, 256);
-  for (let y = 0; y < 256; y++)
-    for (let x = 0; x < 512; x++) {
-      let f = -1000;
-      for (const [u, v, r] of lobes) f = Math.max(f, r - Math.sqrt((x - u) ** 2 + 1.4 * (y - v) ** 2));
-      let d = 0;
-      for (let k = 64; k >= 1; k /= 2) d += (noise(x / k, y / k) - 0.5) * k ** 0.78;
-      field[x + y * 512] = Math.min(f, 205 - y) + d * 2.35;
-    }
-  for (let i = 0; i < field.length; i++) {
-    const v = field[i],
-      top = field[i - 512 * 14 + 12] || 0,
-      high = field[i - 512 * 36 + 25] || 0;
-    const a = clamp(0.78 + (v - top) / 90 - high / 140);
-    img.data[4 * i] = 139 + 120 * a;
-    img.data[4 * i + 1] = 163 + 85 * a;
-    img.data[4 * i + 2] = 197 + 29 * a;
-    img.data[4 * i + 3] = 255 * clamp((v + 10) / 24) * clamp((256 - (i >> 9)) / 25);
-  }
-  c.putImageData(img, 0, 0);
-}
-export function scene(canvas, quality, index, onLoss) {
+let chosenView = 'rear';
+export function scene(canvas, quality, index, onLoss, ctx) {
   const T = window.TravelWorld?.airKit;
-  if (!quality || !T || !canvas.getContext('webgl2', { antialias: true })) return flat(canvas, index);
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  if (!quality || !T || !ctx || !T.ShaderMaterial || !canvas.getContext('webgl2', { antialias: true })) return flat(canvas, index);
+  const renderer = new T.WebGLRenderer({ canvas, antialias: quality !== 'low' });
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(42, 1, 0.25, 1600);
-  let seed = 94;
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const texture = (img) => {
+    camera = new T.PerspectiveCamera(42, 1, 1.5, 18000);
+  const { from, to, cities = [] } = ctx;
+  const geo = makeArc(from, to),
+    tr = makeTrack(ctx.route.seconds, geo.km),
+    clk = makeClock(from, to, geo.km),
+    seed = hash(from.id + to.id);
+  // Textures procédurales, générées une fois.
+  const texture = (img, repeat = true) => {
     const t = new T.CanvasTexture(img);
     t.colorSpace = T.SRGBColorSpace;
+    if (repeat) t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.anisotropy = quality === 'low' ? 1 : 4;
     return t;
   };
-  const bg = texture(paint(1024, 1024, sky)),
-    puff = texture(paint(512, 256, (c) => cloud(c, random)));
-  scene.background = bg;
-  scene.fog = new T.Fog(0xffdfbc, 80, 610);
-  const sun = new T.DirectionalLight(0xffdfad, 2.3);
-  sun.position.set(6, 4, -3);
-  const { body, wheels, props, span } = airplane(T, index),
-    ground = airport(T, random);
-  scene.add(body, sun, new T.HemisphereLight(0xfff9f0, 0xb7d1ff, 1.82), ground);
-  const shadowMap = texture(
-    paint(128, 128, (c) => {
-      const g = c.createRadialGradient(64, 64, 5, 64, 64, 64);
-      g.addColorStop(0, '#02122b99');
-      g.addColorStop(1, '#02122b00');
-      c.fillStyle = g;
-      c.fillRect(0, 0, 128, 128);
+  const big = quality === 'low' ? 256 : 512;
+  const tex = {
+    fields: texture(tx.fields(big)),
+    canopy: texture(tx.canopy(big)),
+    rock: texture(tx.rock(big)),
+    urban: texture(tx.urban(big)),
+    paddies: texture(tx.paddies(big)),
+    snow: texture(tx.snow(256)),
+    macro: texture(tx.macro(256)),
+    lights: texture(tx.lights(256)),
+  };
+  const atmo = createAtmosphere(T, { quality, seed, weather: weatherOf(from.id, to.id) });
+  const env = atmo.env.uniforms;
+  // Aéroports de départ et d'arrivée, chacun selon le profil de son pays.
+  const depP = profileOf(from.iso),
+    arrP = profileOf(to.iso);
+  const dep = createAirport(T, { threshold: tr.dep.threshold, heading: geo.heading(0), profile: depP, quality, seed: hash(from.id + ':airport') });
+  const arr = createAirport(T, { threshold: tr.arr.threshold, heading: geo.heading(1), profile: arrP, quality, seed: hash(to.id + ':airport') });
+  const S = ROW_SETTINGS[quality] || ROW_SETTINGS.high;
+  const urban = [
+    { u: -2700, v: -1900, r: 900 },
+    { u: -2700, v: tr.arr.threshold + RUNWAY + 1900, r: 900 },
+    ...nearby(geo, tr, cities, from, to, S.half),
+  ];
+  const terrain = createTerrain(T, { quality, track: tr, arc: geo, cities: urban, airports: [dep.zone, arr.zone], tex, env: atmo.env });
+  const { body, wheels, props, span, lights: navLights } = aircraft(T, index, ctx.plane);
+  if (quality === 'low' && navLights) navLights.visible = false;
+  const sun = new T.DirectionalLight(0xffffff, 1.6),
+    hemi = new T.HemisphereLight(0xffffff, 0x444444, 1.7);
+  scene.fog = new T.FogExp2(0xc4d8e8, 0.0002);
+  scene.add(atmo.group, terrain.group, terrain.ocean, dep.group, arr.group, body, sun, sun.target, hemi);
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(span * 2.2, span * 1.6),
+    new T.MeshBasicMaterial({
+      map: texture(
+        tx.paint(64, 64, (c) => {
+          const g = c.createRadialGradient(32, 32, 3, 32, 32, 32);
+          g.addColorStop(0, '#02122b88');
+          g.addColorStop(1, '#02122b00');
+          c.fillStyle = g;
+          c.fillRect(0, 0, 64, 64);
+        }),
+        false,
+      ),
+      transparent: true,
+      depthWrite: false,
     }),
   );
-  const shadow = new T.Mesh(
-    new T.PlaneGeometry(22, 16),
-    new T.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }),
-  );
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.045;
   scene.add(shadow);
-  const count = { low: 30, high: 43, ultra: 62 }[quality] || 47;
-  const clouds = new T.InstancedMesh(
-    new T.PlaneGeometry(1, 1),
-    new T.MeshBasicMaterial({ map: puff, transparent: true, depthWrite: false, fog: false }),
-    count,
-  );
-  clouds.frustumCulled = false;
-  scene.add(clouds);
-  const field = Array.from({ length: count }, () => [random() - 0.5, random(), random(), random()]);
-  const matrix = new T.Matrix4(),
-    reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let width, height;
+  const cam = createFlightCamera(T, camera);
+  let width,
+    height,
+    last = 0,
+    first = true,
+    time = 0,
+    spin = 0;
   renderer.setPixelRatio(Math.min(devicePixelRatio, { low: 1, high: 1.5, ultra: 2 }[quality] || 1));
   canvas.dataset.mode = quality;
+  canvas.dataset.weather = atmo.weather;
+  canvas.dataset.regions = depP.name + ' → ' + arrP.name;
+  canvas.dataset.runways = dep.designators.join('/') + ' → ' + arr.designators.join('/');
   canvas.addEventListener('webglcontextlost', onLoss);
   return {
+    view: () => chosenView,
+    setView(v) {
+      if (VIEWS.includes(v)) chosenView = v;
+    },
     draw(l, waiting) {
+      const now = performance.now(),
+        dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+      last = now;
+      time += dt;
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (width !== w || height !== h) {
@@ -516,69 +237,71 @@ export function scene(canvas, quality, index, onLoss) {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       }
-      const { alt, gear, pitch, travel } = motion(l),
-        anim = reduced ? 0 : travel;
-      ground.position.z = Math.min(400, travel);
-      ground.visible = alt < 0.96;
-      scene.fog.far = 610 - 480 * alt;
-      shadow.visible = alt < 0.04;
-      shadow.material.opacity = clamp(1 - alt * 28);
-      body.position.y = 1.79 + alt * 100;
-      body.rotation.x = pitch;
-      body.rotation.z = Math.sin(anim * 0.007) * alt * 0.064;
-      wheels.scale.y = Math.max(0.001, gear);
-      wheels.visible = gear > 0.01;
-      for (const p of props) p.rotation.z = anim * 0.84;
-      const short = w > h && h <= 520;
-      const distance = span * (short && waiting ? 4.7 : Math.max(2.28, 3.25 / camera.aspect));
-      camera.position.set(
-        distance * (0.19 + alt * 0.35),
-        body.position.y + distance * (0.16 + alt * 0.15),
-        distance,
-      );
-      camera.lookAt(0, body.position.y, 0);
-      camera.setViewOffset(
-        w,
-        h,
-        waiting && short ? w * 0.31 : 0,
-        waiting && !short ? h * (w < h ? 0.181 : 0.194) : 0,
-        w,
-        h,
-      );
-      clouds.material.opacity = 0.96;
-      for (let j = 0; j < count; j++) {
-        const [x, y, z, t] = field[j],
-          far = j < count * 0.34;
-        const depth = far ? 230 + z * 210 : 60 + ((z * 210 + 210 - (anim % 210)) % 210);
-        const size = far ? 62 + alt * 65 + t * 77 : 72 + t * 72;
-        matrix.makeScale(size, size * (0.32 + 0.14 * y), 1);
-        const base = far ? 40 + y * 40 - alt * (112 + 48 * z) : -35 - y * 45;
-        matrix.setPosition(x * depth * 2.1 - depth * 0.44, body.position.y + base, -depth + 16);
-        // Banc au premier plan sous les ailes, distant du centre de la caméra.
-        if (j >= count - 5) {
-          matrix.makeScale(126, 46 + 14 * y, 1);
-          matrix.setPosition(
-            (j - count + 2.5) * 53 - 71,
-            body.position.y - 77 - y * 18,
-            -106 + 18 * Math.sin(anim * 0.008 + j),
-          );
-        }
-        clouds.setMatrixAt(j, matrix);
-      }
-      clouds.instanceMatrix.needsUpdate = true;
+      const pose = tr.pose(l),
+        s = tr.s(pose.v),
+        here = geo.at(s),
+        heading = geo.heading(s);
+      // Premier dessin : tout le terrain visible d'un coup ; ensuite une bande par image au plus (deux si en retard).
+      const pending = terrain.update(pose.v, first ? 99 : 1);
+      if (pending > 3) terrain.update(pose.v, 1);
+      first = false;
+      const air = smooth(15, 320, pose.h);
+      body.position.set(0, 3.79 + pose.h, -pose.v);
+      body.rotation.x = pose.pitch;
+      body.rotation.z = Math.sin(time * 0.23) * 0.05 * air;
+      wheels.scale.y = Math.max(0.001, pose.gear);
+      wheels.visible = pose.gear > 0.01;
+      spin += dt * (8 + 52 * pose.speed);
+      for (const p of props) p.rotation.z = spin;
+      // Caméra : angle choisi ; vue latérale automatique pendant le roulage à l'arrivée (séquence finale).
+      const short = w > h && h <= 520,
+        view = pose.phase === 'rollout' && l.phase === 'arrival' ? 'side' : chosenView;
+      cam.update({ p: body.position, span, air, view, dt, aspect: camera.aspect, short, waiting, ground: 2 });
+      camera.setViewOffset(w, h, waiting && short ? w * 0.31 : 0, waiting && !short ? h * (w < h ? 0.181 : 0.194) : 0, w, h);
+      // Ciel, soleil et météo à la position géographique courante.
+      const near = l.phase === 'landing' || l.phase === 'arrival' ? 1 : smooth(0.86, 1, s);
+      atmo.update({ sun: clk.sun(s, here.lat, here.lon), heading, v: pose.v, H: tr.H, h: pose.h, near, camera, time });
+      sun.color.copy(env.sunColor.value);
+      sun.intensity = 1.25;
+      sun.position.copy(env.sunDir.value).multiplyScalar(500).add(body.position);
+      sun.target.position.copy(body.position);
+      hemi.color.copy(env.skyColor.value);
+      hemi.groundColor.copy(env.groundColor.value);
+      hemi.intensity = 1.5;
+      scene.fog.color.copy(env.fogColor.value);
+      scene.fog.density = env.fogDensity.value;
+      const night = env.night.value;
+      dep.light(night);
+      arr.light(night);
+      dep.group.visible = pose.v < 14000;
+      arr.group.visible = pose.v > tr.arr.threshold - 14000;
+      terrain.ocean.position.set(camera.position.x, 0, camera.position.z);
+      terrain.water(here.lat, time, 0);
+      shadow.visible = pose.h < 30 && (dep.group.visible || arr.group.visible);
+      shadow.position.set(0, 2.32, -pose.v);
+      shadow.material.opacity = 1 - pose.h / 30;
       renderer.render(scene, camera);
       const info = renderer.info.render;
       canvas.dataset.calls = info.calls;
       canvas.dataset.triangles = info.triangles;
+      canvas.dataset.rows = terrain.rows();
+      canvas.dataset.phase = pose.phase;
+      canvas.dataset.view = view;
     },
     dispose() {
       canvas.removeEventListener('webglcontextlost', onLoss);
-      scene.traverse((o) => {
+      terrain.dispose();
+      dep.dispose();
+      arr.dispose();
+      atmo.dispose();
+      body.traverse((o) => {
         o.geometry?.dispose();
         o.material?.dispose();
       });
-      clouds.dispose();
-      for (const t of [bg, puff, shadowMap]) t.dispose();
+      shadow.geometry.dispose();
+      shadow.material.map.dispose();
+      shadow.material.dispose();
+      for (const t of Object.values(tex)) t.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

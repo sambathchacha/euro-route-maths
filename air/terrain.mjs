@@ -47,12 +47,12 @@ void main(){
   float m=texture2D(tMacro,vTrack/7000.0).r, m2=texture2D(tMacro,vTrack/1900.0+0.5).r;
   vec3 c=vec3(0.0);
   float ws=vA.x+vA.y+vA.z+vB.x+vB.y+vB.z+1e-4;
-  if(vA.x>0.01) c+=vA.x*tex(tFields,900.0);
-  if(vA.y>0.01) c+=vA.y*tex(tForest,420.0);
-  if(vA.z>0.01) c+=vA.z*tex(tRock,760.0);
-  if(vB.x>0.01) c+=vB.x*tex(tUrban,520.0);
-  if(vB.y>0.01) c+=vB.y*tex(tRice,460.0);
-  if(vB.z>0.01) c+=vB.z*tex(tSnow,640.0);
+  if(vA.x>0.01) c+=vA.x*tex(tFields,2200.0);
+  if(vA.y>0.01) c+=vA.y*tex(tForest,900.0);
+  if(vA.z>0.01) c+=vA.z*tex(tRock,1600.0);
+  if(vB.x>0.01) c+=vB.x*tex(tUrban,900.0);
+  if(vB.y>0.01) c+=vB.y*tex(tRice,1100.0);
+  if(vB.z>0.01) c+=vB.z*tex(tSnow,1400.0);
   c=c/ws*vTint*(0.82+0.36*m)*(0.9+0.2*m2);
   // Plage et sol humide près de l'eau.
   c=mix(c,vec3(0.83,0.76,0.6),smoothstep(10.0,2.0,vH)*vX.y);
@@ -68,7 +68,7 @@ void main(){
   vec3 amb=mix(groundColor,skyColor,n.y*0.5+0.5);
   vec3 col=c*(amb+sunColor*diff)+river*sunColor*pow(max(dot(reflect(-sunDir,n),vec3(0.0,1.0,0.0)),0.0),40.0)*0.3;
   // Lumières des villes la nuit.
-  col+=night*vB.x*texture2D(tLights,vTrack/520.0).rgb*1.4;
+  col+=night*smoothstep(0.25,0.7,vB.x)*texture2D(tLights,vTrack/520.0).rgb*1.6;
   float f=1.0-exp(-fogDensity*fogDensity*vDist*vDist);
   gl_FragColor=vec4(mix(col,fogColor,f),1.0);
   #include <colorspace_fragment>
@@ -246,7 +246,7 @@ export function createTerrain(T, { quality, track, arc, cities, airports, tex, e
           lat = lerpC(C.lat, 0, fx, fy, ci, cj);
         const ap = airportK(u, v);
         // Côtes : le masque au demi-degré est découpé par un bruit, pour éviter les escaliers.
-        const coast = L + (fbm(u / 1700 + 3.1, v / 1700) - 0.5) * 0.55 + (noise(u / 260, v / 260) - 0.5) * 0.1;
+        const coast = L + (fbm(u / 1700 + 3.1, v / 1700) - 0.5) * 0.55 + (fbm(u / 520 - 2.3, v / 520 + 1.7, 3) - 0.5) * 0.3 + (noise(u / 160, v / 160) - 0.5) * 0.08;
         const landness = Math.max(smooth(0.44, 0.56, coast), ap);
         const n1 = fbm(u / 2600, v / 2600, 5),
           rg = 1 - Math.abs(2 * fbm(u / 1500 + 7, v / 1500, 5) - 1);
@@ -255,10 +255,10 @@ export function createTerrain(T, { quality, track, arc, cities, airports, tex, e
         const lake = smooth(0.3, 0.22, fbm(u / 3100 + 11, v / 3100 - 4, 3)) * lakeOk;
         hl = hl * (1 - lake) - 12 * lake;
         let h = -40 + (hl + 40) * landness;
-        // Aéroports à plat ; relief dégagé sous la trajectoire.
-        h = h * (1 - ap) + 2 * ap;
-        const cap = track.altAt(v) - 110 + Math.max(0, Math.abs(u) - 1300) * 0.9;
+        // Relief dégagé sous la trajectoire (les plaines ne sont pas touchées), puis aéroports à plat.
+        const cap = Math.max(45, track.altAt(v) - 110) + Math.max(0, Math.abs(u) - 1300) * 0.9;
         if (h > cap) h = cap + (h - cap) * 0.15;
+        h = h * (1 - ap) + 2 * ap;
         heights[k] = h;
         P[3 * k] = u;
         P[3 * k + 1] = h;

@@ -308,7 +308,7 @@ function create(host) {
       $('status').textContent = 'Mode 2D · ' + $('status').textContent;
     };
     try {
-      view = scene(canvas, quality, planes.indexOf(state.plane), fallback);
+      view = scene(canvas, quality, planes.indexOf(state.plane), fallback, { from, to, route, cities, plane: state.plane });
     } catch (e) {
       if (!quality) throw e;
       console.warn('Vol en 2D', e);
