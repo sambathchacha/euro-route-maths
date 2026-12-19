@@ -1,6 +1,6 @@
 import * as T from "three";
 import { grid, mesh, pbr, paint, canvas, instances, batch } from "./mesh.js";
-import { frame, random, mix, length, section } from "./route.mjs";
+import { frame, random, mix, length, section, smooth } from "./route.mjs";
 import { ground } from "./alps.js";
 const tile = 160;
 function direction(text) {

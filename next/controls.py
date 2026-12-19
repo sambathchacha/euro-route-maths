@@ -3,16 +3,20 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parent
-url = (root / "Euro-Route-Next.html").as_uri()
+url = "http://127.0.0.1:9127/Euro-Route-Next.html"
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/chromium",
                                 args=["--enable-unsafe-swiftshader"])
     page = browser.new_page(viewport={"width":390, "height":844},
                             has_touch=True, is_mobile=True, offline=True)
+    # The managed Chromium build disallows file:// navigation. Supply only the
+    # document to an offline browser context. Reject any network dependency.
+    page.route(url+"*", lambda route: route.fulfill(
+        path=root/"Euro-Route-Next.html", content_type="text/html; charset=utf-8"))
     errors = []
     page.on("console", lambda m: errors.append(m.text[:600]) if m.type=="error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("request", lambda r: errors.append(r.url) if r.url.startswith("http") else None)
+    page.on("request", lambda r: errors.append(r.url) if r.url.startswith("http") and not r.url.startswith(url+"?") else None)
     for profile in ["high", "ultra", "low"]:
         page.goto(url + "?pause" + ("&q="+profile if profile!="low" else ""))
         page.wait_for_function("window.nextDrive || !document.querySelector('#loading').textContent.includes('Chargement des Alpes')", timeout=90000)
