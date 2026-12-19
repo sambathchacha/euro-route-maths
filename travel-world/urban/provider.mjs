@@ -148,8 +148,8 @@ export async function createBuildingProvider({ renderer, profile = "high", baseU
     library: lib,preload,externalHeight,
     buildSector,
     /** À appeler avec la lumière transmise à urban.update : darkness, rain, shelter (0 à 1). */
-    update({ darkness = 0, rain = 0, shelter = 0 } = {}) {
-      lib.setNight(darkness * (1 - shelter));
+    update({ darkness = 0, lamps = darkness, rain = 0, shelter = 0 } = {}) {
+      lib.setNight(lamps * (1 - shelter));
       lib.setWet(rain * (1 - shelter));
     },
     stats: () => ({ ...stats, ...lib.stats(),villa:!!villa,night:lib.shared.uNight.value,wet:lib.shared.uWet.value }),

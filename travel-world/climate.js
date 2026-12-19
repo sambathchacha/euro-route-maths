@@ -40,13 +40,17 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
     `,
       );
   };
+  // Route finale : nuit « clair de lune » pour un enfant. Les surfaces et lumières ne s'assombrissent qu'à
+  // NIGHT_SHADE de la nuit complète ; lampadaires, phares et fenêtres suivent la nuit réelle (light.lamps).
+  const NIGHT_SHADE = 0.6;
   // V6.4 : intensités brutes (teinte de l'eau du trajet pilote), hors de l'état public renvoyé.
   const light = { darkness: 0, cloud: 0, rain: 0 };
   const update = (s, journey, camera, shift=0) => {
     const phase = s / 1500,
       local = journey.map === "alsace";
     const daylight = Math.cos(phase * Math.PI * 2);
-    const darkness = T.MathUtils.smoothstep(-daylight, 0.06, 0.93);
+    const lamps = T.MathUtils.smoothstep(-daylight, 0.06, 0.93),
+      darkness = lamps * NIGHT_SHADE;
     const dusk =
       1 - T.MathUtils.smoothstep(Math.abs(daylight + 0.15), 0.01, 0.57);
     const zone = journey.parts[Math.min(14, Math.floor(s / 100))].zone;
@@ -88,8 +92,9 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
         .copy((m.userData.dayColor ||= m.color.clone()))
         .multiplyScalar(1 - 0.55 * darkness - 0.2 * cloud);
     road.color.copy(day).multiplyScalar(1 - 0.58 * darkness - 0.31 * cloud);
-    lamp.value = Math.max(darkness, shadow);
+    lamp.value = Math.max(lamps, shadow);
     light.darkness = darkness;
+    light.lamps = lamps;
     light.cloud = cloud;
     light.dusk = dusk;
     light.fog = fog;
@@ -97,7 +102,7 @@ export function climate({ scene, sky, sun, ambient, road, terrain, rnd }) {
     light.rain = weather === 2 ? intensity : 0;
     return {
       weather: ["soleil", "nuages", "pluie", "brouillard"][weather],
-      night: darkness > 0.5,
+      night: lamps > 0.5,
       tunnel,
     };
   };

@@ -120,9 +120,25 @@ export async function createUrbanLibrary({ renderer, profile = "high", baseURL, 
     return new Promise((done, fail) => { const j = { rel, done, fail }; priority ? queue.unshift(j) : queue.push(j); pump(); });
   }
   // Texture progressive : palier de départ puis palier du profil (même objet, aucune recompilation)
+  // Route finale : teinte neutre provisoire (1 px) au lieu d'une texture vide, rendue noire jusqu'au
+  // chargement (façades et sols noirs en entrée de ville). Remplacée comme un palier supérieur.
+  const WAIT = { diff: [176, 176, 176], nor: [128, 128, 255], orm: [255, 230, 0], emi: [0, 0, 0] };
+  function waiting(key) {
+    const rgb = WAIT[key.slice(key.lastIndexOf(":") + 1)] || [255, 255, 255];
+    if (typeof document === "undefined") return null;
+    const c = document.createElement("canvas");
+    c.width = c.height = 1;
+    const g = c.getContext("2d");
+    if (!g) return null;
+    g.fillStyle = `rgb(${rgb})`;
+    g.fillRect(0, 0, 1, 1);
+    return c;
+  }
   function texture(key, steps, opts) {
     if (textures.has(key)) return textures.get(key).tex;
     const tex = new T.Texture();
+    const hold = waiting(key);
+    if (hold) { tex.image = hold; tex.needsUpdate = true; }
     tex.colorSpace = opts.srgb ? T.SRGBColorSpace : T.NoColorSpace;
     tex.wrapS = tex.wrapT = opts.repeat ? T.RepeatWrapping : T.ClampToEdgeWrapping;
     tex.anisotropy = Math.min(tier.aniso, renderer?.capabilities?.getMaxAnisotropy?.() || 1);
@@ -137,7 +153,7 @@ export async function createUrbanLibrary({ renderer, profile = "high", baseURL, 
       for (let i = 0; i < rec.steps.length; i++) {
         const img = await load(rec.steps[i], i === 0).catch(() => null);
         if (!img || disposed) break;
-        if (i === 0) rec.tex.image = img;
+        if (i === 0 && !hold) rec.tex.image = img;
         else {
           // Palier supérieur : nouvel objet Texture (les textures WebGL2 sont immuables en taille), échangé dans
           // les matériaux qui l'utilisent, puis libération de l'ancien. Aucun programme n'est recompilé.
@@ -147,7 +163,7 @@ export async function createUrbanLibrary({ renderer, profile = "high", baseURL, 
           rec.tex = nt;
           texRec.delete(old); texRec.set(nt, rec);
           old.dispose();
-          stats.upgrades++;
+          if (i) stats.upgrades++;
         }
         rec.tex.needsUpdate = true;
         rec.size = [img.width, img.height];

@@ -130,7 +130,7 @@ export function createAtmosphere(scene, renderer, {
       const warm = dusk * (1 - .68*cloud);
       const u = sky.material.uniforms;
       u.grey.value = cloud;
-      u.night.value = darkness;
+      u.night.value = light.lamps ?? darkness;
       u.sunset.value = warm;
       u.zenith.value.copy(palette.day.top).lerp(palette.sunset.top,warm).lerp(palette.overcast.top,cloud);
       scene.fog.color.copy(palette.day.mist).lerp(palette.sunset.mist,warm)

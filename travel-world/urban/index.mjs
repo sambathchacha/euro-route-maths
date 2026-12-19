@@ -662,12 +662,12 @@ export function createUrban({
   }
   function update(
     s,
-    { direction = 1, darkness = 0, rain = 0, shelter = 0 } = {},
+    { direction = 1, darkness = 0, lamps = darkness, rain = 0, shelter = 0 } = {},
   ) {
     if (disposed) throw Error("Disposed urban engine");
     glow.emissive
       .setRGB(1, 0.68, 0.26)
-      .multiplyScalar(darkness * (1 - shelter));
+      .multiplyScalar(lamps * (1 - shelter));
     stripe.color.setScalar(1 - 0.24 * rain);
     const lo = Math.max(0, s - (direction > 0 ? 32 : config.range)),
       hi = Math.min(plan.length, s + (direction > 0 ? config.range : 32));

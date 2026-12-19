@@ -541,7 +541,7 @@ export function createV7({ renderer, scene, camera, profile, sky, ambient, sun, 
     atmosphere.update(camera,focus.set(x,y,z),light,horizon);
     atmosphere.region?.(region.crest, region.mist);
     if (pavement.material) {
-      pavement.material.userData.beam.value = Math.max(light.darkness,light.shelter);
+      pavement.material.userData.beam.value = Math.max(light.lamps ?? light.darkness,light.shelter);
       pavement.material.userData.rain.value = light.rain*(1-light.shelter);
     }
     if (surfaces?.meadow.map) surfaces.meadow.color.setScalar(scenery ? scenery.brightness(light) : 1-.66*light.darkness-.17*light.cloud);

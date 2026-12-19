@@ -17,13 +17,13 @@ export function createUrbanProps({ v7, fleet, roots, profile = "high" }) {
   let disposed = false;
   // Modèles déjà chargés : préparés tout de suite, avant le premier montage de secteur.
   if (roots) {
-    models = roots.filter(Boolean).map(prepare).filter((m) => m.parts.length);
+    models = roots.filter(Boolean).map(prepare).filter((m) => m.parts.length).map(lighten);
     if (!models.length) models = null;
   }
   if (!models) fleet
     ?.then((roots) => {
       if (disposed) return;
-      models = roots.filter(Boolean).map(prepare).filter((m) => m.parts.length);
+      models = roots.filter(Boolean).map(prepare).filter((m) => m.parts.length).map(lighten);
       if (!models.length) models = null;
     })
     .catch(() => {});
@@ -203,6 +203,31 @@ export function createUrbanProps({ v7, fleet, roots, profile = "high" }) {
     return { parts, body, lift: -box.min.y };
   }
 
+  // Route finale : carrosseries déjà sombres (berline bordeaux, monospace vert foncé) : gain mesuré sur les
+  // pixels peints de la carte (fond noir ignoré), appliqué à la teinte par instance (couleurs > 1 permises).
+  function lighten(model) {
+    model.gain = 1;
+    const im = model.body?.material?.map?.image;
+    if (!im?.width || typeof document === "undefined") return model;
+    try {
+      const c = document.createElement("canvas");
+      c.width = c.height = 32;
+      const g = c.getContext("2d");
+      g.drawImage(im, 0, 0, 32, 32);
+      const d = g.getImageData(0, 0, 32, 32).data, lin = (v) => Math.pow(v / 255, 2.2);
+      let sum = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (Math.max(d[i], d[i + 1], d[i + 2]) < 24) continue;
+        sum += 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+        n++;
+      }
+      if (n > 20) model.gain = Math.min(4, Math.max(1, 0.2 / (sum / n)));
+    } catch {
+      // Carte illisible (origine, contexte) : teinte d'origine.
+    }
+    return model;
+  }
+
   function trees(spots, start) {
     if (!v7?.ready) return false;
     if (planted.has(start)) return true;
@@ -229,7 +254,9 @@ export function createUrbanProps({ v7, fleet, roots, profile = "high" }) {
   }
 
   // Teintes sobres de parc automobile nordique (multipliées par la couleur claire du modèle).
-  const PAINTS = [0xffffff, 0xf2f2f0, 0xb9bec4, 0x8d949b, 0x50565d, 0x2b2f35, 0x2f4766, 0x7a2a2a, 0x5d6b58, 0xd9cfbd];
+  // Route finale : la teinte multiplie une carrosserie déjà peinte ; les teintes sombres donnaient des silhouettes
+  // noires (Lambert, sans reflet). Palette claire : blanc, gris, bleu, rouge et vert doux, sable.
+  const PAINTS = [0xffffff, 0xf2f2f0, 0xd5dade, 0xb3bac2, 0x949ca6, 0x8a9fc4, 0xd99a94, 0xb4c7a8, 0xe6dcc6, 0xaab6cc];
   const tint = new T.Color();
   function cars(spots, detail) {
     if (!models || !detail) return null;
@@ -252,7 +279,8 @@ export function createUrbanProps({ v7, fleet, roots, profile = "high" }) {
         const mesh = new T.InstancedMesh(part.geometry, part.material, list.length);
         list.forEach((p, i) => mesh.setMatrixAt(i, m4.copy(p.matrix).multiply(lift).multiply(part.matrix)));
         if (part === model.body)
-          list.forEach((p, i) => mesh.setColorAt(i, tint.set(PAINTS[Math.floor(random(p.seed + 17) * PAINTS.length)])));
+          // Carrosserie sombre : seulement les teintes claires, la couleur du modèle reste lisible.
+          list.forEach((p, i) => mesh.setColorAt(i, tint.set(PAINTS[Math.floor(random(p.seed + 17) * (model.gain > 1.5 ? 3 : PAINTS.length))]).multiplyScalar(model.gain || 1)));
         mesh.castShadow = profile === "ultra";
         mesh.receiveShadow = true;
         mesh.computeBoundingSphere();
