@@ -1211,13 +1211,13 @@
   async function openAir(free = false, origin = null) {
     if (!worldEnabled || air) return;
     if (!ERM.Air) {
-      const sessionState=S, source=currentScreen;
+      const sessionState=S, source=currentScreen, entry=document.activeElement;
       if (!airRequest) airRequest = new Promise((resolve,reject)=>{
         const tag=h('script',{src:new URL('world.js',airRoot).href,onload:resolve,onerror:reject});
         document.head.append(tag);
       });
       try { await airRequest; } catch { airRequest=null; return alert('Impossible de charger le monde. Réessaie.'); }
-      if(air || sessionState!==S || currentScreen!==source)return;
+      if(air || sessionState!==S || currentScreen!==source || (entry && !entry.isConnected))return;
     }
     const state=ERM.Air.read(free ? null : S.airTravel);
     if (!state) return alert('Ce voyage nécessite une version plus récente du jeu.');
@@ -4512,6 +4512,7 @@
   $('album').addEventListener('click', (e) => { if (e.target.id === 'album') closeAlbum(); });
 
   document.addEventListener('keydown', (e) => {
+    if (air && e.target?.tagName === 'SELECT') return;
     if (mentorOpen) { if (e.key === 'Escape') closeMentor(); return; }
     if (garageOpen) { if (e.key === 'Escape') closeGarage(); return; }
     if (albumOpen) {
