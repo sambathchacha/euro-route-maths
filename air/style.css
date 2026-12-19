@@ -1,0 +1,90 @@
+body.air-open{overflow:hidden}
+#screen-air{position:fixed;inset:0;z-index:101;background:#136497;color:white;font:600 16px/1.35 system-ui,sans-serif;--panel:clamp(336px,27vw,400px);display:block;padding:0;max-width:none;overflow:hidden;text-align:left}
+#screen-air *{box-sizing:border-box}
+#screen-air [hidden],#screen-air[hidden]{display:none!important}
+.air-dark{background:linear-gradient(145deg,#112f53f7,#081f3ff7);color:white;border:1px solid #ffffff47;border-radius:22px;box-shadow:0 10px 24px #07234245}
+#screen-air :is(button,input,select){border-radius:13px;font:inherit;color:inherit;min-height:48px;min-width:48px;padding:8px 13px;border:1px solid #bce7ff30;background:#ffffff0f;cursor:pointer;line-height:1.2}
+#screen-air :is(button,select):hover{background-color:#2c6093}
+#screen-air :focus-visible{outline:3px solid #ffbd24;outline-offset:-3px}
+#screen-air button:disabled{cursor:default}
+#screen-air option{background:#102e52}
+#screen-air select{text-transform:capitalize}
+.air-map{position:absolute;inset:0 calc(var(--panel) + 32px) 0 0}
+#air-earth,#air-sky{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.air-source{position:absolute;bottom:10px;right:10px;text-shadow:0 1px 5px #002c49}
+.air-zoom{position:absolute;bottom:18px;left:16px;display:grid;gap:4px;padding:5px;font-size:21px}
+.air-bar,.air-tools,.air-brand,.air-row,#air-controls,.air-distance{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.air-bar{position:absolute;left:16px;right:16px;top:14px;pointer-events:none}
+.air-map~.air-bar{right:calc(var(--panel) + 44px)}
+.air-brand,.air-tools,#air-controls{pointer-events:auto;padding:6px}
+.air-brand b{padding:0 14px;font-size:19px}
+#screen-air small{display:block;color:#c5e1fa;font-weight:600;font-size:14px}
+.air-panel{position:absolute;right:16px;width:var(--panel);top:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;padding:18px;overflow:auto}
+.air-scroll{flex:auto;overflow:auto;min-height:100px}
+#screen-air h3{margin:19px 0 10px}
+#screen-air .air-city{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;text-align:left}
+.air-city span{flex:1}
+#screen-air .air-city strong{display:block;font-size:21px}
+#screen-air #air-from{border-color:#39dcd3}
+#screen-air #air-to{border-color:#efbb47}
+#screen-air #air-to small{color:#ffd15a}
+#screen-air #air-from small{color:#46ecdc}
+.air-flag,.air-iso{width:44px;background:white;border-radius:5px;color:#0b3961;text-align:center;line-height:30px}
+.air-distance{margin:20px 0 5px;font-size:13px;color:#cae2fc}
+.air-distance strong{display:block;font-size:20px;color:white}
+.air-hangar{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+.air-hangar svg{height:clamp(36px,6vh,71px);display:block;margin:auto}
+#screen-air [aria-pressed=true]{color:#ffda69;background:#ffc33124;border-color:#ffc331}
+#screen-air .air-gold{background:linear-gradient(#ffdf64,#ffb62f);box-shadow:inset 0 -4px #eda226;font-weight:850;font-size:21px;border-color:#ffeaa1;color:#12294b;min-height:55px}
+#screen-air #air-fold{display:none}
+.air-dialog{margin:auto;padding:18px;width:min(460px,95vw);max-height:92dvh;overflow:auto}
+.air-dialog::backdrop{background:#04162f66}
+.air-dialog h2{margin:8px 0}
+#screen-air .air-dialog>:is(input,select,button){width:100%;margin-top:8px}
+#air-results{overflow:auto;max-height:52dvh;margin-top:8px}
+.air-card{background:linear-gradient(130deg,#fffef2,#ffedcf);border-radius:15px;text-align:center;color:#0b3051;padding:20px;border:3px dashed #c98449}
+.air-card h2{font-size:30px;line-height:1.12}
+.air-card canvas{width:min(150px,17vh)}
+.air-stamp{transform:rotate(-6deg);color:#ab4a32;border:3px double;border-radius:10px;width:160px;margin:17px auto 4px;padding:6px}
+.air-track,#air-controls{position:absolute;left:50%;transform:translateX(-50%)}
+.air-track{top:14px;display:grid;text-align:center;gap:6px;padding:10px 16px;min-width:270px;max-width:37%;font-size:15px}
+.air-track progress{width:100%;height:10px;accent-color:#ffba22}
+#air-controls{bottom:18px;white-space:nowrap}
+.air-open #screen-game:not([hidden]){position:fixed;z-index:102;bottom:10px;left:50%;transform:translateX(-50%);width:min(820px,96vw);height:auto;max-height:56dvh;overflow:auto;display:block;padding:10px 16px 4px;border:2px solid #fff9;border-radius:24px;background:#f3fafff5;box-shadow:0 10px 40px #06346244;color:#10294a}
+.air-open #screen-game :is(#play,.ask-row){margin:0 auto}
+.air-open #screen-game #play{min-height:0}
+.air-open #cockpit-slot{display:none}
+.air-answers{display:flex;gap:10px;justify-content:center}
+.air-answers .lane-sign{position:static;transform:none;min-height:48px}
+@media(max-width:1050px),(max-height:720px){
+.air-brand b,.air-brand span{display:none}
+.air-bar,.air-track{top:5px}
+.air-bar{left:6px;right:6px}
+#screen-air :is(button,input,select){padding:6px 8px;font-size:14px}
+.air-panel{padding:10px;top:6px;bottom:6px;right:6px}
+.air-hangar{grid-template-columns:repeat(4,1fr);gap:3px}
+#screen-air .air-hangar button{padding:1px;font-size:12px}
+.air-hangar svg{width:95%;height:42px}
+.air-track{left:74px;transform:none;min-width:0;width:calc(100% - 370px);max-width:400px;padding:5px 12px;gap:1px}
+.air-open #screen-game:not([hidden]){max-height:65dvh}
+}
+@media(max-width:780px) and (orientation:portrait){
+.air-panel{top:auto;bottom:4px;left:4px;right:4px;width:auto;max-height:56dvh;gap:4px;padding:5px 10px}
+#screen-air #air-fold{display:block;flex-shrink:0}
+.air-panel.folded .air-scroll,.air-panel.folded #air-back,.air-panel.folded #air-go{display:none}
+.air-map{inset:0 0 46dvh}
+#screen-air:has(.folded) .air-map{bottom:60px}
+.air-map~.air-bar{right:6px}
+.air-track{top:72px;left:8px;right:8px;max-width:none;width:auto}
+.air-zoom{display:flex;bottom:10dvh;left:6px}
+.air-source{display:none!important}
+#screen-air .air-city{margin:4px 0}
+.air-distance{margin:6px 0}
+.air-open #screen-game:not([hidden]){max-height:57dvh;bottom:3px;padding:6px}
+}
+@media(max-height:520px) and (orientation:landscape){
+#screen-air{--panel:290px}
+.air-open #screen-game:not([hidden]){width:58vw;left:auto;right:4px;bottom:3px;transform:none;max-height:calc(100dvh - 74px)}
+.air-track{font-size:12px}
+.air-source{display:none!important}
+}

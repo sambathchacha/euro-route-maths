@@ -872,3 +872,8 @@
   .balade-maps, .balade-note, #balade-go { grid-column: 1 / -1; }
   #balade-go { justify-self: start; min-width: 260px; }
 }
+
+.choices .tiles:has(.art-world){grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices .art-world:before{background:radial-gradient(ellipse at 70% 10%,#ffe4a0,transparent 34%),linear-gradient(145deg,#065591,#39aac9)}
+.choices .art-world:after{content:"✈";font-size:92px;position:absolute;right:15%;top:-8%;color:white;transform:rotate(-25deg);text-shadow:0 6px 12px #174c80}
+@media(max-width:600px){.choices .tiles:has(.art-world){grid-template-columns:1fr}}

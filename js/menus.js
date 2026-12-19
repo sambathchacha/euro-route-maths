@@ -90,7 +90,7 @@
     creative,
     album,
     resume,
-    balade,
+    balade, air,
   }) {
     const box = $("welcome");
     const btn = (id, text, fn, cls = "") =>
@@ -221,6 +221,7 @@
               { "data-map": id },
             ),
           ),
+          air ? art("world", "Monde", "En avion · 195 pays", () => air(), {id:"btn-world","data-map":"world"}) : null,
         ),
       );
     }
@@ -254,6 +255,7 @@
         select("balade-to", "Arrivée"),
         select("balade-vehicle", "Véhicule"),
         h("p", { class: "balade-note", id: "balade-note" }),
+        air ? btn("balade-air", "✈ Monde · En avion", () => air(true), "nav-action") : null,
         btn("balade-go", "Partir en balade", () => {
           const ok = balade.start(map, $("balade-from").value, $("balade-to").value, $("balade-vehicle").value);
           if (!ok) $("balade-note").textContent = "La conduite en 3D n’est pas disponible sur cet appareil.";

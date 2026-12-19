@@ -2,7 +2,11 @@
 # Only the pre-existing demo remote is allowed. No changes to Pages settings.
 set -eu
 cd "$(dirname "$0")"
-test "$(git branch --show-current)" = feature/integration-3d-pedagogie
+if [ "${1:---check}" = --check ] && [ "$(git branch --show-current)" = feature/v9-world-map ]; then
+  git diff --exit-code HEAD -- ../air
+else
+  test "$(git branch --show-current)" = feature/integration-3d-pedagogie
+fi
 case "${1:---check}" in --check|--publish) ;; *) exit 2 ;; esac
 git diff --exit-code HEAD -- ../index.html ../assets ../js ../css public/travel.js
 dir=$(mktemp -d)

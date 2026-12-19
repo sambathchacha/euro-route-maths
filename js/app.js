@@ -100,6 +100,10 @@
    * 'future' : bloc écrit par une version plus récente ; il est conservé tel quel, jamais lu ni modifié (S.skills est alors la copie brute). */
   let skillsStatus = 'absent';
   let creative = false;
+  let air = null, airRequest = null;
+  const airRoot = document.currentScript?.src;
+  const worldEnabled = typeof URLSearchParams !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('world') !== 'off';
+  const airLinks = {paris:'FR',bruxelles:'BE',amsterdam:'NL',luxembourg:'LU',berlin:'DE',prague:'CZ',vienne:'AT',rome:'IT',madrid:'ES',londres:'GB',lisbonne:'PT',copenhague:'DK',varsovie:'PL',budapest:'HU',athenes:'GR',oslo:'NO',stockholm:'SE',dublin:'IE',zagreb:'HR',belgrade:'RS',bucarest:'RO'};
   const storeKey = () => STORE_KEY + (creative ? '.creative' : '');
   function load() {
     let d = defaults();
@@ -153,7 +157,7 @@
   const WORLD_KEYS = ['current', 'visited', 'badges', 'leg', 'allDone'];
   function bindWorld(d) {
     WORLD_KEYS.forEach((k) => {
-      Object.defineProperty(d, k, { configurable: true, enumerable: true, get: () => W()[k], set: (v) => { W()[k] = v; } });
+      Object.defineProperty(d, k, { configurable: true, enumerable: true, get: () => k==='leg' && air ? air.leg() : W()[k], set: (v) => { W()[k] = v; } });
     });
     // Enregistrement : seulement les vraies données (les raccourcis sont déjà dans S.worlds).
     Object.defineProperty(d, 'toJSON', { configurable: true, enumerable: false, value() {
@@ -165,6 +169,8 @@
   }
   let S = load();
   function save() {
+    // Defer intermediate skill writes during the synchronous answer transaction.
+    if (air && locked && air.leg()?.phase === 'exercise') return;
     try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) { /* ignoré */ }
   }
 
@@ -1066,6 +1072,7 @@
   }
 
   function renderMap(previousView) {
+    leaveAir();
     if (S.mode === 'story') ensureStoryPosition();
     const map = $('map'), panel = $('map-panel'), consigne = $('map-consigne');
     let preview = chooseDestination;
@@ -1125,6 +1132,10 @@
       resume:!!S.leg, fuel:mountKind()==='car' ? Math.round(S.fuel) : null,
       transport:mountKind(), distText, routeName, pickStart, chooseDestination, startLeg
     });
+    if(worldEnabled && S.mode==='free' && !S.leg && airLinks[S.current]){
+      const code=airLinks[S.current];
+      panel.querySelector('.atlas-actions')?.append(h('button',{class:'nav-action',id:'air-link',text:'✈ Prendre l’avion',onclick:()=>openAir(false,'air-'+code)}));
+    }
 
   }
 
@@ -1197,12 +1208,46 @@
   $('balade-home').addEventListener('click', () => { Sound.click(); renderWelcome(); });
   $('balade-again').addEventListener('click', () => { Sound.click(); renderWelcome(); $('btn-balade')?.click(); });
 
+  async function openAir(free = false, origin = null) {
+    if (!worldEnabled || air) return;
+    if (!ERM.Air) {
+      const sessionState=S, source=currentScreen;
+      if (!airRequest) airRequest = new Promise((resolve,reject)=>{
+        const tag=h('script',{src:new URL('world.js',airRoot).href,onload:resolve,onerror:reject});
+        document.head.append(tag);
+      });
+      try { await airRequest; } catch { airRequest=null; return alert('Impossible de charger le monde. Réessaie.'); }
+      if(air || sessionState!==S || currentScreen!==source)return;
+    }
+    const state=ERM.Air.read(free ? null : S.airTravel);
+    if (!state) return alert('Ce voyage nécessite une version plus récente du jeu.');
+    endLegView();
+    if (!free) { S.mode='free'; useMap(mapId()); S.airTravel=state; }
+    const back=()=>{ leaveAir(); if(free)renderWelcome(); else renderMap(); };
+    air=ERM.Air.create({root:$('screen-air'),state,origin,free,creative,back,
+      home:renderWelcome,save:free?()=>{}:save,startLeg,arrive,
+      screen:()=>show('air'),challenge:()=>{
+        show('game'); $('screen-air').hidden=false;
+        S.leg.game=S.mentorNotion==='reperage'?'parking':'route';
+        nextQuestion();
+        $('screen-game').scrollTop=0;
+      },mute:()=>{$('btn-mute').click();},stars:STARS_PER_CITY});
+    air.open();
+  }
+  function leaveAir(){
+    if(!air)return;
+    endLegView();
+    air.dispose();
+    air=null;
+    refreshMute();
+  }
   function renderWelcome() {
+    leaveAir();
     if (creative) ERM.App.setCreative(false);
     show('welcome');
     refreshTopVehicle();
     ERM.Menus?.home({
-      h, S, vehicle: garageVehicle, chapters: CHAPTERS,
+      h, S, air: worldEnabled ? openAir : null, vehicle: garageVehicle, chapters: CHAPTERS,
       unlocked: Math.max(S.chapter,chapterFor(S.stars)),
       story: enterStory, free: enterFree, creative: enterCreative, album: () => openAlbum(),
       balade: { vehicles: baladeVehicles, current: garageVehicle, start: startBalade, available: () => !!ERM.Travel?.available() },
@@ -1299,6 +1344,7 @@
   }
 
   function startLeg() {
+    if(air)return presentLeg();
     if (!S.leg) return renderMap();
     endLegView();
     if (S.leg.q >= QUESTIONS_PER_LEG && mountKind() !== 'car') return arrive();
@@ -1307,6 +1353,7 @@
   }
 
   function presentLeg() {
+    if(air){ endLegView(); return air.present(); }
     ERM.TravelUI?.refilling(false);
     const leg = S.leg;
     const plan = mountKind() === 'car' ? ERM.Fuel.plan(S, leg, routeBetween(leg.from, leg.to).km, currentVehicle().id, QUESTIONS_PER_LEG + 1) : null;
@@ -1356,10 +1403,10 @@
     slot.classList.toggle('fullbleed', game === 'station' || game === 'peage');
     stationKeys = null;
     const onRoad = game === 'route' && !cur.kind; // les questions à saisie numérique n'ont pas de voies
-    if (!onRoad) { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); } }
-    $('screen-game').classList.toggle('with-cockpit', !onRoad);
-    $('leg-header').hidden = $('step-bar').hidden = refill;
-    if (!refill) { renderLegHeader(); renderStepBar(); }
+    if (!air && !onRoad) { liveCockpit = makeCockpit(currentVehicle(), true); slot.append(liveCockpit.el); if (liveCockpit.type === 'photo') { liveCockpit.layout(); liveCockpit.watch(); } }
+    $('screen-game').classList.toggle('with-cockpit', !air && !onRoad);
+    $('leg-header').hidden = $('step-bar').hidden = refill || !!air;
+    if (!refill && !air) { renderLegHeader(); renderStepBar(); }
     $('consigne').textContent = cur.consigne;
     const play = $('play');
     play.innerHTML = '';
@@ -1413,7 +1460,7 @@
   let refuelSeq = 0;
   /* Après un ravitaillement réussi (exercice de la station), l'hôte reçoit la quantité de carburant ajoutée (ou consommée). */
   function emitRefuel(q, firstTry) {
-    if (!q || !S.leg || mountKind() !== 'car') return;
+    if (air || !q || !S.leg || mountKind() !== 'car') return;
     if (q.refill) q = { op: 'add', a: q.known, b: q.target - q.known, result: q.target, capacity: q.capacity };
     else if (q.kind !== 'arith' || S.leg.game !== 'station') return;
     const add = q.op === 'add';
@@ -2393,6 +2440,14 @@
       fb.textContent += ' 🎉 Belle séance ! Tu peux continuer ou t’arrêter.';
     }
     // La progression est enregistrée tout de suite : quitter l'écran ne fait jamais reculer la voiture.
+    if(air){
+      const owner=air, leg=S.leg;
+      if(!owner.validated())return;
+      save();
+      clearTimeout(pendingAdvance);
+      pendingAdvance=setTimeout(()=>{if(air===owner && S.leg===leg)advance();},1300);
+      return;
+    }
     const fromQ = S.leg.q;
     S.leg.q++;
     save();
@@ -2767,6 +2822,19 @@
     else if (cur.visual && cur.visual.type === 'coins') card.append(h('div', { class: 'money-line' }, cur.visual.items.map((v) => moneyEl(v))));
     else card.append(h('div', { class: 'prompt', text: cur.prompt }));
 
+    if(air){
+      const choices=cur.options.map((opt,i)=>h('button',{type:'button',class:'lane-sign',text:opt,onclick:()=>{move(i);validate();}}));
+      const signs=choices;
+      function move(i){lane=Math.max(0,Math.min(2,i));choices.forEach((b,k)=>b.classList.toggle('selected',k===lane));}
+      function validate(){
+        if(locked)return;
+        if(cur.options[lane]===cur.answer) onCorrect(String(cur.answer));
+        else {signs[lane].classList.add('tried');onWrong();}
+      }
+      revealFn=()=>choices.forEach(b=>b.classList.toggle('pulse',b.textContent===String(cur.answer)));
+      play.append(card,h('div',{class:'air-answers'},choices));
+      move(1); routeKeys={move:d=>move(lane+d),validate};return;
+    }
     const road = h('div', { class: 'road road-' + mountKind() });
     const signs = cur.options.map((opt, i) => {
       const b = h('button', { type: 'button', class: 'lane-sign', 'data-i': i, text: opt, 'aria-label': 'Voie ' + (i + 1) + ' : ' + opt });
@@ -3408,6 +3476,15 @@
 
   let arrivalOpen = false;
   function arrive() {
+    if(air){
+      if(!air.land())return;
+      if(!air.free){
+        S.stars+=STARS_PER_CITY;
+        if(!creative)session.trips++;
+        save(); updateStars(true);
+      }
+      Sound.badge(); air.postcard(); return;
+    }
     const route = routeBetween(S.leg.from, S.leg.to);
     const city = cityById(S.leg.to);
     const firstVisit = !S.visited.includes(city.id);

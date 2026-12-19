@@ -34,6 +34,7 @@ def export(dest, ref):
                             read("js/europeData.js").decode()))
     if len(assets) != 32:
         raise ValueError("Revoir les images du garage")
+    assets.add("js/world.js")
     assets.update("assets/maps/" + region + ".webp" for region in ("alsace", "france", "europe"))
     assets.update("assets/postcards/" + key + ".webp" for key in
                   re.findall(r'^  "([a-z0-9-]+)": \[', read("js/postcards.js").decode(), re.M))
