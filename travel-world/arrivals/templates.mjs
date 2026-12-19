@@ -9,6 +9,8 @@
  * Emplacements pour les ressources attendues (Gemini) : arbres `species` (palm, stonepine, cypress, olive) et façades
  * `facade: "halftimber"`. Tant que les modèles manquent, `FALLBACK` les dessine avec les silhouettes V7 existantes. */
 
+import { landmark, CITY_LANDMARKS } from "./landmarks.mjs";
+
 export const ROAD = 190; // longueur de la route prolongée
 export const AXIS = 8.5; // demi-largeur toujours libre autour de l'axe (chaussée + trottoirs)
 export const KINDS = ["quay", "seafront", "monument", "modern", "oldtown", "panorama"];
@@ -37,8 +39,7 @@ export const CITY_KINDS = {
   strasbourg: "oldtown", prague: "oldtown", dijon: "oldtown", reims: "oldtown", metz: "oldtown", nancy: "oldtown", tours: "oldtown",
   zurich: "panorama", geneve: "panorama", grenoble: "panorama", annecy: "panorama",
 };
-// Monument propre à la ville (place monumentale) : arc, colonne, dôme.
-const LANDMARKS = { paris: "arch", milan: "dome", rome: "column", madrid: "arch", londres: "column", berlin: "arch", bruxelles: "dome", budapest: "dome", bucarest: "arch", lisbonne: "arch", athenes: "column" };
+// Monument propre à la ville : voir landmarks.mjs (route finale : silhouettes régionales).
 // Essences des arbres de la composition par région.
 const TREES = {
   scandinavia: ["birch", "linden", "pine"], temperate: ["plane", "linden"], central: ["linden", "plane", "fir"],
@@ -104,6 +105,9 @@ export function composeArrival(city, kind = arrivalKind(city.id, city)) {
   };
   const benches = (side, list, at) => list.forEach((a) => item("bench", a, side * at, { rot: side > 0 ? Math.PI : 0 }));
   const flags = (a, u) => out.flags.push({ a, u });
+  // Monument régional (cubes et sphères instanciés) ; null si la ville n'en a pas pour ce gabarit.
+  const own = CITY_LANDMARKS[city.id];
+  const monument = (type, a, u) => (type ? landmark(type, item, a, u) : null);
   // Route prolongée, trottoirs et ombre douce au pied des façades (bandes plus sombres que le pavage).
   surface("asphalt", -2, ROAD, -3.6, 3.6);
   surface("walk", -2, ROAD, 3.6, 7.5);
@@ -130,6 +134,8 @@ export function composeArrival(city, kind = arrivalKind(city.id, city)) {
     out.bay = { a: 10, u: -s * 5.4 };
     out.focus = { a: 75, u: s * 22, y: 6 };
     flags(30, s * 11.4);
+    // Rive opposée : silhouette de la ville (basilique, hôtel de ville, église).
+    monument(own || "church", 122, s * (own === "basilica" ? 104 : 86));
   } else if (kind === "seafront") {
     // Boulevard maritime : promenade, plage ou port, palmiers ; hôtels et terrasses de l'autre côté.
     const s = W || -1;
@@ -160,27 +166,20 @@ export function composeArrival(city, kind = arrivalKind(city.id, city)) {
     out.bay = { a: 9, u: -s * 5.4 };
     out.focus = { a: 80, u: s * 40, y: 4 };
     flags(18, s * 16);
+    // Sanctuaire sur la colline, flèches derrière les hôtels, volcan de l'autre côté de la baie.
+    if (own === "hilltop") monument(own, 200, -s * 95);
+    else if (own === "volcano") monument(own, 320, s * 300);
+    else if (own) monument(own, 150, -s * 62);
   } else if (kind === "monument") {
     // Place monumentale : perspective ouverte, façades reculées et décalées, allées d'arbres, monument hors de l'axe.
-    const lm = LANDMARKS[city.id] || "column", side = R() < 0.5 ? -1 : 1;
+    const lm = own || "column", side = R() < 0.5 ? -1 : 1;
     surface("plaza", 18, 105, side * 7.5, side * 46);
     surface("lawn", 34, 92, -side * 9, -side * 24);
     for (let a = 4; a < ROAD; a += 12) {
       tree(a, -side * 8.6, "plane");
-      if (a < 18 || a > 105) tree(a, side * 8.6, "plane");
+      if (a > 105) tree(a, side * 8.6, "plane"); // route finale : premier plan dégagé vers le monument
     }
-    const mx = 62, mu = side * 27;
-    if (lm === "arch") {
-      for (const x of [-5.5, 5.5]) item("box", mx, mu + x, { y: 8, w: 4.5, h: 16, d: 6, color: 0xd8d0bd, rot: 0 });
-      item("box", mx, mu, { y: 17.5, w: 15.5, h: 4, d: 6.4, color: 0xd2c9b4 });
-    } else if (lm === "dome") {
-      item("box", mx, mu, { y: 6, w: 20, h: 12, d: 16, color: 0xe4dccb });
-      item("tree", mx, mu, { y: 15.5, w: 12, h: 9, d: 12, color: 0x7d8f8a });
-    } else {
-      item("box", mx, mu, { y: 1.5, w: 6, h: 3, d: 6, color: 0xbfb8a8 });
-      item("box", mx, mu, { y: 13, w: 2.2, h: 20, d: 2.2, color: 0xd6cfbf });
-      item("box", mx, mu, { y: 24, w: 1.4, h: 2.4, d: 1.4, color: 0x5d6b5f });
-    }
+    const mx = 62, mu = side * 27, info = monument(lm, mx, mu);
     // Parterres et mail planté : la place reste ouverte sans grande surface minérale vide.
     for (const [a0, a1] of [[20, 50], [74, 104]]) {
       surface("lawn", a0, a1, side * 34, side * 43);
@@ -196,7 +195,7 @@ export function composeArrival(city, kind = arrivalKind(city.id, city)) {
     block(-2, side * 50, { type: "H1", width: 26, turn: -side * Math.PI / 2 }); // fond de place, décalé
     lamps(-side, 0, ROAD, 22);
     out.bay = { a: 8, u: 5.4 * -side };
-    out.focus = { a: mx, u: mu, y: 10 };
+    out.focus = { a: mx, u: mu, y: Math.min(18, info.y) };
     flags(mx - 14, mu - side * 6);
   } else if (kind === "modern") {
     // Quartier contemporain : esplanade, bassin miroir, pelouses en gradins, tours en arrière-plan, abri de tram.
@@ -238,10 +237,15 @@ export function composeArrival(city, kind = arrivalKind(city.id, city)) {
       item("box", 36 + i * 2.4, side * 10.5, { y: 0.38, w: 0.75, h: 0.75, d: 0.75, color: 0x3a3330 });
       item("box", 36 + i * 2.4, side * 10.5, { y: 2.25, w: 2, h: 0.1, d: 2, color: 0x7a2c26 });
     }
-    // Clocher hors de l'axe, au bout de la rue.
-    item("box", 150, side * 16, { y: 14, w: 7, h: 28, d: 7, color: 0xc9b9a0 });
-    item("box", 150, side * 16, { y: 31, w: 4.6, h: 6, d: 4.6, color: 0x7d6a58 });
-    item("tree", 150, side * 16, { y: 37, w: 3.2, h: 6, d: 3.2, color: 0x4d5b55 });
+    // Clocher hors de l'axe, au bout de la rue (cathédrale ou tours jumelles des villes qui en ont).
+    if (own === "cathedral" || own === "twin") monument(own, 150, side * 22);
+    else {
+      item("box", 150, side * 16, { y: 14, w: 7, h: 28, d: 7, color: 0xc9b9a0 });
+      item("box", 150, side * 16, { y: 29, w: 7.6, h: 1.2, d: 7.6, color: 0xb8a88f });
+      item("box", 150, side * 16, { y: 31.5, w: 4.6, h: 4, d: 4.6, color: 0x7d6a58 });
+      for (let i = 0; i < 4; i++) item("box", 150, side * 16, { y: 34.5 + i * 2, w: 4 - i * 0.9, h: 2, d: 4 - i * 0.9, color: 0x4d5b55 });
+      item("box", 150, side * 16, { y: 42.6, w: 0.3, h: 1.2, d: 0.3, color: 0xd9b04c });
+    }
     benches(side, [20, 44], 24);
     lamps(side, 0, ROAD, 14, 4.6);
     out.bay = { a: 7, u: -side * 5.2 };
@@ -265,6 +269,8 @@ export function composeArrival(city, kind = arrivalKind(city.id, city)) {
     }
     out.bay = { a: 12, u: -s * 6.2 };
     out.focus = { a: 140, u: s * 60, y: 20 };
+    if (own === "jet" && W) monument(own, 150, s * 95);
+    else if (own) monument(own, 185, -s * 70);
     flags(8, -s * 12);
   }
   // Baie d'arrêt du côté de la circulation (droite, ou gauche au Royaume-Uni et en Irlande : city.drive === "left") :
