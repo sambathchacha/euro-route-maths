@@ -1,0 +1,3782 @@
+[
+ {
+  "stars": 0,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "BYZWMW",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "BYZWMW",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "WGHLD5",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "WGHLD5",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "4MY8WS",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "4MY8WS",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "SGWR63",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "SGWR63",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "QV3PLX",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "QV3PLX",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "PSEMW8",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "PSEMW8",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "7EZ6GV",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "7EZ6GV",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "YTS87Q",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 3,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "YTS87Q",
+  "decoded": {
+   "format": "v4",
+   "stars": 3,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "JU58NB",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "JU58NB",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "F3QQ9D",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "F3QQ9D",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "N5WTH5",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "N5WTH5",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "PK765J",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 14,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "PK765J",
+  "decoded": {
+   "format": "v4",
+   "stars": 14,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "EUNK7S",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "HNJZ88",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "D8QQYG",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "Y7DY8J",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "9GVV7X",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "R9WCB2",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "KQ73Y9",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 15,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "TU9PKM",
+  "decoded": {
+   "format": "v4",
+   "stars": 15,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "6JRK55",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "Q6LEN9",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "5XDEYE",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "bus",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "TM2UQ7",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "BAN4EY",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "campingcar",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "2QLEZS",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "sxb-centre",
+  "code": "S52MWJ",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 34,
+  "vehicle": "porsche",
+  "map": "alsace",
+  "city": "kehl",
+  "code": "66EH6Y",
+  "decoded": {
+   "format": "v4",
+   "stars": 34,
+   "chapter": 2,
+   "map": "alsace",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "citadine",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "DTERPQ",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "citadine",
+  "map": "france",
+  "city": "kehl",
+  "code": "7AUHFS",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "bus",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "EF5H5S",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "bus",
+  "map": "france",
+  "city": "kehl",
+  "code": "BL7ZRW",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "campingcar",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "F9RL7R",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "campingcar",
+  "map": "france",
+  "city": "kehl",
+  "code": "QPLE7X",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "porsche",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "ETK6HD",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 35,
+  "vehicle": "porsche",
+  "map": "france",
+  "city": "kehl",
+  "code": "LTXB2W",
+  "decoded": {
+   "format": "v4",
+   "stars": 35,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "citadine",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "CV3VEF",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "citadine",
+  "map": "france",
+  "city": "kehl",
+  "code": "48PAVM",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "bus",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "5UEDZ7",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "bus",
+  "map": "france",
+  "city": "kehl",
+  "code": "EJHZ8X",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "campingcar",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "XZGB4V",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "campingcar",
+  "map": "france",
+  "city": "kehl",
+  "code": "46DPBM",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "porsche",
+  "map": "france",
+  "city": "strasbourg",
+  "code": "FRBEFM",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 69,
+  "vehicle": "porsche",
+  "map": "france",
+  "city": "kehl",
+  "code": "QW6ALY",
+  "decoded": {
+   "format": "v4",
+   "stars": 69,
+   "chapter": 3,
+   "map": "france",
+   "city": "kehl",
+   "cityName": "Kehl",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "paris",
+  "code": "BG6T6D",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "kehl",
+  "code": "FBARC6",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "paris",
+  "code": "P2WRJD",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "kehl",
+  "code": "WLEKRB",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "paris",
+  "code": "C3LKE8",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "kehl",
+  "code": "RDX4VC",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "paris",
+  "code": "567NR3",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 70,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "kehl",
+  "code": "ZUB2VV",
+  "decoded": {
+   "format": "v4",
+   "stars": 70,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "paris",
+  "code": "QT57YC",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "kehl",
+  "code": "PGLB4S",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "paris",
+  "code": "MZZMUH",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "kehl",
+  "code": "WFPA55",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "paris",
+  "code": "6D2ME4",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "kehl",
+  "code": "HL78H4",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "paris",
+  "code": "49R6CF",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 100,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "kehl",
+  "code": "TPN7UW",
+  "decoded": {
+   "format": "v4",
+   "stars": 100,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "paris",
+  "code": "VCZ2L9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "Q79GAK",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "5TDRZY",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "munich",
+  "code": "7UV778",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "PE7RBB",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "Q79GAK",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "kehl",
+  "code": "5487VX",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "course",
+  "map": "europe",
+  "city": "paris",
+  "code": "82VTZP",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "course",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "course",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "F2MYBY",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "course",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "course",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "AWTK6Q",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "course",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "course",
+  "map": "europe",
+  "city": "munich",
+  "code": "FT85GJ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "course",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "course",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "X649CS",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "course",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "course",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "F2MYBY",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "course",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "course",
+  "map": "europe",
+  "city": "kehl",
+  "code": "H4DQDW",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "course",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "police",
+  "map": "europe",
+  "city": "paris",
+  "code": "9LH3NV",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "police",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "police",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "ADXXLV",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "police",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "police",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "UW7HWD",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "police",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "police",
+  "map": "europe",
+  "city": "munich",
+  "code": "W9XK9S",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "police",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "police",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "J2U2PA",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "police",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "police",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "ADXXLV",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "police",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "police",
+  "map": "europe",
+  "city": "kehl",
+  "code": "ZDXJM7",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "police",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "pompiers",
+  "map": "europe",
+  "city": "paris",
+  "code": "7CJKT6",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "pompiers",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "pompiers",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "RWP9SW",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "pompiers",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "pompiers",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "87TU73",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "pompiers",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "pompiers",
+  "map": "europe",
+  "city": "munich",
+  "code": "K98X3N",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "pompiers",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "pompiers",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "3982UZ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "pompiers",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "pompiers",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "RWP9SW",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "pompiers",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "pompiers",
+  "map": "europe",
+  "city": "kehl",
+  "code": "7P4QAV",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "pompiers",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "depanneuse",
+  "map": "europe",
+  "city": "paris",
+  "code": "KWJHG5",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "depanneuse",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "depanneuse",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "N9CWM9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "depanneuse",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "depanneuse",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "TUAU9Z",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "depanneuse",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "depanneuse",
+  "map": "europe",
+  "city": "munich",
+  "code": "S68CUX",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "depanneuse",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "depanneuse",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "UHET25",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "depanneuse",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "depanneuse",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "N9CWM9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "depanneuse",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "depanneuse",
+  "map": "europe",
+  "city": "kehl",
+  "code": "QR4UFP",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "depanneuse",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "paris",
+  "code": "TXEXCF",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "VC3PHA",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "GC8K9J",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "munich",
+  "code": "5KUD2T",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "REMY6K",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "VC3PHA",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "kehl",
+  "code": "PCM3GK",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citerne",
+  "map": "europe",
+  "city": "paris",
+  "code": "6P8UG5",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citerne",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citerne",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "KUMV9X",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "citerne",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citerne",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "2QEP8J",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "citerne",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citerne",
+  "map": "europe",
+  "city": "munich",
+  "code": "ADMUFY",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "citerne",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citerne",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "MPBS2B",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "citerne",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citerne",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "KUMV9X",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "citerne",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "citerne",
+  "map": "europe",
+  "city": "kehl",
+  "code": "LDR79U",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citerne",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "poidslourd",
+  "map": "europe",
+  "city": "paris",
+  "code": "QT3EH2",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "poidslourd",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "poidslourd",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "PZYQNR",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "poidslourd",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "poidslourd",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "GM8YLF",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "poidslourd",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "poidslourd",
+  "map": "europe",
+  "city": "munich",
+  "code": "9GLFKJ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "poidslourd",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "poidslourd",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "TSRLM9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "poidslourd",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "poidslourd",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "PZYQNR",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "poidslourd",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "poidslourd",
+  "map": "europe",
+  "city": "kehl",
+  "code": "F4LJJE",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "poidslourd",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "ambulance",
+  "map": "europe",
+  "city": "paris",
+  "code": "NENBC3",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "ambulance",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "ambulance",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "F4G2UR",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "ambulance",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "ambulance",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "KYDUW6",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "ambulance",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "ambulance",
+  "map": "europe",
+  "city": "munich",
+  "code": "YZT2P5",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "ambulance",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "ambulance",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "88XAVQ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "ambulance",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "ambulance",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "F4G2UR",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "ambulance",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "ambulance",
+  "map": "europe",
+  "city": "kehl",
+  "code": "2ZYR7U",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "ambulance",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "taxi",
+  "map": "europe",
+  "city": "paris",
+  "code": "UKZ9M9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "taxi",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "taxi",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "RKZ5AP",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "taxi",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "taxi",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "HBPX3F",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "taxi",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "taxi",
+  "map": "europe",
+  "city": "munich",
+  "code": "FGJGGD",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "taxi",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "taxi",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "C642V5",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "taxi",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "taxi",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "RKZ5AP",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "taxi",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "taxi",
+  "map": "europe",
+  "city": "kehl",
+  "code": "5T8H48",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "taxi",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "paris",
+  "code": "26SPLC",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "S4BKQ7",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "GWNJW4",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "munich",
+  "code": "5KN54X",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "DPLK9Y",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "S4BKQ7",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "kehl",
+  "code": "DMNGQP",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "quatrequatre",
+  "map": "europe",
+  "city": "paris",
+  "code": "ZXGNHR",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "quatrequatre",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "quatrequatre",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "H7F9SX",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "quatrequatre",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "quatrequatre",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "AZLWSQ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "quatrequatre",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "quatrequatre",
+  "map": "europe",
+  "city": "munich",
+  "code": "L4DDUS",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "quatrequatre",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "quatrequatre",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "XK6AM5",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "quatrequatre",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "quatrequatre",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "H7F9SX",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "quatrequatre",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "quatrequatre",
+  "map": "europe",
+  "city": "kehl",
+  "code": "WVXLLN",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "quatrequatre",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "tracteur",
+  "map": "europe",
+  "city": "paris",
+  "code": "9NQSNG",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "tracteur",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "tracteur",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "5PCYSG",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "tracteur",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "tracteur",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "2PWH4B",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "tracteur",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "tracteur",
+  "map": "europe",
+  "city": "munich",
+  "code": "ZXWXF7",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "tracteur",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "tracteur",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "VL7QL9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "tracteur",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "tracteur",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "5PCYSG",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "tracteur",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "tracteur",
+  "map": "europe",
+  "city": "kehl",
+  "code": "HVXYP9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "tracteur",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "livraison",
+  "map": "europe",
+  "city": "paris",
+  "code": "Q2ACXY",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "livraison",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "livraison",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "SMX9F9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "livraison",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "livraison",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "ABCDUJ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "livraison",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "livraison",
+  "map": "europe",
+  "city": "munich",
+  "code": "5KFDNZ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "livraison",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "livraison",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "5MMT4Y",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "livraison",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "livraison",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "SMX9F9",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "livraison",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "livraison",
+  "map": "europe",
+  "city": "kehl",
+  "code": "3WHXY3",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "livraison",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "chasseneige",
+  "map": "europe",
+  "city": "paris",
+  "code": "3A4ASR",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "chasseneige",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "chasseneige",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "BVNQNT",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "chasseneige",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "chasseneige",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "45ZX3E",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "chasseneige",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "chasseneige",
+  "map": "europe",
+  "city": "munich",
+  "code": "JHM4NK",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "chasseneige",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "chasseneige",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "KND35Q",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "chasseneige",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "chasseneige",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "BVNQNT",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "chasseneige",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "chasseneige",
+  "map": "europe",
+  "city": "kehl",
+  "code": "B72T77",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "chasseneige",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "paris",
+  "code": "Z4PAJ2",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "bruxelles",
+  "code": "QVRKCM",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "amsterdam",
+  "code": "2SVM65",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "amsterdam",
+   "cityName": "Amsterdam",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "munich",
+  "code": "HZB5R5",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "munich",
+   "cityName": "Munich",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "bucarest",
+  "code": "MGBUQZ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bucarest",
+   "cityName": "Bucarest",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "luxembourg",
+  "code": "QVRKCM",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "bruxelles",
+   "cityName": "Bruxelles",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 180,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "kehl",
+  "code": "VVHLSJ",
+  "decoded": {
+   "format": "v4",
+   "stars": 180,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "paris",
+  "code": "8R6U2U",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "kehl",
+  "code": "LGBFUX",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "paris",
+  "code": "KAQQFH",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "kehl",
+  "code": "FUZV7T",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "paris",
+  "code": "GLSZTE",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "kehl",
+  "code": "FKA2SP",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "paris",
+  "code": "N7Q62Y",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 500,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "kehl",
+  "code": "MKMQ6C",
+  "decoded": {
+   "format": "v4",
+   "stars": 500,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "paris",
+  "code": "A77W65",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "kehl",
+  "code": "7CNX5A",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "paris",
+  "code": "SFLNUD",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "kehl",
+  "code": "HMXYU7",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "paris",
+  "code": "DKJYKX",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "kehl",
+  "code": "F5RMAU",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "paris",
+  "code": "R8ARWJ",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 1023,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "kehl",
+  "code": "VUENN9",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "paris",
+  "code": "A77W65",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "citadine",
+  "map": "europe",
+  "city": "kehl",
+  "code": "7CNX5A",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "paris",
+  "code": "SFLNUD",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "bus",
+  "map": "europe",
+  "city": "kehl",
+  "code": "HMXYU7",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "bus",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "paris",
+  "code": "DKJYKX",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "campingcar",
+  "map": "europe",
+  "city": "kehl",
+  "code": "F5RMAU",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "campingcar",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "paris",
+  "code": "R8ARWJ",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "paris",
+   "cityName": "Paris",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 2000,
+  "vehicle": "porsche",
+  "map": "europe",
+  "city": "kehl",
+  "code": "VUENN9",
+  "decoded": {
+   "format": "v4",
+   "stars": 1023,
+   "chapter": 4,
+   "map": "europe",
+   "city": "strasbourg",
+   "cityName": "Strasbourg",
+   "visited": [],
+   "vehicle": "porsche",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 0,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": "colmar",
+  "code": "BYZWMW",
+  "decoded": {
+   "format": "v4",
+   "stars": 0,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ },
+ {
+  "stars": 10,
+  "vehicle": "citadine",
+  "map": "alsace",
+  "city": null,
+  "code": "NZ4WK5",
+  "decoded": {
+   "format": "v4",
+   "stars": 10,
+   "chapter": 1,
+   "map": "alsace",
+   "city": "sxb-centre",
+   "cityName": "Strasbourg Centre",
+   "visited": [],
+   "vehicle": "citadine",
+   "legacy": false
+  }
+ }
+]

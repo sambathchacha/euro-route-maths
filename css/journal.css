@@ -1,0 +1,94 @@
+/* Le feuillet photo et la légende partagent le même cadre dans les deux vues. */
+#arrival,#album{padding:0;background:#061a31}
+#album{z-index:55;background:#05162bf7;padding:2vmin}
+#arrival-body,#album-body{
+  --photo:56%;position:relative;display:flex;flex-direction:column;align-items:center;
+  justify-content:safe center;gap:clamp(6px,1.35vh,18px);padding:2vh 3vw 2vh calc(var(--photo) + 3vw);
+  width:100%;height:100%;max-height:100%;border-radius:0;color:white;overflow:auto;
+  background:radial-gradient(ellipse at 70% 35%,#183f63,#07172c 70%);
+}
+#album-body{--photo:51%;width:min(1220px,100%);height:min(820px,100%);border:1px solid #ffdb7780;border-radius:22px;box-shadow:0 10px 60px #0008}
+#album-body:not(:has(.postcard)),#arrival-body.celebrate{padding:20px;--photo:0%}
+:is(#album-body,#arrival-body) .postcard{display:contents}
+:is(#arrival,#album) .pc-picture{
+ position:absolute;inset:0 auto 0 0;width:var(--photo);height:100%;aspect-ratio:auto;border:none;box-shadow:none;border-radius:0;
+ background:url(../assets/accueil/home_background.webp) center/cover
+}
+.pc-picture:before{content:"En route en Europe";position:absolute;bottom:15%;left:5%;font:clamp(22px,4vw,70px) Route;color:white;text-shadow:0 2px 6px #051527}
+.pc-picture.has-photo:before{display:none}
+:is(#arrival,#album) .pc-picture:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 76%,#07192b80),linear-gradient(0deg,#02132977,transparent 20%)}
+#album .pc-picture{inset:3% auto auto 2%;height:94%;width:48%;border-radius:12px;border:5px solid #f6ecd1}
+.journal-label,.journal-country{color:#ffd564;font-weight:800;font-size:clamp(16px,1.6vw,24px)}
+.journal-label{letter-spacing:.11em;text-transform:uppercase}
+.journal-country{display:flex;align-items:center;gap:10px;color:white}
+.journal-country .flag{display:block;width:36px;height:24px}
+#arrival-title,#album-title{margin:0;color:#ffda5c;font:clamp(45px,min(7.7vw,10vh),112px)/.98 Route;text-wrap:balance;overflow-wrap:anywhere}
+#arrival-title small{display:block;font:600 clamp(17px,2vw,28px) system-ui;color:white}
+:is(#arrival,#album) p{margin:0;color:#d4e5f6;line-height:1.28;text-wrap:balance}
+:is(#arrival,#album) .pc-text{padding:1.6vh 0;border-block:1px solid #8fc2eb44;display:grid;justify-items:center;gap:8px;width:100%}
+:is(#arrival,#album) .pc-monument{font-size:clamp(18px,2vw,29px);color:white}
+:is(#arrival,#album) .pc-fact{font-size:clamp(16px,1.55vw,24px)}
+:is(#arrival,#album) .pc-credit{font-size:12px;text-align:center}
+:is(#arrival,#album) .listen-btn,#arrival-collection,#album-close,#album .album-nav button{
+  margin:0;color:white;background:#193f62;border:1px solid #7da8ca;border-radius:13px;
+  min-height:44px;font:bold 17px system-ui;padding:6px 16px;cursor:pointer;text-decoration:none
+}
+#arrival .arrival-stars{color:#ffda55;font:clamp(34px,6vh,72px)/1 Route}
+#arrival .arrival-badge{font-size:clamp(16px,1.5vw,24px);color:#89f7dd}
+#arrival .unlock{color:#102d4b}
+#arrival .unlock p{color:inherit}
+#arrival #btn-next-dest{margin:0;padding:10px 15px;min-height:50px;background:#ffcf42;color:#0b223f;border:0;border-radius:14px;box-shadow:0 4px #b97914;font:bold clamp(17px,1.6vw,25px) system-ui}
+#album .album-nav{margin:0}
+#album .album-pos{color:white}
+#album .album-nav button:disabled{opacity:.5}
+@media(orientation:portrait){
+ #arrival-body:has(.postcard),#album-body:has(.postcard){--photo:36%;padding:0 4vw 12px;gap:clamp(5px,1vh,13px);justify-content:flex-start}
+ :is(#arrival,#album) .postcard .pc-picture{position:relative;order:-2;inset:auto;width:calc(100% + 8vw);height:var(--photo);flex-shrink:0;border:none;border-radius:0}
+ :is(#arrival,#album) .pc-picture:after{background:linear-gradient(0deg,#0c243e,transparent 24%)}
+ #arrival-title,#album-title{font-size:clamp(36px,8vw,66px)}
+ #arrival-title small{display:inline}
+ :is(#arrival,#album) .pc-text{padding:5px;gap:5px}
+ #arrival .arrival-stars{font-size:34px}
+ #album .journal-label{font-size:14px}
+}
+@media(max-height:740px) and (orientation:portrait){
+ #arrival-body:has(.postcard),#album-body:has(.postcard){--photo:24%}
+}
+@media(max-height:650px) and (orientation:landscape){
+ #arrival-body:has(.postcard),#album-body:has(.postcard){--photo:45%;gap:4px;padding-block:6px}
+ #album .pc-picture{width:43%}
+ #arrival-title,#album-title{font-size:32px}
+ #arrival-title small{display:inline;font-size:16px}
+ :is(#arrival,#album) .pc-text{padding:4px;gap:3px}
+ :is(#arrival,#album) .pc-fact{font-size:15px}
+ #arrival .arrival-stars,#arrival .arrival-badge,#arrival .arrival-count,#album .journal-label{position:absolute;left:1%;width:42%;background:#071831e8;padding:3px}
+ #arrival .arrival-stars{bottom:68px}
+ #arrival .arrival-badge,#album .journal-label{bottom:36px}
+ #arrival .arrival-count{bottom:8px}
+ #arrival #btn-next-dest{min-height:44px;padding:4px 10px}
+ #album .album-nav button{min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(#arrival,#album) .pc-picture{animation:unfold .55s ease-out}
+ #arrival .arrival-stars{animation:earn .6s .35s backwards}
+ @keyframes unfold{from{opacity:0;transform:translateX(-4%) scale(.97)}}
+ @keyframes earn{from{opacity:0;transform:scale(.3) rotate(-8deg)}70%{transform:scale(1.15)}}
+}
+.pc-picture.has-photo:before{display:block;content:"";inset:-10%;background:var(--backdrop) center/cover;filter:blur(20px) brightness(.6)}
+.pc-picture .pc-photo{object-fit:contain}
+:is(#arrival,#album) .pc-fact{text-align:center}
+@media(orientation:portrait){
+ :is(#arrival,#album) .postcard .pc-picture{width:100%;border-radius:16px}
+ #arrival-body:has(.postcard),#album-body:has(.postcard){padding-top:8px;justify-content:safe center}
+}
+@media(orientation:portrait) and (max-height:620px){
+ #arrival-body:has(.postcard){gap:2px;--photo:20%}
+ #arrival-body #arrival-title{font-size:28px}
+ #arrival-body .arrival-stars{font-size:25px}
+}
+#arrival-body.celebrate .arrival-badge{position:static;width:auto}
+#arrival-body #btn-stay{color:#ffdc73}
+:is(#arrival,#album) .pc-monument{text-align:center}
+@media(min-height:800px) and (orientation:portrait){
+ #arrival-body:has(.postcard),#album-body:has(.postcard){--photo:43%}
+}

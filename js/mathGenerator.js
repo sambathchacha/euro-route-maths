@@ -211,22 +211,33 @@
     }
   };
 
-  function routeQuestion(notion, cityIndex) {
-    const n = notion && GAMES.route.includes(notion) ? notion : pick(GAMES.route);
-    return route[n](levelFor(cityIndex));
+  /* o (facultatif, mélange pédagogique) : { source: 'detente' | 'legacy', tables: 0 | 1 | 2 }.
+   * Sans o, comportement d'origine. Les multiplications (tables) ne sortent d'elles-mêmes que si o.tables > 0 ;
+   * 1 = ×2 et ×5, facteurs ≤ 5 ; 2 = ×2 à ×5, facteurs ≤ 10. Un choix explicite de l'adulte (notion) est toujours respecté. */
+  const DETENTE_ROUTE = ['doubles', 'compare', 'heure'];
+  function routeQuestion(notion, cityIndex, o) {
+    let n;
+    if (notion && GAMES.route.includes(notion)) n = notion;
+    else if (o && o.source === 'detente') n = pick(DETENTE_ROUTE.concat(o.tables > 0 ? ['tables'] : []));
+    else if (o && o.source === 'legacy') n = pick(['complements', 'monnaie']);
+    else n = pick(GAMES.route);
+    return route[n](o && o.tables > 0 && n === 'tables' && !notion ? o.tables : levelFor(cityIndex));
   }
 
   /* ---------- La Station-Service : compléments ---------- */
-  function stationQuestion(cityIndex, local) {
+  function stationQuestion(cityIndex, local, refill = false) {
     const level = levelFor(cityIndex);
-    // À pied ou à vélo, on remplit un panier de bretzels : 10 ou 20 (pas 100 bretzels !).
-    const target = level === 1 ? 10 : level === 2 || local ? pick([10, 20]) : pick([20, 100]);
+    // À pied ou à vélo, on remplit une gourde : 10 ou 20 (pas 100 !).
+    const target = refill ? (level === 1 ? 10 : level === 2 ? 20 : pick([20, 100])) :
+      level === 1 ? 10 : level === 2 || local ? pick([10, 20]) : pick([20, 100]);
+    const capacity = target === 100 ? 100 : 20;
     const unit = target === 100 ? 5 : 1;
-    const known = target === 100 ? rnd(2, 18) * 5 : rnd(1, target - 1);
+    const known = refill ? capacity * ERM.Fuel.reserve / 100 : target === 100 ? rnd(2, 18) * 5 : rnd(1, target - 1);
     return {
       notion: 'complements',
       consigne: 'Remplis le réservoir jusqu’au trait !',
       target, known, unit,
+      ...(refill ? { refill, capacity } : {}),
       answer: target - known,
       steps: target === 100 ? [10, 5] : [1, 5].filter((s) => s < target),
       hint: { type: 'complement', target, known, hops: hops(known, target) }
@@ -241,21 +252,22 @@
       notion: 'monnaie',
       consigne: 'Paie exactement le péage !',
       price,
-      money: [1, 2, 5, 10],
-      hint: { type: 'pay', price, example: greedy(price) }
+      money: price >= 8 ? [1, 2, 5, 10, 20] : [1, 2, 5, 10],
+      hint: { type: 'pay', price, example: greedy(price, price >= 8) }
     };
   }
-  function greedy(price) {
+  function greedy(price, with20) {
     const out = [];
     let rest = price;
-    for (const v of [10, 5, 2, 1]) while (rest >= v) { out.push(v); rest -= v; }
+    for (const v of (with20 ? [20, 10, 5, 2, 1] : [10, 5, 2, 1])) while (rest >= v) { out.push(v); rest -= v; }
     return out;
   }
 
   /* ---------- Le Parking Géométrique ---------- */
   const COLS = ['A', 'B', 'C', 'D', 'E'];
-  function parkingQuestion(notion, cityIndex) {
-    const mode = notion === 'tables' || notion === 'reperage' ? notion : pick(['tables', 'reperage']);
+  function parkingQuestion(notion, cityIndex, o) {
+    const mode = notion === 'tables' || notion === 'reperage' ? notion
+      : o ? (o.source === 'detente' || !(o.tables > 0) ? 'reperage' : 'tables') : pick(['tables', 'reperage']);
     if (mode === 'tables') {
       const level = levelFor(cityIndex);
       const cols = level === 1 ? pick([2, 5]) : pick([2, 3, 4, 5]);
@@ -301,18 +313,18 @@
     walk: { lane: 'le bon chemin', toll: 'Paie ton ticket de tram !', shop: 'tram', park: 'Trouve le bon chalet de Noël !', place: 'chalet', lot: 'car' },
     bike: { lane: 'la bonne piste', toll: 'Paie ton goûter à la boulangerie !', shop: 'boulangerie', park: 'Range ton vélo sur la bonne case !', place: 'bike', lot: 'bike', count: 'Compte les vélos garés !' }
   };
-  function question(game, notion, cityIndex, theme) {
+  function question(game, notion, cityIndex, theme, o) {
     const T = THEMED[theme];
     let q;
     switch (game) {
-      case 'station': q = stationQuestion(cityIndex, !!T); break;
+      case 'station': q = stationQuestion(cityIndex, !!T, o?.refill && !T); break;
       case 'peage': q = peageQuestion(cityIndex); break;
-      case 'parking': q = parkingQuestion(notion, cityIndex); break;
-      default: q = routeQuestion(notion, cityIndex);
+      case 'parking': q = parkingQuestion(notion, cityIndex, o); break;
+      default: q = routeQuestion(notion, cityIndex, o);
     }
     if (!T) return q;
     q.consigne = q.consigne.replace('la bonne voie', T.lane);
-    if (game === 'station') Object.assign(q, { consigne: 'Remplis le panier de bretzels !', basket: true, unitLabel: '🥨' });
+    if (game === 'station') Object.assign(q, { consigne: 'Remplis ta gourde jusqu’au trait !', basket: true, unitLabel: 'L' });
     if (game === 'peage') Object.assign(q, { consigne: T.toll, shop: T.shop });
     if (game === 'parking' && q.mode === 'reperage') Object.assign(q, { consigne: T.park, place: T.place });
     if (game === 'parking' && q.mode === 'tables') Object.assign(q, { lotKind: T.lot, consigne: T.count || q.consigne });

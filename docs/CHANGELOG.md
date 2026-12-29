@@ -1,0 +1,24 @@
+# Historique de référence
+
+Sélection de jalons Git, du plus récent au plus ancien. Les identifiants Pages appartiennent au [dépôt de démonstration](https://github.com/sambathchacha/euro-route-maths-demo). La [vérification publique](STATUS.md) porte sur le dernier déploiement. Les lignes antérieures retracent les exports Git.
+
+| Source du jeu | Commit de démo | Contenu |
+|---|---|---|
+| 4bbc0dc | En attente | Mini-carte commune à l’atlas, progression animée et reprise après exercice, garage ou rechargement. Gel et audit documentaire à la suite. |
+| ea0505a | a75c1d0 | Autocar longue distance de Claude. Dernière démo vérifiée. |
+| 49fc4bc | 8de3d45 | Calage des fonds, noms selon le zoom et correction des commandes. |
+| 4fdd3c4 | da83ff3 | Arrivées et album photographique après atlas tactile 0fed1c6. |
+| b4b8ff7 | ec7f8a4 | Réservoir vertical indépendant et commandes séparées. |
+| 7e48551 | d739d3a | Contraste du Mentor et des fenêtres claires, inclut 66aacf4. |
+| 6f26b40 | c13d2fb | Trois véhicules GLB à la demande, après showroom et silhouettes caca27b. |
+
+## Jalons antérieurs de développement
+
+- `7a45c41`, `eaaf3d0` — scènes, animations, adaptation tablette V5 et bilans.
+- `97ca48c` — accueil panoramique et sélection des voyages.
+- `3e29c2f`, `14a38e0` — réserve persistante, station 3D, section 14 V4, séances et isolation Créatif.
+- `4c2bc98`, `d0ccecf`, `a887086` — flotte, circulation, météo et mobilité locale.
+- `5cc0bed`, `a369739`, `2faad76` — connexion V4, reprise de sauvegarde, conduite plein écran et supervision des étapes.
+- `40e3302` — Travel World 0.3.1, sélecteur de trajets de la démonstration autonome.
+
+[Travaux non fusionnés](ROADMAP.md) · [Consignes de reprise](../AGENTS.md)

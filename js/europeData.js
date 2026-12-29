@@ -108,7 +108,7 @@
       fact: 'Des tours de verre très hautes !' },
     { id: 'hambourg', name: 'Hambourg', country: 'Allemagne', code: 'DE', lon: 9.99, lat: 53.55, label: 'left',
       fact: 'Un port géant plein de bateaux !' },
-    { id: 'copenhague', name: 'Copenhague', country: 'Danemark', code: 'DK', lon: 12.57, lat: 55.68, label: 'right',
+    { id: 'copenhague', name: 'Copenhague', country: 'Danemark', code: 'DK', lon: 12.565, lat: 55.676, label: 'right',
       fact: 'La statue de la Petite Sirène !' },
     { id: 'varsovie', name: 'Varsovie', country: 'Pologne', code: 'PL', lon: 21.01, lat: 52.23, label: 'above',
       fact: 'Une vieille ville toute colorée !' },
@@ -140,8 +140,12 @@
       fact: 'Un des plus grands palais du monde !' },
     // v8 : 38ᵉ ville.
     { id: 'luxembourg', name: 'Luxembourg', country: 'Luxembourg', code: 'LU', lon: 6.13, lat: 49.61, label: 'left',
-      fact: 'Un petit pays où le bus est gratuit !' }
-  ].map((c) => Object.assign(c, toPct(c.lon, c.lat)));
+      fact: 'Un petit pays où le bus est gratuit !' },
+    // v10 : 39ᵉ ville. Kehl est à 5 km de Strasbourg : seule la mini-carte la décale (disp) pour que les deux
+    // noms restent lisibles, toujours du côté allemand du Rhin.
+    { id: 'kehl', name: 'Kehl', country: 'Allemagne', code: 'DE', lon: 7.815, lat: 48.573, disp: [8.75, 48.62], label: 'below',
+      fact: 'Une passerelle relie la France à l’Allemagne !' }
+  ].map((c) => Object.assign(c, toPct(...(c.disp || [c.lon, c.lat])), c.disp ? { geo: toPct(c.lon, c.lat) } : {}));
 
   /* Liaisons autoroutières réelles (dans les deux sens).
    * roads = numéros nationaux (cartouche rouge), euro = itinéraires européens (cartouche vert).
@@ -170,7 +174,8 @@
     { a: 'geneve', b: 'milan', roads: ['A40', 'A5'], euro: ['E25'], km: 330, bend: 0.2 },
     { a: 'geneve', b: 'zurich', roads: ['A1'], euro: ['E62', 'E25'], km: 280, bend: -0.12 },
     { a: 'strasbourg', b: 'francfort', roads: ['A5'], euro: ['E35'], km: 220, bend: 0.15 },
-    { a: 'strasbourg', b: 'munich', roads: ['A8'], euro: ['E52'], km: 360, bend: -0.1 },
+    { a: 'strasbourg', b: 'kehl', roads: ['B28'], euro: ['E52'], km: 5, bend: 0.1, bridge: 'Pont de l\u2019Europe sur le Rhin' },
+    { a: 'kehl', b: 'munich', roads: ['A5', 'A8'], euro: ['E52'], km: 355, bend: -0.1 },
     { a: 'amsterdam', b: 'francfort', roads: ['A12', 'A3'], euro: ['E35'], km: 440, bend: -0.1 },
     { a: 'amsterdam', b: 'hambourg', roads: ['A1'], euro: ['E22'], km: 460, bend: -0.1 },
     { a: 'francfort', b: 'hambourg', roads: ['A7'], euro: ['E45'], km: 490, bend: 0.1 },
@@ -437,23 +442,32 @@
   /* 16 véhicules. unlock = nombre total d'étoiles GAGNÉES (on ne dépense jamais d'étoiles).
    * brand = marque affichée sous le véhicule (garage et bandeau du haut). sound = bruitage au choix / déblocage.
    * IMPORTANT : ajouter seulement à la fin (l'ordre sert au code de sauvegarde). */
+  /* Photos de cockpit (assets/cockpits/NN_type_marque.jpg, dans l'ordre du Garage). Absentes : repli sur le dessin SVG.
+   * Repères en fractions de l'image d'origine : photoHub = centre du volant (klaxon et cadrage du pied d'écran),
+   * photoRoad = [centre de la route, haut des panneaux de réponse] dans le pare-brise,
+   * photoBox = [haut, bas] de la zone utile quand l'image a des bandes unies (4x4 et Porsche). */
+  /* Visuels 3D réalistes (assets/vehicules/NN_type_marque.png : profil tourné vers la droite, fond transparent, recadrés).
+   * Absents : repli automatique sur le dessin SVG. */
+  /* Station-service : fuel.tank = [x0, y0, x1, y1] en fractions de l'image du véhicule (assets/vehicules) : la citerne graduée
+   * reste à l'intérieur de la carrosserie, de la remorque ou de la benne, au-dessus des roues. fuel.trailer : le tracteur tire une
+   * citerne dessinée à gauche (ratio = largeur / hauteur de l'ensemble). */
   const VEHICLES = [
-    { id: 'citadine', name: 'Citadine', brand: 'Renault', kind: 'car', color: '#f4c20d', unlock: 0 },
-    { id: 'course', name: 'Voiture de course', brand: 'Ferrari', kind: 'race', color: '#d40000', unlock: 15 },
-    { id: 'police', name: 'Voiture de police', brand: 'Peugeot', kind: 'police', color: '#ffffff', unlock: 25, sound: 'siren' },
-    { id: 'pompiers', name: 'Camion de pompiers', brand: 'Iveco', kind: 'fire', color: '#d62828', unlock: 35, sound: 'deep' },
-    { id: 'depanneuse', name: 'Dépanneuse', brand: 'Ford', kind: 'tow', color: '#f77f00', unlock: 45, sound: 'deep' },
-    { id: 'bus', name: 'Car longue distance', brand: 'FlixBus', kind: 'coach', color: '#73d700', accent: '#ff6900', unlock: 55, sound: 'deep' },
-    { id: 'citerne', name: 'Camion-citerne', brand: 'Volvo', kind: 'tanker', color: '#1d3557', unlock: 65, sound: 'deep' },
-    { id: 'poidslourd', name: 'Super Poids Lourd', brand: 'Scania', kind: 'truck', color: '#c1121f', unlock: 75, sound: 'deep' },
-    { id: 'ambulance', name: 'Ambulance', brand: 'Citroën', kind: 'ambulance', color: '#ffffff', accent: '#2a9d8f', unlock: 85, sound: 'siren' },
-    { id: 'taxi', name: 'Taxi londonien', brand: 'Austin', kind: 'cab', color: '#1f1f1f', unlock: 95 },
-    { id: 'campingcar', name: 'Camping-car', brand: 'Volkswagen', kind: 'camper', color: '#e85d3f', accent: '#fdf6e3', unlock: 105 },
-    { id: 'quatrequatre', name: '4x4 Tout-terrain', brand: 'Land Rover', kind: 'offroad', color: '#3d6b45', unlock: 120, sound: 'deep' },
-    { id: 'tracteur', name: 'Tracteur agricole', brand: 'John Deere', kind: 'tractor', color: '#367c2b', accent: '#ffde00', unlock: 135, sound: 'deep' },
-    { id: 'livraison', name: 'Camion de livraison', brand: 'MAN', kind: 'delivery', color: '#e9ecef', accent: '#264653', unlock: 150, sound: 'deep' },
-    { id: 'chasseneige', name: 'Chasse-neige', brand: 'Unimog', kind: 'plow', color: '#ff9f1c', unlock: 165, sound: 'deep' },
-    { id: 'porsche', name: 'Super Voiture Électrique', brand: 'Porsche', kind: 'ev', color: '#5bc0eb', unlock: 180, sound: 'electric' }
+    { id: 'citadine', name: 'Citadine', brand: 'Renault', kind: 'car', color: '#f4c20d', img: 'assets/vehicules/01_citadine_renault.png', unlock: 0, photo: 'assets/cockpits/01_citadine_renault.jpg', photoHub: [0.31, 0.83], photoRoad: [0.50, 0.40], fuel: { tank: [0.28, 0.16, 0.74, 0.64] }, cockpit: { type: 'round', dash: '#2f3b4c', trim: '#f4c20d', rim: '#1c1c1c', hub: '#f4c20d', mat: 'stitch', emblem: { shape: 'diamond', bg: '#f4c20d', fg: '#1c1c1c' } } },
+    { id: 'course', name: 'Voiture de course', brand: 'Ferrari', kind: 'race', color: '#d40000', img: 'assets/vehicules/02_course_ferrari.png', unlock: 15, photo: 'assets/cockpits/02_course_ferrari.jpg', photoHub: [0.50, 0.63], photoRoad: [0.52, 0.36], fuel: { tank: [0.38, 0.14, 0.74, 0.56] }, cockpit: { type: 'sport', variant: 'ferrari', dash: '#1b1b1f', trim: '#d40000', rim: '#2a2a2e', hub: '#d40000', mat: 'carbon', emblem: { shape: 'shield', bg: '#ffd800', fg: '#111' } } },
+    { id: 'police', name: 'Voiture de police', brand: 'Peugeot', kind: 'police', color: '#ffffff', img: 'assets/vehicules/03_police_peugeot.png', unlock: 25, sound: 'siren', photo: 'assets/cockpits/03_police_peugeot.jpg', photoHub: [0.31, 0.78], photoRoad: [0.49, 0.47], fuel: { tank: [0.28, 0.22, 0.72, 0.64] }, cockpit: { type: 'service', dash: '#23314a', trim: '#e9ecef', rim: '#1c1c1c', hub: '#2a6fdb', beacon: '#3b82f6', mat: 'stitch', light: ['#3b82f6', '#ff4d4d'], emblem: { shape: 'shield', bg: '#e9ecef', fg: '#1d3557' } } },
+    { id: 'pompiers', name: 'Camion de pompiers', brand: 'Iveco', kind: 'fire', color: '#d62828', img: 'assets/vehicules/04_pompiers_iveco.png', unlock: 35, sound: 'deep', photo: 'assets/cockpits/04_pompiers_iveco.jpg', photoHub: [0.26, 0.77], photoRoad: [0.62, 0.45], fuel: { tank: [0.10, 0.22, 0.60, 0.66] }, cockpit: { type: 'service', dash: '#5a1a1a', trim: '#f5c542', rim: '#1c1c1c', hub: '#d62828', beacon: '#ff5c5c', light: ['#ff4d4d', '#ff4d4d'], emblem: { shape: 'circle', bg: '#fff', fg: '#d62828' } } },
+    { id: 'depanneuse', name: 'Dépanneuse', brand: 'Ford', kind: 'tow', color: '#f77f00', img: 'assets/vehicules/05_depanneuse_ford.png', unlock: 45, sound: 'deep', photo: 'assets/cockpits/05_depanneuse_ford.jpg', photoHub: [0.25, 0.76], photoRoad: [0.48, 0.44], fuel: { tank: [0.08, 0.26, 0.46, 0.60] }, cockpit: { type: 'service', dash: '#3b3b3b', trim: '#f77f00', rim: '#1c1c1c', hub: '#f77f00', beacon: '#ffa534', light: ['#ffa534', '#ffa534'], emblem: { shape: 'oval', bg: '#1d4fa8', fg: '#fff' } } },
+    { id: 'bus', name: 'Car longue distance', brand: 'FlixBus', kind: 'coach', color: '#73d700', accent: '#ff6900', img: 'assets/vehicules/06_bus_flixbus.png', unlock: 55, sound: 'deep', photo: 'assets/cockpits/06_bus_flixbus.jpg', photoHub: [0.27, 0.75], photoRoad: [0.62, 0.46], fuel: { tank: [0.28, 0.24, 0.76, 0.72] }, cockpit: { type: 'truck', dash: '#73d700', trim: '#ff6900', rim: '#1c1c1c', hub: '#ff6900', extra: 'ticket', emblem: { shape: 'square', bg: '#fff', fg: '#3c9a00' } } },
+    { id: 'citerne', name: 'Camion-citerne', brand: 'Volvo', kind: 'tanker', color: '#1d3557', img: 'assets/vehicules/07_citerne_volvo.png', unlock: 65, sound: 'deep', photo: 'assets/cockpits/07_citerne_volvo.jpg', photoHub: [0.31, 0.76], photoRoad: [0.47, 0.45], fuel: { tank: [0.12, 0.18, 0.50, 0.62] }, cockpit: { type: 'truck', dash: '#1d2b45', trim: '#5aa0e6', rim: '#1c1c1c', hub: '#1d3557', mat: 'stripe', emblem: { shape: 'circle', bg: '#e9ecef', fg: '#1d3557' } } },
+    { id: 'poidslourd', name: 'Super Poids Lourd', brand: 'Scania', kind: 'truck', color: '#c1121f', img: 'assets/vehicules/08_poids_lourd_scania.png', unlock: 75, sound: 'deep', photo: 'assets/cockpits/08_poids_lourd_scania.jpg', photoHub: [0.32, 0.69], photoRoad: [0.60, 0.42], fuel: { tank: [0.07, 0.15, 0.58, 0.62] }, cockpit: { type: 'truck', dash: '#2b2b2f', trim: '#c1121f', rim: '#1c1c1c', hub: '#c1121f', mat: 'stripe', emblem: { shape: 'shield', bg: '#fff', fg: '#c1121f' } } },
+    { id: 'ambulance', name: 'Ambulance', brand: 'Citroën', kind: 'ambulance', color: '#ffffff', accent: '#2a9d8f', img: 'assets/vehicules/09_ambulance_citroen.png', unlock: 85, sound: 'siren', photo: 'assets/cockpits/09_ambulance_citroen.jpg', photoHub: [0.36, 0.75], photoRoad: [0.45, 0.40], fuel: { tank: [0.20, 0.18, 0.62, 0.68] }, cockpit: { type: 'service', dash: '#3d4f52', trim: '#2a9d8f', rim: '#1c1c1c', hub: '#2a9d8f', beacon: '#38bdf8', light: ['#38bdf8', '#ff4d4d'], emblem: { shape: 'circle', bg: '#fff', fg: '#2a9d8f' } } },
+    { id: 'taxi', name: 'Taxi londonien', brand: 'Austin', kind: 'cab', color: '#1f1f1f', img: 'assets/vehicules/10_taxi_austin.png', unlock: 95, photo: 'assets/cockpits/10_taxi_austin.jpg', photoHub: [0.50, 0.72], photoRoad: [0.55, 0.42], fuel: { tank: [0.26, 0.18, 0.74, 0.60] }, cockpit: { type: 'cab', dash: '#1f1f1f', trim: '#c9a227', rim: '#3a2e22', hub: '#c9a227', mat: 'wood', emblem: { shape: 'circle', bg: '#c9a227', fg: '#111' } } },
+    { id: 'campingcar', name: 'Camping-car', brand: 'Volkswagen', kind: 'camper', color: '#e85d3f', accent: '#fdf6e3', img: 'assets/vehicules/11_camping_car_volkswagen.png', unlock: 105, photo: 'assets/cockpits/11_camping_car_volkswagen.jpg', photoHub: [0.47, 0.76], photoRoad: [0.53, 0.42], fuel: { tank: [0.26, 0.26, 0.74, 0.70] }, cockpit: { type: 'round', dash: '#d9c7a3', trim: '#e85d3f', rim: '#3b3b3b', hub: '#e85d3f', extra: 'mug', mat: 'wood', emblem: { shape: 'circle', bg: '#fff', fg: '#e85d3f' } } },
+    { id: 'quatrequatre', name: '4x4 Tout-terrain', brand: 'Land Rover', kind: 'offroad', color: '#3d6b45', img: 'assets/vehicules/12_4x4_land_rover.png', unlock: 120, sound: 'deep', photo: 'assets/cockpits/12_4x4_land_rover.jpg', photoHub: [0.34, 0.66], photoRoad: [0.50, 0.40], photoBox: [0.222, 0.777], fuel: { tank: [0.30, 0.28, 0.74, 0.66] }, cockpit: { type: 'offroad', dash: '#2c3a2e', trim: '#7ea06b', rim: '#1f1f1f', hub: '#3d6b45', mat: 'stitch', emblem: { shape: 'oval', bg: '#2c6e3f', fg: '#ffd54a' } } },
+    { id: 'tracteur', name: 'Tracteur agricole', brand: 'John Deere', kind: 'tractor', color: '#367c2b', accent: '#ffde00', img: 'assets/vehicules/13_tracteur_john_deere.png', unlock: 135, sound: 'deep', photo: 'assets/cockpits/13_tracteur_john_deere.jpg', photoHub: [0.49, 0.77], photoRoad: [0.52, 0.40], fuel: { trailer: true, ratio: 2.7, tank: [0.05, 0.30, 0.41, 0.70] }, cockpit: { type: 'tractor', dash: '#2a2a2a', trim: '#ffde00', hood: '#367c2b', rim: '#1c1c1c', hub: '#ffde00', knob: '#ffde00', emblem: { shape: 'circle', bg: '#367c2b', fg: '#ffde00' } } },
+    { id: 'livraison', name: 'Camion de livraison', brand: 'MAN', kind: 'delivery', color: '#e9ecef', accent: '#264653', img: 'assets/vehicules/14_camion_man.png', unlock: 150, sound: 'deep', photo: 'assets/cockpits/14_camion_man.jpg', photoHub: [0.33, 0.77], photoRoad: [0.50, 0.43], fuel: { tank: [0.07, 0.14, 0.63, 0.58] }, cockpit: { type: 'truck', dash: '#37424d', trim: '#2f8f9d', rim: '#1c1c1c', hub: '#e9ecef', mat: 'stripe', emblem: { shape: 'square', bg: '#264653', fg: '#fff' } } },
+    { id: 'chasseneige', name: 'Chasse-neige', brand: 'Unimog', kind: 'plow', color: '#ff9f1c', img: 'assets/vehicules/15_chasse_neige_unimog.png', unlock: 165, sound: 'deep', photo: 'assets/cockpits/15_chasse_neige_unimog.jpg', photoHub: [0.36, 0.82], photoRoad: [0.47, 0.38], fuel: { tank: [0.07, 0.32, 0.48, 0.58] }, cockpit: { type: 'tractor', dash: '#2a2a2a', trim: '#1c1c1c', hood: '#ff9f1c', rim: '#1c1c1c', hub: '#ff9f1c', knob: '#e63946', emblem: { shape: 'circle', bg: '#fff', fg: '#ff9f1c' } } },
+    { id: 'porsche', name: 'Super Voiture Électrique', brand: 'Porsche', kind: 'ev', color: '#5bc0eb', img: 'assets/vehicules/16_electrique_porsche.png', unlock: 180, sound: 'electric', photo: 'assets/cockpits/16_electrique_porsche.jpg', photoHub: [0.38, 0.62], photoRoad: [0.50, 0.385], photoBox: [0.168, 0.777], fuel: { tank: [0.38, 0.18, 0.72, 0.54] }, cockpit: { type: 'sport', variant: 'ev', dash: '#101216', trim: '#3aa9ff', rim: '#15171c', hub: '#3aa9ff', emblem: { shape: 'shield', bg: '#101216', fg: '#5bc0eb' } } }
   ];
 
 
@@ -550,15 +564,19 @@
     { id: 'perpignan', name: 'Perpignan', lon: 2.9, lat: 42.7, label: 'left', icon: '🍑', fact: 'Les abricots poussent au soleil !' },
     // Ville voisine, juste au nord de Metz : on passe la frontière.
     { id: 'luxembourg', name: 'Luxembourg', lon: 6.13, lat: 49.61, label: 'above', icon: '🇱🇺', fact: EU_FACT('luxembourg'),
-      country: 'Luxembourg', code: 'LU' }
-  ].map((c) => Object.assign({ country: 'France', code: 'FR' }, c, frPct(c.lon, c.lat)));
-  /* Autoroutes réelles. 4 au plus par ville (5 pour le grand carrefour de Lyon) ; seul le Luxembourg,
-   * ville frontière, est en bout de ligne. */
+      country: 'Luxembourg', code: 'LU' },
+    // Ville voisine en face de Strasbourg, de l'autre côté du Rhin (décalée uniquement sur la mini-carte).
+    { id: 'kehl', name: 'Kehl', lon: 7.815, lat: 48.573, disp: [8.45, 48.58], label: 'right', icon: '🌉', fact: EU_FACT('kehl'),
+      country: 'Allemagne', code: 'DE' }
+  ].map((c) => Object.assign({ country: 'France', code: 'FR' }, c, frPct(...(c.disp || [c.lon, c.lat])), c.disp ? { geo: frPct(c.lon, c.lat) } : {}));
+  /* Autoroutes réelles. 4 au plus par ville (5 pour le grand carrefour de Lyon) ; seuls le Luxembourg et Kehl,
+   * villes frontières, sont en bout de ligne. */
   const FR_ROUTES = [
     { a: 'paris', b: 'lille', roads: ['A1'], euro: ['E19'], km: 225, bend: 0.08 },
     { a: 'paris', b: 'reims', roads: ['A4'], euro: ['E50'], km: 145, bend: -0.08 },
     { a: 'reims', b: 'metz', roads: ['A4'], euro: ['E50'], km: 190, bend: -0.06 },
     { a: 'metz', b: 'strasbourg', roads: ['A4'], euro: ['E25'], km: 160, bend: 0.1 },
+    { a: 'strasbourg', b: 'kehl', roads: ['B28'], euro: ['E52'], km: 5, bend: 0.1, bridge: 'Pont de l\u2019Europe sur le Rhin' },
     { a: 'lille', b: 'reims', roads: ['A26'], euro: ['E17'], km: 200, bend: 0.06 },
     { a: 'luxembourg', b: 'metz', roads: ['A31'], euro: ['E25'], km: 65, bend: 0.1 },
     { a: 'metz', b: 'nancy', roads: ['A31'], euro: ['E21'], km: 55, bend: 0.12 },
@@ -645,8 +663,11 @@
     { id: 'saverne', name: 'Saverne', lon: 7.362, lat: 48.741, label: 'above', icon: '🌹', fact: 'Une roseraie avec des centaines de roses !' },
     { id: 'haguenau', name: 'Haguenau', lon: 7.79, lat: 48.815, label: 'right', icon: '🌳', fact: 'Une immense forêt entoure la ville !' },
     { id: 'selestat', name: 'Sélestat', lon: 7.454, lat: 48.26, label: 'left', icon: '📚', fact: 'Une bibliothèque de plus de 500 ans !' },
-    { id: 'colmar', name: 'Colmar', lon: 7.358, lat: 48.079, label: 'right', icon: '🛶', fact: 'La « Petite Venise » : des maisons au bord de l’eau !' }
-  ].map((c) => Object.assign(c, { country: 'Alsace', code: 'FR' }, alPct(c.lon, c.lat)));
+    { id: 'colmar', name: 'Colmar', lon: 7.358, lat: 48.079, label: 'right', icon: '🛶', fact: 'La « Petite Venise » : des maisons au bord de l’eau !' },
+    // En Allemagne, juste de l'autre côté du Rhin (à vélo dès le chapitre 2).
+    { id: 'kehl', name: 'Kehl', lon: 7.815, lat: 48.573, label: 'right', icon: '🌉', fact: 'Une passerelle relie la France à l’Allemagne !',
+      country: 'Allemagne', code: 'DE' }
+  ].map((c) => Object.assign({ country: 'Alsace', code: 'FR' }, c, alPct(c.lon, c.lat)));
   /* Chemins réels : rues et promenades à pied dans Strasbourg, véloroutes et routes de campagne en Alsace.
    * km : distance réelle approximative (les trajets à pied s'affichent en mètres). */
   const AL_ROUTES = [
@@ -654,6 +675,8 @@
     { a: 'sxb-centre', b: 'orangerie', path: 'Allée de la Robertsau', km: 2.2, bend: -0.1 },
     { a: 'sxb-gare', b: 'orangerie', path: 'Boulevard Clemenceau', km: 3.3, bend: -0.28 },
     { a: 'sxb-centre', b: 'illkirch', path: 'Le long du tram A', km: 7, bend: -0.1 },
+    { a: 'orangerie', b: 'kehl', path: 'Passerelle des Deux Rives', km: 4, bend: 0.12 },
+    { a: 'sxb-centre', b: 'kehl', path: 'Pont de l’Europe (tram D)', km: 4.5, bend: -0.12 },
     { a: 'sxb-gare', b: 'illkirch', path: 'Berges de l’Ill', km: 7, bend: 0.12 },
     { a: 'sxb-gare', b: 'molsheim', path: 'Piste du canal de la Bruche', km: 25, bend: 0.05 },
     { a: 'orangerie', b: 'saverne', path: 'Canal de la Marne au Rhin', km: 45, bend: 0.12 },
@@ -740,6 +763,7 @@
     biarritz: ['Le rocher de la Vierge', 'Une passerelle mène à un rocher au milieu des vagues !', 'Biarritz', 'beach'],
     perpignan: ['Le Castillet', 'Cette porte en briques rouges servait autrefois de prison !', 'Perpignan', 'castle'],
     luxembourg: ['Le pont Adolphe', 'Au Luxembourg, les bus et les trams sont gratuits pour tout le monde !', 'Luxembourg (ville)', 'bridge'],
+    kehl: ['La passerelle des Deux Rives', 'Ce pont pour piétons et vélos relie la France et l’Allemagne au-dessus du Rhin !', 'Kehl', 'bridge'],
     // Europe
     bruxelles: ['L’Atomium', 'L’Atomium est un minuscule cristal de fer agrandi 165 milliards de fois !', 'Bruxelles', 'atomium'],
     amsterdam: ['Les canaux', 'Il y a plus de vélos que d’habitants à Amsterdam !', 'Amsterdam', 'quai'],
@@ -782,9 +806,31 @@
 
   /* Le piéton et le vélo du Mode Histoire (pas dans le garage : ils ne comptent pas dans le code véhicule). */
   const MOUNTS = {
-    walk: { id: 'pieton', name: 'À pied', brand: 'Piéton', kind: 'walker', color: '#2b6cb0', accent: '#e63946', sound: 'steps' },
-    bike: { id: 'velo', name: 'Vélo', brand: 'Vélo', kind: 'bike', color: '#e63946', accent: '#2b6cb0', sound: 'bell' }
+    walk: { id: 'pieton', name: 'À pied', brand: 'Piéton', kind: 'walker', color: '#2b6cb0', accent: '#e63946', sound: 'steps', cockpit: { type: 'compass' } },
+    bike: { id: 'velo', name: 'Vélo', brand: 'Vélo', kind: 'bike', color: '#e63946', accent: '#2b6cb0', sound: 'bell', cockpit: { type: 'handlebar' } }
   };
 
-  ERM.Data = { MAPS, MOUNTS, BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };
+  /* 18 cartes postales bonus : une par étape de calcul réussie (additions 1A-2C, soustractions 3A-4C, problèmes 5A-6C).
+   * id = « parcours:position » (même clé que skills.rewards). Faits simples, vrais, 2 phrases au plus. */
+  const BONUS = [
+    ['add', 0, '🚄', 'Le TGV', 'Le TGV relie Paris à Strasbourg en moins de deux heures.'],
+    ['add', 1, '🌉', 'Le pont de Kehl', 'Une passerelle pour piétons et vélos relie Strasbourg à Kehl, en Allemagne.'],
+    ['add', 2, '🚇', 'Sous la mer', 'Un tunnel passe sous la mer entre la France et l’Angleterre.'],
+    ['add', 3, '⛰️', 'Sous la montagne', 'Un long tunnel traverse le Mont-Blanc, entre la France et l’Italie.'],
+    ['add', 4, '🌁', 'Le pont de l’Øresund', 'Ce pont et ce tunnel relient le Danemark à la Suède.'],
+    ['add', 5, '🚢', 'Le ferry', 'Un ferry transporte des voitures, des camions et des voyageurs sur la mer.'],
+    ['sub', 0, '🚲', 'Les vélos d’Amsterdam', 'À Amsterdam, il y a presque autant de vélos que d’habitants.'],
+    ['sub', 1, '🚌', 'Le bus rouge', 'À Londres, des bus rouges ont deux étages.'],
+    ['sub', 2, '🚡', 'Le téléphérique', 'En montagne, un téléphérique monte jusqu’aux nuages.'],
+    ['sub', 3, '🛣️', 'L’autoroute allemande', 'En Allemagne, certains tronçons d’autoroute n’ont pas de limite de vitesse.'],
+    ['sub', 4, '🚂', 'L’Orient-Express', 'Ce train célèbre traversait l’Europe jusqu’à Istanbul.'],
+    ['sub', 5, '🛶', 'Venise', 'À Venise, on se déplace en bateau, pas en voiture.'],
+    ['prob', 0, '🧭', 'La boussole', 'Une boussole montre toujours le nord.'],
+    ['prob', 1, '🚦', 'Le feu tricolore', 'Au rouge, on s’arrête. Au vert, on peut rouler.'],
+    ['prob', 2, '⛽', 'La station', 'Avant un grand voyage, on remplit le réservoir.'],
+    ['prob', 3, '🛂', 'La frontière', 'Dans l’espace Schengen, on passe souvent la frontière sans arrêt.'],
+    ['prob', 4, '🏁', 'Étape par étape', 'Un grand voyage se fait étape par étape.'],
+    ['prob', 5, '🏆', 'Grand voyageur', 'Tu sais lire un problème, choisir le calcul et trouver le résultat !']
+  ].map(([track, pos, icon, title, text]) => ({ id: `${track}:${pos}`, track, pos, icon, title, text }));
+  ERM.Data = { BONUS, MAPS, MOUNTS, BOUNDS, MAP_RATIO, COUNTRIES, COUNTRIES_LONLAT, BORDER_NAMES, EU, FLAGS, SPEED, CITIES, ROUTES, LAND, VEHICLES, cityById, neighbors, routeBetween, toPct };
 })();

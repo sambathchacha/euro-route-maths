@@ -1,0 +1,38 @@
+const { INDEX_URL } = require('./helpers');
+const { chromium } = require('playwright');
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL ' + m); } };
+(async () => {
+  const b = await chromium.launch(); const errs = [];
+  for (const [name, w, h] of [['desktop', 1100, 900], ['desktop1080', 1920, 1080], ['tablet', 768, 1024], ['tabletland', 1024, 768], ['phone', 390, 800]]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h } }); await ctx.route(/wikipedia\.org/, (r) => r.fulfill({ status: 200, body: '{}' }));
+    const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(name + ' ' + m.text()));
+    await p.goto(INDEX_URL);
+    const ids = await p.evaluate(() => ERM.Data.VEHICLES.map((v) => v.id));
+    for (const id of ids) {
+      for (const notion of ['complements']) {
+        await p.evaluate(([v, n]) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = n; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, [id, notion]);
+        await p.waitForTimeout(350);
+        await p.waitForFunction(() => document.querySelector('.fv-img')?.naturalWidth > 0 && document.querySelector('.station-total'), null, { timeout: 5000 });
+        const r = await p.evaluate(() => {
+          const sc = document.querySelector('.fuel-scene').getBoundingClientRect(), t = document.querySelector('.fuel-tank').getBoundingClientRect();
+          const rect = s => document.querySelector(s).getBoundingClientRect();
+          const keys = [...document.querySelectorAll('.pump-keys button')].map(e=>e.getBoundingClientRect());
+          return {
+            independent: t.right <= rect('.fv-box').left,
+            area: t.width*t.height/(sc.width*sc.height),
+            keys: keys.length===3 && keys.every(k=>k.top>=t.bottom && k.height>=44 && k.width>=44),
+            visible: rect('.fuel-validate').bottom<=innerHeight && sc.left>=0 && sc.right<=innerWidth
+          };
+        });
+        for (const key of ['independent','keys','visible']) ok(r[key], name+' '+id+' '+key);
+        ok(r.area>=.4,name+' '+id+' tank area '+r.area);
+      }
+    }
+    for (const id of ['citadine', 'poidslourd', 'tracteur', 'porsche']) {
+      await p.evaluate((v) => { ERM.App.enterFree('france'); const S = ERM.App.state(); S.fuel = 100; S.vehicle = v; S.mentorNotion = 'complements'; const W = ERM.App.world(); W.current = 'strasbourg'; W.leg = { from: 'strasbourg', to: 'metz', game: 'station', q: 0 }; ERM.App.startLeg(); }, id);
+      await p.waitForTimeout(400); await p.click('.pk.plus'); await p.click('.pk.five').catch(() => {}); await p.waitForTimeout(500);
+      if (name === 'tablet' || name === 'phone' || name === 'desktop') await p.screenshot({ path: `fs3-${name}-${id}.png`, fullPage: name === 'phone' });
+    }
+  }
+  console.log('FAILS', fails, 'ERRORS:', errs.length ? [...new Set(errs)].slice(0, 4) : 'none'); await b.close();
+})();
